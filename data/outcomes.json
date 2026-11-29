@@ -4201,7 +4201,7 @@
 {"case":"2:24-cv-01554","doc":"48","outcome":"partial","src":"docket_text","at":"2026-10-20","motion_doc":"43"},
 {"case":"2:24-cv-01561","doc":"31","outcome":"partial","src":"docket_text","at":"2026-10-20","motion_doc":"29","motion_filed":"2025-10-16"},
 {"case":"2:24-cv-01561","doc":"37","outcome":"denied","src":"docket_text","at":"2026-10-20","motion_doc":"32","motion_filed":"2025-12-09"},
-{"case":"2:24-cv-01568","doc":"23","outcome":"partial","src":"docket_text","at":"2026-10-21","motion_doc":"19"},
+{"case":"2:24-cv-01568","doc":"23","outcome":"partial","src":"docket_text","at":"2026-10-21","motion_doc":"19","motion_filed":"2024-11-13"},
 {"case":"2:24-cv-01568","doc":"37","outcome":"denied","src":"docket_text","at":"2026-10-20","motion_doc":"32","motion_filed":"2025-02-26"},
 {"case":"2:24-cv-01581","doc":"46","outcome":"denied","src":"govinfo_text","at":"2026-10-19","motion_doc":"42","motion_filed":"2025-12-24"},
 {"case":"2:24-cv-01584","doc":"21","outcome":"denied","src":"docket_text","at":"2026-10-20","motion_doc":"18","motion_filed":"2025-02-12"},
