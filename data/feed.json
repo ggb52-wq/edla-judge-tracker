@@ -2643,16 +2643,5 @@
 {"at":"2026-11-16T12:34-06:00","case":"2:24-cv-00423","doc":"67","event":"Set Hearings","title":"Brown v. Williams","judge":"SSV"},
 {"at":"2026-11-16T12:34-06:00","case":"2:24-cv-00423","doc":"67","event":"Order","title":"Brown v. Williams","judge":"SSV"},
 {"at":"2026-11-16T12:32-06:00","case":"2:26-cv-01517","doc":"20","event":"Notice of Change of Address","title":"Baack v. Hoist & Crane Service Group, Inc.","judge":""},
-{"at":"2026-11-16T12:28-06:00","case":"2:12-cv-00859","doc":"1847","event":"Notice (Other)","title":"Jones et al v. Gusman et al","judge":"LMA"},
-{"at":"2026-11-16T12:25-06:00","case":"2:26-cv-00733","doc":"22","event":"Order on Motion to Seal Document","title":"Gremillion et al v. Depuy Synthes Sales, Inc., et al","judge":"EEF"},
-{"at":"2026-11-16T12:24-06:00","case":"2:26-cv-02619","doc":"","event":"Initial Case Assignment","title":"Fequant v. Jazz Casino Company, L.L.C.  et al","judge":"NJB"},
-{"at":"2026-11-16T12:21-06:00","case":"2:26-cv-02614","doc":"18","event":"Remand","title":"Louisiana State v. Kalshi Inc. et al","judge":"LMA"},
-{"at":"2026-11-16T12:20-06:00","case":"2:26-cv-02008","doc":"9","event":"Order on Motion for Extension of Time to Answer","title":"Nette v. Alabama Great Southern Railroad Company","judge":""},
-{"at":"2026-11-16T12:18-06:00","case":"2:26-cv-01708","doc":"11","event":"~Util - Set/Reset Deadlines","title":"Fultz v. 3301 Williams Blvd, LLC","judge":"BWA"},
-{"at":"2026-11-16T12:18-06:00","case":"2:26-cv-01708","doc":"11","event":"Order to Show Cause","title":"Fultz v. 3301 Williams Blvd, LLC","judge":"BWA"},
-{"at":"2026-11-16T12:18-06:00","case":"2:26-cv-00552","doc":"24","event":"Leave to File Document","title":"Thomas v. Greyhound Lines, Inc. et al","judge":"SM"},
-{"at":"2026-11-16T12:16-06:00","case":"2:25-cv-00253","doc":"20","event":"Writ of Garnishment","title":"United States of America v. Short","judge":"NJB"},
-{"at":"2026-11-16T12:15-06:00","case":"2:26-cv-01430","doc":"23","event":"Supplemental Memorandum","title":"In the Matter of the Complaint of John J. Housey, Jr.","judge":"JTM"},
-{"at":"2026-11-16T12:15-06:00","case":"2:25-cv-01418","doc":"42","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Youngblood v. Turner et al","judge":"BWA"},
-{"at":"2026-11-16T12:15-06:00","case":"2:25-cv-01418","doc":"42","event":"Order","title":"Youngblood v. Turner et al","judge":"BWA"}
+{"at":"2026-11-16T12:28-06:00","case":"2:12-cv-00859","doc":"1847","event":"Notice (Other)","title":"Jones et al v. Gusman et al","judge":"LMA"}
 ]
