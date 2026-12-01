@@ -1,7 +1,8 @@
 """Trials in terminated civil cases, from the Federal Judicial Center's Integrated Database (IDB): data/idb_trials.json.
 
 The FJC posts every federal civil case since 1988 as one public file (cv88on.zip, about 330 MB, tab-delimited, replaced
-each quarter). There is no API, so this script asks the server for the file's Last-Modified date and, only when that has
+each quarter, sometimes under a new name such as cv88on_0.zip, so the address is read from the FJC's page). There is no
+API, so this script asks the server for the file's Last-Modified date and, only when that has
 changed, downloads the file, reads it straight out of the zip, and keeps this court's rows (DISTRICT 3L) terminated on
 or after SINCE whose disposition is a jury verdict (DISP 7), a directed verdict (8), or a court trial (9). The zip is
 never kept. Free, public, no key; no CourtListener or PACER use. Run weekly by .github/workflows/idb.yml.
@@ -19,8 +20,10 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -30,6 +33,10 @@ DATA = ROOT / "data"
 URL = "https://www.fjc.gov/sites/default/files/idb/textfiles/cv88on.zip"
 PAGE = "https://www.fjc.gov/research/idb/civil-cases-filed-terminated-and-pending-sy-1988-present"
 USER_AGENT = "edla-judge-tracker (github.com/ggb52-wq/edla-judge-tracker)"
+# The FJC renames the file when it replaces it: cv88on.zip became cv88on_0.zip on Nov. 24, 2026, the old address answered
+# 404, and the weekly run reported "could not reach the file" and finished green. The address is now read from the FJC's
+# page; only a link of this exact shape on the FJC's own site is followed.
+FILE_RE = re.compile(r'href="(https://www\.fjc\.gov/sites/default/files/idb/textfiles/cv88on(?:_\d{1,3})?\.zip)"')
 DISTRICT = "3L"            # the IDB's code for the Eastern District of Louisiana
 SINCE = "2020-01-01"       # terminations on or after this day
 DISPOSITIONS = {"7": "jury", "8": "directed", "9": "bench"}
@@ -120,6 +127,19 @@ def read_zip(path: Path) -> list[dict]:
             return read_lines(io.TextIOWrapper(raw, encoding="latin-1", newline=""))
 
 
+def file_url(page_html: str | None = None) -> str:
+    """The file's current address, from the link on the FJC's page; the fixed address when the page cannot be read."""
+    if page_html is None:
+        try:
+            req = urllib.request.Request(PAGE, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                page_html = r.read(2_000_000).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001 - the fixed address is tried instead
+            return URL
+    found = FILE_RE.search(page_html)
+    return found.group(1) if found else URL
+
+
 def last_modified(url: str = URL) -> str:
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -150,8 +170,13 @@ def main(argv: list[str]) -> int:
     except (FileNotFoundError, ValueError):
         old = {}
     local = Path(argv[argv.index("--file") + 1]) if "--file" in argv else None
+    url = file_url()
     try:
-        stamp = last_modified()
+        stamp = last_modified(url)
+    except urllib.error.HTTPError as e:
+        print(f"Could not reach the FJC file at {url}: {e}", flush=True)
+        # Not found means the file has moved and the page did not give its new address: fail the run so that it is seen.
+        return 1 if e.code == 404 else 0
     except Exception as e:  # noqa: BLE001 - keep the last copy when the FJC's site is down
         print(f"Could not reach the FJC file: {e}", flush=True)
         return 0
@@ -164,8 +189,8 @@ def main(argv: list[str]) -> int:
             fd, name = tempfile.mkstemp(suffix=".zip")
             os.close(fd)
             tmp = Path(name)
-            print(f"Downloading {URL} ({stamp})", flush=True)
-            download(URL, tmp)
+            print(f"Downloading {url} ({stamp})", flush=True)
+            download(url, tmp)
         rows = read_zip(local or tmp)
     except Exception as e:  # noqa: BLE001
         print(f"Could not read the FJC file: {e}", flush=True)
@@ -176,7 +201,7 @@ def main(argv: list[str]) -> int:
     if not rows and old.get("rows"):
         print("The file gave no rows for this court; keeping the last copy.", flush=True)
         return 0
-    save(path, {"source": URL, "page": PAGE, "modified": stamp, "read": today_iso(), "since": SINCE, "district": DISTRICT, "rows": rows})
+    save(path, {"source": url, "page": PAGE, "modified": stamp, "read": today_iso(), "since": SINCE, "district": DISTRICT, "rows": rows})
     print(f"{len(rows)} rows ({sum(1 for r in rows if r['trial'])} with a trial date or trial-stage code), terminated {SINCE} to "
           f"{max((r['term'] for r in rows), default='')}", flush=True)
     return 0

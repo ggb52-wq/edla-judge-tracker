@@ -57,6 +57,11 @@ ABBREV = {"corp", "univ", "bros", "dist", "auth", "mgmt", "natl", "comm", "cnty"
           "hosp", "educ", "assn", "ass'n", "dep't", "gov't", "int'l", "nat'l", "sys", "tech", "transp", "props", "invs", "mktg", "pharms",
           "labs", "elecs", "elec", "chem", "fire", "auto", "mfrs", "ctys", "parish", "serv", "indem", "prot", "prop", "assur", "hldgs", "enters", "sols", "grp", "invest", "ctr", "agric", "inst", "med", "metro", "cmty", "fed'n", "comm'n", "comm'r", "sec'y", "admin", "civ", "corr", "dev", "engr", "found", "ltd", "mut", "ret"}
 CANON = [(re.compile(p), c) for p, c in REPORTERS]
+# A party's closing words ("Co.", "Co., Ltd.", "L.L.C.") directly before "v.". A name never begins with them, so a period just
+# before them closes an abbreviation inside the name ("Nishimatsu Constr. Co. v. Houston Nat'l Bank"), not a sentence. Without
+# this, any abbreviation missing from ABBREV cut the name to "Co. v. Houston Nat. Bank" (152 of 33,092 named authorities, Nov. 2026).
+_ENTITY = r"(?:Co|Corp|Inc|Ltd|L\.L\.C|LLC|L\.P|L\.L\.P|LLP|Ass[’']n|Dist|Auth|Bd|Comm[’']n|Dep[’']t|Cty|Ry|R\.R|Bros|N\.A|S\.A|Ctr|Hosp|Univ|Sys|Servs|Indus|Grp|Assocs)"
+PARTY_TAIL = re.compile(rf"{_ENTITY}\.?(?:\s*,?\s+{_ENTITY}\.?)*\s*,?\s+v\.\s")
 
 
 def canon_reporter(raw):
@@ -75,7 +80,7 @@ def clean_name(raw):
     for m in re.finditer(r"([A-Za-z'’]+|[\]\)\d])\.[\"”’]?\s+(?=[A-Z])", s):
         w = m.group(1)
         if (len(w) >= 4 and w[-1].islower() and w.lower().strip("'’") not in ABBREV) or w in ")]" or w.isdigit():
-            if vpos < 0 or m.end() <= vpos:
+            if (vpos < 0 or m.end() <= vpos) and not PARTY_TAIL.match(s, m.end()):
                 cut = m.end()
     # A footnote number left in the text ("... opinions 11 Waltman v. Int'l Paper Co.") also starts the name.
     for m in re.finditer(r"(?:^|\s)\d{1,3}\s+(?=[A-Z])", s):

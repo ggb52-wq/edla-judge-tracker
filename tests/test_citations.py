@@ -31,6 +31,17 @@ class Extract(unittest.TestCase):
         # Text inside a filing is data: an instruction-shaped name is kept as text, never acted on.
         self.assertIn("999 F.3d 1", got)
 
+    def test_name_keeps_abbreviated_party(self):
+        # An abbreviation the reader does not know ("Constr.", "Util.") once ended the sentence and left "Co. v. Houston Nat. Bank".
+        got = citations.extract("default judgment. Nishimatsu Constr. Co. v. Houston Nat'l Bank, 515 F.2d 1200, 1206 (5th Cir. 1975). "
+                                "The rule is settled. Nishimatsu Const. Co. ,\nLtd. v. Hous. Nat. Bank , 515 F.2d 1200 (5th Cir. 1975). "
+                                "See Green Valley Special Util. Dist. v. City of Schertz, Tex., 969 F.3d 460, 468 (5th Cir. 2020). "
+                                "The motion is denied. Smith v. Jones Mortg. Corp., 20 F.3d 1362 (5th Cir. 1994).")
+        self.assertEqual(got["515 F.2d 1200"][0], "Nishimatsu Constr. Co. v. Houston Nat'l Bank")
+        self.assertEqual(got["969 F.3d 460"][0], "Green Valley Special Util. Dist. v. City of Schertz, Tex.")
+        self.assertEqual(got["20 F.3d 1362"][0], "Smith v. Jones Mortg. Corp.")     # a true sentence end still starts the name
+        self.assertEqual(citations.clean_name("The court so held. Bd. of Comm'rs v. Shell Oil Co."), "Bd. of Comm'rs v. Shell Oil Co.")
+
     def test_update_is_incremental(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); texts = root / "texts"; texts.mkdir(); out = root / "citations.json"

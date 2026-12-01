@@ -79,13 +79,14 @@ class IdbTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             idb.read_lines(["not\tthe\tlayout\n"])
 
-    def run_main(self, stamp, argv=(), today="2026-11-10"):
+    def run_main(self, stamp, argv=(), today="2026-11-10", url=idb.URL):
         calls = []
 
         def fake_download(url, dest):
             calls.append(url)
             shutil.copy(self.zip, dest)
-        with mock.patch.object(idb, "DATA", self.tmp / "data"), mock.patch.object(idb, "last_modified", lambda: stamp), \
+        with mock.patch.object(idb, "DATA", self.tmp / "data"), mock.patch.object(idb, "last_modified", lambda url=None: stamp), \
+             mock.patch.object(idb, "file_url", lambda: url), \
              mock.patch.object(idb, "download", fake_download), mock.patch.object(idb, "today_iso", lambda: today), mock.patch("builtins.print"):
             idb.main(list(argv))
         return calls
@@ -105,8 +106,28 @@ class IdbTest(unittest.TestCase):
     def test_site_down_keeps_last_copy(self):
         self.run_main("a")
         before = (self.tmp / "data" / "idb_trials.json").read_text()
-        with mock.patch.object(idb, "DATA", self.tmp / "data"), mock.patch.object(idb, "last_modified", side_effect=OSError("down")), mock.patch("builtins.print"):
+        with mock.patch.object(idb, "DATA", self.tmp / "data"), mock.patch.object(idb, "last_modified", side_effect=OSError("down")), \
+             mock.patch.object(idb, "file_url", lambda: idb.URL), mock.patch("builtins.print"):
             self.assertEqual(idb.main([]), 0)
+        self.assertEqual((self.tmp / "data" / "idb_trials.json").read_text(), before)
+
+    def test_file_moved(self):
+        # The FJC renamed the file on Nov. 24, 2026. The address comes from the link on its page; any other link is ignored.
+        new = "https://www.fjc.gov/sites/default/files/idb/textfiles/cv88on_0.zip"
+        page = f'<a href="https://www.fjc.gov/sites/default/files/idb/datasets/cv26.zip">SAS</a> <a href="{new}">Text</a>'
+        self.assertEqual(idb.file_url(page), new)
+        self.assertEqual(idb.file_url('<a href="https://www.fjc.gov/sites/default/files/idb/textfiles/cv88on.zip">Text</a>'), idb.URL)
+        for bad in ("", "no link here", '<a href="https://example.com/sites/default/files/idb/textfiles/cv88on_0.zip">x</a>',
+                    '<a href="https://www.fjc.gov/sites/default/files/idb/textfiles/cv88on_0.zip.exe">x</a>', INJECT):
+            self.assertEqual(idb.file_url(bad), idb.URL)
+        self.assertEqual(self.run_main("Tue, 24 Nov 2026 13:05:21 GMT", url=new), [new])       # downloaded from the new address
+        self.assertEqual(json.loads((self.tmp / "data" / "idb_trials.json").read_text())["source"], new)
+        # Not found at the address in use: the run fails, so the workflow shows it, and the last copy is kept.
+        before = (self.tmp / "data" / "idb_trials.json").read_text()
+        gone = idb.urllib.error.HTTPError(idb.URL, 404, "Not Found", {}, None)
+        with mock.patch.object(idb, "DATA", self.tmp / "data"), mock.patch.object(idb, "last_modified", side_effect=gone), \
+             mock.patch.object(idb, "file_url", lambda: idb.URL), mock.patch("builtins.print"):
+            self.assertEqual(idb.main([]), 1)
         self.assertEqual((self.tmp / "data" / "idb_trials.json").read_text(), before)
 
 

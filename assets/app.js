@@ -2402,7 +2402,7 @@
     else setPlain('h-mo-cites', 'Authorities most often cited in these rulings');
     const limit = state.moCiteLimit || 15; const max = top ? top.n : 1;
     box.replaceChildren(...(list.length ? [el('div', { className: 'au' }, ...list.slice(0, limit).map((e, k) => authRow(e, read, k + 1, max)))] : [el('p', { className: 'cap', textContent: 'The texts of these rulings do not contain a case citation the site can read.' })]),
-      list.length > limit ? el('button', { type: 'button', className: 'btn more', textContent: 'Show 15 more', onclick: () => { state.moCiteLimit = limit + 15; drawMoCites(rows, sel); } }) : null,
+      ...(list.length > limit ? [el('button', { type: 'button', className: 'btn more', textContent: 'Show 15 more', onclick: () => { state.moCiteLimit = limit + 15; drawMoCites(rows, sel); } })] : []),
       el('p', { className: 'foot-note pad', textContent: `${AU_NOTE} The text of ${fmt.int(read)} of the ${plural(rows.length, 'ruling')} has been read. Choose an authority to list the rulings that cite it.` }));
   }
   function remo(patch) { state.moCiteLimit = 15; Object.assign(state.mo, { limit: 15 }, patch); if (state.stats) { renderMotions(); writeHash(); } }
@@ -2806,7 +2806,7 @@
     const openKey = legendItem('transparent', 'Case still open'); openKey.firstChild.style.boxShadow = 'inset 0 0 0 1.5px var(--judge)';
     $('tr-legend').replaceChildren(...legendSeries(), openKey);
     // Judgment for, by kind of trial and by type of case
-    $('tr-judgment').replaceChildren(...(T.length ? [jury.length ? judgmentRow('Jury trials', jury) : null, bench.length ? judgmentRow('Bench trials', bench) : null, judgmentLegend()] : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
+    $('tr-judgment').replaceChildren(...(T.length ? [jury.length ? judgmentRow('Jury trials', jury) : null, bench.length ? judgmentRow('Bench trials', bench) : null, judgmentLegend()].filter(Boolean) : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
     const byNos = d3.groups(T, (r) => nosGroup(r.nos)).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1].length - a[1].length).slice(0, 8);
     $('tr-jnos').replaceChildren(...(T.length ? [...byNos.map(([label, list]) => judgmentRow(label, list)), judgmentLegend()] : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
     // Filing to trial, trial length
@@ -2892,7 +2892,7 @@
     box.replaceChildren(el('div', { className: 'facts three' },
       fact('Motions over six months', fmt.int(J.motions || 0), listed !== (J.motions || 0) ? fmt.int(listed) + ' listed below' : 'Table 8'),
       fact('Civil cases over three years', fmt.int(J.cases || 0), 'Table 7'),
-      fact('Bench trials over six months', fmt.int(J.bench || 0), 'Table 9')), mt, ct);
+      fact('Bench trials over six months', fmt.int(J.bench || 0), 'Table 9')), ...[mt, ct].filter(Boolean));   // replaceChildren prints a null as the word "null"
   }
   // Administrative Office trial tables (data/ao_trials.json): this court beside the other districts. The AO counts
   // every contested proceeding where evidence is taken, so its counts run above the trials listed on this page.
@@ -3046,6 +3046,10 @@
     const T = S.totals; const nJ = state.data.judges.length;
     if (v === 'orders') {
       drawTable('t-orders');
+      // Orders on file that are in no judge's row: the case has no assigned judge on file, or a judge outside the 16.
+      const inP = state.data.orders.filter((o) => o.date >= S.since.orders && o.date <= S.through);
+      const none = inP.filter((o) => !o.judge).length; const off = inP.filter((o) => o.judge && !S.names[o.judge]).length;
+      $('t-orders-note').textContent = none || off ? `The table counts civil orders in cases assigned to the ${nJ} district judges. Of the ${fmt.int(inP.length)} civil orders on file ${sinceWhen(S.since.orders)}, ${fmt.int(none)} ${none === 1 ? 'is in a case' : 'are in cases'} with no assigned judge on file, and ${fmt.int(off)} ${off === 1 ? 'is in a case' : 'are in cases'} assigned to a magistrate judge or another judge. The court's RSS feed does not name the judge, and CourtListener does not list a judge for those cases.` : '';
     } else if (v === 'opinions') {
       drawTable('t-opinions');
       setHead('h-t-monthly', `The ${nJ} judges issued ${fmt.int(T.opinions)} written opinions ${sinceWhen(S.since.opinions)}; ${fmt.int(T.merits)} were Rule 12, Rule 56, or trial rulings.`);

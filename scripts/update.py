@@ -77,7 +77,9 @@ PDF_PATH_RE = re.compile(r"^recap/gov\.uscourts\.laed\.\d+/gov\.uscourts\.laed\.
 # ---------------------------------------------------------------- judges
 SURNAME_CODES = {
     "milazzo": "JTM", "fallon": "EEF", "long": "BSL", "ashe": "BWA", "st. john": "ASJ",
-    "st john": "ASJ", "vance": "SSV", "brown": "NJB", "barbier": "CJB", "guidry": "GGG",
+    # CourtListener lists Judge St. John as "Anna John" (seen from Oct. 19, 2026). Without this entry the name fell through to
+    # its initials, "AJ", a code no judge has, and 34 orders and 21 motions were filed under it until Nov. 30, 2026.
+    "st john": "ASJ", "anna john": "ASJ", "vance": "SSV", "brown": "NJB", "barbier": "CJB", "guidry": "GGG",
     "morgan": "SM", "crain": "WJC", "vitter": "WBV", "lemelle": "ILRL", "africk": "LMA",
     "zainey": "JCZ", "papillion": "DJP", "van meerveld": "JVM", "north": "MBN",
     "currault": "DPC", "dossier": "EJD", "roby": "KWR", "lemmon": "MVL", "jackson": "BAJ",

@@ -117,6 +117,21 @@ class UpdateTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
+    def test_judge_codes(self):
+        # CourtListener's spellings of the district judges' names, each to the roster code. It lists Judge St. John as
+        # "Anna John"; that name once fell through to its initials, "AJ", a code no judge has.
+        roster = {j["code"] for j in json.loads((ROOT / "data/judges.json").read_text())}
+        for name, code in (("Anna St. John", "ASJ"), ("Anna John", "ASJ"), ("Anna St John", "ASJ"), ("Jane Margaret Triche Milazzo", "JTM"),
+                           ("Brandon S. Long", "BSL"), ("Eldon E. Fallon", "EEF"), ("Ivan L.R. Lemelle", "ILRL"), ("William J. Crain", "WJC")):
+            self.assertEqual(update.judge_code(name), code)
+            self.assertIn(code, roster)
+        self.assertEqual(update.judge_code("John W. deGravelles"), "JWD")   # a first name "John" is not St. John
+        self.assertEqual(update.judge_code(""), "")
+        # No row on file carries the mistaken code.
+        for name in ("orders", "opinions", "motions", "feed", "hearings"):
+            rows = json.loads((ROOT / f"data/{name}.json").read_text())
+            self.assertFalse([r for r in rows if r.get("judge") == "AJ"], name)
+
     def test_opinions_through(self):
         # A finished order search moves the data-through date to today; written opinions keep their own, earlier date
         # (the last working day before today after a finished opinion check), which the order search never moves.
@@ -555,7 +570,11 @@ class UpdateTest(unittest.TestCase):
                 return make_pdf(["Case 2:26-cv-01880-GGG-JVM Document 2 Filed 09/01/26 Page 1 of 1", "ORDER"])
             return fake_get(url, headers, timeout)
         env = {**ENV, "GOVINFO_API_KEY": "gov-key"}
+        # setUp strips the PDF link from every opinion on file, so every case is asked for, newest first. The run's call
+        # budget is lifted here: once more than 100 cases had an opinion newer than this one (Nov. 2026), the budget ran
+        # out before the search reached it and the test failed on the data, not on the code.
         with mock.patch.object(update, "DATA", self.tmp / "data"), mock.patch.object(update, "http_get", gi_get), \
+             mock.patch.object(update.govinfo, "API_BUDGET", 10 ** 6), \
              mock.patch.object(update.time, "sleep", lambda s: None), mock.patch.dict("os.environ", env):
             update.main()
         opinions = {(o["case"], o["doc"]): o for o in json.loads((self.tmp / "data/opinions.json").read_text())}
