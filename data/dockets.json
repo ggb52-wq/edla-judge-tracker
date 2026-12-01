@@ -7395,7 +7395,7 @@
 ],
 "docket_id":6879788,
 "judge":"ILRL",
-"seen":"2026-11-26"
+"seen":"2026-12-01"
 },
 {
 "case":"2:18-cv-05231",
@@ -23469,7 +23469,16 @@
 "flags":[
 "REOPEN"
 ],
-"referred":"Michael B. North"
+"referred":"Michael B. North",
+"filed":"2022-10-15",
+"terminated":"2023-03-13",
+"parties":[
+"Givens",
+"Southern Fidelity Insurance Company"
+],
+"docket_id":65442044,
+"judge":"JCZ",
+"seen":"2026-12-01"
 },
 {
 "case":"2:22-cv-03953",
@@ -28896,7 +28905,7 @@
 ],
 "docket_id":67425996,
 "judge":"ILRL",
-"seen":"2026-11-18"
+"seen":"2026-12-01"
 },
 {
 "case":"2:23-cv-01774",
@@ -38293,7 +38302,7 @@
 ],
 "docket_id":68454668,
 "judge":"SM",
-"seen":"2026-11-26"
+"seen":"2026-12-01"
 },
 {
 "case":"2:24-cv-01005",
@@ -46878,6 +46887,18 @@
 "seen":"2026-10-28"
 },
 {
+"case":"2:25-cv-00789",
+"referred":"Donna Phillips Currault",
+"filed":"2025-04-22",
+"parties":[
+"Gaynor",
+"HRB Tax Group, Inc."
+],
+"docket_id":69933480,
+"judge":"JCZ",
+"seen":"2026-12-01"
+},
+{
 "case":"2:25-cv-00790",
 "nos":"P.I.: Other",
 "cause":"28:1332 Diversity-Personal Injury",
@@ -47077,7 +47098,7 @@
 "Tregre"
 ],
 "docket_id":69953852,
-"seen":"2026-11-19"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-00822",
@@ -47180,7 +47201,7 @@
 ],
 "docket_id":70064054,
 "judge":"JCZ",
-"seen":"2026-11-24"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-00869",
@@ -47755,7 +47776,7 @@
 ],
 "docket_id":70329084,
 "judge":"JCZ",
-"seen":"2026-11-18",
+"seen":"2026-12-01",
 "nos":"Civil Rights: Jobs",
 "cause":"42:2000e Job Discrimination (Employment)"
 },
@@ -48501,6 +48522,26 @@
 "referred":"Donna Phillips Currault"
 },
 {
+"case":"2:25-cv-01229",
+"nos":"360 P.I.: Other",
+"cause":"28:0051 Personal Injury",
+"jury":"None",
+"jurisdiction":"U.S. Government Defendant",
+"filed":"2025-06-17",
+"parties":[
+"Jeanne Ross",
+"United States of America"
+],
+"attorneys":[
+"Lionel Joseph Favret , III"
+],
+"firms":[
+"Lionel J. Favret, III Attorney at Law"
+],
+"docket_id":70561013,
+"seen":"2026-12-01"
+},
+{
 "case":"2:25-cv-01232",
 "nos":"Personal Inj. Prod. Liability",
 "cause":"28:2671 Federal Tort Claims Act",
@@ -48874,7 +48915,7 @@
 ],
 "docket_id":70634214,
 "judge":"BWA",
-"seen":"2026-11-14"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-01303",
@@ -49026,7 +49067,7 @@
 ],
 "docket_id":70674459,
 "judge":"SSV",
-"seen":"2026-11-18"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-01341",
@@ -50333,6 +50374,18 @@
 "referred":"Eva J. Dossier"
 },
 {
+"case":"2:25-cv-01594",
+"referred":"Janis Van Meerveld",
+"filed":"2025-08-01",
+"parties":[
+"Cordes",
+"Traylor Bros., Inc."
+],
+"docket_id":70992413,
+"judge":"JTM",
+"seen":"2026-12-01"
+},
+{
 "case":"2:25-cv-01595",
 "nos":"Prisoner Petitions (Prison Condition)",
 "cause":"42:1983 Prisoner Civil Rights",
@@ -50572,6 +50625,106 @@
 "CLOSED"
 ],
 "referred":"Michael B. North"
+},
+{
+"case":"2:25-cv-01666",
+"referred":"Michael B. North",
+"nos":"368 P.I. : Asbestos",
+"cause":"28:1441 Petition for Removal- Asbestos Litigation",
+"jury":"Defendant",
+"jurisdiction":"Federal Question",
+"filed":"2025-08-13",
+"parties":[
+"Bayer CropScience, Inc.",
+"Berkshire Hathaway Specialty Insurance Company",
+"Eagle, Inc.",
+"Foster Wheeler LLC",
+"Gary P. Gabriel",
+"General Electric Company",
+"Huntington Ingalls Incorporated",
+"International Paper Company",
+"Manville Personal Injury Settlement Trust",
+"Paramount Global",
+"Shell USA, Inc.",
+"Taylor-Seidenbach, Inc.",
+"Travelers Indemnity Company",
+"Travelers Insurance Company",
+"Union Carbide Corporation",
+"Uniroyal Holding, Inc."
+],
+"attorneys":[
+"Alexander R Saunders",
+"Alison A. Spindler",
+"Amanda Marie Crowley Fraser",
+"Angela M. Bowlin",
+"Autumn Smith",
+"Brian C. Bossier",
+"Bridget Snydstrup",
+"Christopher Kelly Lightfoot",
+"Christopher Thomas Grace , III",
+"Daniel S Roberts",
+"Darren Albert Patin",
+"David Michael Melancon",
+"Diana J Masters",
+"Dominic Peter Dewey",
+"Douglas J. Moore",
+"Edward J. Lassus , Jr.",
+"Edwin A. Ellinghausen , III",
+"Erin Helen Boyd",
+"Ernest G. Foundas",
+"Farren Lorraine Davis- Bolden",
+"Francis Xavier deBlanc , III",
+"Gustave A. Fritchie , III",
+"Janika D. Polk",
+"John Joseph Hainkel , III",
+"Kelly L. Long",
+"Kelsey Eagan",
+"Kimmier L. Paul",
+"Kristopher T. Wilson",
+"Laura M. Gillen",
+"Magali Ann Puente-Martin",
+"Mark Edward Best",
+"McGready Lewis Richeson",
+"Michael Kevin Powell",
+"Michael Scott Minyard",
+"Milele N. St. Julien",
+"Morgan M Smith",
+"Parker Neill",
+"Patricia Cowen Penton",
+"Perrey S. Lee",
+"Roth Martin Hainkel",
+"Stephen Jared Austin",
+"Thomas Peyton Smith",
+"Timothy Farrow Daniels",
+"Tyler Marie Ellis",
+"Walter G. Watkins , III"
+],
+"firms":[
+"Blue Williams",
+"Blue Williams, LLP (Metairie)",
+"Dominic Peter Dewey",
+"Forman Watkins & Krutz, LLP",
+"Forman, Watkins & Krutz LLP (New Orleans)",
+"Frilot L.L.C.",
+"Frilot LLC",
+"Frilot, LLC",
+"Hailey McNamara",
+"Hailey, McNamara, Hall, Larmann & Papale",
+"Irwin Fritchie Urquhart & Moore, LLC (New Orleans)",
+"Irwin Fritchie Urquhart Moore & Daniels",
+"Irwin Fritchie Urquhart Moore & Daniels LLC",
+"Kuchler Polk Weiner, LLC",
+"Kuchler Polk Weiner, LLC (New Orleans)",
+"Lugenbuhl Wheaton Peck Rankin & Hubbard",
+"Lugenbuhl, Wheaton, Peck, Rankin & Hubbard (New Orleans)",
+"Pugh Accardo",
+"Pugh, Accardo, Haas, Radecker & Carey (New Orleans)",
+"Pugh, Accardo, LLC (New Orleans)",
+"Stephen J. Austin, LLC"
+],
+"docket_id":71101689,
+"judge":"SSV",
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-01668",
@@ -51190,7 +51343,7 @@
 ],
 "docket_id":71253678,
 "judge":"JCZ",
-"seen":"2026-11-05"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-01803",
@@ -52173,7 +52326,7 @@
 ],
 "docket_id":71508446,
 "judge":"EEF",
-"seen":"2026-11-26",
+"seen":"2026-12-01",
 "flags":[
 "2000E",
 "CONMAG"
@@ -52766,7 +52919,7 @@
 ],
 "docket_id":71726215,
 "judge":"JCZ",
-"seen":"2026-11-20"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-02181",
@@ -53591,7 +53744,7 @@
 "Gibbs"
 ],
 "docket_id":71921545,
-"seen":"2026-11-26",
+"seen":"2026-12-01",
 "nos":"Marine",
 "cause":"28:1331 Fed. Question: Personal Injury"
 },
@@ -53965,7 +54118,7 @@
 ],
 "docket_id":71984735,
 "judge":"EEF",
-"seen":"2026-11-13"
+"seen":"2026-12-01"
 },
 {
 "case":"2:25-cv-02423",
@@ -54739,7 +54892,7 @@
 ],
 "docket_id":72183438,
 "judge":"SSV",
-"seen":"2026-11-26"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-00003",
@@ -55337,7 +55490,7 @@
 "filed":"2026-01-27",
 "docket_id":72192538,
 "judge":"EEF",
-"seen":"2026-10-23"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-00188",
@@ -58454,7 +58607,7 @@
 ],
 "docket_id":73345318,
 "judge":"LMA",
-"seen":"2026-10-31"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-01038",
@@ -60120,6 +60273,16 @@
 "seen":"2026-11-20"
 },
 {
+"case":"2:26-cv-01393",
+"filed":"2026-06-29",
+"parties":[
+"Iskes",
+"Lemon"
+],
+"docket_id":73548011,
+"seen":"2026-12-01"
+},
+{
 "case":"2:26-cv-01395",
 "referred":"Eva J. Dossier",
 "filed":"2026-06-29",
@@ -60588,7 +60751,7 @@
 ],
 "docket_id":73591864,
 "judge":"ASJ",
-"seen":"2026-11-26",
+"seen":"2026-12-01",
 "nos":"Civil Rights: Other",
 "cause":"42:1981 Job Discrimination (Race)"
 },
@@ -62255,7 +62418,7 @@
 "Sysco Corporation"
 ],
 "docket_id":74661467,
-"seen":"2026-11-07"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-01812",
@@ -63203,6 +63366,18 @@
 "seen":"2026-10-29"
 },
 {
+"case":"2:26-cv-01948",
+"referred":"Eva J. Dossier",
+"filed":"2026-09-04",
+"parties":[
+"Lucineo",
+"Vu"
+],
+"docket_id":74751006,
+"judge":"JCZ",
+"seen":"2026-12-01"
+},
+{
 "case":"2:26-cv-01949",
 "referred":"Donna Phillips Currault",
 "nos":"190 Contract: Other",
@@ -63488,7 +63663,7 @@
 "Taylor-Seidenbach, Inc."
 ],
 "docket_id":74766932,
-"seen":"2026-11-18"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-01995",
@@ -64555,7 +64730,7 @@
 ],
 "docket_id":74905579,
 "judge":"ILRL",
-"seen":"2026-11-21"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-02226",
@@ -64646,6 +64821,18 @@
 ],
 "docket_id":74912187,
 "seen":"2026-11-19"
+},
+{
+"case":"2:26-cv-02241",
+"referred":"Donna Phillips Currault",
+"filed":"2026-10-02",
+"parties":[
+"Mitchell",
+"Social Security Administration"
+],
+"docket_id":74912430,
+"judge":"EEF",
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-02255",
@@ -64914,6 +65101,18 @@
 "seen":"2026-11-06"
 },
 {
+"case":"2:26-cv-02367",
+"referred":"Michael B. North",
+"filed":"2026-10-13",
+"parties":[
+"Den Lounge, L.L.C.",
+"Williams"
+],
+"docket_id":74955508,
+"judge":"DJP",
+"seen":"2026-12-01"
+},
+{
 "case":"2:26-cv-02369",
 "referred":"Eva J. Dossier",
 "filed":"2026-10-13",
@@ -64923,7 +65122,7 @@
 ],
 "docket_id":75004163,
 "judge":"ILRL",
-"seen":"2026-11-13"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-02376",
@@ -65184,7 +65383,7 @@
 ],
 "docket_id":74991081,
 "judge":"ASJ",
-"seen":"2026-11-24"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-02413",
@@ -65302,7 +65501,7 @@
 ],
 "docket_id":75025489,
 "judge":"WJC",
-"seen":"2026-11-17"
+"seen":"2026-12-01"
 },
 {
 "case":"2:26-cv-02445",
@@ -66269,6 +66468,44 @@
 "seen":"2026-11-18"
 },
 {
+"case":"2:26-cv-02615",
+"referred":"Donna Phillips Currault",
+"nos":"360 P.I.: Other",
+"cause":"28:1332 Diversity-Personal Injury",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"filed":"2026-11-14",
+"parties":[
+"LeQuan Askew",
+"Nave Shipping S.A.",
+"Paulina Ward",
+"Tashika McKnight",
+"Thome Ship Management PTE LTD",
+"Zayvion Strozier"
+],
+"attorneys":[
+"Brian James Mersman",
+"Daniel John Dysart",
+"Hugh Palmer Lambert",
+"Jacki L Smith",
+"Jay Christopher Zainey , Jr.",
+"Kerry James Miller",
+"Madison Medver",
+"Monica Leigh Bergeron",
+"Stephanie T Wartelle"
+],
+"firms":[
+"Brian James Mersman",
+"Lambert Firm, APLC",
+"Lambert Zainey Smith & Soso, PLC",
+"Louisiana",
+"Miller Thibodeaux Dysart Veith & Paschal, LLC"
+],
+"docket_id":75120181,
+"judge":"CJB",
+"seen":"2026-12-01"
+},
+{
 "case":"2:26-cv-02619",
 "referred":"Donna Phillips Currault",
 "filed":"2026-11-16",
@@ -66775,6 +67012,18 @@
 "docket_id":75182029,
 "judge":"JCZ",
 "seen":"2026-11-28"
+},
+{
+"case":"2:26-cv-02720",
+"referred":"Michael B. North",
+"filed":"2026-11-30",
+"parties":[
+"Al Azzawi",
+"U.S. Citizenship and Immigration Services"
+],
+"docket_id":75234759,
+"judge":"WJC",
+"seen":"2026-12-01"
 },
 {
 "case":"2:65-cv-15556",
