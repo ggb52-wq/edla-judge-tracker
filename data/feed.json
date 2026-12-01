@@ -1,4 +1,14 @@
 [
+{"at":"2026-12-01T09:04-06:00","case":"2:26-cv-02442","doc":"10","event":"Order Referring Motion","title":"Bossier v. St. Charles Parish Sheriff's Office et al","judge":"WJC"},
+{"at":"2026-12-01T09:02-06:00","case":"2:26-cv-02720","doc":"5","event":"Summons Issued","title":"Al Azzawi v. U.S. Citizenship and Immigration Services et al","judge":""},
+{"at":"2026-12-01T08:59-06:00","case":"2:26-cv-02233","doc":"6","event":"Social Security Administration Record","title":"Bryant v. Social Security Administration","judge":"ASJ"},
+{"at":"2026-12-01T08:55-06:00","case":"2:26-cv-02732","doc":"","event":"Initial Case Assignment","title":"Daigle v. American Commerical Barge Line LLC","judge":""},
+{"at":"2026-12-01T08:55-06:00","case":"2:26-cv-02233","doc":"5","event":"Answer to Complaint","title":"Bryant v. Social Security Administration","judge":"ASJ"},
+{"at":"2026-12-01T08:52-06:00","case":"2:25-cv-02050","doc":"31","event":"Miscellaneous Relief","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","judge":""},
+{"at":"2026-12-01T08:50-06:00","case":"2:25-cv-00866","doc":"","event":"Correction of Docket Entry by Clerk","title":"3601 Coliseum, LLC et al v. Great American Risk Solutions Surplus Lines Insurance Company et al","judge":"JCZ"},
+{"at":"2026-12-01T08:40-06:00","case":"2:26-cv-02718","doc":"20","event":"Dismiss Party","title":"Capitol City Produce Company LLC v. DOC Investments, LLC et al","judge":""},
+{"at":"2026-12-01T08:36-06:00","case":"2:24-cv-00269","doc":"84","event":"Withdraw Document","title":"Stennis et al v. The Moorings of Oak Harbor Property Owners' Association LLC et al","judge":"SM"},
+{"at":"2026-12-01T08:33-06:00","case":"2:25-cv-01347","doc":"107","event":"Extension of Deadlines","title":"Giusti v. Alliant Insurance Services, Inc et al","judge":"LMA"},
 {"at":"2026-12-01T08:10-06:00","case":"2:26-cv-02364","doc":"10","event":"Response/Memorandum in Opposition to Motion","title":"Geraci v. Tregre et al","judge":"EEF"},
 {"at":"2026-11-30T22:39-06:00","case":"2:24-cv-01376","doc":"50","event":"Leave to File Document","title":"Sullen v. Hutson et al","judge":"JTM"},
 {"at":"2026-11-30T22:22-06:00","case":"2:25-cv-02024","doc":"18","event":"Reopen Case","title":"Lee v. Board of Supervisors of the Southern University and Agricultural and Mechanical College","judge":"JCZ"},
@@ -20,6 +30,7 @@
 {"at":"2026-11-30T18:04-06:00","case":"2:26-cv-02227","doc":"10","event":"Answer to Complaint","title":"Elliott v. Sun Finance Co. LLC","judge":"LMA"},
 {"at":"2026-11-30T18:01-06:00","case":"2:26-cv-01354","doc":"14","event":"Witness and Exhibit List","title":"2126 Marais, LLC v. New Orleans City","judge":"LMA"},
 {"at":"2026-11-30T17:48-06:00","case":"2:26-cv-01478","doc":"42","event":"Extension of Time to File Response/Reply","title":"Stubbs v. SMK Business Center, LLC et al","judge":"ASJ"},
+{"at":"2026-11-30T17:48-06:00","case":"2:26-cv-01478","doc":"42","event":"Extension of Time to Answer","title":"Stubbs v. SMK Business Center, LLC et al","judge":"ASJ"},
 {"at":"2026-11-30T17:48-06:00","case":"2:20-cv-00980","doc":"529","event":"Reply to Response to Motion","title":"Baqer et al v. St. Tammany Parish Government et al","judge":"DJP"},
 {"at":"2026-11-30T17:36-06:00","case":"2:26-cv-00788","doc":"33","event":"Substitute Attorney","title":"Dimitri v. Navy Federal Credit Union et al","judge":""},
 {"at":"2026-11-30T17:26-06:00","case":"2:25-cv-02378","doc":"75","event":"Order on Motion to Continue","title":"Palazzo et al v. Plenary Infrastructure Belle Chasse, LLC et al","judge":""},
@@ -256,6 +267,7 @@
 {"at":"2026-11-30T12:12-06:00","case":"2:26-cv-00937","doc":"13","event":"Order on Motion to Remand to Agency","title":"Bruno  v. Social Security Administration","judge":"BWA"},
 {"at":"2026-11-30T12:12-06:00","case":"2:25-cv-00615","doc":"204","event":"Answer to Amended Complaint","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"},
 {"at":"2026-11-30T12:08-06:00","case":"2:26-cv-02518","doc":"17","event":"Extension of Time to File Response/Reply","title":"ElementUS Minerals LLC v. Atalco Gramercy LLC","judge":""},
+{"at":"2026-11-30T12:08-06:00","case":"2:26-cv-02518","doc":"17","event":"Extension of Time to Answer","title":"ElementUS Minerals LLC v. Atalco Gramercy LLC","judge":""},
 {"at":"2026-11-30T12:07-06:00","case":"2:23-cv-06470","doc":"20","event":"Dismiss","title":"NFT Group, LLC et al v. American Zurich Insurance Company et al","judge":""},
 {"at":"2026-11-30T12:00-06:00","case":"2:25-cv-00426","doc":"","event":"Order on Motion to Withdraw as Attorney","title":"Manship v. Throne","judge":"WBV"},
 {"at":"2026-11-30T11:43-06:00","case":"2:26-cv-02720","doc":"4","event":"Summons Issued","title":"Al Azzawi v. U.S. Citizenship and Immigration Services et al","judge":""},
@@ -2662,10 +2674,5 @@
 {"at":"2026-11-17T09:17-06:00","case":"2:25-cv-02172","doc":"55","event":"Pretrial Conference","title":"Bowlsbey et al v. Dover Bay Specialty Insurance Company","judge":"ILRL"},
 {"at":"2026-11-17T09:14-06:00","case":"2:25-cv-01233","doc":"46","event":"Scheduling Order","title":"Morrison et al v. Louisiana State Department of Children Family Services et al","judge":"JTM"},
 {"at":"2026-11-17T09:13-06:00","case":"2:26-cv-02618","doc":"2","event":"Quash","title":"Singleton v. Day et al","judge":""},
-{"at":"2026-11-17T09:13-06:00","case":"2:26-cv-00756","doc":"","event":"Correction of Docket Entry by Clerk","title":"Denham v. Bheema Hospitality LLC d/b/a Hampton Inn, Metairie","judge":"WBV"},
-{"at":"2026-11-17T09:08-06:00","case":"2:26-cv-02623","doc":"","event":"Initial Case Assignment","title":"Hartman v. Orleans Parish District Attorney's Office","judge":""},
-{"at":"2026-11-17T09:08-06:00","case":"2:26-cv-02618","doc":"1","event":"Petition for Writ of Habeas Corpus (28:2254)","title":"Singleton v. Day et al","judge":""},
-{"at":"2026-11-17T09:01-06:00","case":"2:26-cv-02625","doc":"3","event":"Summons Submitted for Issuance","title":"Scottsdale Insurance Company v. NOLA Sprays, LLC d/b/a Stoneview Construction et al","judge":""},
-{"at":"2026-11-17T09:01-06:00","case":"2:20-cv-00980","doc":"","event":"Correction of Docket Entry by Clerk","title":"Baqer et al v. St. Tammany Parish Government et al","judge":"DJP"},
-{"at":"2026-11-17T08:58-06:00","case":"2:26-cv-02625","doc":"2","event":"Summons Submitted for Issuance","title":"Scottsdale Insurance Company v. NOLA Sprays, LLC d/b/a Stoneview Construction et al","judge":""}
+{"at":"2026-11-17T09:13-06:00","case":"2:26-cv-00756","doc":"","event":"Correction of Docket Entry by Clerk","title":"Denham v. Bheema Hospitality LLC d/b/a Hampton Inn, Metairie","judge":"WBV"}
 ]
