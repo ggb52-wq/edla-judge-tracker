@@ -6524,7 +6524,7 @@
 "The Law Office of Michele H. DeShazo, LLC"
 ],
 "docket_id":6874241,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-26",
 "flags":[
 "REOPEN"
@@ -6533,7 +6533,7 @@
 {
 "date":"2026-11-24",
 "from":"ILRL",
-"to":"AJ"
+"to":"ASJ"
 }
 ]
 },
@@ -7922,7 +7922,7 @@
 "Wall, Cook & Lewis, LLC"
 ],
 "docket_id":6882063,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-26",
 "flags":[
 "REOPEN"
@@ -7931,7 +7931,7 @@
 {
 "date":"2026-11-24",
 "from":"ILRL",
-"to":"AJ"
+"to":"ASJ"
 }
 ]
 },
@@ -39443,7 +39443,7 @@
 "Rudolph Charles Boeneke , III"
 ],
 "docket_id":68877049,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-10-31"
 },
 {
@@ -40245,7 +40245,7 @@
 "Truitt Law Firm, LLC"
 ],
 "docket_id":68983263,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-10-28"
 },
 {
@@ -47938,7 +47938,7 @@
 "Orleans Parish Sheriff's Office"
 ],
 "docket_id":70414005,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-19",
 "flags":[
 "REFER",
@@ -47972,7 +47972,7 @@
 "Karl Bernard Law, LLC"
 ],
 "docket_id":70403222,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-18"
 },
 {
@@ -51062,7 +51062,7 @@
 "Experiential Media Group EMG LLC"
 ],
 "docket_id":71233069,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-07",
 "flags":[
 "PROTO"
@@ -51206,7 +51206,7 @@
 "TAMS of Kenner, Inc."
 ],
 "docket_id":71268888,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-26"
 },
 {
@@ -53583,7 +53583,7 @@
 "Huntington Ingalls Incorporated"
 ],
 "docket_id":71935354,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-20"
 },
 {
@@ -53868,7 +53868,7 @@
 "Deutsch, Kerrigan & Stiles, LLP (New Orleans)"
 ],
 "docket_id":71988092,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-07"
 },
 {
@@ -54490,7 +54490,7 @@
 "Wittenbrink Law Firm"
 ],
 "docket_id":72080924,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-18"
 },
 {
@@ -55149,7 +55149,7 @@
 "Shirah"
 ],
 "docket_id":72193710,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-10-21"
 },
 {
@@ -55285,7 +55285,7 @@
 "Loyola New Orleans College of Law"
 ],
 "docket_id":72199249,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-30"
 },
 {
@@ -56329,7 +56329,7 @@
 "Moody Law Firm"
 ],
 "docket_id":72365283,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-24"
 },
 {
@@ -57462,7 +57462,7 @@
 "Spencer Fane, LLP"
 ],
 "docket_id":73198341,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-30"
 },
 {
@@ -58739,7 +58739,7 @@
 "Verdin"
 ],
 "docket_id":73394116,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-10-23"
 },
 {
@@ -61965,7 +61965,7 @@
 "TriSmart Solar LLC"
 ],
 "docket_id":74652161,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-30"
 },
 {
@@ -65153,7 +65153,7 @@
 "Bizer & DeReus, LLC"
 ],
 "docket_id":75021617,
-"judge":"AJ",
+"judge":"ASJ",
 "seen":"2026-11-24"
 },
 {
@@ -65910,7 +65910,7 @@
 "reassigned":[
 {
 "date":"2026-11-16",
-"from":"AJ",
+"from":"ASJ",
 "to":"LMA"
 }
 ]
