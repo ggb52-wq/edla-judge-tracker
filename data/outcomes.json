@@ -4390,7 +4390,7 @@
 {"case":"2:24-cv-02168","doc":"31","outcome":"unclear","src":"opinion_text","at":"2026-11-27"},
 {"case":"2:24-cv-02170","doc":"10","outcome":"moot","src":"docket_text","at":"2026-10-21","motion_doc":"8"},
 {"case":"2:24-cv-02182","doc":"10","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"7"},
-{"case":"2:24-cv-02191","doc":"12","outcome":"granted","src":"docket_text","at":"2026-10-21"},
+{"case":"2:24-cv-02191","doc":"12","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":""},
 {"case":"2:24-cv-02192","doc":"12","outcome":"denied","src":"docket_text","at":"2026-10-20","motion_doc":"3"},
 {"case":"2:24-cv-02198","doc":"14","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"2"},
 {"case":"2:24-cv-02212","doc":"4","outcome":"moot","src":"docket_text","at":"2026-10-21","motion_doc":"2"},
