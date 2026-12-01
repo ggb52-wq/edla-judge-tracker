@@ -4164,5 +4164,9 @@
 {"date":"2026-12-01","time":"11:53","judge":"ILRL","case":"2:26-cv-02369","doc":"15","title":"Moldthan v. United States Department of Education","event":"Order on Motion for Appeal of Magistrate Judge Decision to District Court","src":"courtlistener"},
 {"date":"2026-12-01","time":"12:56","judge":"DJP","case":"2:25-cv-00892","doc":"20","title":"Leduke et al v. United States of America","event":"Order","src":"rss"},
 {"date":"2026-12-01","time":"13:00","judge":"JVM","case":"2:24-cv-01702","doc":"75","title":"Dyer v. New Orleans City, et al","event":"Set Hearings","src":"rss"},
-{"date":"2026-12-01","time":"14:00","judge":"JTM","case":"2:26-cv-01720","doc":"9","title":"Robinson v. Walmart, Inc. et al","event":"Scheduling Order","src":"rss"}
+{"date":"2026-12-01","time":"14:00","judge":"JTM","case":"2:26-cv-01720","doc":"9","title":"Robinson v. Walmart, Inc. et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-01","time":"14:42","judge":"BWA","case":"2:26-cv-02107","doc":"11","title":"Nelson v. Vernon et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-01","time":"14:53","judge":"DJP","case":"2:22-cv-05337","doc":"152","title":"Curry v. Omni Hotels Management Corporation et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-01","time":"15:02","judge":"EEF","case":"2:26-cv-02364","doc":"11","title":"Geraci v. Tregre et al","event":"Order","src":"rss"},
+{"date":"2026-12-01","time":"15:14","judge":"SM","case":"2:26-cv-02193","doc":"10","title":"Matthews v. Kipp New Orleans Schools","event":"Scheduling Order","src":"rss"}
 ]
