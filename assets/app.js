@@ -3046,10 +3046,10 @@
     const T = S.totals; const nJ = state.data.judges.length;
     if (v === 'orders') {
       drawTable('t-orders');
-      // Orders on file that are in no judge's row: the case has no assigned judge on file, or a judge outside the 16.
+      // Orders on file outside every judge's row: the case does not have an assigned judge on file, or has a judge outside the 16.
       const inP = state.data.orders.filter((o) => o.date >= S.since.orders && o.date <= S.through);
       const none = inP.filter((o) => !o.judge).length; const off = inP.filter((o) => o.judge && !S.names[o.judge]).length;
-      $('t-orders-note').textContent = none || off ? `The table counts civil orders in cases assigned to the ${nJ} district judges. Of the ${fmt.int(inP.length)} civil orders on file ${sinceWhen(S.since.orders)}, ${fmt.int(none)} ${none === 1 ? 'is in a case' : 'are in cases'} with no assigned judge on file, and ${fmt.int(off)} ${off === 1 ? 'is in a case' : 'are in cases'} assigned to a magistrate judge or another judge. The court's RSS feed does not name the judge, and CourtListener does not list a judge for those cases.` : '';
+      $('t-orders-note').textContent = none || off ? `The table counts civil orders in cases assigned to the ${nJ} district judges. Of the ${fmt.int(inP.length)} civil orders on file ${sinceWhen(S.since.orders)}, ${fmt.int(none)} ${none === 1 ? 'is in a case that does' : 'are in cases that do'} not have an assigned judge on file, and ${fmt.int(off)} ${off === 1 ? 'is in a case' : 'are in cases'} assigned to a magistrate judge or another judge. The court's RSS feed does not name the judge, and CourtListener does not list a judge for those cases.` : '';
     } else if (v === 'opinions') {
       drawTable('t-opinions');
       setHead('h-t-monthly', `The ${nJ} judges issued ${fmt.int(T.opinions)} written opinions ${sinceWhen(S.since.opinions)}; ${fmt.int(T.merits)} were Rule 12, Rule 56, or trial rulings.`);
