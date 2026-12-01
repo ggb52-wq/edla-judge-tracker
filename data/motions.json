@@ -1561,8 +1561,11 @@
 {"date":"2026-12-01","time":"10:59","judge":"DJP","case":"2:23-cv-01839","doc":"242","title":"Louisiana State et al v. Department of Homeland Security et al","event":"Withdraw as Attorney","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"11:08","judge":"NJB","case":"2:23-cv-02578","doc":"113","title":"O.E. v. New Orleans Regional Transit Authority","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"11:05","judge":"GGG","case":"2:24-cv-02306","doc":"94","title":"Dier v. Landry et al","event":"Withdraw as Attorney","submit":"","src":"rss"},
+{"date":"2026-12-01","time":"11:33","judge":"SM","case":"2:25-cv-00804","doc":"413","title":"Burches v. Equifax Information Services, LLC et al","event":"Withdraw as Attorney","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"09:13","judge":"BSL","case":"2:25-cv-00907","doc":"26","title":"Barker v. Dysart et al","event":"Substitute Attorney","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"08:33","judge":"LMA","case":"2:25-cv-01347","doc":"107","title":"Giusti v. Alliant Insurance Services, Inc et al","event":"Extension of Deadlines","submit":"","src":"rss"},
+{"date":"2026-12-01","time":"11:26","judge":"BSL","case":"2:25-cv-01355","doc":"306","title":"Landix v. Taylor Seidenbach, Inc. et al","event":"Dismiss Party","submit":"","src":"rss"},
+{"date":"2026-12-01","time":"11:59","judge":"","case":"2:25-cv-01666","doc":"68","title":"Gabriel v. Huntington Ingalls Incorporated et al","event":"Summary Judgment","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"08:52","judge":"","case":"2:25-cv-02050","doc":"31","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"09:13","judge":"","case":"2:25-cv-02050","doc":"32","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","event":"Expedite","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"10:19","judge":"EEF","case":"2:26-cv-00183","doc":"16","title":"In the Matter of G Marine Inc.","event":"Dismiss","submit":"","src":"rss"},
@@ -1570,5 +1573,7 @@
 {"date":"2026-12-01","time":"10:17","judge":"NJB","case":"2:26-cv-00311","doc":"11","title":"Lewis et al v. General Motors LLC","event":"Dismiss Case","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"11:09","judge":"SM","case":"2:26-cv-01168","doc":"36","title":"Singleton et al v. Jefferson Parish Board of Election Supervisors et a","event":"Withdraw as Attorney","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"10:53","judge":"","case":"2:26-cv-02402","doc":"5","title":"Breaux v. American Honda Motor Co., Inc.","event":"Extension of Time to Answer","submit":"","src":"rss"},
+{"date":"2026-12-01","time":"11:59","judge":"","case":"2:26-cv-02475","doc":"15","title":"Worth Capital Holdings 99 LLC v. American Natural Energy Corporation e","event":"Continue","submit":"","src":"rss"},
+{"date":"2026-12-01","time":"11:53","judge":"","case":"2:26-cv-02609","doc":"20","title":"Cefalu Jr. v. Walgreens et al","event":"Substitute Attorney","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"08:40","judge":"","case":"2:26-cv-02718","doc":"20","title":"Capitol City Produce Company LLC v. DOC Investments, LLC et al","event":"Dismiss Party","submit":"","src":"rss"}
 ]
