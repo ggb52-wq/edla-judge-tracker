@@ -4128,5 +4128,7 @@
 {"date":"2026-11-30","time":"16:50","judge":"BWA","case":"2:25-cv-00615","doc":"206","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","event":"Order","src":"rss"},
 {"date":"2026-11-30","time":"16:50","judge":"LMA","case":"2:26-cv-01158","doc":"16","title":"Stephens v. United States","event":"Order Setting/Resetting Hearing on Motion","src":"courtlistener"},
 {"date":"2026-11-30","time":"16:56","judge":"","case":"2:26-cv-02504","doc":"4","title":"In Re: Pelican Coast Dredging, LLC","event":"Order","src":"courtlistener"},
-{"date":"2026-11-30","time":"17:26","judge":"","case":"2:25-cv-02378","doc":"75","title":"Palazzo v. Plenary Infrastructure Belle Chasse, LLC","event":"Order on Motion to Continue","src":"courtlistener"}
+{"date":"2026-11-30","time":"17:26","judge":"","case":"2:25-cv-02378","doc":"75","title":"Palazzo v. Plenary Infrastructure Belle Chasse, LLC","event":"Order on Motion to Continue","src":"courtlistener"},
+{"date":"2026-12-01","time":"10:17","judge":"JTM","case":"2:25-cv-02179","doc":"53","title":"Edwards v. Rogow et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-01","time":"11:11","judge":"BWA","case":"2:25-cv-01300","doc":"46","title":"In Re: Stewart Barge Number Twelve, L.L.C. as Owner of the SC 740 Barg","event":"Set Hearings","src":"rss"}
 ]
