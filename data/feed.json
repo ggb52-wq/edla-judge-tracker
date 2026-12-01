@@ -1,4 +1,16 @@
 [
+{"at":"2026-11-30T18:06-06:00","case":"2:26-cv-02038","doc":"13","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Couvillion et al v. Smith et al","judge":"EEF"},
+{"at":"2026-11-30T18:04-06:00","case":"2:26-cv-02227","doc":"10","event":"Answer to Complaint","title":"Elliott v. Sun Finance Co. LLC","judge":"LMA"},
+{"at":"2026-11-30T18:01-06:00","case":"2:26-cv-01354","doc":"14","event":"Witness and Exhibit List","title":"2126 Marais, LLC v. New Orleans City","judge":"LMA"},
+{"at":"2026-11-30T17:48-06:00","case":"2:26-cv-01478","doc":"42","event":"Extension of Time to File Response/Reply","title":"Stubbs v. SMK Business Center, LLC et al","judge":"ASJ"},
+{"at":"2026-11-30T17:48-06:00","case":"2:20-cv-00980","doc":"529","event":"Reply to Response to Motion","title":"Baqer et al v. St. Tammany Parish Government et al","judge":"DJP"},
+{"at":"2026-11-30T17:36-06:00","case":"2:26-cv-00788","doc":"33","event":"Substitute Attorney","title":"Dimitri v. Navy Federal Credit Union et al","judge":""},
+{"at":"2026-11-30T17:26-06:00","case":"2:25-cv-02378","doc":"75","event":"Order on Motion to Continue","title":"Palazzo et al v. Plenary Infrastructure Belle Chasse, LLC et al","judge":""},
+{"at":"2026-11-30T17:18-06:00","case":"2:26-cv-01200","doc":"14","event":"Summons Submitted for Issuance","title":"Henry v. Johnson Building of Metairie LLC","judge":""},
+{"at":"2026-11-30T17:15-06:00","case":"2:26-cv-02399","doc":"28","event":"Extension of Time to Answer","title":"Hills et al v. PAC Housing Group, LLC et al","judge":""},
+{"at":"2026-11-30T17:14-06:00","case":"2:25-cv-02186","doc":"12","event":"Stay","title":"In re PBC Management, LLC et al","judge":"GGG"},
+{"at":"2026-11-30T17:09-06:00","case":"2:26-cv-02676","doc":"8","event":"Notice (Other)","title":"Comardelle et al v. Murphy Oil USA, Inc. et al","judge":""},
+{"at":"2026-11-30T17:09-06:00","case":"2:26-cv-02404","doc":"21","event":"Extension of Time to Answer","title":"Hills et al v. PAC Housing Group, LLC et al","judge":""},
 {"at":"2026-11-30T17:00-06:00","case":"2:26-cv-02676","doc":"7","event":"Certificate of Counsel","title":"Comardelle et al v. Murphy Oil USA, Inc. et al","judge":""},
 {"at":"2026-11-30T16:58-06:00","case":"2:26-cv-01200","doc":"13","event":"Crossclaim","title":"Henry v. Johnson Building of Metairie LLC","judge":""},
 {"at":"2026-11-30T16:58-06:00","case":"2:26-cv-01200","doc":"13","event":"Answer to Amended Complaint","title":"Henry v. Johnson Building of Metairie LLC","judge":""},
@@ -2659,6 +2671,5 @@
 {"at":"2026-11-16T19:49-06:00","case":"2:25-cv-02121","doc":"32","event":"Exhibit List","title":"Phillips v. St. James Parish Hospital","judge":"ILRL"},
 {"at":"2026-11-16T18:48-06:00","case":"2:25-cv-02397","doc":"20","event":"Witness and Exhibit List","title":"Boudoin et al v. USAA General Indemnity Company","judge":""},
 {"at":"2026-11-16T18:35-06:00","case":"2:25-cv-00615","doc":"189","event":"Leave to File Document","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"},
-{"at":"2026-11-16T18:25-06:00","case":"2:25-cv-02271","doc":"28","event":"Miscellaneous Relief","title":"United States of America et al v. Smitty's Supply, Inc.","judge":"CJB"},
-{"at":"2026-11-16T18:03-06:00","case":"2:23-cv-07142","doc":"96","event":"Memorandum","title":"JES, Inc. et al v. Scottsdale Insurance Company","judge":"BSL"}
+{"at":"2026-11-16T18:25-06:00","case":"2:25-cv-02271","doc":"28","event":"Miscellaneous Relief","title":"United States of America et al v. Smitty's Supply, Inc.","judge":"CJB"}
 ]
