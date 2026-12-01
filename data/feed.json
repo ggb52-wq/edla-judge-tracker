@@ -2640,10 +2640,5 @@
 {"at":"2026-11-17T12:12-06:00","case":"2:26-cv-01224","doc":"7","event":"Default Judgment","title":"United States of America v. Currency","judge":""},
 {"at":"2026-11-17T12:11-06:00","case":"2:26-cv-01517","doc":"22","event":"~Util - Terminate Motions","title":"Baack v. Hoist & Crane Service Group, Inc.","judge":""},
 {"at":"2026-11-17T12:11-06:00","case":"2:26-cv-01517","doc":"22","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Baack v. Hoist & Crane Service Group, Inc.","judge":""},
-{"at":"2026-11-17T12:11-06:00","case":"2:26-cv-01517","doc":"22","event":"Order","title":"Baack v. Hoist & Crane Service Group, Inc.","judge":""},
-{"at":"2026-11-17T12:06-06:00","case":"2:25-cv-00662","doc":"65","event":"Status Conference","title":"Martono-Chai v. Empower Consulting Group LLC et al","judge":"JTM"},
-{"at":"2026-11-17T12:04-06:00","case":"2:26-cv-02620","doc":"2","event":"Proceed In Forma Pauperis","title":"Verdin v. Comcast","judge":"EEF"},
-{"at":"2026-11-17T12:03-06:00","case":"2:26-cv-02631","doc":"1","event":"Complaint","title":"Fricke v. Lopinto","judge":""},
-{"at":"2026-11-17T11:58-06:00","case":"2:26-cv-02482","doc":"","event":"Filing Fee Payment - Appear Pro Hac Vice - 100 dollars","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-17T11:56-06:00","case":"2:26-cv-02482","doc":"","event":"Filing Fee Payment - Appear Pro Hac Vice - 100 dollars","title":"QCX LLC v. Murrill et al","judge":"LMA"}
+{"at":"2026-11-17T12:11-06:00","case":"2:26-cv-01517","doc":"22","event":"Order","title":"Baack v. Hoist & Crane Service Group, Inc.","judge":""}
 ]
