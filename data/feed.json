@@ -2586,13 +2586,5 @@
 {"at":"2026-11-18T14:10-06:00","case":"2:26-cv-00767","doc":"41","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Dantzler v. Coady et al","judge":"SM"},
 {"at":"2026-11-18T14:10-06:00","case":"2:26-cv-00767","doc":"41","event":"Order","title":"Dantzler v. Coady et al","judge":"SM"},
 {"at":"2026-11-18T14:10-06:00","case":"2:26-cv-00767","doc":"41","event":"~Util - Terminate Motions","title":"Dantzler v. Coady et al","judge":"SM"},
-{"at":"2026-11-18T14:08-06:00","case":"2:26-cv-01014","doc":"24","event":"Substitute Attorney","title":"Delgado v. Legends Hospitality, LLC","judge":"BSL"},
-{"at":"2026-11-18T14:07-06:00","case":"2:25-cv-02108","doc":"34","event":"Order on Motion for Leave to File","title":"Lashley v. Berry's Reliable Resources, LLC et al","judge":"ILRL"},
-{"at":"2026-11-18T14:07-06:00","case":"2:25-cv-02108","doc":"34","event":"Order on Motion for Reconsideration","title":"Lashley v. Berry's Reliable Resources, LLC et al","judge":"ILRL"},
-{"at":"2026-11-18T14:07-06:00","case":"2:25-cv-02108","doc":"34","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"Lashley v. Berry's Reliable Resources, LLC et al","judge":"ILRL"},
-{"at":"2026-11-18T14:01-06:00","case":"2:26-cv-02647","doc":"3","event":"Notice (Other)","title":"Wishem v. Popeyes Louisiana Kitchen, Inc.","judge":""},
-{"at":"2026-11-18T14:01-06:00","case":"2:26-cv-01397","doc":"14","event":"Order on Motion to Substitute Attorney","title":"Foreman v. Wayne-Sanderson Farms, LLC et al","judge":"CJB"},
-{"at":"2026-11-18T14:00-06:00","case":"2:26-cv-02155","doc":"7","event":"Order","title":"Lewis v. Francis et al","judge":"LMA"},
-{"at":"2026-11-18T13:55-06:00","case":"2:26-cv-02648","doc":"1","event":"Complaint","title":"Sheth","judge":"NJB"},
-{"at":"2026-11-18T13:53-06:00","case":"2:26-cv-02647","doc":"2","event":"Statement of Corporate Disclosure","title":"Wishem v. Popeyes Louisiana Kitchen, Inc.","judge":""}
+{"at":"2026-11-18T14:08-06:00","case":"2:26-cv-01014","doc":"24","event":"Substitute Attorney","title":"Delgado v. Legends Hospitality, LLC","judge":"BSL"}
 ]
