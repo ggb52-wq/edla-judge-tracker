@@ -41,7 +41,8 @@
 {"case":"2:25-cv-02398","doc":"56","date":"2026-11-30","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM","mj":"MBN","reset":false},
 {"case":"2:26-cv-00756","doc":"29","date":"2026-11-30","title":"Denham v. Bheema Hospitality LLC d/b/a Hampton Inn, Metairie","judge":"WBV","mj":"DPC","reset":false},
 {"case":"2:18-cv-04234","doc":"160","date":"2026-12-01","title":"Proctor v. Wound Care Management, LLC et al","judge":"CJB","mj":"EJD","reset":false},
-{"case":"2:26-cv-00643","doc":"27","date":"2026-12-01","title":"Johnson et al v. Fidelity & Guaranty Life Insurance Company","judge":"GGG","mj":"EJD","reset":false}
+{"case":"2:26-cv-00643","doc":"27","date":"2026-12-01","title":"Johnson et al v. Fidelity & Guaranty Life Insurance Company","judge":"GGG","mj":"EJD","reset":false},
+{"case":"2:25-cv-00249","doc":"21","date":"2026-12-02","title":"A.F. v. Assumption Parish School Board","judge":"BSL","mj":"KWR","reset":false}
 ],
 "signs":[
 {"case":"2:25-cv-01755","doc":"34","date":"2026-10-19","event":"Order Dismissing Case","sign":"dismissal"},
