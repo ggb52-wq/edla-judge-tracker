@@ -1,4 +1,16 @@
 [
+{"at":"2026-12-02T09:15-06:00","case":"2:26-cv-01275","doc":"33","event":"Order on Motion to Quash","title":"Post Acute Medical, LLC v. Beall et al","judge":"ILRL"},
+{"at":"2026-12-02T09:14-06:00","case":"2:26-cv-01942","doc":"8","event":"Memorandum","title":"Douglass v. Social Security Administration","judge":""},
+{"at":"2026-12-02T09:14-06:00","case":"2:24-cv-02545","doc":"79","event":"Continue","title":"Anglin v. New Residential Mortgage LLC et al","judge":"JTM"},
+{"at":"2026-12-02T09:00-06:00","case":"2:25-cv-01013","doc":"61","event":"Response/Memorandum in Opposition to Motion","title":"Sears v. LHC Group, Inc.","judge":"JCZ"},
+{"at":"2026-12-02T08:54-06:00","case":"2:25-cv-01975","doc":"29","event":"~Util - Set/Reset Hearings","title":"Smith v. Common House 4 New Orleans, LLC","judge":""},
+{"at":"2026-12-02T08:54-06:00","case":"2:25-cv-01975","doc":"29","event":"Order","title":"Smith v. Common House 4 New Orleans, LLC","judge":""},
+{"at":"2026-12-02T08:53-06:00","case":"2:26-cv-02672","doc":"54","event":"Answer to Complaint","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
+{"at":"2026-12-02T08:52-06:00","case":"2:25-cv-01013","doc":"60","event":"Miscellaneous Relief","title":"Sears v. LHC Group, Inc.","judge":"JCZ"},
+{"at":"2026-12-02T08:36-06:00","case":"2:25-cv-02405","doc":"23","event":"Notice (Other)","title":"Selders v. Bright Horizons Children's Center","judge":""},
+{"at":"2026-12-02T08:29-06:00","case":"2:25-cv-02405","doc":"22","event":"Response/Memorandum in Opposition to Motion","title":"Selders v. Bright Horizons Children's Center","judge":""},
+{"at":"2026-12-02T08:27-06:00","case":"2:23-cv-07296","doc":"179","event":"~Util - Set/Reset Hearings","title":"Banner v. Wright et al","judge":"NJB"},
+{"at":"2026-12-02T08:27-06:00","case":"2:23-cv-07296","doc":"179","event":"Order","title":"Banner v. Wright et al","judge":"NJB"},
 {"at":"2026-12-02T08:05-06:00","case":"2:26-cv-02353","doc":"4","event":"Waiver of Service Executed","title":"Haywood v. Equifax Information Services, LLC","judge":""},
 {"at":"2026-12-01T23:59-06:00","case":"2:26-cv-02343","doc":"10","event":"Response/Memorandum in Opposition to Motion","title":"Mattox v. Administrators of the Tulane Educational Fund, et al","judge":"BSL"},
 {"at":"2026-12-01T23:58-06:00","case":"2:26-cv-02207","doc":"16","event":"Response/Memorandum in Opposition to Motion","title":"D.R. Horton, Inc. - Gulf Coast v. Ferbos et al","judge":"BSL"},
@@ -2646,9 +2658,5 @@
 {"at":"2026-11-18T09:43-06:00","case":"2:26-cv-02603","doc":"5","event":"Summons Issued","title":"Craig v. Jackson Offshore Operators, LLC et al","judge":""},
 {"at":"2026-11-18T09:42-06:00","case":"2:25-cv-01355","doc":"292","event":"Order on Motion to Dismiss","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
 {"at":"2026-11-18T09:41-06:00","case":"2:24-cv-02866","doc":"85","event":"Scheduling Order","title":"Cerdes et al v. United States of America","judge":"EEF"},
-{"at":"2026-11-18T09:37-06:00","case":"2:25-cv-02336","doc":"20","event":"Order on Motion to Enroll as Counsel of Record","title":"Moore v. Chalmette Refining, LLC, et al","judge":"CJB"},
-{"at":"2026-11-18T09:16-06:00","case":"2:26-cv-00949","doc":"118","event":"Summons Returned Executed","title":"Bertucci v. Anco Insulations, Inc. et al","judge":"WBV"},
-{"at":"2026-11-18T09:14-06:00","case":"2:25-cv-01241","doc":"55","event":"Order on Motion to Compel","title":"Magee v. Amazon Corporation LLC et al","judge":"DPC"},
-{"at":"2026-11-18T09:12-06:00","case":"2:26-cv-02604","doc":"3","event":"Complaint","title":"Guidry et al v. Loop, LLC","judge":""},
-{"at":"2026-11-18T09:11-06:00","case":"2:25-cv-02226","doc":"11","event":"Satisfaction of Judgment","title":"The McDonnel Group, L.L.C. et al v. Complete Furniture Solutions LLC","judge":"CJB"}
+{"at":"2026-11-18T09:37-06:00","case":"2:25-cv-02336","doc":"20","event":"Order on Motion to Enroll as Counsel of Record","title":"Moore v. Chalmette Refining, LLC, et al","judge":"CJB"}
 ]
