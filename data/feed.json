@@ -2635,16 +2635,5 @@
 {"at":"2026-11-18T11:56-06:00","case":"2:26-cv-02207","doc":"14","event":"Order","title":"D.R. Horton, Inc. - Gulf Coast v. Ferbos et al","judge":"BSL"},
 {"at":"2026-11-18T11:56-06:00","case":"2:26-cv-02207","doc":"14","event":"~Util - Terminate Motions","title":"D.R. Horton, Inc. - Gulf Coast v. Ferbos et al","judge":"BSL"},
 {"at":"2026-11-18T11:55-06:00","case":"2:26-cv-01929","doc":"63","event":"Notice of Related Case(s)","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"},
-{"at":"2026-11-18T11:55-06:00","case":"2:26-cv-01512","doc":"33","event":"Order on Motion to Dismiss Party","title":"Roussell v. Navy Federal Credit Union et al","judge":"DJP"},
-{"at":"2026-11-18T11:53-06:00","case":"2:26-cv-02133","doc":"11","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"D.R. Horton, Inc. - Gulf Coast v. Isidore","judge":"BSL"},
-{"at":"2026-11-18T11:53-06:00","case":"2:26-cv-02133","doc":"11","event":"~Util - Terminate Motions","title":"D.R. Horton, Inc. - Gulf Coast v. Isidore","judge":"BSL"},
-{"at":"2026-11-18T11:53-06:00","case":"2:26-cv-02133","doc":"11","event":"Order","title":"D.R. Horton, Inc. - Gulf Coast v. Isidore","judge":"BSL"},
-{"at":"2026-11-18T11:52-06:00","case":"2:26-cv-01511","doc":"34","event":"Order on Motion to Dismiss Party","title":"Roussell v. Neighbors Federal Credit Union et al","judge":"ASJ"},
-{"at":"2026-11-18T11:51-06:00","case":"2:26-cv-02414","doc":"7","event":"Order on Motion for Extension of Time to File Response/Reply","title":"Duplessis v. Sun Mortgage Funding, Inc. et al","judge":"SSV"},
-{"at":"2026-11-18T11:50-06:00","case":"2:26-cv-00842","doc":"13","event":"Statement of Corporate Disclosure","title":"Henry v. Pig Feet, LLC","judge":"WBV"},
-{"at":"2026-11-18T11:48-06:00","case":"2:26-cv-02482","doc":"55","event":"Enroll as Counsel of Record","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-18T11:48-06:00","case":"2:25-cv-01042","doc":"57","event":"Summons Returned Executed","title":"McLemore v. Bogalusa City School District et al","judge":"WBV"},
-{"at":"2026-11-18T11:46-06:00","case":"2:25-cv-00615","doc":"194","event":"Third Party Complaint","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"},
-{"at":"2026-11-18T11:44-06:00","case":"2:26-cv-02578","doc":"6","event":"Summons Returned Executed","title":"Aptim Corp. et al v. Iron Mountain Information Management, LLC","judge":"WBV"},
-{"at":"2026-11-18T11:43-06:00","case":"2:25-cv-01042","doc":"56","event":"Summons Returned Executed","title":"McLemore v. Bogalusa City School District et al","judge":"WBV"}
+{"at":"2026-11-18T11:55-06:00","case":"2:26-cv-01512","doc":"33","event":"Order on Motion to Dismiss Party","title":"Roussell v. Navy Federal Credit Union et al","judge":"DJP"}
 ]
