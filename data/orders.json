@@ -4243,5 +4243,9 @@
 {"date":"2026-12-02","time":"12:00","judge":"ASJ","case":"2:26-cv-01771","doc":"27","title":"Robinson v. Hammond City","event":"Order","src":"rss"},
 {"date":"2026-12-02","time":"12:08","judge":"BWA","case":"2:23-cv-01433","doc":"86","title":"Dobard et al v. MOF-Preservation of Affordability Corp. et al","event":"Order","src":"rss"},
 {"date":"2026-12-02","time":"12:11","judge":"BSL","case":"2:25-cv-01355","doc":"311","title":"Landix v. Taylor Seidenbach, Inc. et al","event":"Order","src":"rss"},
-{"date":"2026-12-02","time":"12:14","judge":"JCZ","case":"2:25-cv-02480","doc":"19","title":"Alterbaum v. TradeWinds Towing, LLC","event":"Order","src":"rss"}
+{"date":"2026-12-02","time":"12:14","judge":"JCZ","case":"2:25-cv-02480","doc":"19","title":"Alterbaum v. TradeWinds Towing, LLC","event":"Order","src":"rss"},
+{"date":"2026-12-02","time":"13:49","judge":"CJB","case":"2:26-cv-02585","doc":"5","title":"Lee v. Martinez","event":"Order","src":"rss"},
+{"date":"2026-12-02","time":"13:59","judge":"EEF","case":"2:22-cv-00847","doc":"319","title":"Brown, et al v. Burmaster, et al","event":"Order","src":"rss"},
+{"date":"2026-12-02","time":"14:02","judge":"EEF","case":"2:26-cv-01387","doc":"10","title":"Platt v. Ford Motor Company","event":"Order","src":"rss"},
+{"date":"2026-12-02","time":"14:17","judge":"DJP","case":"2:23-cv-01124","doc":"388","title":"Becnel et al v. Taylor Seidenbach Inc. et al","event":"Order","src":"rss"}
 ]

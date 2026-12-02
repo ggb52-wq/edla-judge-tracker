@@ -1614,11 +1614,14 @@
 {"date":"2026-12-01","time":"08:40","judge":"JCZ","case":"2:26-cv-02718","doc":"20","title":"Capitol City Produce Company LLC v. DOC Investments, LLC et al","event":"Dismiss Party","submit":"","src":"rss"},
 {"date":"2026-12-01","time":"12:39","judge":"","case":"2:26-cv-02731","doc":"3","title":"Wilson v. Social Security Administration","event":"Proceed In Forma Pauperis","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:30","judge":"DJP","case":"2:22-cv-00131","doc":"109","title":"In Re: In the Matter of Westbank Fishing, LLC","event":"Dismiss","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"13:22","judge":"BWA","case":"2:24-cv-01111","doc":"296","title":"Thibodeaux et al v. General Electric Company, et al","event":"Dismiss Party","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:14","judge":"JTM","case":"2:24-cv-02545","doc":"79","title":"Anglin v. New Residential Mortgage LLC et al","event":"Continue","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"14:08","judge":"NJB","case":"2:25-cv-00526","doc":"369","title":"Bourgeois et al v. Huntington Ingalls Incorporated et al","event":"Leave to File Document","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:47","judge":"SM","case":"2:25-cv-00804","doc":"414","title":"Burches v. Equifax Information Services, LLC et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"08:52","judge":"JCZ","case":"2:25-cv-01013","doc":"60","title":"Sears v. LHC Group, Inc.","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"10:13","judge":"JCZ","case":"2:25-cv-01013","doc":"62","title":"Sears v. LHC Group, Inc.","event":"Withdraw as Attorney","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"11:56","judge":"","case":"2:25-cv-01276","doc":"16","title":"Chehardy v. Walmart Inc.","event":"Dismiss Case","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"13:47","judge":"BSL","case":"2:25-cv-01355","doc":"313","title":"Landix v. Taylor Seidenbach, Inc. et al","event":"Dismiss","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"11:17","judge":"JTM","case":"2:25-cv-02398","doc":"62","title":"JRK Residential Group, Inc.  v. Sevilla","event":"Extension of Time to File Response/Reply","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"10:29","judge":"","case":"2:26-cv-00514","doc":"16","title":"Wuorio v. Checkers Drive-In Restaurants, Inc. et al","event":"Dismiss/Lack of Prosecution","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"11:28","judge":"JCZ","case":"2:26-cv-00960","doc":"26","title":"Patterson v. Fields et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
@@ -1630,6 +1633,8 @@
 {"date":"2026-12-02","time":"09:52","judge":"","case":"2:26-cv-02493","doc":"2","title":"Szablya v. Social Security Administration","event":"Stay","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:58","judge":"EEF","case":"2:26-cv-02510","doc":"12","title":"Patterson v. Dominic-Chenier et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"10:52","judge":"LMA","case":"2:26-cv-02597","doc":"11","title":"Carpio-Castillo v. Safepoint Insurance Company","event":"Stay","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"13:52","judge":"","case":"2:26-cv-02652","doc":"7","title":"Youmans v. Graham","event":"Enroll as Counsel of Record","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"11:50","judge":"","case":"2:26-cv-02689","doc":"5","title":"Cherry v. Ochsner Clinic Foundation","event":"Appear Pro Hac Vice","submit":"","src":"rss"},
-{"date":"2026-12-02","time":"12:00","judge":"","case":"2:26-cv-02749","doc":"2","title":"Camp v. JW Marriott Management","event":"Proceed In Forma Pauperis","submit":"","src":"rss"}
+{"date":"2026-12-02","time":"12:00","judge":"","case":"2:26-cv-02749","doc":"2","title":"Camp v. JW Marriott Management","event":"Proceed In Forma Pauperis","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"13:59","judge":"","case":"2:26-cv-02750","doc":"2","title":"Archer v. Patel et al","event":"Proceed In Forma Pauperis","submit":"","src":"rss"}
 ]
