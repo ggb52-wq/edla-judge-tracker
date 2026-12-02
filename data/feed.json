@@ -2656,17 +2656,5 @@
 {"at":"2026-11-18T10:43-06:00","case":"2:25-cv-01099","doc":"47","event":"~Util - Terminate Motions","title":"Landry, et al v. Orleans Parish Communication District","judge":"ASJ"},
 {"at":"2026-11-18T10:43-06:00","case":"2:25-cv-01099","doc":"47","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Landry, et al v. Orleans Parish Communication District","judge":"ASJ"},
 {"at":"2026-11-18T10:43-06:00","case":"2:25-cv-01099","doc":"47","event":"Order","title":"Landry, et al v. Orleans Parish Communication District","judge":"ASJ"},
-{"at":"2026-11-18T10:42-06:00","case":"2:26-cv-00756","doc":"","event":"Correction of Docket Entry by Clerk","title":"Denham v. Bheema Hospitality LLC d/b/a Hampton Inn, Metairie","judge":"WBV"},
-{"at":"2026-11-18T10:39-06:00","case":"2:25-cv-01062","doc":"63","event":"Order Vacating Case Referral to Magistrate Judge","title":"Jynes v. Orleans Parish Sheriff's Office et al","judge":"ASJ"},
-{"at":"2026-11-18T10:38-06:00","case":"2:26-cv-00474","doc":"","event":"Correction of Docket Entry by Clerk","title":"Hammler v. Medical Transportation Management, Inc.","judge":"ILRL"},
-{"at":"2026-11-18T10:36-06:00","case":"2:26-cv-00801","doc":"42","event":"Status Conference","title":"Baudier v. American Health Companies, LLC et al","judge":"ASJ"},
-{"at":"2026-11-18T10:36-06:00","case":"2:25-cv-00424","doc":"63","event":"~Util - Set/Reset Hearings","title":"Ohio Casualty Insurance Company v. Ryder & Ryder, Ltd. et al","judge":"WJC"},
-{"at":"2026-11-18T10:36-06:00","case":"2:25-cv-00424","doc":"63","event":"Order","title":"Ohio Casualty Insurance Company v. Ryder & Ryder, Ltd. et al","judge":"WJC"},
-{"at":"2026-11-18T10:35-06:00","case":"2:26-cv-01985","doc":"8","event":"~Util - Set/Reset Hearings","title":"Brouillette v. RaceTrac, Inc.","judge":""},
-{"at":"2026-11-18T10:35-06:00","case":"2:26-cv-01985","doc":"8","event":"Order","title":"Brouillette v. RaceTrac, Inc.","judge":""},
-{"at":"2026-11-18T10:33-06:00","case":"2:26-cv-02340","doc":"5","event":"~Util - Set/Reset Hearings","title":"Irby v. Yazoo River Towing, Inc.","judge":"BSL"},
-{"at":"2026-11-18T10:33-06:00","case":"2:26-cv-02340","doc":"5","event":"Order","title":"Irby v. Yazoo River Towing, Inc.","judge":"BSL"},
-{"at":"2026-11-18T10:28-06:00","case":"2:25-cv-02378","doc":"","event":"Correction of Docket Entry by Clerk","title":"Palazzo et al v. Plenary Infrastructure Belle Chasse, LLC et al","judge":""},
-{"at":"2026-11-18T10:25-06:00","case":"2:26-cv-01784","doc":"16","event":"Dismiss","title":"Bell v. Dillard University","judge":"GGG"},
-{"at":"2026-11-18T10:25-06:00","case":"2:26-cv-01784","doc":"16","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Bell v. Dillard University","judge":"GGG"}
+{"at":"2026-11-18T10:42-06:00","case":"2:26-cv-00756","doc":"","event":"Correction of Docket Entry by Clerk","title":"Denham v. Bheema Hospitality LLC d/b/a Hampton Inn, Metairie","judge":"WBV"}
 ]
