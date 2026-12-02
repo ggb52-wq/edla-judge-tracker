@@ -1618,8 +1618,10 @@
 {"date":"2026-12-02","time":"09:47","judge":"SM","case":"2:25-cv-00804","doc":"414","title":"Burches v. Equifax Information Services, LLC et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"08:52","judge":"JCZ","case":"2:25-cv-01013","doc":"60","title":"Sears v. LHC Group, Inc.","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"10:13","judge":"JCZ","case":"2:25-cv-01013","doc":"62","title":"Sears v. LHC Group, Inc.","event":"Withdraw as Attorney","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"11:56","judge":"","case":"2:25-cv-01276","doc":"16","title":"Chehardy v. Walmart Inc.","event":"Dismiss Case","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"11:17","judge":"JTM","case":"2:25-cv-02398","doc":"62","title":"JRK Residential Group, Inc.  v. Sevilla","event":"Extension of Time to File Response/Reply","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"10:29","judge":"","case":"2:26-cv-00514","doc":"16","title":"Wuorio v. Checkers Drive-In Restaurants, Inc. et al","event":"Dismiss/Lack of Prosecution","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"11:28","judge":"JCZ","case":"2:26-cv-00960","doc":"26","title":"Patterson v. Fields et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:24","judge":"SM","case":"2:26-cv-01001","doc":"51","title":"Lewis v. Administrators of the Tulane Educational Fund","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"11:14","judge":"","case":"2:26-cv-02258","doc":"7","title":"Grant v. Federal Express Corporation","event":"Appear Pro Hac Vice","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"10:58","judge":"SM","case":"2:26-cv-02360","doc":"14","title":"Bourg et al v. LeBoeuf et al","event":"Leave to File Document","submit":"","src":"rss"},
@@ -1627,5 +1629,7 @@
 {"date":"2026-12-02","time":"11:06","judge":"","case":"2:26-cv-02492","doc":"3","title":"Lumumba v. Alabama Department of Labor","event":"Proceed In Forma Pauperis","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:52","judge":"","case":"2:26-cv-02493","doc":"2","title":"Szablya v. Social Security Administration","event":"Stay","submit":"","src":"rss"},
 {"date":"2026-12-02","time":"09:58","judge":"EEF","case":"2:26-cv-02510","doc":"12","title":"Patterson v. Dominic-Chenier et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
-{"date":"2026-12-02","time":"10:52","judge":"LMA","case":"2:26-cv-02597","doc":"11","title":"Carpio-Castillo v. Safepoint Insurance Company","event":"Stay","submit":"","src":"rss"}
+{"date":"2026-12-02","time":"10:52","judge":"LMA","case":"2:26-cv-02597","doc":"11","title":"Carpio-Castillo v. Safepoint Insurance Company","event":"Stay","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"11:50","judge":"","case":"2:26-cv-02689","doc":"5","title":"Cherry v. Ochsner Clinic Foundation","event":"Appear Pro Hac Vice","submit":"","src":"rss"},
+{"date":"2026-12-02","time":"12:00","judge":"","case":"2:26-cv-02749","doc":"2","title":"Camp v. JW Marriott Management","event":"Proceed In Forma Pauperis","submit":"","src":"rss"}
 ]
