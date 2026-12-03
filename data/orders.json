@@ -4314,5 +4314,7 @@
 {"date":"2026-12-02","time":"17:21","judge":"GGG","case":"2:26-cv-00643","doc":"29","title":"Johnson v. Fidelity & Guaranty Life Insurance Company","event":"Order on Motion for Partial Summary Judgment","src":"courtlistener"},
 {"date":"2026-12-03","time":"08:38","judge":"LMA","case":"2:26-cv-02227","doc":"11","title":"Elliott v. Sun Finance Co. LLC","event":"Set Hearings","src":"rss"},
 {"date":"2026-12-03","time":"08:51","judge":"ILRL","case":"2:26-cv-02201","doc":"10","title":"Ditta v. Social Security Administration","event":"Set Hearings","src":"rss"},
-{"date":"2026-12-03","time":"08:54","judge":"SSV","case":"2:25-cv-01977","doc":"24","title":"Garno v. Sunstone St. Charles, LLC, et al","event":"Order","src":"rss"}
+{"date":"2026-12-03","time":"08:54","judge":"SSV","case":"2:25-cv-01977","doc":"24","title":"Garno v. Sunstone St. Charles, LLC, et al","event":"Order","src":"rss"},
+{"date":"2026-12-03","time":"11:05","judge":"ILRL","case":"2:25-cv-00753","doc":"64","title":"Gross v. Louisiana Division of Administration et al","event":"Judgment","src":"rss"},
+{"date":"2026-12-03","time":"11:12","judge":"BWA","case":"2:26-cv-01273","doc":"14","title":"Lu v. Five Happiness, Inc.","event":"Order","src":"rss"}
 ]
