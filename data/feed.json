@@ -2563,14 +2563,5 @@
 {"at":"2026-11-19T13:49-06:00","case":"2:23-cv-05805","doc":"47","event":"~Util - Terminate Motions","title":"D'Amico v. Dover Bay Specialty Insurance Company","judge":"DJP"},
 {"at":"2026-11-19T13:49-06:00","case":"2:23-cv-05805","doc":"47","event":"Order","title":"D'Amico v. Dover Bay Specialty Insurance Company","judge":"DJP"},
 {"at":"2026-11-19T13:44-06:00","case":"2:26-cv-02412","doc":"10","event":"Extension of Time to Answer","title":"Ward v. BH Management","judge":"ASJ"},
-{"at":"2026-11-19T13:39-06:00","case":"2:21-cv-00852","doc":"267","event":"Order on Motion to Withdraw as Attorney","title":"Williams et al v. Ferguson et al","judge":"DJP"},
-{"at":"2026-11-19T13:33-06:00","case":"2:26-cv-02162","doc":"18","event":"Extension of Time to Answer","title":"Pearson v. Bourg et al","judge":"JCZ"},
-{"at":"2026-11-19T13:29-06:00","case":"2:26-cv-02238","doc":"45","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Doss et al v. Pate et al","judge":"ASJ"},
-{"at":"2026-11-19T13:29-06:00","case":"2:26-cv-02238","doc":"45","event":"~Util - Terminate Motions","title":"Doss et al v. Pate et al","judge":"ASJ"},
-{"at":"2026-11-19T13:29-06:00","case":"2:26-cv-02238","doc":"45","event":"Order","title":"Doss et al v. Pate et al","judge":"ASJ"},
-{"at":"2026-11-19T13:26-06:00","case":"2:25-cv-02179","doc":"52","event":"Set Hearings","title":"Edwards v. Rogow et al","judge":"JTM"},
-{"at":"2026-11-19T13:26-06:00","case":"2:25-cv-02179","doc":"52","event":"Order","title":"Edwards v. Rogow et al","judge":"JTM"},
-{"at":"2026-11-19T13:23-06:00","case":"2:26-cv-02162","doc":"17","event":"Extension of Time to Answer","title":"Pearson v. Bourg et al","judge":"JCZ"},
-{"at":"2026-11-19T13:22-06:00","case":"2:26-cv-00289","doc":"63","event":"~Util - Set/Reset Scheduling Order Deadlines","title":"Jones v. W&T Offshore Inc et al","judge":"LMA"},
-{"at":"2026-11-19T13:22-06:00","case":"2:26-cv-00289","doc":"63","event":"Status Conference","title":"Jones v. W&T Offshore Inc et al","judge":"LMA"}
+{"at":"2026-11-19T13:39-06:00","case":"2:21-cv-00852","doc":"267","event":"Order on Motion to Withdraw as Attorney","title":"Williams et al v. Ferguson et al","judge":"DJP"}
 ]
