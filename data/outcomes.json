@@ -1353,6 +1353,7 @@
 {"case":"2:21-cv-01025","doc":"62","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"31"},
 {"case":"2:21-cv-01027","doc":"63","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"55"},
 {"case":"2:21-cv-01027","doc":"100","outcome":"partial","src":"docket_text","at":"2026-10-21"},
+{"case":"2:21-cv-01027","doc":"162","outcome":"denied","src":"govinfo_text","at":"2026-12-03"},
 {"case":"2:21-cv-01030","doc":"39","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"37"},
 {"case":"2:21-cv-01036","doc":"35","outcome":"partial","src":"docket_text","at":"2026-10-21","motion_doc":"32"},
 {"case":"2:21-cv-01043","doc":"64","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"43"},
