@@ -1,4 +1,5 @@
 [
+{"at":"2026-12-02T18:38-06:00","case":"2:25-cv-02101","doc":"28","event":"Continue","title":"Jackson v. Administrative Strategies, LLC","judge":""},
 {"at":"2026-12-02T18:13-06:00","case":"2:26-cv-01916","doc":"7","event":"Brief","title":"Triche Jr.  v. Social Security Administration","judge":""},
 {"at":"2026-12-02T17:45-06:00","case":"2:26-cv-02238","doc":"47","event":"Dismiss Case","title":"Doss et al v. Pate et al","judge":"ASJ"},
 {"at":"2026-12-02T17:37-06:00","case":"2:25-cv-00570","doc":"32","event":"Extension of Time to File Response/Reply","title":"QSL New Orleans, LLC v. Asher Materials, LLC","judge":""},
@@ -2612,6 +2613,5 @@
 {"at":"2026-11-18T21:05-06:00","case":"2:26-cv-02482","doc":"74","event":"Appear Pro Hac Vice","title":"QCX LLC v. Murrill et al","judge":"LMA"},
 {"at":"2026-11-18T20:50-06:00","case":"2:26-cv-02648","doc":"3","event":"Consolidate Cases","title":"Sheth","judge":"NJB"},
 {"at":"2026-11-18T19:42-06:00","case":"2:21-cv-00852","doc":"266","event":"Withdraw as Attorney","title":"Williams et al v. Ferguson et al","judge":"DJP"},
-{"at":"2026-11-18T19:34-06:00","case":"2:26-cv-02482","doc":"73","event":"Joinder","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-18T19:28-06:00","case":"2:26-cv-02482","doc":"72","event":"Expedite","title":"QCX LLC v. Murrill et al","judge":"LMA"}
+{"at":"2026-11-18T19:34-06:00","case":"2:26-cv-02482","doc":"73","event":"Joinder","title":"QCX LLC v. Murrill et al","judge":"LMA"}
 ]
