@@ -2555,13 +2555,5 @@
 {"at":"2026-11-19T14:01-06:00","case":"2:25-cv-02359","doc":"27","event":"Continue","title":"Chase Catering and Concessions, LLC v. Delaware North Companies Travel Hospitality Services, Inc.","judge":"CJB"},
 {"at":"2026-11-19T14:00-06:00","case":"2:25-cv-00804","doc":"398","event":"Expedite","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
 {"at":"2026-11-19T13:57-06:00","case":"2:25-cv-00804","doc":"397","event":"Miscellaneous Relief","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
-{"at":"2026-11-19T13:53-06:00","case":"2:25-cv-01730","doc":"191","event":"Dismiss","title":"Pillette et al v. ITG Brands, LLC et al","judge":"CJB"},
-{"at":"2026-11-19T13:49-06:00","case":"2:26-cv-01638","doc":"51","event":"Notice of Voluntary Dismissal","title":"Pontious v. Taylor-Seidenbach Inc. et al","judge":"NJB"},
-{"at":"2026-11-19T13:49-06:00","case":"2:26-cv-01638","doc":"51","event":"Dismiss Party","title":"Pontious v. Taylor-Seidenbach Inc. et al","judge":"NJB"},
-{"at":"2026-11-19T13:49-06:00","case":"2:25-cv-02172","doc":"57","event":"Notice (Other)","title":"Bowlsbey et al v. Dover Bay Specialty Insurance Company","judge":"ILRL"},
-{"at":"2026-11-19T13:49-06:00","case":"2:23-cv-05805","doc":"47","event":"~Util - Set/Reset Hearings","title":"D'Amico v. Dover Bay Specialty Insurance Company","judge":"DJP"},
-{"at":"2026-11-19T13:49-06:00","case":"2:23-cv-05805","doc":"47","event":"~Util - Terminate Motions","title":"D'Amico v. Dover Bay Specialty Insurance Company","judge":"DJP"},
-{"at":"2026-11-19T13:49-06:00","case":"2:23-cv-05805","doc":"47","event":"Order","title":"D'Amico v. Dover Bay Specialty Insurance Company","judge":"DJP"},
-{"at":"2026-11-19T13:44-06:00","case":"2:26-cv-02412","doc":"10","event":"Extension of Time to Answer","title":"Ward v. BH Management","judge":"ASJ"},
-{"at":"2026-11-19T13:39-06:00","case":"2:21-cv-00852","doc":"267","event":"Order on Motion to Withdraw as Attorney","title":"Williams et al v. Ferguson et al","judge":"DJP"}
+{"at":"2026-11-19T13:53-06:00","case":"2:25-cv-01730","doc":"191","event":"Dismiss","title":"Pillette et al v. ITG Brands, LLC et al","judge":"CJB"}
 ]
