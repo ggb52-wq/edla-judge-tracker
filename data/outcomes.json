@@ -4299,7 +4299,7 @@
 {"case":"2:24-cv-01881","doc":"43","outcome":"granted","src":"docket_text","at":"2026-10-20","motion_doc":"18"},
 {"case":"2:24-cv-01883","doc":"25","outcome":"unclear","src":"opinion_text","at":"2026-11-29"},
 {"case":"2:24-cv-01897","doc":"32","outcome":"granted","src":"docket_text","at":"2026-10-20","motion_doc":"14","motion_filed":"2024-08-29"},
-{"case":"2:24-cv-01901","doc":"11","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"7"},
+{"case":"2:24-cv-01901","doc":"11","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"7","motion_filed":"2024-08-20"},
 {"case":"2:24-cv-01924","doc":"21","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"9","motion_filed":"2024-08-30"},
 {"case":"2:24-cv-01924","doc":"22","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"13","motion_filed":"2024-09-27"},
 {"case":"2:24-cv-01929","doc":"11","outcome":"denied_wop","src":"docket_text","at":"2026-10-21","motion_doc":"6"},
