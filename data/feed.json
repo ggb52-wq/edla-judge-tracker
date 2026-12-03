@@ -2568,11 +2568,5 @@
 {"at":"2026-11-19T13:11-06:00","case":"2:26-cv-01767","doc":"16","event":"Dismiss Case","title":"Rivera v. Walmart Inc. et al","judge":"CJB"},
 {"at":"2026-11-19T13:09-06:00","case":"2:25-cv-01269","doc":"49","event":"Continue","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
 {"at":"2026-11-19T13:07-06:00","case":"2:26-cv-02655","doc":"","event":"Initial Case Assignment","title":"Robinson  v. Bisignano","judge":""},
-{"at":"2026-11-19T13:07-06:00","case":"2:25-cv-01269","doc":"48","event":"Compel","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-11-19T13:03-06:00","case":"2:25-cv-01269","doc":"47","event":"Default Judgment","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-11-19T13:03-06:00","case":"2:25-cv-01269","doc":"47","event":"Strike","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-11-19T13:03-06:00","case":"2:25-cv-01269","doc":"47","event":"Entry of Default","title":"TMC Builders, LLC et al v. Clyne et al","judge":""},
-{"at":"2026-11-19T13:02-06:00","case":"2:26-cv-01568","doc":"19","event":"Dismiss/Lack of Jurisdiction","title":"Fury v. Victory Cruise Lines, Inc.","judge":"ASJ"},
-{"at":"2026-11-19T12:53-06:00","case":"2:26-cv-00365","doc":"12","event":"Status Conference","title":"In Re: Melancon Marine LLC","judge":""},
-{"at":"2026-11-19T12:52-06:00","case":"2:26-cv-00396","doc":"21","event":"Withdraw as Attorney","title":"Thibodeaux v. Verizon Wireless Services, LLC","judge":"JCZ"}
+{"at":"2026-11-19T13:07-06:00","case":"2:25-cv-01269","doc":"48","event":"Compel","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"}
 ]
