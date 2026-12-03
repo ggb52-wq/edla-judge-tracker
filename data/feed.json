@@ -1,4 +1,17 @@
 [
+{"at":"2026-12-03T13:00-06:00","case":"2:25-cv-00824","doc":"54","event":"Order on Motion to Dismiss","title":"Cazaubon et al v. PHH Mortgage Corporation","judge":"ASJ"},
+{"at":"2026-12-03T12:59-06:00","case":"2:26-cv-00873","doc":"19","event":"Order on Motion for Extension of Time to Answer","title":"Sanella Lovera v. U.S. Department of Homeland Security et al","judge":"WBV"},
+{"at":"2026-12-03T12:56-06:00","case":"2:25-cv-02398","doc":"64","event":"Reply to Response to Motion","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"},
+{"at":"2026-12-03T12:37-06:00","case":"2:26-cv-00444","doc":"43","event":"Miscellaneous Relief","title":"Labat et al v. Anco Insulations, Inc. et al","judge":"NJB"},
+{"at":"2026-12-03T12:34-06:00","case":"2:25-cv-02341","doc":"38","event":"Protective Order","title":"Horton v. Seatrax Services, Inc. et al","judge":"EEF"},
+{"at":"2026-12-03T12:31-06:00","case":"2:25-cv-01409","doc":"73","event":"Objections","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
+{"at":"2026-12-03T12:31-06:00","case":"2:25-cv-01196","doc":"65","event":"Answer to Amended Complaint","title":"Gomez v. Costco Wholesale Corporation et al","judge":"BWA"},
+{"at":"2026-12-03T12:25-06:00","case":"2:26-cv-00643","doc":"30","event":"Miscellaneous Relief","title":"Johnson et al v. Fidelity & Guaranty Life Insurance Company","judge":"GGG"},
+{"at":"2026-12-03T12:22-06:00","case":"2:26-cv-02672","doc":"67","event":"~Util - Set/Reset Hearings","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
+{"at":"2026-12-03T12:22-06:00","case":"2:26-cv-02672","doc":"67","event":"Order","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
+{"at":"2026-12-03T12:22-06:00","case":"2:26-cv-02672","doc":"67","event":"~Util - Terminate Motions","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
+{"at":"2026-12-03T12:22-06:00","case":"2:25-cv-01409","doc":"72","event":"Leave to File Document","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
+{"at":"2026-12-03T12:20-06:00","case":"2:26-cv-02597","doc":"13","event":"Response to Motion","title":"Carpio-Castillo v. Safepoint Insurance Company","judge":"LMA"},
 {"at":"2026-12-03T12:18-06:00","case":"2:26-cv-02597","doc":"12","event":"Scheduling Order","title":"Carpio-Castillo v. Safepoint Insurance Company","judge":"LMA"},
 {"at":"2026-12-03T12:15-06:00","case":"2:26-cv-01849","doc":"16","event":"Scheduling Order","title":"Jenkins v. U.S. Xpress, et al.","judge":""},
 {"at":"2026-12-03T12:11-06:00","case":"2:26-cv-00211","doc":"16","event":"Status Conference","title":"Tapp v. Tansil et al","judge":"DJP"},
@@ -2559,14 +2572,5 @@
 {"at":"2026-11-19T13:26-06:00","case":"2:25-cv-02179","doc":"52","event":"Order","title":"Edwards v. Rogow et al","judge":"JTM"},
 {"at":"2026-11-19T13:23-06:00","case":"2:26-cv-02162","doc":"17","event":"Extension of Time to Answer","title":"Pearson v. Bourg et al","judge":"JCZ"},
 {"at":"2026-11-19T13:22-06:00","case":"2:26-cv-00289","doc":"63","event":"~Util - Set/Reset Scheduling Order Deadlines","title":"Jones v. W&T Offshore Inc et al","judge":"LMA"},
-{"at":"2026-11-19T13:22-06:00","case":"2:26-cv-00289","doc":"63","event":"Status Conference","title":"Jones v. W&T Offshore Inc et al","judge":"LMA"},
-{"at":"2026-11-19T13:19-06:00","case":"2:26-cv-02643","doc":"4","event":"Summons Issued","title":"Marmac LLC v. WCC Energy Group, LLC","judge":""},
-{"at":"2026-11-19T13:17-06:00","case":"2:26-cv-02384","doc":"5","event":"Objection to Report and Recommendations","title":"Edwards v. Vannoy et al","judge":"CJB"},
-{"at":"2026-11-19T13:17-06:00","case":"2:26-cv-00824","doc":"74","event":"Order on Motion to Dismiss Party","title":"Mason III v. Eagle, Inc. et al","judge":"GGG"},
-{"at":"2026-11-19T13:16-06:00","case":"2:26-cv-00824","doc":"73","event":"Order on Motion to Dismiss Party","title":"Mason III v. Eagle, Inc. et al","judge":"GGG"},
-{"at":"2026-11-19T13:14-06:00","case":"2:26-cv-00824","doc":"72","event":"Order on Motion to Dismiss Party","title":"Mason III v. Eagle, Inc. et al","judge":"GGG"},
-{"at":"2026-11-19T13:11-06:00","case":"2:26-cv-01767","doc":"16","event":"Dismiss Case","title":"Rivera v. Walmart Inc. et al","judge":"CJB"},
-{"at":"2026-11-19T13:09-06:00","case":"2:25-cv-01269","doc":"49","event":"Continue","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-11-19T13:07-06:00","case":"2:26-cv-02655","doc":"","event":"Initial Case Assignment","title":"Robinson  v. Bisignano","judge":""},
-{"at":"2026-11-19T13:07-06:00","case":"2:25-cv-01269","doc":"48","event":"Compel","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"}
+{"at":"2026-11-19T13:22-06:00","case":"2:26-cv-00289","doc":"63","event":"Status Conference","title":"Jones v. W&T Offshore Inc et al","judge":"LMA"}
 ]
