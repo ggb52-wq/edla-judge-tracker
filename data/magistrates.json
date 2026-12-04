@@ -44,7 +44,9 @@
 {"case":"2:26-cv-00643","doc":"27","date":"2026-12-01","title":"Johnson et al v. Fidelity & Guaranty Life Insurance Company","judge":"GGG","mj":"EJD","reset":false},
 {"case":"2:25-cv-00249","doc":"21","date":"2026-12-02","title":"A.F. v. Assumption Parish School Board","judge":"BSL","mj":"KWR","reset":false},
 {"case":"2:25-cv-01686","doc":"40","date":"2026-12-03","title":"Lacour v. Walmart Inc. et al","judge":"BWA","mj":"KWR","reset":false},
-{"case":"2:26-cv-00724","doc":"17","date":"2026-12-03","title":"Gibson v. Walmart Inc.","judge":"SM","mj":"","reset":false}
+{"case":"2:26-cv-00724","doc":"17","date":"2026-12-03","title":"Gibson v. Walmart Inc.","judge":"SM","mj":"","reset":false},
+{"case":"2:24-cv-01607","doc":"169","date":"2026-12-04","title":"Gentile v. New Orleans City Park Improvement Association et al","judge":"JCZ","mj":"KWR","reset":false},
+{"case":"2:26-cv-01037","doc":"36","date":"2026-12-04","title":"Madere & Sons Towing, LLC et al v. U.S. Specialty Insurance Company","judge":"LMA","mj":"KWR","reset":false}
 ],
 "signs":[
 {"case":"2:25-cv-01755","doc":"34","date":"2026-10-19","event":"Order Dismissing Case","sign":"dismissal"},
