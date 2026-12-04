@@ -4408,5 +4408,8 @@
 {"date":"2026-12-03","time":"19:25","judge":"EEF","case":"2:26-cv-02750","doc":"5","title":"Archer v. Patel","event":"Order","src":"courtlistener"},
 {"date":"2026-12-03","time":"19:44","judge":"ILRL","case":"2:25-cv-02225","doc":"23","title":"Sporl v. Harrell","event":"Order Setting/Resetting Hearing on Motion","src":"courtlistener"},
 {"date":"2026-12-03","time":"19:49","judge":"NJB","case":"2:26-cv-02493","doc":"3","title":"Szablya v. Social Security Administration","event":"Order Setting/Resetting Hearing on Motion","src":"courtlistener"},
-{"date":"2026-12-04","time":"08:24","judge":"DJP","case":"2:25-cv-00892","doc":"23","title":"Leduke et al v. United States of America","event":"Order","src":"rss"}
+{"date":"2026-12-04","time":"08:24","judge":"DJP","case":"2:25-cv-00892","doc":"23","title":"Leduke et al v. United States of America","event":"Order","src":"rss"},
+{"date":"2026-12-04","time":"09:54","judge":"WBV","case":"2:26-cv-01602","doc":"15","title":"Giles et al v. Tregre et al","event":"Order","src":"rss"},
+{"date":"2026-12-04","time":"10:02","judge":"BSL","case":"2:26-cv-02077","doc":"14","title":"Robinson v. Ports America Louisiana, L.L.C. et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-04","time":"10:17","judge":"CJB","case":"2:26-cv-01175","doc":"27","title":"Johnson v. Delaware North Companies Inc. et al","event":"Order Dismissing Case","src":"rss"}
 ]
