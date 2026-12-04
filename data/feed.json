@@ -1,4 +1,9 @@
 [
+{"at":"2026-12-03T19:20-06:00","case":"2:26-cv-02750","doc":"3","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Archer v. Patel et al","judge":""},
+{"at":"2026-12-03T19:18-06:00","case":"2:26-cv-00724","doc":"17","event":"Settlement Conference","title":"Gibson v. Walmart Inc.","judge":"SM"},
+{"at":"2026-12-03T19:15-06:00","case":"2:25-cv-00899","doc":"33","event":"Set Hearings","title":"Conaler, et al v Louisiana Department of Public Safety and Corrections Office of Juvenile Justice","judge":"WBV"},
+{"at":"2026-12-03T19:15-06:00","case":"2:25-cv-00899","doc":"33","event":"Order","title":"Conaler, et al v Louisiana Department of Public Safety and Corrections Office of Juvenile Justice","judge":"WBV"},
+{"at":"2026-12-03T19:11-06:00","case":"2:25-cv-01187","doc":"19","event":"Answer to Application for Writ of Garnishment","title":"United States of America v. Knockum","judge":"JCZ"},
 {"at":"2026-12-03T17:34-06:00","case":"2:24-cv-00994","doc":"30","event":"Stay","title":"Hill v. Jackson Offshore Holdings, LLC et al","judge":"JCZ"},
 {"at":"2026-12-03T17:22-06:00","case":"2:26-cv-01380","doc":"26","event":"~Util - Set/Clear Flags","title":"McGrath v. Smith et al","judge":"WBV"},
 {"at":"2026-12-03T17:22-06:00","case":"2:26-cv-01380","doc":"26","event":"Order","title":"McGrath v. Smith et al","judge":"WBV"},
@@ -2546,6 +2551,5 @@
 {"at":"2026-11-19T21:37-06:00","case":"2:26-cv-02482","doc":"93","event":"Appear Pro Hac Vice","title":"QCX LLC v. Murrill et al","judge":"LMA"},
 {"at":"2026-11-19T21:32-06:00","case":"2:23-cv-01124","doc":"384","event":"Amend/Correct","title":"Becnel et al v. Taylor Seidenbach Inc. et al","judge":"DJP"},
 {"at":"2026-11-19T21:32-06:00","case":"2:23-cv-01124","doc":"384","event":"Leave to File Document","title":"Becnel et al v. Taylor Seidenbach Inc. et al","judge":"DJP"},
-{"at":"2026-11-19T19:40-06:00","case":"2:25-cv-02254","doc":"55","event":"Witness and Exhibit List","title":"Webber v. First Student, Inc. et al","judge":""},
-{"at":"2026-11-19T19:30-06:00","case":"2:25-cv-01241","doc":"56","event":"Compel","title":"Magee v. Amazon Corporation LLC et al","judge":"EEF"}
+{"at":"2026-11-19T19:40-06:00","case":"2:25-cv-02254","doc":"55","event":"Witness and Exhibit List","title":"Webber v. First Student, Inc. et al","judge":""}
 ]
