@@ -4436,5 +4436,10 @@
 {"date":"2026-12-04","time":"14:38","judge":"GGG","case":"2:26-cv-00291","doc":"20","title":"Campbell et al v. Howard et al","event":"Set Hearings","src":"rss"},
 {"date":"2026-12-04","time":"14:43","judge":"GGG","case":"2:26-cv-00317","doc":"43","title":"Guidry v. Walmart, Inc.","event":"Set Hearings","src":"rss"},
 {"date":"2026-12-04","time":"14:44","judge":"ASJ","case":"2:25-cv-01062","doc":"69","title":"Jynes v. Orleans Parish Sheriff's Office et al","event":"Terminate Hearings","src":"rss"},
-{"date":"2026-12-04","time":"14:46","judge":"NJB","case":"2:26-cv-01638","doc":"67","title":"Pontious v. Taylor-Seidenbach Inc. et al","event":"Terminate Hearings","src":"rss"}
+{"date":"2026-12-04","time":"14:46","judge":"NJB","case":"2:26-cv-01638","doc":"67","title":"Pontious v. Taylor-Seidenbach Inc. et al","event":"Terminate Hearings","src":"rss"},
+{"date":"2026-12-04","time":"15:25","judge":"WJC","case":"2:26-cv-00693","doc":"12","title":"McDonald v. Social Security Administration","event":"Judgment","src":"rss"},
+{"date":"2026-12-04","time":"15:59","judge":"EJD","case":"2:24-cv-02089","doc":"187","title":"Kandan v. Lucas et al","event":"Order","src":"rss"},
+{"date":"2026-12-04","time":"15:59","judge":"NJB","case":"2:25-cv-00745","doc":"83","title":"Howard v. Crowley Maritime Corporation","event":"Judgment","src":"rss"},
+{"date":"2026-12-04","time":"16:18","judge":"WBV","case":"2:26-cv-02611","doc":"7","title":"Board of Commissioners of the Port of New Orleans v. Atlantic Asphalt ","event":"Order","src":"rss"},
+{"date":"2026-12-04","time":"16:19","judge":"CJB","case":"2:26-cv-02615","doc":"5","title":"McKnight et al v. Nave Shipping S.A. et al","event":"Order","src":"rss"}
 ]

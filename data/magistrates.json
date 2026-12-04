@@ -71,7 +71,8 @@
 {"case":"2:26-cv-00491","doc":"22","date":"2026-11-24","event":"Order Dismissing Case","sign":"dismissal"},
 {"case":"2:24-cv-00688","doc":"207","date":"2026-11-30","event":"Order Dismissing Case","sign":"dismissal"},
 {"case":"2:25-cv-01440","doc":"61","date":"2026-11-30","event":"Order Dismissing Case","sign":"dismissal"},
-{"case":"2:25-cv-00892","doc":"22","date":"2026-12-03","event":"Order Dismissing Case","sign":"dismissal"}
+{"case":"2:25-cv-00892","doc":"22","date":"2026-12-03","event":"Order Dismissing Case","sign":"dismissal"},
+{"case":"2:25-cv-00745","doc":"83","date":"2026-12-04","event":"Judgment","sign":"judgment"}
 ],
 "opinions":[
 {"date":"2022-01-03","mj":"JVM","case":"2:20-cv-01013","doc":"21","title":"Franklin v. Vannoy et al","event":"Report and Recommendations","rr":1,"judge":"WBV","consent":0,"src":"pacer_wo","about":"habeas"},
