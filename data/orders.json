@@ -4407,5 +4407,6 @@
 {"date":"2026-12-03","time":"19:22","judge":"EEF","case":"2:26-cv-02750","doc":"4","title":"Archer v. Patel","event":"Order AND ~Util - Set/Clear Flags","src":"courtlistener"},
 {"date":"2026-12-03","time":"19:25","judge":"EEF","case":"2:26-cv-02750","doc":"5","title":"Archer v. Patel","event":"Order","src":"courtlistener"},
 {"date":"2026-12-03","time":"19:44","judge":"ILRL","case":"2:25-cv-02225","doc":"23","title":"Sporl v. Harrell","event":"Order Setting/Resetting Hearing on Motion","src":"courtlistener"},
-{"date":"2026-12-03","time":"19:49","judge":"NJB","case":"2:26-cv-02493","doc":"3","title":"Szablya v. Social Security Administration","event":"Order Setting/Resetting Hearing on Motion","src":"courtlistener"}
+{"date":"2026-12-03","time":"19:49","judge":"NJB","case":"2:26-cv-02493","doc":"3","title":"Szablya v. Social Security Administration","event":"Order Setting/Resetting Hearing on Motion","src":"courtlistener"},
+{"date":"2026-12-04","time":"08:24","judge":"DJP","case":"2:25-cv-00892","doc":"23","title":"Leduke et al v. United States of America","event":"Order","src":"rss"}
 ]
