@@ -39174,7 +39174,7 @@
 ],
 "docket_id":68557102,
 "judge":"GGG",
-"seen":"2026-10-24"
+"seen":"2026-12-04"
 },
 {
 "case":"2:24-cv-01348",
@@ -39349,6 +39349,50 @@
 "CLOSED"
 ],
 "referred":"Karen Wells Roby"
+},
+{
+"case":"2:24-cv-01422",
+"referred":"Donna Phillips Currault",
+"nos":"440 Civil Rights: Other",
+"cause":"42:1983 Civil Rights (Death)",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"filed":"2024-06-03",
+"parties":[
+"Calvin Cains, Jr",
+"Clinston Gadea",
+"Donald Clogher",
+"Joseph P. Lopinto, III",
+"Mallory Woodfork",
+"Ricky Fuentes",
+"Ryan Rivette",
+"Unidentified Parties"
+],
+"attorneys":[
+"Alexandre E. Bonin",
+"Daniel Rault Martiny",
+"David Joseph Lanser",
+"Eli J. Hare",
+"Franz L. Zibilich",
+"James Bryan Mullaly",
+"Jean-Marc Vincent Bonin",
+"Jeffrey David Martiny",
+"Jordyn A Parks",
+"Joseph Frate",
+"Roland Christian Bonin",
+"William Brock Most"
+],
+"firms":[
+"Bonin Law Firm",
+"DiCello Levitt Gutzler",
+"DiCello Levitt LLP",
+"Franz L. Zibilich, Attorney at Law",
+"Martiny & Associates",
+"Most & Associates"
+],
+"docket_id":68822625,
+"judge":"NJB",
+"seen":"2026-12-04"
 },
 {
 "case":"2:24-cv-01433",
@@ -40128,7 +40172,7 @@
 ],
 "docket_id":68940042,
 "judge":"EJD",
-"seen":"2026-11-19",
+"seen":"2026-12-04",
 "flags":[
 "2000E",
 "CONMAG",
@@ -43998,6 +44042,18 @@
 "CLOSED"
 ],
 "referred":"Michael B. North"
+},
+{
+"case":"2:24-cv-02853",
+"referred":"Janis Van Meerveld",
+"filed":"2024-12-11",
+"parties":[
+"Baywater Drilling, LLC",
+"Placide"
+],
+"docket_id":69457370,
+"judge":"WBV",
+"seen":"2026-12-04"
 },
 {
 "case":"2:24-cv-02856",
@@ -48041,7 +48097,7 @@
 "St. John The Baptist Parish Government"
 ],
 "docket_id":70288326,
-"seen":"2026-11-18"
+"seen":"2026-12-04"
 },
 {
 "case":"2:25-cv-00989",
@@ -50272,7 +50328,7 @@
 ],
 "docket_id":70831526,
 "judge":"SM",
-"seen":"2026-12-03"
+"seen":"2026-12-04"
 },
 {
 "case":"2:25-cv-01463",
@@ -50662,6 +50718,18 @@
 "docket_id":70976104,
 "judge":"BSL",
 "seen":"2026-10-23"
+},
+{
+"case":"2:25-cv-01572",
+"referred":"Eva J. Dossier",
+"filed":"2025-07-30",
+"parties":[
+"Gray",
+"Smith"
+],
+"docket_id":70967192,
+"judge":"SM",
+"seen":"2026-12-04"
 },
 {
 "case":"2:25-cv-01576",
@@ -51934,6 +52002,18 @@
 "FR/R",
 "W/HOLD_SUMMONS"
 ]
+},
+{
+"case":"2:25-cv-01843",
+"referred":"Janis Van Meerveld",
+"filed":"2025-09-08",
+"parties":[
+"United Parcel Service, Inc.",
+"iDigital"
+],
+"docket_id":71294225,
+"judge":"WBV",
+"seen":"2026-12-04"
 },
 {
 "case":"2:25-cv-01845",
@@ -53701,7 +53781,7 @@
 ],
 "docket_id":71878447,
 "judge":"DJP",
-"seen":"2026-12-01"
+"seen":"2026-12-04"
 },
 {
 "case":"2:25-cv-02251",
@@ -55617,6 +55697,16 @@
 "TRANSFER"
 ],
 "referred":"Donna Phillips Currault"
+},
+{
+"case":"2:26-cv-00105",
+"filed":"2026-01-16",
+"parties":[
+"Desposito",
+"Rasier, LLC"
+],
+"docket_id":72153418,
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-00109",
@@ -57661,7 +57751,7 @@
 "Taylor-Seidenbach, Inc."
 ],
 "docket_id":73079561,
-"seen":"2026-11-03"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-00652",
@@ -59918,7 +60008,7 @@
 ],
 "docket_id":73433963,
 "judge":"CJB",
-"seen":"2026-11-06"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01176",
@@ -61047,7 +61137,7 @@
 "filed":"2026-07-02",
 "docket_id":73570839,
 "judge":"WBV",
-"seen":"2026-12-01"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01432",
@@ -61648,7 +61738,7 @@
 "Pennington"
 ],
 "docket_id":73612411,
-"seen":"2026-11-21"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01538",
@@ -61933,7 +62023,7 @@
 ],
 "docket_id":73657008,
 "judge":"JTM",
-"seen":"2026-11-07"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01603",
@@ -63308,7 +63398,7 @@
 "White Fleet Operating, LLC"
 ],
 "docket_id":74680402,
-"seen":"2026-11-18"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01845",
@@ -63325,6 +63415,18 @@
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Personal Injury",
 "referred":"Eva J. Dossier"
+},
+{
+"case":"2:26-cv-01847",
+"referred":"Michael B. North",
+"filed":"2026-08-21",
+"parties":[
+"Giambrone",
+"United States"
+],
+"docket_id":74683964,
+"judge":"CJB",
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01848",
@@ -63632,7 +63734,7 @@
 ],
 "docket_id":74717774,
 "judge":"LMA",
-"seen":"2026-10-28"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01904",
@@ -64237,7 +64339,13 @@
 "United States Citizenship and Immigration Services"
 ],
 "docket_id":74763390,
-"seen":"2026-11-21"
+"seen":"2026-12-04",
+"referred":"Donna Phillips Currault",
+"nos":"540 Mandamus & Other",
+"cause":"08:1101 Immigration & Nationality Act",
+"jury":"None",
+"jurisdiction":"U.S. Government Defendant",
+"judge":"BWA"
 },
 {
 "case":"2:26-cv-01976",
@@ -64331,7 +64439,7 @@
 ],
 "docket_id":74766750,
 "judge":"JTM",
-"seen":"2026-11-17"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-01985",
@@ -64745,7 +64853,7 @@
 ],
 "docket_id":74801137,
 "judge":"BSL",
-"seen":"2026-11-19"
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-02081",
@@ -65632,6 +65740,18 @@
 "seen":"2026-11-05"
 },
 {
+"case":"2:26-cv-02258",
+"referred":"Karen Wells Roby",
+"filed":"2026-10-06",
+"parties":[
+"Federal Express Corporation",
+"Grant"
+],
+"docket_id":74924136,
+"judge":"DJP",
+"seen":"2026-12-04"
+},
+{
 "case":"2:26-cv-02259",
 "referred":"Eva J. Dossier",
 "filed":"2026-10-02",
@@ -65752,6 +65872,18 @@
 "docket_id":74939371,
 "judge":"BSL",
 "seen":"2026-12-03"
+},
+{
+"case":"2:26-cv-02342",
+"referred":"Michael B. North",
+"filed":"2026-10-09",
+"parties":[
+"Bobo",
+"New Orleans Regional Transit Authority"
+],
+"docket_id":74942375,
+"judge":"BWA",
+"seen":"2026-12-04"
 },
 {
 "case":"2:26-cv-02345",
