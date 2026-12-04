@@ -2504,18 +2504,5 @@
 {"at":"2026-11-20T13:03-06:00","case":"2:23-cv-01124","doc":"386","event":"Order on Motion for Leave to File","title":"Becnel et al v. Taylor Seidenbach Inc. et al","judge":"DJP"},
 {"at":"2026-11-20T13:00-06:00","case":"2:25-cv-01283","doc":"30","event":"Substitute Attorney","title":"Glencore Limited v. KCH Transportation, Inc.","judge":"JTM"},
 {"at":"2026-11-20T13:00-06:00","case":"2:25-cv-01283","doc":"30","event":"Withdraw as Attorney","title":"Glencore Limited v. KCH Transportation, Inc.","judge":"JTM"},
-{"at":"2026-11-20T12:50-06:00","case":"2:24-cv-02540","doc":"58","event":"Notice (Other)","title":"Bosley et al v. Atalco Gramercy LLC","judge":"JTM"},
-{"at":"2026-11-20T12:49-06:00","case":"2:26-cv-02460","doc":"7","event":"Summons Returned Executed","title":"QBE Specialty Insurance Company v. Bell Mechanical Services, LLC  et al","judge":"EEF"},
-{"at":"2026-11-20T12:47-06:00","case":"2:26-cv-01525","doc":"14","event":"Order on Motion for Order of Sale","title":"HS Group, LLC v. Miss Doris M/V","judge":"DJP"},
-{"at":"2026-11-20T12:46-06:00","case":"2:26-cv-01480","doc":"13","event":"~Util - Set/Reset Hearings","title":"Lucineo v. Terry Parkway Limited Partnership","judge":"LMA"},
-{"at":"2026-11-20T12:46-06:00","case":"2:26-cv-01480","doc":"13","event":"Order","title":"Lucineo v. Terry Parkway Limited Partnership","judge":"LMA"},
-{"at":"2026-11-20T12:43-06:00","case":"2:26-cv-01675","doc":"12","event":"~Util - Set/Reset Hearings","title":"Buck Kreihs Marine Repair, LLC v. Boa Marine, LLC et al","judge":"LMA"},
-{"at":"2026-11-20T12:43-06:00","case":"2:26-cv-01675","doc":"12","event":"Order","title":"Buck Kreihs Marine Repair, LLC v. Boa Marine, LLC et al","judge":"LMA"},
-{"at":"2026-11-20T12:41-06:00","case":"2:26-cv-02131","doc":"17","event":"~Util - Set/Reset Hearings","title":"Ziifle et al v. Garrison Property And Casualty Insurance Company","judge":"LMA"},
-{"at":"2026-11-20T12:41-06:00","case":"2:26-cv-02131","doc":"17","event":"Order","title":"Ziifle et al v. Garrison Property And Casualty Insurance Company","judge":"LMA"},
-{"at":"2026-11-20T12:40-06:00","case":"2:26-cv-01608","doc":"11","event":"Order on Motion to Substitute Party","title":"Kinler v. Social Security Administration","judge":""},
-{"at":"2026-11-20T12:39-06:00","case":"2:26-cv-01537","doc":"25","event":"Substitute Attorney","title":"Fidelity & Guaranty Life Insurance Company v. Pennington et al","judge":"BSL"},
-{"at":"2026-11-20T12:39-06:00","case":"2:26-cv-01537","doc":"25","event":"Enroll as Counsel of Record","title":"Fidelity & Guaranty Life Insurance Company v. Pennington et al","judge":"BSL"},
-{"at":"2026-11-20T12:38-06:00","case":"2:26-cv-02469","doc":"11","event":"~Util - Set/Reset Hearings","title":"Collins v. American Security Insurance Company","judge":"LMA"},
-{"at":"2026-11-20T12:38-06:00","case":"2:26-cv-02469","doc":"11","event":"Order","title":"Collins v. American Security Insurance Company","judge":"LMA"}
+{"at":"2026-11-20T12:50-06:00","case":"2:24-cv-02540","doc":"58","event":"Notice (Other)","title":"Bosley et al v. Atalco Gramercy LLC","judge":"JTM"}
 ]
