@@ -2510,16 +2510,5 @@
 {"at":"2026-11-20T11:09-06:00","case":"2:26-cv-01907","doc":"8","event":"Order","title":"Murphy v. FCA US LLC","judge":"SSV"},
 {"at":"2026-11-20T11:08-06:00","case":"2:24-cv-00714","doc":"58","event":"Pretrial Conference","title":"Wilson v. City of Bogalusa et al","judge":"SSV"},
 {"at":"2026-11-20T11:06-06:00","case":"2:26-cv-01513","doc":"12","event":"Statement of Corporate Disclosure","title":"Schottel, Inc. v. Hornbeck Offshore Operators, LLC","judge":""},
-{"at":"2026-11-20T11:06-06:00","case":"2:26-cv-00949","doc":"","event":"Text Order","title":"Bertucci v. Anco Insulations, Inc. et al","judge":"WBV"},
-{"at":"2026-11-20T11:05-06:00","case":"2:26-cv-00949","doc":"121","event":"Set Hearings","title":"Bertucci v. Anco Insulations, Inc. et al","judge":"WBV"},
-{"at":"2026-11-20T11:05-06:00","case":"2:26-cv-00949","doc":"121","event":"Order","title":"Bertucci v. Anco Insulations, Inc. et al","judge":"WBV"},
-{"at":"2026-11-20T11:01-06:00","case":"2:26-cv-02348","doc":"","event":"Text Order","title":"Thomas v. ISS Scope, Inc. et al","judge":"SM"},
-{"at":"2026-11-20T11:01-06:00","case":"2:24-cv-02746","doc":"176","event":"Transcript","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
-{"at":"2026-11-20T11:00-06:00","case":"2:26-cv-02348","doc":"9","event":"Set Hearings","title":"Thomas v. ISS Scope, Inc. et al","judge":"SM"},
-{"at":"2026-11-20T11:00-06:00","case":"2:26-cv-02348","doc":"9","event":"Order","title":"Thomas v. ISS Scope, Inc. et al","judge":"SM"},
-{"at":"2026-11-20T10:57-06:00","case":"2:26-cv-02666","doc":"3","event":"Order","title":"Falls v. John Doe et al","judge":"ASJ"},
-{"at":"2026-11-20T10:57-06:00","case":"2:26-cv-02663","doc":"3","event":"Summons Issued","title":"Granier v. Gaubert Food Marts, L.L.C.","judge":""},
-{"at":"2026-11-20T10:54-06:00","case":"2:24-cv-02746","doc":"175","event":"Response/Memorandum in Support of Motion","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
-{"at":"2026-11-20T10:53-06:00","case":"2:24-cv-02746","doc":"174","event":"Set Hearings","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
-{"at":"2026-11-20T10:53-06:00","case":"2:24-cv-02746","doc":"174","event":"Order","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"}
+{"at":"2026-11-20T11:06-06:00","case":"2:26-cv-00949","doc":"","event":"Text Order","title":"Bertucci v. Anco Insulations, Inc. et al","judge":"WBV"}
 ]
