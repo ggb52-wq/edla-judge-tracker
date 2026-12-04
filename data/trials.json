@@ -137,6 +137,23 @@
 "first_seen":"2026-11-06"
 },
 {
+"case":"2:24-cv-00423",
+"title":"Brown v. Williams",
+"judge":"SSV",
+"kind":"jury",
+"days":[],
+"set_for":[
+{
+"date":"2027-11-08",
+"time":"08:30",
+"what":"Jury Trial"
+}
+],
+"events":[],
+"held":false,
+"first_seen":"2026-12-04"
+},
+{
 "case":"2:24-cv-00871",
 "title":"Constanza et al v. Sparta Insurance Company et al",
 "judge":"NJB",
