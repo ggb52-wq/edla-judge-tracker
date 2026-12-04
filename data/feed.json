@@ -2488,13 +2488,5 @@
 {"at":"2026-11-20T14:05-06:00","case":"2:26-cv-00753","doc":"33","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"In Re: Magnolia Midstream, LLC","judge":"JCZ"},
 {"at":"2026-11-20T14:05-06:00","case":"2:26-cv-00753","doc":"33","event":"~Util - Terminate Motions","title":"In Re: Magnolia Midstream, LLC","judge":"JCZ"},
 {"at":"2026-11-20T14:05-06:00","case":"2:26-cv-00753","doc":"33","event":"Order","title":"In Re: Magnolia Midstream, LLC","judge":"JCZ"},
-{"at":"2026-11-20T14:04-06:00","case":"2:26-cv-02464","doc":"5","event":"Extension of Time to Answer","title":"Walker v. McDonald's Corporation","judge":"ASJ"},
-{"at":"2026-11-20T14:02-06:00","case":"2:26-cv-02676","doc":"1","event":"Notice of Removal","title":"Comardelle et al v. Murphy Oil USA, Inc. et al","judge":""},
-{"at":"2026-11-20T14:00-06:00","case":"2:25-cv-00931","doc":"62","event":"Set Hearings","title":"Exactdistribution, LLC v. Bergeron Freight Service, Inc. et al","judge":"BSL"},
-{"at":"2026-11-20T14:00-06:00","case":"2:25-cv-00931","doc":"62","event":"Order","title":"Exactdistribution, LLC v. Bergeron Freight Service, Inc. et al","judge":"BSL"},
-{"at":"2026-11-20T14:00-06:00","case":"2:22-cv-05337","doc":"151","event":"Notice of Hearing","title":"Curry v. Omni Hotels Management Corporation et al","judge":"DJP"},
-{"at":"2026-11-20T13:57-06:00","case":"2:26-cv-02463","doc":"8","event":"Remand","title":"Johnson v. Dollar Tree Stores, Inc.","judge":"SM"},
-{"at":"2026-11-20T13:56-06:00","case":"2:26-cv-02671","doc":"","event":"Initial Case Assignment","title":"Rancatore Sr.  v. Taylor Seidenbach, Inc. et al","judge":"LMA"},
-{"at":"2026-11-20T13:53-06:00","case":"2:18-cv-05228","doc":"95","event":"USCA Order","title":"Plaquemines Parish v. Northcoast Oil Company et al","judge":"JCZ"},
-{"at":"2026-11-20T13:50-06:00","case":"2:26-cv-01927","doc":"18","event":"Answer to Complaint","title":"In the Matter of the Complaint of Rayford Reeves and a Certain 2013 Key West 230 Bay Reef Boat, for Exoneration from or Limitation of Liability","judge":"BWA"}
+{"at":"2026-11-20T14:04-06:00","case":"2:26-cv-02464","doc":"5","event":"Extension of Time to Answer","title":"Walker v. McDonald's Corporation","judge":"ASJ"}
 ]
