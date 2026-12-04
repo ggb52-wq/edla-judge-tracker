@@ -2531,14 +2531,5 @@
 {"at":"2026-11-20T09:12-06:00","case":"2:26-cv-00640","doc":"103","event":"Dismiss Party","title":"Torres v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
 {"at":"2026-11-20T09:11-06:00","case":"2:26-cv-01724","doc":"21","event":"Summons Returned Unexecuted","title":"S.A. v. Woodfork et al","judge":"WBV"},
 {"at":"2026-11-20T09:10-06:00","case":"2:26-cv-01724","doc":"20","event":"Summons Returned Unexecuted","title":"S.A. v. Woodfork et al","judge":"WBV"},
-{"at":"2026-11-20T08:53-06:00","case":"2:25-cv-01447","doc":"64","event":"Miscellaneous Relief","title":"Seals et al v. GulfMark Americas, Inc. et al","judge":"JTM"},
-{"at":"2026-11-20T08:52-06:00","case":"2:26-cv-01656","doc":"15","event":"Scheduling Order","title":"Mitchell v Brandsafway LLC","judge":"SSV"},
-{"at":"2026-11-20T08:52-06:00","case":"2:23-cv-01124","doc":"","event":"Correction of Docket Entry by Clerk","title":"Becnel et al v. Taylor Seidenbach Inc. et al","judge":"DJP"},
-{"at":"2026-11-20T08:50-06:00","case":"2:25-cv-02191","doc":"","event":"Correction of Docket Entry by Clerk","title":"Brooks v. Zachry Construction Company, et al","judge":"BWA"},
-{"at":"2026-11-20T08:49-06:00","case":"2:26-cv-02482","doc":"99","event":"Order on Motion to Appear Pro Hac Vice","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-20T08:48-06:00","case":"2:26-cv-01755","doc":"4","event":"~Util - Set/Reset Hearings","title":"Kudirka v. MS Transverse Specialty Insurance Company","judge":"SSV"},
-{"at":"2026-11-20T08:48-06:00","case":"2:26-cv-01755","doc":"4","event":"Order","title":"Kudirka v. MS Transverse Specialty Insurance Company","judge":"SSV"},
-{"at":"2026-11-20T08:45-06:00","case":"2:26-cv-02482","doc":"98","event":"Order on Motion to Enroll as Counsel of Record","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-20T08:42-06:00","case":"2:26-cv-01638","doc":"","event":"Correction of Docket Entry by Clerk","title":"Pontious v. Taylor-Seidenbach Inc. et al","judge":"NJB"},
-{"at":"2026-11-20T08:41-06:00","case":"2:26-cv-02667","doc":"2","event":"Appear Pro Hac Vice","title":"Hendrix v. Commissioner of Social Security","judge":""}
+{"at":"2026-11-20T08:53-06:00","case":"2:25-cv-01447","doc":"64","event":"Miscellaneous Relief","title":"Seals et al v. GulfMark Americas, Inc. et al","judge":"JTM"}
 ]
