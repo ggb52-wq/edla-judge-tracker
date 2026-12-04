@@ -2507,13 +2507,5 @@
 {"at":"2026-11-20T17:01-06:00","case":"2:25-cv-02375","doc":"8","event":"Order Adopting Report and Recommendations","title":"Senior v. Camus et al","judge":"NJB"},
 {"at":"2026-11-20T16:59-06:00","case":"2:26-cv-01929","doc":"71","event":"Notice (Other)","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"},
 {"at":"2026-11-20T16:58-06:00","case":"2:26-cv-02683","doc":"2","event":"Miscellaneous Relief","title":"CAG Consultants LLC et al v. Doe","judge":"LMA"},
-{"at":"2026-11-20T16:52-06:00","case":"2:26-cv-02671","doc":"3","event":"Order of Recusal","title":"Rancatore Sr.  v. Taylor Seidenbach, Inc. et al","judge":"LMA"},
-{"at":"2026-11-20T16:46-06:00","case":"2:18-cv-05230","doc":"132","event":"Order of Recusal","title":"Plaquemines Parish et al v. ConocoPhillips Company et al","judge":"ILRL"},
-{"at":"2026-11-20T16:45-06:00","case":"2:26-cv-02236","doc":"11","event":"Compel Arbitration","title":"D.R. Horton, Inc. - Gulf Coast v. Dodson","judge":"DJP"},
-{"at":"2026-11-20T16:43-06:00","case":"2:26-cv-02482","doc":"106","event":"Set Hearings","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-20T16:43-06:00","case":"2:26-cv-02482","doc":"106","event":"Order","title":"QCX LLC v. Murrill et al","judge":"LMA"},
-{"at":"2026-11-20T16:40-06:00","case":"2:26-cv-01442","doc":"8","event":"Notice of Hearing","title":"Fultz v. 900 Terry Parkway LLC","judge":"DJP"},
-{"at":"2026-11-20T16:36-06:00","case":"2:25-cv-00447","doc":"86","event":"~Util - Set/Reset Scheduling Order Deadlines","title":"Jones v. Savage Refinery Services, LLC et al","judge":"WBV"},
-{"at":"2026-11-20T16:36-06:00","case":"2:25-cv-00447","doc":"86","event":"Status Conference","title":"Jones v. Savage Refinery Services, LLC et al","judge":"WBV"},
-{"at":"2026-11-20T16:35-06:00","case":"2:26-cv-01929","doc":"70","event":"Intervene","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"}
+{"at":"2026-11-20T16:52-06:00","case":"2:26-cv-02671","doc":"3","event":"Order of Recusal","title":"Rancatore Sr.  v. Taylor Seidenbach, Inc. et al","judge":"LMA"}
 ]
