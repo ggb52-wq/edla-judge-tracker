@@ -3448,7 +3448,7 @@
 {"case":"2:23-cv-05351","doc":"24","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"14"},
 {"case":"2:23-cv-05362","doc":"20","outcome":"denied","src":"docket_text","at":"2026-10-21"},
 {"case":"2:23-cv-05369","doc":"29","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"19"},
-{"case":"2:23-cv-05369","doc":"99","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"93"},
+{"case":"2:23-cv-05369","doc":"99","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"93","motion_filed":"2024-08-20"},
 {"case":"2:23-cv-05371","doc":"26","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"23"},
 {"case":"2:23-cv-05377","doc":"14","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"13"},
 {"case":"2:23-cv-05382","doc":"24","outcome":"denied","src":"docket_text","at":"2026-10-21","motion_doc":"17"},
