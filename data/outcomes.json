@@ -3283,7 +3283,7 @@
 {"case":"2:23-cv-03526","doc":"45","outcome":"partial","src":"docket_text","at":"2026-10-21","motion_doc":"31"},
 {"case":"2:23-cv-03535","doc":"19","outcome":"denied","src":"docket_text","at":"2026-10-21"},
 {"case":"2:23-cv-03546","doc":"27","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"14"},
-{"case":"2:23-cv-03567","doc":"21","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"19"},
+{"case":"2:23-cv-03567","doc":"21","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"19","motion_filed":"2024-07-25"},
 {"case":"2:23-cv-03571","doc":"15","outcome":"granted","src":"docket_text","at":"2026-10-21","motion_doc":"13"},
 {"case":"2:23-cv-03575","doc":"23","outcome":"granted","src":"docket_text","at":"2026-10-21"},
 {"case":"2:23-cv-03599","doc":"28","outcome":"partial","src":"docket_text","at":"2026-10-21","motion_doc":"27"},
