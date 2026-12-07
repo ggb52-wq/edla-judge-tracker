@@ -2500,15 +2500,5 @@
 {"at":"2026-11-23T12:48-06:00","case":"2:25-cv-01042","doc":"64","event":"~Util - Set/Reset Hearings","title":"McLemore v. Bogalusa City School District et al","judge":"WBV"},
 {"at":"2026-11-23T12:48-06:00","case":"2:25-cv-01042","doc":"64","event":"Terminate Hearings","title":"McLemore v. Bogalusa City School District et al","judge":"WBV"},
 {"at":"2026-11-23T12:48-06:00","case":"2:25-cv-01042","doc":"64","event":"Order","title":"McLemore v. Bogalusa City School District et al","judge":"WBV"},
-{"at":"2026-11-23T12:47-06:00","case":"2:25-cv-02392","doc":"45","event":"Summary Judgment","title":"In the Matter of Cenac Towing Co., LLC","judge":"JTM"},
-{"at":"2026-11-23T12:42-06:00","case":"2:24-cv-02540","doc":"59","event":"Order Dismissing Case","title":"Bosley et al v. Atalco Gramercy LLC","judge":"JTM"},
-{"at":"2026-11-23T12:39-06:00","case":"2:26-cv-01601","doc":"32","event":"Order on Motion for Extension of Time to Answer","title":"Roussell v. CHEX Systems, Inc et al","judge":"DJP"},
-{"at":"2026-11-23T12:37-06:00","case":"2:25-cv-01283","doc":"31","event":"Order on Motion to Substitute Attorney","title":"Glencore Limited v. KCH Transportation, Inc.","judge":"JTM"},
-{"at":"2026-11-23T12:34-06:00","case":"2:26-cv-01475","doc":"17","event":"Set Hearings","title":"Wilson v. Southwest Airlines Co.","judge":"EEF"},
-{"at":"2026-11-23T12:34-06:00","case":"2:26-cv-01475","doc":"17","event":"Status Conference","title":"Wilson v. Southwest Airlines Co.","judge":"EEF"},
-{"at":"2026-11-23T12:31-06:00","case":"2:25-cv-00328","doc":"50","event":"~Util - Terminate Motions","title":"Brothers Petroleum, LLC et al v. StarStone Specialty Insurance Company","judge":"SSV"},
-{"at":"2026-11-23T12:31-06:00","case":"2:25-cv-00328","doc":"50","event":"~Util - Set/Reset Hearings","title":"Brothers Petroleum, LLC et al v. StarStone Specialty Insurance Company","judge":"SSV"},
-{"at":"2026-11-23T12:31-06:00","case":"2:25-cv-00328","doc":"50","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Brothers Petroleum, LLC et al v. StarStone Specialty Insurance Company","judge":"SSV"},
-{"at":"2026-11-23T12:31-06:00","case":"2:25-cv-00328","doc":"50","event":"Order","title":"Brothers Petroleum, LLC et al v. StarStone Specialty Insurance Company","judge":"SSV"},
-{"at":"2026-11-23T12:31-06:00","case":"2:25-cv-00328","doc":"50","event":"Terminate Deadlines and Hearings","title":"Brothers Petroleum, LLC et al v. StarStone Specialty Insurance Company","judge":"SSV"}
+{"at":"2026-11-23T12:47-06:00","case":"2:25-cv-02392","doc":"45","event":"Summary Judgment","title":"In the Matter of Cenac Towing Co., LLC","judge":"JTM"}
 ]
