@@ -3,9 +3,11 @@ name: Update docket data
 on:
   schedule:
     # A backstop only. Each run checks the feed four times, 15 minutes apart, then starts the next run itself (last step),
-    # so the checks continue around the clock. GitHub starts scheduled runs late or skips them; this hourly schedule
-    # restarts the checks if that chain ever stops. Times are UTC; this asks for every hour, all week.
-    - cron: "5 * * * *"
+    # so the checks continue around the clock. GitHub starts scheduled runs late or skips them (two or three a day
+    # reached this repository in Dec. 2026, against the 24 asked for); this schedule restarts the checks if that chain
+    # ever stops. Times are UTC; this asks for three starts an hour, all week. A start that finds the checks running
+    # ends within seconds.
+    - cron: "5,25,45 * * * *"
   workflow_dispatch:
   push:
     # A change to this file starts the checks at once, without waiting for the backstop.
@@ -18,8 +20,11 @@ permissions:
 
 # Runs started by the chain or by hand wait their turn here. A scheduled run stays out of the queue (a queue holds one
 # waiting run and cancels any other) and instead stops at once when another run is under way.
+# The group was "update-data" until Dec. 14, 2026. The run the chain started on Dec. 7, 2026 at 19:29 UTC never left
+# GitHub's queue (GitHub failed to start a Pages build the same minute), and it held that group. The group was renamed
+# so that new runs do not wait behind that run.
 concurrency:
-  group: ${{ github.event_name == 'schedule' && format('update-backstop-{0}', github.run_id) || 'update-data' }}
+  group: ${{ github.event_name == 'schedule' && format('update-backstop-{0}', github.run_id) || 'update-checks' }}
   cancel-in-progress: false
 
 jobs:
@@ -28,13 +33,21 @@ jobs:
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
+      # A run lasts 90 minutes at most and waits at most one run's length for its turn. A run still unfinished this many
+      # seconds after GitHub created it is stuck, and the steps below leave it out of their count. Before Dec. 14, 2026
+      # every unfinished run counted: one run stuck in the queue stopped every scheduled run at the first step for seven
+      # days (Dec. 7 to 14, 2026), and the site showed no entry filed after Dec. 7.
+      STALE_SECONDS: "14400"
     steps:
       - name: Skip if the checks are already running
         id: gate
         if: github.event_name == 'schedule'
         run: |
-          live=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 30 --json databaseId,status \
-                 --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length")
+          live=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 30 --json databaseId,status,createdAt \
+                 --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID and (.createdAt | fromdateiso8601) > (now - $STALE_SECONDS))] | length")
+          stuck=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 30 --json databaseId,status,createdAt \
+                  --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID and (.createdAt | fromdateiso8601) <= (now - $STALE_SECONDS)) | .databaseId] | join(\" \")") || stuck=""
+          if [ -n "$stuck" ]; then echo "::warning::Stuck run left out of the count (unfinished more than $((STALE_SECONDS / 3600)) hours after it was created): $stuck. Cancel it in the Actions tab."; fi
           if [ "$live" != "0" ]; then echo "Another run is checking the feed; nothing to do."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/checkout@v4
@@ -120,8 +133,8 @@ jobs:
         # for half an hour), so each call is tried up to four times, 2, 4, and 8 seconds apart.
         run: |
           for wait in 2 4 8 0; do
-            waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 30 --json databaseId,status \
-                      --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length") && break
+            waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow update.yml --limit 30 --json databaseId,status,createdAt \
+                      --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID and (.createdAt | fromdateiso8601) > (now - $STALE_SECONDS))] | length") && break
             waiting=""
             [ "$wait" -gt 0 ] && sleep "$wait"
           done

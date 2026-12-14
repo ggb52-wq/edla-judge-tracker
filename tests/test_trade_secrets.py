@@ -134,6 +134,9 @@ class Updater(unittest.TestCase):
         shutil.copytree(ROOT / "data", self.tmp / "data")
         shutil.rmtree(self.tmp / "data/imports", ignore_errors=True)
         (self.tmp / "data/trade_secrets.json").write_text(json.dumps({"scanned": "2026-10-20", "cases": []}))
+        # The live run log can carry a CourtListener pause or a recent search (it did on Dec. 14, 2026), and either one
+        # keeps this run from searching. The test starts from an empty log.
+        (self.tmp / "data/runs.json").write_text("[]")
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
