@@ -1779,10 +1779,16 @@
 {"date":"2026-12-13","time":"16:46","judge":"JCZ","case":"2:26-cv-02500","doc":"14","title":"In the Matter of STK Line S.A., as Owner, and Eagle Ship Management Co","event":"Entry of Default","submit":"","src":"rss"},
 {"date":"2026-12-13","time":"10:01","judge":"","case":"2:26-cv-02784","doc":"13","title":"C.P., et al v. Orleans Parish School Board et al","event":"Leave to File Document","submit":"","src":"rss"},
 {"date":"2026-12-14","time":"09:37","judge":"BSL","case":"2:23-cv-03111","doc":"201","title":"Juluke v. Davis et al","event":"Continue","submit":"","src":"rss"},
+{"date":"2026-12-14","time":"11:27","judge":"","case":"2:25-cv-00174","doc":"28","title":"Forman v. Ochsner Health System","event":"Dismiss Case","submit":"","src":"rss"},
 {"date":"2026-12-14","time":"11:10","judge":"DJP","case":"2:25-cv-00480","doc":"95","title":"D'Aquin v. Guste Homes et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
+{"date":"2026-12-14","time":"11:38","judge":"DJP","case":"2:25-cv-00480","doc":"96","title":"D'Aquin v. Guste Homes et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
 {"date":"2026-12-14","time":"10:36","judge":"GGG","case":"2:25-cv-02550","doc":"49","title":"Sears v. Slidell City et al","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","submit":"","src":"rss"},
+{"date":"2026-12-14","time":"11:39","judge":"JTM","case":"2:26-cv-00712","doc":"37","title":"Mitchell v. Louisiana State","event":"Reconsideration","submit":"","src":"rss"},
 {"date":"2026-12-14","time":"11:09","judge":"WBV","case":"2:26-cv-01133","doc":"13","title":"EMR USA Holdings, LLC et al v. Atlantic Specialty Insurance Company et","event":"Withdraw as Attorney","submit":"","src":"rss"},
 {"date":"2026-12-14","time":"09:05","judge":"ILRL","case":"2:26-cv-01275","doc":"34","title":"Post Acute Medical, LLC v. Beall et al","event":"Partial Summary Judgment","submit":"","src":"rss"},
 {"date":"2026-12-14","time":"10:46","judge":"BWA","case":"2:26-cv-02129","doc":"31","title":"Hambrick v. Walgreen Co.","event":"Miscellaneous Relief","submit":"","src":"rss"},
-{"date":"2026-12-14","time":"11:02","judge":"","case":"2:26-cv-02748","doc":"4","title":"Ricks v. Federal Bureau of Investigation et al","event":"Proceed In Forma Pauperis","submit":"","src":"rss"}
+{"date":"2026-12-14","time":"12:02","judge":"BWA","case":"2:26-cv-02129","doc":"32","title":"Hambrick v. Walgreen Co.","event":"Miscellaneous Relief","submit":"","src":"rss"},
+{"date":"2026-12-14","time":"11:02","judge":"","case":"2:26-cv-02748","doc":"4","title":"Ricks v. Federal Bureau of Investigation et al","event":"Proceed In Forma Pauperis","submit":"","src":"rss"},
+{"date":"2026-12-14","time":"11:56","judge":"","case":"2:26-cv-02748","doc":"5","title":"Ricks v. Federal Bureau of Investigation et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
+{"date":"2026-12-14","time":"12:00","judge":"","case":"2:26-cv-02748","doc":"6","title":"Ricks v. Federal Bureau of Investigation et al","event":"Preliminary Injunction","submit":"","src":"rss"}
 ]
