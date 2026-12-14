@@ -67,6 +67,17 @@ SEARCH_MAX_CALLS = 40       # one order search never spends more than this, so a
 LIMIT_MARGIN = 8            # calls kept back from the hourly and daily limits: CourtListener counts calls this log does not (timeouts, other use),
                             # and one refused call at the limit locked the account out for 13.8 hours on Oct. 22, 2026
 RUN_SECONDS = 11 * 60   # CourtListener calls stop after this, so the run saves well inside the workflow's 20-minute timeout
+# The court's feed keeps 24 hours of entries. When the feed went unread for longer than GAP_HOURS, the entries filed in
+# between are in no later read of it; the days are listed in data/calendar.json ("feed_gap") and read from CourtListener,
+# which keeps this court's entries as the feed showed them. First used for Dec. 7 to 13, 2026: a run stuck in GitHub's
+# queue stopped the checks for seven days, and the order search, which looks back ORDER_WINDOW_DAYS, would have left
+# Dec. 7 to 10 with the orders of one morning.
+GAP_HOURS = 26
+GAP_MAX_CALLS = 30      # calls one pass may spend reading a gap from CourtListener
+GAP_MIN_CALLS = 4       # a pass with fewer calls left does not start on a gap day
+GAP_RETRY_MINUTES = 60  # after a gap read that failed, the next one waits this long
+GAP_MAX_FAILS = 2       # refused requests (HTTP 400, 403, 404) before the read of every entry is given up for the order search
+GAP_PAGE_LIMIT = 60     # pages for one day of entries (20 a page; a weekday has about 470)
 MAX_FAILURES = 5        # consecutive failed lookups before a run gives up on CourtListener for the rest of the run
 RETRY_AFTER_MAX = 60    # longest wait honored on an HTTP 429
 LOW_COVERAGE = 50
@@ -156,6 +167,9 @@ RELIEF_RE = re.compile(
 # event's first words count for the second kind, since motions name them too ("Extension of Time to File Response/Reply",
 # "Motion for Leave to File Reply", "Motion to Quash Notice of Deposition"). Same rule as isMotionEvent in assets/app.js.
 NOT_MOTION_RE = re.compile(r"order|judgment entered|^(?:response|reply|opposition|notice|memorand)", re.I)
+# The order search's words: entries the court's "order" category covers, as CourtListener's short descriptions name them.
+ORDER_QUERY = ("short_description:order OR short_description:judgment OR short_description:hearing OR "
+               "short_description:hearings OR short_description:transferred OR short_description:recommendations")
 # EDLA docket text: "Motion(s) will be submitted on 11/4/2026" or "set for submission on 11/4/2026".
 MOTION_TEXT_QUERY = 'description:"submitted on" OR description:"set for submission"'
 SUBMISSION_RE = re.compile(r"submi(?:tted|ssion)\s+(?:on\s+)?(\d{1,2})/(\d{1,2})/(\d{2,4})", re.I)
@@ -275,6 +289,8 @@ class CourtListener:
         self.failed = False          # a call this run wanted went unanswered: no token, refused, or failed
         self.paused_until: dt.datetime | None = None
         self.truncated = False       # a paged read stopped at its page limit
+        self.last_status = 0         # HTTP status of the last call refused (0 after a call that was answered)
+        self.count = None            # the "count" of the last answer that carried one (search results)
 
     def get(self, path_or_url: str, params: dict | None = None, timeout: int = 45) -> dict | None:
         if not self.token:
@@ -292,8 +308,13 @@ class CourtListener:
         for attempt in range(3):
             self.calls += 1
             try:
-                return json.loads(http_get(url, {"Authorization": f"Token {self.token}"}, timeout))
+                data = json.loads(http_get(url, {"Authorization": f"Token {self.token}"}, timeout))
+                self.last_status = 0
+                if isinstance(data, dict) and isinstance(data.get("count"), int):
+                    self.count = data["count"]
+                return data
             except urllib.error.HTTPError as e:
+                self.last_status = e.code
                 if e.code == 429:
                     try:
                         asked = int(e.headers.get("Retry-After", "60"))
@@ -345,6 +366,171 @@ class CourtListener:
             data = self.get(nxt, timeout=timeout)
 
 
+def usage_left(obj) -> dict:
+    """Calls left on the account from CourtListener's api-usage answer: {"minute": n, "hour": n, "day": n}, with a window
+    the answer does not show left out. The answer lists each limit of the "user" scope (the one every search and lookup
+    counts against) with its rate ("125/day"), window in seconds, and calls remaining; the walk finds those rows
+    wherever they sit, so a change in the answer's layout gives {} (and the run log's count stands), never a wrong number."""
+    out: dict[str, int] = {}
+    names = {60: "minute", 3600: "hour", 86400: "day"}
+    by_rate = {"min": "minute", "minute": "minute", "hour": "hour", "day": "day"}
+
+    def walk(x, in_user: bool) -> None:
+        if isinstance(x, dict):
+            scope = x.get("scope")
+            left = x.get("remaining")
+            if isinstance(left, int) and not isinstance(left, bool) and (scope == "user" or (scope is None and in_user)):
+                name = names.get(x.get("window_seconds")) or by_rate.get(str(x.get("rate", "")).rpartition("/")[2].strip().lower())
+                if name:
+                    out[name] = min(out.get(name, left), 0 if x.get("blocked") is True else left)
+            for k, v in x.items():
+                walk(v, in_user or k == "user")
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, in_user)
+
+    walk(obj, False)
+    return out
+
+
+def account_usage(token: str | None, note: list[str]) -> dict:
+    """What CourtListener itself counts as left on this key (see usage_left). The run log counts only this updater's calls,
+    and the key is also used outside it: on Dec. 13, 2026, with the updater stopped, the account still showed 109 of its
+    125 daily calls used. The api-usage endpoint has its own small limit and does not count against the key's calls."""
+    if not token:
+        return {}
+    try:
+        return usage_left(json.loads(http_get(CL_BASE + "api-usage/", {"Authorization": f"Token {token}"}, 20)))
+    except urllib.error.HTTPError as e:
+        note.append(f"CourtListener usage not read (HTTP {e.code})")
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
+        note.append(f"CourtListener usage not read ({type(e).__name__})")
+    return {}
+
+
+# ---------------------------------------------------------------- the feed's gaps
+def rss_read(r: dict) -> bool:
+    """Whether a logged pass read the court's feed (rows before the field existed: no "RSS unavailable" in the note)."""
+    return r["rss_ok"] if "rss_ok" in r else "RSS unavailable" not in r.get("note", "")
+
+
+def note_gap(calendar: list[dict], runs: list[dict], now: dt.datetime, note: list[str]) -> None:
+    """List the days the feed went unread: from the day of the last pass that read it to the day 24 hours before this one
+    (the feed shows 24 hours, so this pass reads everything later). Each gap is one calendar row,
+    {"kind": "feed_gap", "date": first day, "to": last day, "found": today}; `read` is added as CourtListener supplies the
+    days and `filled` when all are in. The first and last days were read in part and are read again in full."""
+    last = max((run_time(r) for r in runs if rss_read(r) and run_time(r)), default=None)
+    if last is None or now - last <= dt.timedelta(hours=GAP_HOURS):
+        return
+    first, to = last.date().isoformat(), (now - dt.timedelta(hours=24)).date().isoformat()
+    for g in calendar:
+        if g.get("kind") == "feed_gap" and g["date"] <= to and first <= g["to"]:   # the same stretch, found again
+            if not g.get("filled") and to > g["to"]:
+                g["to"] = to
+            return
+    calendar.append({"kind": "feed_gap", "date": first, "to": to, "found": now.date().isoformat()})
+    note.append(f"Feed unread from {last:%m/%d %H:%M} to {now:%m/%d %H:%M}; {first} to {to} to be read from CourtListener")
+
+
+def gap_days(g: dict) -> list[str]:
+    """The days of a gap CourtListener has not yet supplied, oldest first."""
+    d = dt.date.fromisoformat(g["read"]) + dt.timedelta(days=1) if g.get("read") else dt.date.fromisoformat(g["date"])
+    out = []
+    while d.isoformat() <= g["to"]:
+        out.append(d.isoformat())
+        d += dt.timedelta(days=1)
+    return out
+
+
+def last_gap_try(runs: list[dict]) -> dt.datetime | None:
+    """The last gap read that finished no day; the next one waits GAP_RETRY_MINUTES from it."""
+    return max((run_time(r) for r in runs if r.get("gap_tried") and not r.get("gap_days") and run_time(r)), default=None)
+
+
+def gap_entry(r: dict) -> dict | None:
+    """One civil docket entry from a CourtListener document result, in the shape of a feed item, or None for a criminal
+    case, an attachment, or a row without a case number and filing date."""
+    case, kind = base_case(r.get("docketNumber", ""))
+    date = str(r.get("entry_date_filed") or "")[:10]
+    if kind != "cv" or r.get("attachment_number") or not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
+        return None
+    created = to_central((r.get("meta") or {}).get("date_created"))
+    # CourtListener records an entry within minutes of the feed showing it, so its time stands for the feed's when the
+    # day matches. An entry it recorded on a later day (from a docket someone bought) carries no time.
+    when = created if created and created.date().isoformat() == date else None
+    name = " ".join(str(r.get("caseName") or "").split())
+    return {"case": case, "kind": kind, "doc": str(r.get("document_number") or r.get("entry_number") or ""),
+            "event": " ".join(str(r.get("short_description") or "").split())[:160], "title": name[:70], "name": name[:200],
+            "date": date, "when": when, "judge": judge_code(r.get("assignedTo")), "text": str(r.get("description") or "").strip()}
+
+
+def read_day(cl: "CourtListener", params: dict) -> tuple[list[dict], bool]:
+    """Every result of one day's query, and whether the read reached the last page. A day whose remaining pages cost
+    more calls than the pass has left is stopped after its first page, so the calls are not spent on a read that
+    cannot finish."""
+    rows: list[dict] = []
+    data = cl.get("search/", params)
+    pages = 0
+    while data:
+        rows.extend(data.get("results") or [])
+        pages += 1
+        nxt = data.get("next")
+        if not nxt:
+            return rows, True
+        count = data.get("count")
+        if pages == 1 and isinstance(count, int) and (count > 20 * GAP_PAGE_LIMIT or -(-count // 20) - 1 > cl.budget - cl.calls):
+            return rows, False
+        if pages >= GAP_PAGE_LIMIT or not str(nxt).startswith(CL_BASE):   # the token goes only to CourtListener's own API
+            return rows, False
+        data = cl.get(nxt)
+    return rows, False
+
+
+def read_gap(cl: "CourtListener", g: dict, today: str, note: list[str]) -> tuple[list[dict], int]:
+    """Read a gap's remaining days from CourtListener, oldest first, as far as this pass's calls go. Returns the civil
+    entries read (gap_entry rows; a day cut short still gives the rows it reached) and the number of days finished.
+    `read` on the gap row moves to the last day finished and `filled` is set when the last day is in.
+
+    The first request for every entry of a day (type rd, no search words) had not been tried against CourtListener when
+    this was written (Dec. 14, 2026). If CourtListener refuses it GAP_MAX_FAILS times, the gap row's `mode` becomes
+    "orders" and the days are read with the order search's own query, which recovers orders and leaves motions and other
+    filings of those days off the site; if that is refused as well, `gave_up` is set and the days stay out of the
+    site's per-day figures."""
+    entries: list[dict] = []
+    done = 0
+    for day in gap_days(g):
+        if cl.budget - cl.calls < GAP_MIN_CALLS or cl.throttled or cl.out_of_time:
+            break
+        orders_only = g.get("mode") == "orders"
+        params = {"type": "r", "court": "laed", "q": ORDER_QUERY} if orders_only else {"type": "rd", "court": "laed"}
+        rows, complete = read_day(cl, {**params, "entry_date_filed_after": day, "entry_date_filed_before": day})
+        if orders_only:   # dockets, each with its matching entries: the same fields one level down
+            rows = [{"docketNumber": d.get("docketNumber"), "caseName": d.get("caseName"), "assignedTo": d.get("assignedTo"), **rd}
+                    for d in rows for rd in d.get("recap_documents") or []]
+        for r in rows:
+            e = gap_entry(r)
+            if e and g["date"] <= e["date"] <= g["to"]:
+                entries.append(e)
+        if not complete:
+            if cl.last_status in (400, 403, 404):
+                g["fails"] = g.get("fails", 0) + 1
+                if g["fails"] >= GAP_MAX_FAILS:
+                    g.pop("fails")
+                    if orders_only:
+                        g["gave_up"] = today
+                        note.append(f"CourtListener refused the read of {g['date']} to {g['to']} (HTTP {cl.last_status}); those days stay out of per-day figures")
+                    else:
+                        g["mode"] = "orders"
+                        note.append(f"CourtListener refused the read of every entry (HTTP {cl.last_status}); {g['date']} to {g['to']} will be read for orders only")
+            break
+        g.pop("fails", None)
+        g["read"] = day
+        done += 1
+    if g.get("read", "") >= g["to"]:
+        g["filled"] = today
+    return entries, done
+
+
 # ---------------------------------------------------------------- sources
 def fetch_rss(note: list[str]) -> list[dict]:
     try:
@@ -378,11 +564,26 @@ def update_feed(feed: list[dict], items: list[dict], case_judge: dict, now: dt.d
     days, newest first, with its time, case, document number, event, case name, and the judge once the case's judge is
     known. The feed shows only its latest entries, so this copy is what lets the site look back a couple of weeks."""
     seen = {(r["case"], r["doc"], r["event"], r["at"]) for r in feed}
+    # Entries read from CourtListener for a day the feed went unread carry `date` (gap_entry). The feed's own row for the
+    # same docket entry stands: CourtListener's time differs by minutes, so the two would not match as one row.
+    on_file = {(r["case"], r["doc"], r["at"][:10]) for r in feed if r["doc"]} | {(r["case"], "", r["event"], r["at"][:10]) for r in feed if not r["doc"]}
     for i in items:
-        if not i.get("when") or not i.get("case"):
+        if not i.get("case"):
             continue
-        row = {"at": i["when"].isoformat(timespec="minutes"), "case": i["case"], "doc": i["doc"], "event": i["event"],
-               "title": i.get("name") or i["title"], "judge": case_judge.get(i["case"], "")}
+        if i.get("date"):
+            mark = (i["case"], i["doc"], i["date"]) if i["doc"] else (i["case"], "", i["event"], i["date"])
+            if mark in on_file:
+                continue
+            on_file.add(mark)
+            when = i.get("when") or dt.datetime.combine(dt.date.fromisoformat(i["date"]), dt.time(), CENTRAL)
+            row = {"at": when.isoformat(timespec="minutes"), "case": i["case"], "doc": i["doc"], "event": i["event"],
+                   "title": i.get("name") or i["title"], "judge": case_judge.get(i["case"], ""), "src": "cl",
+                   **({} if i.get("when") else {"notime": 1})}   # notime: the day is known and the time is not
+        elif i.get("when"):
+            row = {"at": i["when"].isoformat(timespec="minutes"), "case": i["case"], "doc": i["doc"], "event": i["event"],
+                   "title": i.get("name") or i["title"], "judge": case_judge.get(i["case"], "")}
+        else:
+            continue
         key = (row["case"], row["doc"], row["event"], row["at"])
         if key not in seen:
             seen.add(key)
@@ -688,6 +889,9 @@ def main() -> int:
         prev_dt = dt.datetime.fromisoformat(prev_run)
         if oldest and oldest > prev_dt:
             note.append(f"RSS window gap since {prev_dt:%m/%d %H:%M}")
+    rss_ok = not any(n.startswith("RSS unavailable") for n in note)
+    if rss_ok:
+        note_gap(calendar, runs, now, note)   # days the feed went unread, to be read from CourtListener below
 
     # --- CourtListener budget for this run, from its rate limits and the run log
     lim = limits()
@@ -697,6 +901,15 @@ def main() -> int:
     if paused and paused > now:
         allowance = 0
         note.append(f"CourtListener paused until {paused:%m/%d %H:%M}")
+    elif allowance:
+        # CourtListener's own count of what is left, which also covers calls made outside this updater.
+        real = account_usage(os.environ.get("COURTLISTENER_TOKEN"), note)
+        if real:
+            by_account = max(0, min(real.get("hour", lim["hour"]), real.get("day", lim["day"])) - LIMIT_MARGIN)
+            if by_account < allowance:
+                note.append(f"CourtListener's own count leaves {by_account} calls after the margin "
+                            f"(hour {real.get('hour', '?')} left, day {real.get('day', '?')} left); the run log showed {allowance}")
+                allowance = by_account
     since = last_search(runs)
     tried = max((t for t in (since, last_search_try(runs)) if t), default=None)
     search_due = tried is None or now - tried >= dt.timedelta(minutes=lim["search_minutes"])
@@ -771,8 +984,7 @@ def main() -> int:
         note.append("Too few CourtListener calls for the written-opinion check")
 
     log("searching CourtListener for new entries" if do_search else "skipping the CourtListener search this run")
-    q = ("short_description:order OR short_description:judgment OR short_description:hearing OR "
-         "short_description:hearings OR short_description:transferred OR short_description:recommendations")
+    q = ORDER_QUERY
     # From the day of the last complete search (its own day again, for entries filed after it ran), at most ORDER_WINDOW_DAYS back.
     order_from = max((now.date() - dt.timedelta(days=ORDER_WINDOW_DAYS)).isoformat(), since.date().isoformat() if since else "")
     pre_search_budget = cl.budget
@@ -802,21 +1014,26 @@ def main() -> int:
                 ent["text"] = (rd.get("description") or "").strip()  # full docket text, read for the outcome
 
     added_orders = []
-    for key, e in cl_entries.items():
-        if e["kind"] != "cv" or key in order_keys:
-            continue
-        event = " / ".join(e["events"])[:160]
-        if not is_order(event):
-            continue
-        judge = e["judge"] or case_judge.get(e["case"], "")
-        when = rss_time.get(key) or e["created"]
-        date = e["date"] or (when.date().isoformat() if when else today)
-        if judge and not allowed(judge, date):
-            continue
-        added_orders.append({"date": date, "time": when.strftime("%H:%M") if when else "", "judge": judge,
-                             "case": e["case"], "doc": e["doc"], "title": e["title"], "event": event,
-                             "src": "courtlistener"})
-        order_keys.add(key)
+
+    def take_orders() -> None:
+        """Order rows for the entries CourtListener returned that are not on file (called again after a gap read)."""
+        for key, e in cl_entries.items():
+            if e["kind"] != "cv" or key in order_keys:
+                continue
+            event = " / ".join(e["events"])[:160]
+            if not is_order(event):
+                continue
+            judge = e["judge"] or case_judge.get(e["case"], "")
+            when = rss_time.get(key) or e["created"]
+            date = e["date"] or (when.date().isoformat() if when else today)
+            if judge and not allowed(judge, date):
+                continue
+            added_orders.append({"date": date, "time": when.strftime("%H:%M") if when else "", "judge": judge,
+                                 "case": e["case"], "doc": e["doc"], "title": e["title"], "event": event,
+                                 "src": "courtlistener"})
+            order_keys.add(key)
+
+    take_orders()
 
     # --- Motions from the RSS feed (no API cost). The feed shows the event type, case, and document number;
     # the submission date comes later from CourtListener's docket text when a search runs.
@@ -873,6 +1090,50 @@ def main() -> int:
         for d in ts_results:
             case, kind = base_case(d.get("docketNumber", ""))
             court_info.note_docket(dockets, case, judge_code(d.get("assignedTo")), d, today)
+    # The order search is judged on its own calls: a gap read below that fails or runs out of time does not reopen it.
+    search_cut = cl.out_of_time or cl.throttled or cl.failed
+
+    # --- Days the feed went unread (data/calendar.json "feed_gap"), read from CourtListener: every civil entry of each
+    # day, oldest day first. Orders, motions, and the saved feed take the entries exactly as they take the feed's.
+    gap_items: list[dict] = []
+    gap_done = 0
+    open_gaps = [g for g in calendar if g.get("kind") == "feed_gap" and not g.get("filled") and not g.get("gave_up")]
+    gap_wait = last_gap_try(runs)
+    gap_tried = bool(open_gaps and cl.token and not search_cut and cl.budget - cl.calls >= GAP_MIN_CALLS
+                     and (gap_wait is None or now - gap_wait >= dt.timedelta(minutes=GAP_RETRY_MINUTES)))
+    if gap_tried:
+        g = min(open_gaps, key=lambda r: r["date"])
+        log(f"reading the feed gap {g['date']} to {g['to']} from CourtListener (read through {g.get('read') or 'none'})")
+        kept = (cl.budget, cl.failed, cl.truncated, cl.calls)
+        cl.budget = min(cl.budget, cl.calls + GAP_MAX_CALLS)
+        found, gap_done = read_gap(cl, g, today, note)
+        gap_failed = cl.failed
+        cl.budget, cl.failed, cl.truncated = kept[:3]
+        for e in found:
+            key = (e["case"], e["doc"])
+            if e["judge"]:
+                case_judge.setdefault(e["case"], e["judge"])
+            if not e["doc"]:
+                gap_items.append(e)
+                continue
+            ent = cl_entries.setdefault(key, {"case": e["case"], "kind": "cv", "judge": e["judge"], "title": e["title"], "doc": e["doc"],
+                                              "events": [], "date": e["date"], "created": e["when"]})
+            if e["event"] and e["event"] not in ent["events"]:
+                ent["events"].append(e["event"])
+            if not ent.get("text") and e["text"]:
+                ent["text"] = e["text"]  # docket text, where someone bought the docket: read for settings and outcomes
+            if key not in motion_keys and is_motion_event(e["event"]):
+                motions.append({"date": e["date"], "time": e["when"].strftime("%H:%M") if e["when"] else "",
+                                "judge": e["judge"] or case_judge.get(e["case"], ""), "case": e["case"], "doc": e["doc"],
+                                "title": e["title"], "event": e["event"], "submit": submission_date(e["text"]), "src": "courtlistener"})
+                motion_keys.add(key)
+                added_motions += 1
+            gap_items.append(e)
+        before = len(added_orders)
+        take_orders()
+        state = "filled" if g.get("filled") else f"read through {g['read']}" if g.get("read") else "no day finished"
+        note.append(f"Feed gap {g['date']} to {g['to']}: {state}; {len(found)} civil entries, {len(added_orders) - before} orders, "
+                    f"{cl.calls - kept[3]} calls" + ("; read failed" if gap_failed else ""))
     for m in motions:  # judges learned since the motion was seen
         if not m.get("judge") and case_judge.get(m["case"]):
             m["judge"] = case_judge[m["case"]]
@@ -945,7 +1206,7 @@ def main() -> int:
     log(f"new entries: orders +{len(added_orders)}, opinions +{len(added_opinions)}; {cl.calls} calls")
     # Only a run that searched CourtListener to the end moves the window forward; one cut short by the
     # time limit, a throttle, a failed or refused call, or the budget may have missed entries, and an RSS-only run never looked.
-    complete = do_search and not cl.out_of_time and not cl.throttled and not cl.failed
+    complete = do_search and not search_cut and not cl.failed
     if do_search and not complete:
         note.append("Search cut short before all new entries were read; window kept")
     elif complete and (capped or cl.calls >= cl.budget):
@@ -1151,6 +1412,7 @@ def main() -> int:
                  "orders_added": len(added_orders), "opinions_added": len(added_opinions),
                  "pending": len(new_pending), "ok": not cl.errors and bool(rss or cl.calls),
                  "cl_calls": cl.calls, "searched": complete, "search_tried": do_search, "op_tried": do_opinions, "op_checked": op_ok,
+                 "rss_ok": rss_ok, **({"gap_tried": True, "gap_days": gap_done} if gap_tried else {}),
                  **({"cl_paused_until": cl.paused_until.isoformat(timespec="minutes")} if cl.paused_until else {}),
                  "note": "; ".join(note), "pending_items": new_pending})
     runs = runs[-500:]
@@ -1164,7 +1426,7 @@ def main() -> int:
     save("outcomes", sorted(outcomes.values(), key=lambda r: (r["case"], int(r["doc"]) if r["doc"].isdigit() else 0)))
     motions.sort(key=lambda m: (m["date"], m["case"], int(m["doc"]) if m["doc"].isdigit() else 0))
     save("motions", motions)
-    feed = update_feed(load("feed") if (DATA / "feed.json").exists() else [], rss_civil, case_judge, now)
+    feed = update_feed(load("feed") if (DATA / "feed.json").exists() else [], rss_civil + gap_items, case_judge, now)
     save("feed", feed)
     save_case_activity(update_case_activity(court_info.load_json(DATA / "case_activity.json", {}), feed,
                                             orders + opinions + motions, case_judge, now))

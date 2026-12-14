@@ -137,6 +137,9 @@ class Updater(unittest.TestCase):
         # The live run log can carry a CourtListener pause or a recent search (it did on Dec. 14, 2026), and either one
         # keeps this run from searching. The test starts from an empty log.
         (self.tmp / "data/runs.json").write_text("[]")
+        # Nor from a stretch the live feed went unread, which the updater would read from CourtListener.
+        cal = [r for r in json.loads((self.tmp / "data/calendar.json").read_text()) if r["kind"] != "feed_gap"]
+        (self.tmp / "data/calendar.json").write_text(json.dumps(cal))
 
     def tearDown(self):
         shutil.rmtree(self.tmp)

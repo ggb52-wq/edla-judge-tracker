@@ -153,6 +153,11 @@
     // Days between Written Opinions Report periods that no report covers: their opinions are missing, so they are not working days for opinion rates.
     const gapDays = new Set(); D.calendar.filter((r) => r.kind === 'opinions_gap').forEach((r) => { for (let d = r.date; d <= r.to; d = addDays(d, 1)) gapDays.add(d); });
     const orStart = later(pick('orders_start'), floor);
+    // Days the checks did not read the docket (data/calendar.json "feed_gap") that CourtListener's record has not yet
+    // supplied. Their orders are incomplete, so they are not working days for order rates, and their orders stay out of
+    // the per-day counts until the days are read. A gap marked `filled` counts in full.
+    const feedGaps = D.calendar.filter((r) => r.kind === 'feed_gap');
+    const feedGap = new Set(); feedGaps.filter((r) => !r.filled).forEach((r) => { for (let d = r.read ? addDays(r.read, 1) : r.date; d <= r.to; d = addDays(d, 1)) feedGap.add(d); });
     // Dates on which an order set a hearing, by case, for "was a hearing set before the ruling".
     const hearingDays = {};
     D.orders.forEach((o) => { if (/hearing/i.test(o.event || '') && /set/i.test(o.event || '')) (hearingDays[o.case] = hearingDays[o.case] || []).push(o.date); });
@@ -216,18 +221,18 @@
       row.all[o.cat] += 1; (row.by[o.judge] = row.by[o.judge] || zeroCats())[o.cat] += 1;
     });
 
-    const allDays = workdays(orStart, through);
+    const allDays = workdays(orStart, through).filter((d) => !feedGap.has(d));
     const last10 = allDays.slice(-10)[0] || orStart;
     const hours = { all: new Array(24).fill(0), by: {} };
     const dowAll = [0, 0, 0, 0, 0, 0, 0];
     const orders = D.judges.map((j, i) => {
       const s = later(j.bench_start, orStart);
-      const R = D.orders.filter((o) => o.judge === j.code && o.date >= s && o.date <= through);
+      const R = D.orders.filter((o) => o.judge === j.code && o.date >= s && o.date <= through && !feedGap.has(o.date));
       const timed = R.filter((o) => /^\d\d:\d\d/.test(o.time || ''));
       const hj = new Array(24).fill(0);
       timed.forEach((o) => { const h = +o.time.slice(0, 2); if (h < 24) { hj[h] += 1; hours.all[h] += 1; } });
       hours.by[j.code] = hj;
-      const wd = workdays(s, through).length;
+      const wd = workdays(s, through).filter((d) => !feedGap.has(d)).length;
       const cases = new Set(R.map((o) => o.case)).size;
       const dow = [0, 0, 0, 0, 0, 0, 0];
       R.forEach((o) => { const w = utc(o.date).getUTCDay(); dow[w] += 1; dowAll[w] += 1; });
@@ -248,7 +253,7 @@
     const wdays = {};
     allDays.forEach((d) => { const m = monday(d); wdays[m] = (wdays[m] || 0) + 1; });
     const counts = {};
-    D.orders.forEach((o) => { if (o.date >= orStart && o.date <= through && names[o.judge] && o.date >= bench[o.judge]) { const k = monday(o.date) + '|' + o.judge; counts[k] = (counts[k] || 0) + 1; } });
+    D.orders.forEach((o) => { if (o.date >= orStart && o.date <= through && !feedGap.has(o.date) && names[o.judge] && o.date >= bench[o.judge]) { const k = monday(o.date) + '|' + o.judge; counts[k] = (counts[k] || 0) + 1; } });
     const weekly = Object.keys(wdays).sort().map((week) => {
       const row = { week, dt: utc(week) };
       D.judges.forEach((j) => { row[j.code] = (counts[week + '|' + j.code] || 0) / wdays[week]; });
@@ -303,7 +308,7 @@
     const sum = (rows, k) => d3.sum(rows, (r) => r[k]);
     const medOf = (vals, min = 1) => { const v = vals.filter((x) => x != null); return v.length >= min ? median(v) : null; };
     return {
-      through, opThrough, names, tally, opinions, orders, weekly, recent, allOpinions, monthly, gapDays, hours, pooled, dowCourt, since: { orders: orStart, opinions: opStart }, workingDays: allDays.length,
+      through, opThrough, names, tally, opinions, orders, weekly, recent, allOpinions, monthly, gapDays, feedGap, feedGaps, hours, pooled, dowCourt, since: { orders: orStart, opinions: opStart }, workingDays: allDays.length,
       motions, allMotions, motionsSince, motionsByJudge: byJudge,
       totals: {
         orders: sum(orders, 'orders'), perDay: allDays.length ? sum(orders, 'orders') / allDays.length : 0,
@@ -726,11 +731,23 @@
     drawHero();
     drawCourt();
   }
+  // Days the checks did not read the docket (S.feedGaps), stated for the reader: which days, where their entries come
+  // from, and what the site leaves out meanwhile. Empty when no such stretch falls in the period shown.
+  function gapText() {
+    const S = state.stats;
+    return (S.feedGaps || []).filter((g) => g.to >= S.since.orders).map((g) => {
+      const span = g.date === g.to ? 'on ' + fmtDate(g.date) : 'from ' + fmtDate(g.date) + ' to ' + fmtDate(g.to);
+      const head = `The site's checks of the docket did not run ${span}.`;
+      if (g.filled) return head + (g.mode === 'orders' ? ' Orders entered on those days come from CourtListener\u2019s record. Motions and other filings entered on those days are not on file.' : ' Entries for those days come from CourtListener\u2019s record of the court\u2019s feed.');
+      if (g.gave_up) return head + ' CourtListener did not supply those days. The site leaves those days out of orders per working day.';
+      return head + ` CourtListener\u2019s record of those days is being read${g.read ? ' (read through ' + fmtDate(g.read) + ')' : ''}. The site leaves each day out of orders per working day until the day has been read.`;
+    }).join(' ');
+  }
   // The chart at the top of Home: civil orders per working day, a trailing five-working-day average. The bold line is
   // the average judge; behind it, faintly, one line per judge. The judge nearest the pointer lights up and opens on click.
   function drawHero() {
     const S = state.stats; const D = state.data; const H = holidays(); const judges = judgesAlpha();
-    const days = []; for (let d = S.since.orders; d <= S.through; d = addDays(d, 1)) if (isWorkday(d, H)) days.push(d);
+    const days = []; for (let d = S.since.orders; d <= S.through; d = addDays(d, 1)) if (isWorkday(d, H) && !S.feedGap.has(d)) days.push(d);
     const win = Math.max(1, Math.min(5, Math.floor(days.length / 4)));
     const bench = Object.fromEntries(D.judges.map((j) => [j.code, j.bench_start || '']));
     const at = new Map(days.map((d, i) => [d, i])); const counts = Object.fromEntries(judges.map((j) => [j.code, new Array(days.length).fill(0)]));
@@ -741,7 +758,7 @@
     const mean = d3.mean(S.orders, (r) => r.per_day) || 0;
     $('hero-num').textContent = fmt.d1(mean); $('hero-num-l').textContent = 'per working day, average judge';
     setHead('h-hero', cap(sinceWhen(S.since.orders)) + ', the average district judge has issued ' + fmt.d1(mean) + ' civil orders per working day.');
-    $('hero-sub').textContent = `The ${judges.length} judges issued ${fmt.int(S.totals.orders)} civil orders in all. Each gray line is one judge's ${win > 1 ? win + '-working-day average' : 'daily count'}.`;
+    $('hero-sub').textContent = `The ${judges.length} judges issued ${fmt.int(S.totals.orders)} civil orders in all. Each gray line is one judge's ${win > 1 ? win + '-working-day average' : 'daily count'}.` + (gapText() ? ' ' + gapText() : '');
     $('hero-legend').replaceChildren(legendItem('var(--judge)', 'Average judge', 'line'), legendItem('var(--ink-3)', 'Each judge', 'line'));
     const box = $('hero-chart'); const first = win - 1;
     if (days.length - first < 3) { emptyChart(box, 200, 'Not enough working days in this period'); return; }
@@ -3104,7 +3121,7 @@
     $('log-status').textContent = (c ? (c.stale ? `Last feed check ${c.stamp} CT (overdue). ` : `Feed checked ${c.stamp} CT`
       + (c.rss ? ` (${plural(c.rss, 'item', 'items')})` : '') + '. ') : '')
       + `Counts through ${fmtDate(state.stats.through)}` + (state.stats.opThrough < state.stats.through ? `; written opinions through ${fmtDate(state.stats.opThrough)}` : '')
-      + (c && c.paused && c.paused > c.at ? `; CourtListener lookups paused until ${ctStamp(c.paused)} CT.` : '.');
+      + (c && c.paused && c.paused > c.at ? `; CourtListener lookups paused until ${ctStamp(c.paused)} CT.` : '.') + (gapText() ? ' ' + gapText() : '');
     $('t-log').replaceChildren(el('thead', {}, el('tr', {}, ...['Run (Central)', 'Orders added', 'Opinions added', 'Note'].map((c, i) => el('th', { textContent: c, className: i === 1 || i === 2 ? 'r' : '' })))),
       el('tbody', {}, ...runs.map((r) => el('tr', {}, el('td', { className: 'mono', textContent: String(r.at).slice(0, 16).replace('T', ' ') }), el('td', { className: 'num', textContent: fmt.int(+r.orders_added || 0) }),
         el('td', { className: 'num', textContent: fmt.int(+r.opinions_added || 0) }), el('td', { className: 'wrap', textContent: r.note || '' })))));
@@ -3171,7 +3188,7 @@
     const rows = new Map();
     const keyOf = (r) => (r.doc ? r.case + '|' + r.doc : r.case + '||' + r.event + '|' + r.date + (r.time || ''));
     feed.forEach((f) => {
-      const r = { date: f.at.slice(0, 10), time: f.at.slice(11, 16), case: f.case, doc: f.doc, event: f.event, title: unEntity(f.title), judge: f.judge, feed: true };
+      const r = { date: f.at.slice(0, 10), time: f.notime ? '' : f.at.slice(11, 16), case: f.case, doc: f.doc, event: f.event, title: unEntity(f.title), judge: f.judge, feed: true };
       if (!keep(r)) return;
       // The feed lists each event of a docket entry as its own item ("Status Conference", then "Order on Motion ..."
       // for doc 380); they are one entry here, its events joined as CM/ECF joins them.
@@ -3279,7 +3296,7 @@
     const chk = lastCheck();
     $('act-live').textContent = chk ? (chk.stale ? 'Last feed check ' : 'Feed checked ') + chk.stamp + ' CT' : '';
     $('act-note').textContent = 'The feed gives the name of each docket event and does not give the docket text. Times are Central.'
-      + (A.feedStart ? ` Every civil entry since ${fmtDate(A.feedStart)}; before that, orders, opinions, and motions only.` : '');
+      + (A.feedStart ? ` Every civil entry since ${fmtDate(A.feedStart)}; before that, orders, opinions, and motions only.` : '') + (gapText() ? ' ' + gapText() : '');
   }
   // Panels on the home and judge pages: a date beside each entry rather than day headings.
   const actItems = (rows, opts = {}) => actRowsEl(rows, { ...opts, dates: true });
