@@ -120,7 +120,7 @@ def update_submission_dates(old: dict, http_get, sections: dict, now: dt.datetim
         return {**old, "judges": {k: {**r, "inferred": r.get("inferred", infer_past(r.get("dates", []), holidays, before))}
                                   for k, r in judges.items()}}
     out = {"checked": now.isoformat(timespec="minutes"), "judges": dict(old.get("judges", {}))}
-    read = 0
+    read = failed = 0
     for code, letter in sorted(sections.items()):
         if not re.fullmatch(r"[A-Z]", letter or ""):
             continue
@@ -128,7 +128,11 @@ def update_submission_dates(old: dict, http_get, sections: dict, now: dt.datetim
         try:
             got = parse_submission_dates(http_get(url).decode("utf-8", "replace"))
         except Exception as e:  # keep the last copy for this section
-            note.append(f"submission dates {letter} unavailable ({err_name(e)})")
+            failed += 1
+            if failed <= 3:
+                note.append(f"submission dates {letter} unavailable ({err_name(e)})")
+            if failed >= 3 and not read:
+                break  # the court's server is not answering: the next pass tries again
             continue
         if got["dates"]:
             prev = out["judges"].get(code) or {}
@@ -139,6 +143,11 @@ def update_submission_dates(old: dict, http_get, sections: dict, now: dt.datetim
                 infer_past(dates, holidays, (now.date() + dt.timedelta(days=15)).isoformat())
             out["judges"][code] = {"section": letter, "url": url, **got, "dates": dates, "inferred": inferred}
             read += 1
+    if failed and not read:
+        # Nothing was read, so the pass does not count as the day's read (until Dec. 14, 2026 it did, and the next try
+        # came a day later).
+        note.append("submission dates not read; the next check tries again")
+        return {**old, "judges": out["judges"]} if old.get("checked") else out
     note.append(f"submission dates read for {read} sections")
     return out
 
@@ -186,6 +195,7 @@ def update_notices(old: dict, http_get, now: dt.datetime, note: list) -> dict:
         return old
     today = now.date().isoformat()
     out = {"checked": now.isoformat(timespec="minutes"), "news": old.get("news", []), "orders": old.get("orders", [])}
+    failed = 0
     try:
         fresh = parse_news(http_get(NEWS))
         known = {n["url"]: n for n in out["news"]}
@@ -195,6 +205,7 @@ def update_notices(old: dict, http_get, now: dt.datetime, note: list) -> dict:
             known[n["url"]] = n
         out["news"] = sorted(known.values(), key=lambda n: (n["date"], n["url"]), reverse=True)[:NEWS_KEEP]
     except Exception as e:
+        failed += 1
         note.append(f"court news unavailable ({err_name(e)})")
     try:
         rows = parse_general_orders(http_get(ORDERS).decode("utf-8", "replace"))
@@ -205,7 +216,10 @@ def update_notices(old: dict, http_get, now: dt.datetime, note: list) -> dict:
                 r["first_seen"] = seen[r["url"]] if r["url"] in seen else (today if out["orders"] else "")
             out["orders"] = sorted(rows, key=lambda r: (r["date"], r["title"]), reverse=True)
     except Exception as e:
+        failed += 1
         note.append(f"general orders unavailable ({err_name(e)})")
+    if failed == 2 and old.get("checked"):
+        return old  # neither page was read: the next pass tries again, not the pass six hours on
     return out
 
 

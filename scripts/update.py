@@ -568,6 +568,18 @@ def fetch_rss(note: list[str]) -> list[dict]:
     return items
 
 
+def fill_order_judges(orders: list[dict], case_judge: dict, allowed) -> int:
+    """Give each order without a judge the judge now on file for its case, when that judge was on the bench on the
+    order's date. Returns the number filled."""
+    n = 0
+    for o in orders:
+        j = case_judge.get(o["case"], "")
+        if not o.get("judge") and j and allowed(j, o.get("date", "")):
+            o["judge"] = j
+            n += 1
+    return n
+
+
 def update_feed(feed: list[dict], items: list[dict], case_judge: dict, now: dt.datetime) -> list[dict]:
     """The feed itself, kept for the site's Activity page: every civil entry the RSS feed showed in the last FEED_DAYS
     days, newest first, with its time, case, document number, event, case name, and the judge once the case's judge is
@@ -1145,6 +1157,11 @@ def main() -> int:
     for m in motions:  # judges learned since the motion was seen
         if not m.get("judge") and case_judge.get(m["case"]):
             m["judge"] = case_judge[m["case"]]
+    # The same for orders (since Dec. 14, 2026): an order added while the case did not have a judge on file takes the
+    # judge once another order or opinion in the case names one. 15 of 297 such orders were in cases with a judge on file.
+    judged = fill_order_judges(orders, case_judge, allowed)
+    if judged:
+        note.append(f"{judged} orders given the judge now on file for the case")
     if added_motions:
         note.append(f"{added_motions} motions added")
 

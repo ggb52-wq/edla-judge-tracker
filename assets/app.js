@@ -1116,7 +1116,7 @@
     caseIdx = { S, dk: D.dockets, byJudge, docket: dk, owner };
     return caseIdx;
   }
-  const filedYear = (id, dk) => { const f = dk && /^\d{4}/.test(dk.filed || '') ? +dk.filed.slice(0, 4) : 0; if (f) return f; const m = String(id).match(/:(\d\d)-/); if (!m) return 0; const y = 2000 + +m[1]; return y > +state.stats.through.slice(0, 4) ? y - 100 : y; };
+  const filedYear = (id, dk) => { const f = dk && /^\d{4}/.test(dk.filed || '') ? +dk.filed.slice(0, 4) : 0; if (f) return f; const m = String(id).match(/:(\d\d)-/); if (!m) return 0; const y = 2000 + +m[1]; return y > Math.max(+state.stats.through.slice(0, 4), +todayIso().slice(0, 4)) ? y - 100 : y; };
 
   // Written opinions by day: one cell per weekday, a column per week, shaded by count.
   // Holidays are outlined; days no Written Opinions Report on file covers are outlined with a dashed line.

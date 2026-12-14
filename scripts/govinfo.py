@@ -74,6 +74,24 @@ def case_stamp(text: str) -> tuple[str, str]:
     return (m.group(1), m.group(2)) if m else ("", "")
 
 
+# The caption at the top of an order names the court. A case transferred here keeps the transferor court's orders, and
+# the clerk stamps them with this court's case number, so the stamp does not tell the two apart (Johnson v. Dauzat,
+# 2:26-cv-02706 doc 8, a Western District of Louisiana order of Nov. 18, 2026, was added under Judge Africk).
+CAPTION_RE = re.compile(r"UNITED\s+STATES\s+DISTRICT\s+COURT\s+(?:FOR\s+THE\s+)?((?:(?:NORTHERN|SOUTHERN|EASTERN|WESTERN|MIDDLE|CENTRAL)\s+)?"
+                        r"DISTRICT\s+OF\s+[A-Z]+(?:[ \t]+[A-Z]+)?)")
+THIS_COURT = "EASTERNDISTRICTOFLOUISIANA"
+
+
+def other_court(text: str) -> str:
+    """The district the order's caption names when it is another court's ("WESTERN DISTRICT OF LOUISIANA"), else "".
+    Capitals only, in the first 2,500 characters; a caption that is not found counts as this court's."""
+    m = CAPTION_RE.search((text or "")[:2500])
+    if not m:
+        return ""
+    name = re.sub(r"\s+", " ", m.group(1)).strip()
+    return "" if re.sub(r"\s+", "", name).startswith(THIS_COURT) else name
+
+
 def describe(text: str) -> dict:
     """The order's title and the motions its opening paragraph names, read from the PDF text as plain data:
     {"text": "ORDER AND REASONS", "motions": [{"name": "Motion to Dismiss"}]}, the shape event_for() reads."""
@@ -311,6 +329,9 @@ def discover(gi: GovInfo, cache: dict, known: set, add, now: dt.datetime) -> dic
                 continue
             if filed and filed < cutoff:
                 break
+            if other_court(text):  # another district court's order in a case transferred here
+                stats["foreign"] = stats.get("foreign", 0) + 1
+                continue
             if case_stamp(text)[0] in ("", case) and filed:
                 add(case, doc, filed, text, pages, pdf_link(g), p["title"])
                 known.add((case, doc))

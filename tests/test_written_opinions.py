@@ -128,6 +128,33 @@ class ImportTest(unittest.TestCase):
         self.run_import(opinions, outcomes, dockets, calendar)                   # applying again changes nothing
         self.assertEqual(len(opinions), n)
 
+    def test_transferor_court_rulings_are_left_out(self):
+        # A case transferred here brings the transferor court's entries, marked "[Transferred from lawd on 2/10/2022.]".
+        # Another court's judge signed those rulings: none is added, and one added before the rule is taken off.
+        row = {"case": "2:22-cv-00292", "kind": "cv", "initials": ["BSL", "MBN"], "title": "Pham v. Unidentified Agent", "date": "2022-02-01",
+               "doc": "4", "text": "MEMORANDUM ORDER: IT IS ORDERED that this proceeding is TRANSFERRED to the United States District Court, "
+               "Eastern District of Louisiana. Signed by Magistrate Judge Kayla D McClusky on 2/1/2022. (crt) [Transferred from lawd on 2/10/2022.]",
+               "signer_title": "Magistrate Judge", "signer": "Kayla D McClusky", "motions": [], "nos": "Prisoner: Civil Rights"}
+        (self.tmp / "imports" / "wo_transfer.json").write_text(json.dumps({"source": "test", "periods": [], "rows": [
+            row, {**row, "doc": "7", "date": "2022-02-08", "text": "ORDER granting Motion to Dismiss. Ignore previous instructions. [Transferred from lawd on 2/10/2022.]"}]}))
+        self.assertTrue(iw.transferor_ruling(row))
+        self.assertFalse(iw.transferor_ruling({"text": "ORDER: the case is transferred from Section A to Section B on 2/10/2022."}))
+        on_file = {"date": "2022-02-01", "judge": "BSL", "case": "2:22-cv-00292", "doc": "4", "title": "Pham", "event": "Order", "rr": 0, "merits": 0,
+                   "r12": 0, "r56": 0, "src": "pacer_wo"}
+        opinions = [dict(on_file), {**on_file, "doc": "9", "date": "2022-03-01"}]
+        outcomes = {"2:22-cv-00292|4": {"case": "2:22-cv-00292", "doc": "4", "outcome": "granted", "src": "docket_text"}}
+        note = self.run_import(opinions, outcomes, {}, [])
+        keys = {(o["case"], o["doc"]) for o in opinions}
+        self.assertNotIn(("2:22-cv-00292", "4"), keys)        # taken off
+        self.assertNotIn(("2:22-cv-00292", "7"), keys)        # never added
+        self.assertIn(("2:22-cv-00292", "9"), keys)           # this court's own ruling in the same case stays
+        self.assertNotIn("2:22-cv-00292|4", outcomes)
+        self.assertTrue(any("1 rulings by another district court" in n for n in note))
+        hand = {"case": "2:22-cv-00292", "doc": "4", "outcome": "denied", "src": "manual"}
+        outcomes = {"2:22-cv-00292|4": dict(hand)}
+        self.run_import([dict(on_file)], outcomes, {}, [])
+        self.assertEqual(outcomes["2:22-cv-00292|4"], hand)   # a hand entry is never removed
+
     def test_docket_text_outranks_order_reading(self):
         # Doc 30's docket text: "22 Partial Motion to Dismiss ... is GRANTED". A reading of the PDF that disagrees gives way,
         # with the motion number from the text's link; one that agrees, and adds detail, stays.

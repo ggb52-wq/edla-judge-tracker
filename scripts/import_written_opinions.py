@@ -125,6 +125,16 @@ def report_gaps(periods: list[list[str]]) -> list[list[str]]:
     return gaps
 
 
+# A case transferred here arrives with the transferor court's docket entries, and the Written Opinions Report lists that
+# court's opinions under this court's case number. CM/ECF marks each such entry "[Transferred from <court> on M/D/YYYY]".
+TRANSFER_RE = re.compile(r"\[Transferred\s+from\s+[^\]]{1,80}?\s+on\s+\d{1,2}/\d{1,2}/\d{4}")
+
+
+def transferor_ruling(r: dict) -> bool:
+    """True for a ruling another district court entered before the case came to this court."""
+    return bool(TRANSFER_RE.search(r.get("text") or ""))
+
+
 def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets: dict, calendar: list[dict], judges: list[dict],
                   today: str, note: list[str], classify, opinion_flags, judge_code, rules_on_motion) -> None:
     files = sorted((data_dir / "imports").glob("wo_*.json")) if (data_dir / "imports").exists() else []
@@ -134,11 +144,18 @@ def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets:
     by_key = {(o["case"], o["doc"]): o for o in opinions}
     added = moved = coded = 0
     periods = []
+    foreign = set()
     for f in files:
         ex = json.loads(f.read_text())
         periods += ex.get("periods", [])
         for r in ex.get("rows", []):
             key = (r["case"], r["doc"])
+            if transferor_ruling(r):
+                # Another court's judge signed it: the ruling is not this court's written opinion and is not credited
+                # to a judge here. A row added before this rule (Dec. 14, 2026) is taken off, with its outcome unless
+                # the owner recorded that outcome by hand.
+                foreign.add(key)
+                continue
             initial = r["initials"][0] if r.get("initials") else ""
             signer = judge_code(r["signer"]) if r.get("signer") and "magistrate" not in r.get("signer_title", "").lower() else ""
             judge = signer or initial
@@ -193,6 +210,14 @@ def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets:
     gaps = [{"kind": "opinions_gap", "date": a, "to": b} for a, b in report_gaps(periods)]
     if gaps != [c for c in calendar if c["kind"] == "opinions_gap"]:
         calendar[:] = [c for c in calendar if c["kind"] != "opinions_gap"] + gaps
+    dropped = [o for o in opinions if (o["case"], o["doc"]) in foreign]
+    if dropped:
+        opinions[:] = [o for o in opinions if (o["case"], o["doc"]) not in foreign]
+        for o in dropped:
+            k = f"{o['case']}|{o['doc']}"
+            if (outcomes.get(k) or {}).get("src") != "manual":
+                outcomes.pop(k, None)
+        note.append(f"Written Opinions Report: {len(dropped)} rulings by another district court in transferred cases taken off")
     if added or moved or coded:
         note.append(f"Written Opinions Report: {added} opinions added, {moved} credited to the judge who signed, {coded} outcomes read")
 

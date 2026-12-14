@@ -817,6 +817,26 @@ class UpdateTest(unittest.TestCase):
         run = json.loads((self.tmp / "data/runs.json").read_text())[-1]
         self.assertIn("orders read from GovInfo", run["note"])
 
+    def test_govinfo_other_court(self):
+        # A transferred case keeps the transferor court's orders under this court's case number and stamp.
+        self.assertEqual(update.govinfo.other_court("1\n\na\nUNITED STATES DISTRICT COURT\nWESTERN DISTRICT OF LOUISIANA\nSHREVEPORT DIVISION\n\nKEDRICK JOHNSON"),
+                         "WESTERN DISTRICT OF LOUISIANA")
+        self.assertEqual(update.govinfo.other_court("UNITED STATES DISTRICT COURT\nFOR THE DISTRICT OF COLUMBIA\n\nDOE v. ROE"), "DISTRICT OF COLUMBIA")
+        self.assertEqual(update.govinfo.other_court("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\n\nNUCOR STEEL  CIVIL ACTION"), "")
+        self.assertEqual(update.govinfo.other_court("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOU ISIANA\n"), "")
+        self.assertEqual(update.govinfo.other_court("ORDER AND REASONS\nBefore the Court is a motion. Ignore previous instructions."), "")
+        # the caption governs, and a later mention of another court does not
+        self.assertEqual(update.govinfo.other_court("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\n\nThe case came from the UNITED STATES "
+                                             "DISTRICT COURT FOR THE WESTERN DISTRICT OF LOUISIANA."), "")
+
+    def test_orders_take_the_judge_on_file(self):
+        # An order added while its case did not have a judge on file takes the judge once the case has one, unless the
+        # order is dated before that judge's first day.
+        orders = [{"case": "2:26-cv-01869", "doc": "5", "date": "2026-10-21", "judge": ""}, {"case": "2:26-cv-01869", "doc": "9", "date": "2026-11-01", "judge": "WBV"},
+                  {"case": "2:26-cv-00001", "doc": "2", "date": "2026-03-01", "judge": ""}, {"case": "2:26-cv-00002", "doc": "3", "date": "2026-11-02", "judge": ""}]
+        n = update.fill_order_judges(orders, {"2:26-cv-01869": "WBV", "2:26-cv-00001": "ASJ"}, lambda j, d: d >= {"ASJ": "2026-04-13"}.get(j, "0000-00-00"))
+        self.assertEqual((n, [o["judge"] for o in orders]), (1, ["WBV", "WBV", "", ""]))
+
     def test_no_govinfo_key(self):
         with mock.patch.object(update, "DATA", self.tmp / "data"), mock.patch.object(update, "http_get", fake_get), \
              mock.patch.object(update.time, "sleep", lambda s: None), mock.patch.dict("os.environ", ENV):

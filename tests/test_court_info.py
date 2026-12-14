@@ -81,6 +81,25 @@ class SubmissionDatesTest(unittest.TestCase):
         self.assertEqual(out["judges"]["JCZ"]["dates"][0], "2026-11-11")
         self.assertIs(court_info.update_submission_dates(out, get, {"JCZ": "A"}, now + dt.timedelta(hours=3), note), out)  # not again today
 
+    def test_a_pass_that_reads_nothing_is_tried_again(self):
+        # The court's server refused the runner on Dec. 14, 2026: every section failed, the file was stamped as read, and
+        # the next try was a day off. A pass that reads nothing leaves the stamp alone and stops after three refusals.
+        now = dt.datetime(2026, 12, 14, 7, 0, tzinfo=dt.timezone(dt.timedelta(hours=-6)))
+        first = court_info.update_submission_dates({}, lambda url, *a: MOHEAR.encode(), {"JCZ": "A", "BSL": "B", "EEF": "C", "SSV": "D"},
+                                                   now - dt.timedelta(days=2), [])
+        calls, note = [], []
+
+        def refuse(url, *a):
+            calls.append(url)
+            raise OSError("HTTP 404")
+        out = court_info.update_submission_dates(first, refuse, {"JCZ": "A", "BSL": "B", "EEF": "C", "SSV": "D"}, now, note)
+        self.assertEqual(out["checked"], first["checked"])
+        self.assertEqual(out["judges"]["JCZ"]["dates"], first["judges"]["JCZ"]["dates"])
+        self.assertEqual(len(calls), 3)
+        self.assertTrue(any("not read" in n for n in note))
+        news = court_info.update_notices({}, lambda url, *a: NEWS if url == court_info.NEWS else ORDERS.encode(), now - dt.timedelta(days=2), [])
+        self.assertIs(court_info.update_notices(news, refuse, now, []), news)
+
     def test_past_dates_kept_and_inferred(self):
         # The page lists only dates still open to a new motion; a date that drops off it is kept.
         self.assertEqual(court_info.merge_dates(["2026-11-11", "2026-11-25", "2026-12-09"], ["2026-11-25", "2026-12-23"]),
