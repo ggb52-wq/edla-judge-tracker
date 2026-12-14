@@ -1,4 +1,17 @@
 [
+{"at":"2026-12-14T09:58-06:00","case":"2:26-cv-02150","doc":"17","event":"Summons Returned Executed","title":"Darlak v. Woodfork et al","judge":""},
+{"at":"2026-12-14T09:55-06:00","case":"2:26-cv-01724","doc":"29","event":"Summons Returned Executed","title":"S.A. v. Woodfork et al","judge":"WBV"},
+{"at":"2026-12-14T09:54-06:00","case":"2:26-cv-02357","doc":"11","event":"Answer to Complaint","title":"Cooney v. Social Security Administration","judge":"SM"},
+{"at":"2026-12-14T09:54-06:00","case":"2:26-cv-01724","doc":"28","event":"Summons Returned Executed","title":"S.A. v. Woodfork et al","judge":"WBV"},
+{"at":"2026-12-14T09:47-06:00","case":"2:26-cv-02784","doc":"","event":"Correction of Docket Entry by Clerk","title":"C.P., et al v. Orleans Parish School Board et al","judge":""},
+{"at":"2026-12-14T09:45-06:00","case":"2:26-cv-01675","doc":"20","event":"Status Report","title":"Buck Kreihs Marine Repair, LLC v. Boa Marine, LLC et al","judge":"LMA"},
+{"at":"2026-12-14T09:39-06:00","case":"2:26-cv-02776","doc":"9","event":"Set Hearings","title":"New Branch Ranch, LLC et al v. Cargill, Inc.","judge":""},
+{"at":"2026-12-14T09:39-06:00","case":"2:26-cv-02776","doc":"9","event":"Order","title":"New Branch Ranch, LLC et al v. Cargill, Inc.","judge":""},
+{"at":"2026-12-14T09:37-06:00","case":"2:23-cv-03111","doc":"201","event":"Continue","title":"Juluke v. Davis et al","judge":"BSL"},
+{"at":"2026-12-14T09:31-06:00","case":"2:25-cv-01066","doc":"","event":"Correction of Docket Entry by Clerk","title":"Auxilior Capital Partners, Inc. v. AHA Huts, LLC, et al","judge":"ASJ"},
+{"at":"2026-12-14T09:28-06:00","case":"2:26-cv-01927","doc":"39","event":"Waiver of Service Executed","title":"In the Matter of the Complaint of Rayford Reeves and a Certain 2013 Key West 230 Bay Reef Boat, for Exoneration from or Limitation of Liability","judge":"BWA"},
+{"at":"2026-12-14T09:26-06:00","case":"2:26-cv-01927","doc":"38","event":"Waiver of Service Executed","title":"In the Matter of the Complaint of Rayford Reeves and a Certain 2013 Key West 230 Bay Reef Boat, for Exoneration from or Limitation of Liability","judge":"BWA"},
+{"at":"2026-12-14T09:19-06:00","case":"2:26-cv-02828","doc":"","event":"Initial Case Assignment","title":"Florian et al","judge":""},
 {"at":"2026-12-14T09:05-06:00","case":"2:26-cv-01275","doc":"34","event":"Partial Summary Judgment","title":"Post Acute Medical, LLC v. Beall et al","judge":"ILRL"},
 {"at":"2026-12-14T09:03-06:00","case":"2:26-cv-02829","doc":"","event":"Initial Case Assignment","title":"Sun","judge":""},
 {"at":"2026-12-14T09:03-06:00","case":"2:26-cv-01238","doc":"20","event":"~Util - Set/Reset Deadlines","title":"Brown v. Bricolage Academy et al","judge":"WJC"},
@@ -1594,13 +1607,5 @@
 {"at":"2026-11-30T10:36-06:00","case":"2:26-cv-01940","doc":"11","event":"Order on Motion to Dismiss Case","title":"Selders v. Walmart Louisiana LLC et al","judge":"JCZ"},
 {"at":"2026-11-30T10:33-06:00","case":"2:26-cv-01929","doc":"","event":"Order on Motion to Continue","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"},
 {"at":"2026-11-30T10:33-06:00","case":"2:25-cv-00686","doc":"105","event":"Order on Motion for Leave to File","title":"McIntyre v. Huntington Ingalls Incorporated et al","judge":"ILRL"},
-{"at":"2026-11-30T10:25-06:00","case":"2:26-cv-02475","doc":"14","event":"Order on Motion to Enroll as Counsel of Record","title":"Worth Capital Holdings 99 LLC v. American Natural Energy Corporation et al","judge":""},
-{"at":"2026-11-30T10:14-06:00","case":"2:26-cv-02722","doc":"","event":"Initial Case Assignment","title":"Great Midwest Insurance Company v. ECW Recoveries, LLC et al","judge":""},
-{"at":"2026-11-30T10:13-06:00","case":"2:26-cv-02648","doc":"9","event":"Summons Returned Executed","title":"Sheth v. IDScan.net.Inc. et al","judge":"NJB"},
-{"at":"2026-11-30T10:12-06:00","case":"2:26-cv-02648","doc":"8","event":"Summons Returned Executed","title":"Sheth v. IDScan.net.Inc. et al","judge":"NJB"},
-{"at":"2026-11-30T10:11-06:00","case":"2:26-cv-01758","doc":"7","event":"Summons Returned Executed","title":"Lucas v. McVea Firestone, L.L.C.","judge":""},
-{"at":"2026-11-30T10:11-06:00","case":"2:26-cv-00651","doc":"80","event":"Answer to Complaint","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""},
-{"at":"2026-11-30T10:11-06:00","case":"2:25-cv-02005","doc":"64","event":"~Util - Set/Reset Hearings","title":"Allen v. W&T Offshore Inc et al","judge":"JTM"},
-{"at":"2026-11-30T10:11-06:00","case":"2:25-cv-02005","doc":"64","event":"Order","title":"Allen v. W&T Offshore Inc et al","judge":"JTM"},
-{"at":"2026-11-30T10:10-06:00","case":"2:26-cv-02720","doc":"","event":"Initial Case Assignment","title":"Al Azzawi v. U.S. Citizenship and Immigration Services et al","judge":"WJC"}
+{"at":"2026-11-30T10:25-06:00","case":"2:26-cv-02475","doc":"14","event":"Order on Motion to Enroll as Counsel of Record","title":"Worth Capital Holdings 99 LLC v. American Natural Energy Corporation et al","judge":""}
 ]
