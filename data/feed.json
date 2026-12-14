@@ -1602,13 +1602,5 @@
 {"at":"2026-11-30T10:11-06:00","case":"2:26-cv-00651","doc":"80","event":"Answer to Complaint","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""},
 {"at":"2026-11-30T10:11-06:00","case":"2:25-cv-02005","doc":"64","event":"~Util - Set/Reset Hearings","title":"Allen v. W&T Offshore Inc et al","judge":"JTM"},
 {"at":"2026-11-30T10:11-06:00","case":"2:25-cv-02005","doc":"64","event":"Order","title":"Allen v. W&T Offshore Inc et al","judge":"JTM"},
-{"at":"2026-11-30T10:10-06:00","case":"2:26-cv-02720","doc":"","event":"Initial Case Assignment","title":"Al Azzawi v. U.S. Citizenship and Immigration Services et al","judge":"WJC"},
-{"at":"2026-11-30T10:06-06:00","case":"2:26-cv-02722","doc":"1","event":"Complaint","title":"Great Midwest Insurance Company v. ECW Recoveries, LLC et al","judge":""},
-{"at":"2026-11-30T09:58-06:00","case":"2:26-cv-00884","doc":"20","event":"Order on Motion to Compel","title":"Valenti v. Elionord et al","judge":""},
-{"at":"2026-11-30T09:58-06:00","case":"2:26-cv-00863","doc":"26","event":"Scheduling Order","title":"Scott v. Responsibility House, et al","judge":"SSV"},
-{"at":"2026-11-30T09:57-06:00","case":"2:26-cv-01836","doc":"","event":"Text Order","title":"Miller et al v. Smitty's Supply, Inc. et al","judge":"WBV"},
-{"at":"2026-11-30T09:56-06:00","case":"2:26-cv-02667","doc":"4","event":"Order on Motion to Appear Pro Hac Vice","title":"Hendrix v. Social Security Administration","judge":""},
-{"at":"2026-11-30T09:56-06:00","case":"2:26-cv-02475","doc":"","event":"Correction of Docket Entry by Clerk","title":"Worth Capital Holdings 99 LLC v. American Natural Energy Corporation et al","judge":""},
-{"at":"2026-11-30T09:53-06:00","case":"2:25-cv-00175","doc":"46","event":"Order on Motion for Extension of Deadlines","title":"Jones v. United Airlines, Inc.","judge":"JVM"},
-{"at":"2026-11-30T09:53-06:00","case":"2:24-cv-02118","doc":"43","event":"Order Dismissing Case","title":"Jones v. Airbnb Payments, Inc. et al","judge":"WJC"}
+{"at":"2026-11-30T10:10-06:00","case":"2:26-cv-02720","doc":"","event":"Initial Case Assignment","title":"Al Azzawi v. U.S. Citizenship and Immigration Services et al","judge":"WJC"}
 ]
