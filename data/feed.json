@@ -1560,18 +1560,5 @@
 {"at":"2026-11-30T14:06-06:00","case":"2:25-cv-00480","doc":"86","event":"Dismiss","title":"D'Aquin v. Guste Homes et al","judge":"DJP"},
 {"at":"2026-11-30T14:05-06:00","case":"2:26-cv-01875","doc":"13","event":"Dismiss Party","title":"Reed v. United States of America","judge":"BSL"},
 {"at":"2026-11-30T14:05-06:00","case":"2:26-cv-01875","doc":"13","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Reed v. United States of America","judge":"BSL"},
-{"at":"2026-11-30T14:05-06:00","case":"2:24-cv-00423","doc":"69","event":"Order on Motion to Appear Pro Hac Vice","title":"Brown v. Williams","judge":"SSV"},
-{"at":"2026-11-30T14:03-06:00","case":"2:25-cv-00623","doc":"55","event":"Order on Motion to Continue","title":"Rankin  v. Jefferson Parish Sheriff's Office et al","judge":"SSV"},
-{"at":"2026-11-30T14:03-06:00","case":"2:25-cv-00623","doc":"55","event":"Order on Motion to Vacate","title":"Rankin  v. Jefferson Parish Sheriff's Office et al","judge":"SSV"},
-{"at":"2026-11-30T14:02-06:00","case":"2:25-cv-01462","doc":"58","event":"Order","title":"Agee v. Hilton New Orleans, LLC  et al","judge":"SM"},
-{"at":"2026-11-30T14:00-06:00","case":"2:26-cv-01023","doc":"18","event":"Order on Motion to Dismiss","title":"Houser et al v. State Farm Fire and Casualty Company","judge":"SSV"},
-{"at":"2026-11-30T13:58-06:00","case":"2:25-cv-00804","doc":"410","event":"Order","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
-{"at":"2026-11-30T13:57-06:00","case":"2:26-cv-02727","doc":"","event":"Initial Case Assignment","title":"Title Resources Guaranty Co. v. Crescent Title, L.L.C. et al","judge":""},
-{"at":"2026-11-30T13:56-06:00","case":"2:26-cv-00338","doc":"35","event":"Set Hearings","title":"Gaten v. NOPD Strike Unit et al","judge":"JCZ"},
-{"at":"2026-11-30T13:56-06:00","case":"2:26-cv-00338","doc":"35","event":"Order","title":"Gaten v. NOPD Strike Unit et al","judge":"JCZ"},
-{"at":"2026-11-30T13:56-06:00","case":"2:25-cv-02050","doc":"30","event":"Notice of Change of Address","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","judge":""},
-{"at":"2026-11-30T13:53-06:00","case":"2:26-cv-02727","doc":"1","event":"Complaint","title":"Title Resources Guaranty Co. v. Crescent Title, L.L.C. et al","judge":""},
-{"at":"2026-11-30T13:53-06:00","case":"2:26-cv-00394","doc":"","event":"Text Order","title":"Bush et al v. Allstate Vehicle and Property Insurance Company","judge":"DJP"},
-{"at":"2026-11-30T13:52-06:00","case":"2:25-cv-02552","doc":"16","event":"Order on Motion to Stay","title":"Pigford v. Louisiana State Board of Medical Examiners","judge":""},
-{"at":"2026-11-30T13:51-06:00","case":"2:25-cv-02266","doc":"","event":"Text Order","title":"Villigran et al v. Wright National Flood Insurance Company","judge":"LMA"}
+{"at":"2026-11-30T14:05-06:00","case":"2:24-cv-00423","doc":"69","event":"Order on Motion to Appear Pro Hac Vice","title":"Brown v. Williams","judge":"SSV"}
 ]
