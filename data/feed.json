@@ -1529,15 +1529,5 @@
 {"at":"2026-11-30T16:51-06:00","case":"2:26-cv-01736","doc":"14","event":"Answer to Complaint","title":"Garcia v. United States Department of the Navy","judge":"WBV"},
 {"at":"2026-11-30T16:50-06:00","case":"2:26-cv-01158","doc":"16","event":"Order Setting/Resetting Hearing on Motion","title":"Stephens v. United States of America","judge":"LMA"},
 {"at":"2026-11-30T16:50-06:00","case":"2:25-cv-00615","doc":"206","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"},
-{"at":"2026-11-30T16:50-06:00","case":"2:25-cv-00615","doc":"206","event":"Order","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"},
-{"at":"2026-11-30T16:44-06:00","case":"2:25-cv-02211","doc":"99","event":"Order on Motion for Miscellaneous Relief","title":"Chronicles v. Loyola University New Orleans","judge":"WJC"},
-{"at":"2026-11-30T16:44-06:00","case":"2:25-cv-02211","doc":"99","event":"Order on Motion for Settlement","title":"Chronicles v. Loyola University New Orleans","judge":"WJC"},
-{"at":"2026-11-30T16:44-06:00","case":"2:25-cv-02211","doc":"99","event":"Order on Motion to Reopen Case","title":"Chronicles v. Loyola University New Orleans","judge":"WJC"},
-{"at":"2026-11-30T16:44-06:00","case":"2:25-cv-02211","doc":"99","event":"Order on Motion to Withdraw as Attorney","title":"Chronicles v. Loyola University New Orleans","judge":"WJC"},
-{"at":"2026-11-30T16:44-06:00","case":"2:25-cv-01975","doc":"26","event":"Witness and Exhibit List","title":"Smith v. Common House 4 New Orleans, LLC","judge":""},
-{"at":"2026-11-30T16:40-06:00","case":"2:26-cv-02733","doc":"","event":"Initial Case Assignment","title":"Scott v. Toll Man Trucking LLC et al","judge":"EEF"},
-{"at":"2026-11-30T16:40-06:00","case":"2:26-cv-02710","doc":"5","event":"Summons Issued","title":"Henderson v. Tekgo, Inc.","judge":"SM"},
-{"at":"2026-11-30T16:38-06:00","case":"2:25-cv-01709","doc":"13","event":"Certificate of Appealability Denied by USDC","title":"Warren v. Vannoy et al","judge":"GGG"},
-{"at":"2026-11-30T16:37-06:00","case":"2:25-cv-01709","doc":"12","event":"Judgment","title":"Warren v. Vannoy et al","judge":"GGG"},
-{"at":"2026-11-30T16:34-06:00","case":"2:25-cv-01709","doc":"11","event":"Order Adopting Report and Recommendations","title":"Warren v. Vannoy et al","judge":"GGG"}
+{"at":"2026-11-30T16:50-06:00","case":"2:25-cv-00615","doc":"206","event":"Order","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"}
 ]
