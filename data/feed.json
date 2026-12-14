@@ -1585,14 +1585,5 @@
 {"at":"2026-11-30T11:08-06:00","case":"2:26-cv-02723","doc":"","event":"Initial Case Assignment","title":"pierre v. Safepoint Insurance Company","judge":""},
 {"at":"2026-11-30T11:08-06:00","case":"2:25-cv-00922","doc":"563","event":"Dismiss","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
 {"at":"2026-11-30T11:08-06:00","case":"2:25-cv-00922","doc":"563","event":"Dismiss Party","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
-{"at":"2026-11-30T11:07-06:00","case":"2:25-cv-02398","doc":"57","event":"Order Setting/Resetting Hearing on Motion","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"},
-{"at":"2026-11-30T11:05-06:00","case":"2:25-cv-00866","doc":"68","event":"Continue","title":"3601 Coliseum, LLC et al v. Great American Risk Solutions Surplus Lines Insurance Company et al","judge":"JCZ"},
-{"at":"2026-11-30T11:04-06:00","case":"2:25-cv-02398","doc":"56","event":"Settlement Conference","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"},
-{"at":"2026-11-30T11:01-06:00","case":"2:26-cv-00801","doc":"43","event":"Set Hearings","title":"Baudier v. American Health Companies, LLC et al","judge":"ASJ"},
-{"at":"2026-11-30T11:01-06:00","case":"2:26-cv-00801","doc":"43","event":"Order","title":"Baudier v. American Health Companies, LLC et al","judge":"ASJ"},
-{"at":"2026-11-30T11:01-06:00","case":"2:26-cv-00666","doc":"26","event":"Reply to Response to Motion","title":"Johnson v. Experian Information Solutions, Inc.","judge":"GGG"},
-{"at":"2026-11-30T10:59-06:00","case":"2:24-cv-00688","doc":"207","event":"Order Dismissing Case","title":"Angers v. Franco et al","judge":"BSL"},
-{"at":"2026-11-30T10:54-06:00","case":"2:26-cv-02655","doc":"4","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Robinson  v. Social Security Administration","judge":""},
-{"at":"2026-11-30T10:53-06:00","case":"2:26-cv-02722","doc":"3","event":"Summons Issued","title":"Great Midwest Insurance Company v. ECW Recoveries, LLC et al","judge":""},
-{"at":"2026-11-30T10:52-06:00","case":"2:26-cv-02723","doc":"2","event":"Statement of Corporate Disclosure","title":"pierre v. Safepoint Insurance Company","judge":""}
+{"at":"2026-11-30T11:07-06:00","case":"2:25-cv-02398","doc":"57","event":"Order Setting/Resetting Hearing on Motion","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"}
 ]
