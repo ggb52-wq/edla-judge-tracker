@@ -3571,7 +3571,7 @@
       : el('span', { className: 'ce-n', textContent: whatLabel(e.what) });
     const who = state.stats.names[e.judge] && !opts.noJudge ? [' · ', e.mj ? 'Magistrate Judge ' + magShort(e.mj) + ' · case assigned to ' : '', el('a', { href: judgeHref(e.judge), textContent: 'Judge ' + state.stats.names[e.judge] })] : e.mj ? [' · Magistrate Judge ' + magShort(e.mj)] : [];
     const li = el('li', { className: 'cat-' + e.cat + (e.cancelled ? ' off' : '') + (e.date < todayIso() ? ' past' : '') },
-      el('span', { className: 'ce-t', textContent: opts.date ? fmtShort(e.date) + (e.time ? ' ' + fmtTime(e.time) : '') : calWhen(e) || 'Time not listed' }),
+      el('span', { className: 'ce-t', textContent: opts.date ? (e.date.slice(0, 4) === todayIso().slice(0, 4) ? fmtShort(e.date) : fmtDate(e.date)) + (e.time ? ' ' + fmtTime(e.time) : '') : calWhen(e) || 'Time not listed' }),
       el('div', { className: 'ce-b' }, name,
         el('p', { className: 'ce-w' }, el('span', { className: 'ce-k', textContent: e.cancelled ? 'Cancelled or continued' : e.name ? whatLabel(e.what) : e.crim ? 'Criminal docket' : 'Court\'s calendar' }),
           e.name && e.cancelled ? ' ' + whatLabel(e.what) : '', ...who, e.room ? ' · Courtroom ' + e.room : e.place ? ' · ' + e.place : '', e.ref ? ' · ' + e.ref : ''),
@@ -3931,7 +3931,7 @@
   }
 
   function settingRow(e, opts = {}) {
-    return el('li', {}, el('span', { className: 'when', textContent: d3.utcFormat('%a %-m/%-d')(utc(e.date)) }),
+    return el('li', {}, el('span', { className: 'when', textContent: d3.utcFormat(e.date.slice(0, 4) === todayIso().slice(0, 4) ? '%a %-m/%-d' : '%a %-m/%-d/%y')(utc(e.date)) }),   // a setting in another year carries the year
       el('span', {}, el('span', { className: 'what', textContent: e.what }), e.time ? el('span', { className: 'dim', textContent: ' · ' + fmtTime(e.time) }) : null,
         el('p', { className: 'sub', textContent: [e.room ? 'Courtroom ' + e.room : '', CAL_SRC[e.src] + (e.src === 'docket' && e.doc ? ', doc ' + e.doc : '')].filter(Boolean).join(' · ') }),
         opts.ics ? el('p', { className: 'sub' }, el('button', { type: 'button', className: 'linklike', textContent: '+ Add to calendar', title: 'Download a calendar file (.ics) for this setting', onclick: () => icsFile([e], 'setting-' + e.date + '-' + slug(e.what)) })) : null));
