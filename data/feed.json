@@ -1533,19 +1533,5 @@
 {"at":"2026-11-30T15:52-06:00","case":"2:26-cv-01049","doc":"18","event":"Dismiss","title":"Howard v. Internal Revenue Service et al","judge":"ASJ"},
 {"at":"2026-11-30T15:52-06:00","case":"2:26-cv-01049","doc":"18","event":"Dismiss/Lack of Jurisdiction","title":"Howard v. Internal Revenue Service et al","judge":"ASJ"},
 {"at":"2026-11-30T15:51-06:00","case":"2:26-cv-02729","doc":"2","event":"Proceed In Forma Pauperis","title":"Cangelosi v. Board of Supervisors of Louisiana State University and Agricultural and Mechanical College et al","judge":"DJP"},
-{"at":"2026-11-30T15:50-06:00","case":"2:25-cv-01686","doc":"","event":"Manual Attachment Received","title":"Lacour v. Walmart Inc. et al","judge":"BWA"},
-{"at":"2026-11-30T15:47-06:00","case":"2:26-cv-02729","doc":"1","event":"Complaint","title":"Cangelosi v. Board of Supervisors of Louisiana State University and Agricultural and Mechanical College et al","judge":"DJP"},
-{"at":"2026-11-30T15:47-06:00","case":"2:25-cv-00804","doc":"","event":"Manual Attachment Received","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
-{"at":"2026-11-30T15:46-06:00","case":"2:25-cv-01185","doc":"15","event":"Witness and Exhibit List","title":"Gemechu v. Stotler et al","judge":"JCZ"},
-{"at":"2026-11-30T15:45-06:00","case":"2:26-cv-01275","doc":"32","event":"Response/Memorandum in Support of Motion","title":"Post Acute Medical, LLC v. Beall et al","judge":"ILRL"},
-{"at":"2026-11-30T15:45-06:00","case":"2:25-cv-01300","doc":"45","event":"Continue","title":"In Re: Stewart Barge Number Twelve, L.L.C. as Owner of the SC 740 Barge, Petitioning for Exoneration from or Limitation of Liability","judge":"BWA"},
-{"at":"2026-11-30T15:44-06:00","case":"2:26-cv-01227","doc":"12","event":"Response/Memorandum in Opposition to Motion","title":"Hamed v. Emergency Staffing Solutions, Inc.","judge":"BSL"},
-{"at":"2026-11-30T15:44-06:00","case":"2:25-cv-00804","doc":"411","event":"Continue","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
-{"at":"2026-11-30T15:42-06:00","case":"2:25-cv-00890","doc":"104","event":"Reply to Response to Motion","title":"Main Pass Oil Gathering Company, LLC v. Subsea 7 Marine (US) Inc.","judge":"EEF"},
-{"at":"2026-11-30T15:38-06:00","case":"2:26-cv-02584","doc":"7","event":"Appear Pro Hac Vice","title":"Rutter v. Novix Outdoors","judge":"EEF"},
-{"at":"2026-11-30T15:36-06:00","case":"2:26-cv-01387","doc":"9","event":"Response to Order to Show Cause","title":"Platt v. Ford Motor Company","judge":"EEF"},
-{"at":"2026-11-30T15:36-06:00","case":"2:25-cv-01440","doc":"61","event":"Order Dismissing Case","title":"McDowell v. Carter","judge":""},
-{"at":"2026-11-30T15:36-06:00","case":"2:18-cv-05256","doc":"152","event":"Reply to Response to Motion","title":"Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc., et al","judge":"JCZ"},
-{"at":"2026-11-30T15:35-06:00","case":"2:25-cv-01440","doc":"60","event":"Pretrial Conference","title":"McDowell v. Carter","judge":""},
-{"at":"2026-11-30T15:34-06:00","case":"2:25-cv-02194","doc":"20","event":"Miscellaneous Relief","title":"Williams v. Walmart, Inc.","judge":"EEF"}
+{"at":"2026-11-30T15:50-06:00","case":"2:25-cv-01686","doc":"","event":"Manual Attachment Received","title":"Lacour v. Walmart Inc. et al","judge":"BWA"}
 ]
