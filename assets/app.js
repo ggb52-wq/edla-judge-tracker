@@ -900,7 +900,7 @@
   const ctToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
   const ctStamp = (iso) => {  // "10:46 AM", or "Oct 18, 10:46 PM" on another day
     const h = +iso.slice(11, 13);
-    return (iso.slice(0, 10) === ctToday() ? '' : fmtShort(iso.slice(0, 10)) + ', ') + (h % 12 || 12) + ':' + iso.slice(14, 16) + (h < 12 ? ' AM' : ' PM');
+    return (iso.slice(0, 10) === ctToday() ? '' : fmtShort(iso.slice(0, 10)) + ', ') + (h % 12 || 12) + ':' + iso.slice(14, 16) + (h < 12 ? ' a.m.' : ' p.m.');
   };
   function lastCheck() {
     const st = state.data.status || {};
@@ -1095,7 +1095,7 @@
   const dayLevel = (n) => (n <= 0 ? 0 : n >= 6 ? 5 : n >= 4 ? 4 : n);
   const WD = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
   const hourName = (h) => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
-  const hourLong = (h) => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+  const hourLong = (h) => (h % 12 || 12) + (h < 12 ? ' a.m.' : ' p.m.');
   const holidays = () => new Set(state.data.calendar.filter((r) => r.kind === 'holiday').map((r) => r.date));
   const isWorkday = (d, H) => { const w = utc(d).getUTCDay(); return w > 0 && w < 6 && !H.has(d); };
   function shadeKey(items) {
@@ -3146,7 +3146,7 @@
     if (!used.length) { emptyChart($('c-hours'), 260, 'No entry times on file'); return; }
     const hrs = d3.range(Math.min(...used), Math.max(...used) + 1);
     const hourName = (h) => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
-    const hourLong = (h) => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+    const hourLong = (h) => (h % 12 || 12) + (h < 12 ? ' a.m.' : ' p.m.');
     groupedColumns($('c-hours'), { cats: hrs, catLabel: hourName, H: 260, fmtY: fmt.pct0, label: 'Share of civil orders by hour of entry', tipTitle: (h) => hourLong(h) + ' to ' + hourLong((h + 1) % 24),
       series: series.map((s) => ({ ...s, values: hrs.map((h) => s.values[h]), counts: hrs.map((h) => s.counts[h]) })) });
   }
