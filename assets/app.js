@@ -889,18 +889,19 @@
     const st = state.data.status || {};
     const at = st.checked || state.data.runs.map((r) => String(r.at)).reduce((a, b) => (b > a ? b : a), '');
     if (!at) return null;
-    return { at, stamp: ctStamp(at), stale: (Date.now() - Date.parse(at)) / 60000 > STALE_MINUTES, paused: st.cl_paused_until || '', rss: st.rss_items };
+    return { at, stamp: ctStamp(at), stale: (Date.now() - Date.parse(at)) / 60000 > STALE_MINUTES, paused: st.cl_paused_until || '', rss: st.rss_items,
+      refused: st.checked === at && st.rss_ok === false };   // the check ran and the court's feed did not answer it
   }
   function lastRunText() {
     const c = lastCheck();
-    return c ? (c.stale ? 'last feed check ' : 'feed checked ') + c.stamp + ' CT' : '';
+    return c ? (c.stale ? 'last feed check ' : c.refused ? 'feed did not answer at ' : 'feed checked ') + c.stamp + ' CT' : '';
   }
   function drawLive() {
     const c = lastCheck(); const S = state.stats;
-    $('live').classList.toggle('stale', !!(c && c.stale));
-    $('live-text').textContent = c ? (c.stale ? 'Last check ' : 'Checked ') + c.stamp : 'Through ' + fmtShort(S.through);
-    $('live').title = (c ? `Feed ${c.stale ? 'last ' : ''}checked ${c.stamp} CT`
-      + (c.stale ? '; next check overdue. ' : '. ') : '') + 'Counts through ' + fmtDate(S.through) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
+    $('live').classList.toggle('stale', !!(c && (c.stale || c.refused)));
+    $('live-text').textContent = c ? (c.stale ? 'Last check ' : c.refused ? 'No answer ' : 'Checked ') + c.stamp : 'Through ' + fmtShort(S.through);
+    $('live').title = (c ? (c.refused && !c.stale ? `The court's feed did not answer the check at ${c.stamp} CT. `
+      : `Feed ${c.stale ? 'last ' : ''}checked ${c.stamp} CT` + (c.stale ? '; next check overdue. ' : '. ')) : '') + 'Counts through ' + fmtDate(S.through) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
   }
 
   // ------------------------------------------------------------ page: one judge
@@ -3118,7 +3119,7 @@
     document.title = 'Update log · EDLA Analyzer';
     const runs = state.data.runs.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 80);
     const c = lastCheck();
-    $('log-status').textContent = (c ? (c.stale ? `Last feed check ${c.stamp} CT (overdue). ` : `Feed checked ${c.stamp} CT`
+    $('log-status').textContent = (c ? (c.stale ? `Last feed check ${c.stamp} CT (overdue). ` : c.refused ? `The court's feed did not answer the check at ${c.stamp} CT. ` : `Feed checked ${c.stamp} CT`
       + (c.rss ? ` (${plural(c.rss, 'item', 'items')})` : '') + '. ') : '')
       + `Counts through ${fmtDate(state.stats.through)}` + (state.stats.opThrough < state.stats.through ? `; written opinions through ${fmtDate(state.stats.opThrough)}` : '')
       + (c && c.paused && c.paused > c.at ? `; CourtListener lookups paused until ${ctStamp(c.paused)} CT.` : '.') + (gapText() ? ' ' + gapText() : '');

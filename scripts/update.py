@@ -217,6 +217,12 @@ def http_get(url: str, headers: dict | None = None, timeout: int = 45) -> bytes:
         return resp.read()
 
 
+def err_name(e: BaseException) -> str:
+    """An error's name for the run note, with the status for an HTTP error ("HTTP 403"): the court's servers refused every
+    request of one GitHub runner on Dec. 14, 2026, and "HTTPError" alone did not say how."""
+    return f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
+
+
 def log(msg: str) -> None:
     """Progress line for the workflow log, written at once so a stopped run still shows how far it got."""
     print(f"{dt.datetime.now(CENTRAL):%H:%M:%S} {msg}", flush=True)
@@ -416,20 +422,23 @@ def rss_read(r: dict) -> bool:
 
 def note_gap(calendar: list[dict], runs: list[dict], now: dt.datetime, note: list[str]) -> None:
     """List the days the feed went unread: from the day of the last pass that read it to the day 24 hours before this one
-    (the feed shows 24 hours, so this pass reads everything later). Each gap is one calendar row,
-    {"kind": "feed_gap", "date": first day, "to": last day, "found": today}; `read` is added as CourtListener supplies the
-    days and `filled` when all are in. The first and last days were read in part and are read again in full."""
+    (the feed shows 24 hours, so entries older than that are in no later read of it, whenever the feed is next read).
+    Each stretch is one calendar row, {"kind": "feed_gap", "date": first day, "to": last day, "found": today}; `read` is
+    added as CourtListener supplies the days and `filled` when all are in. The first day was read in part and is read
+    again in full. While the feed stays unread (the court's servers refusing the runner, say) the row's last day moves
+    forward each day, so the site keeps reading the docket from CourtListener, a day behind."""
     last = max((run_time(r) for r in runs if rss_read(r) and run_time(r)), default=None)
     if last is None or now - last <= dt.timedelta(hours=GAP_HOURS):
         return
     first, to = last.date().isoformat(), (now - dt.timedelta(hours=24)).date().isoformat()
     for g in calendar:
         if g.get("kind") == "feed_gap" and g["date"] <= to and first <= g["to"]:   # the same stretch, found again
-            if not g.get("filled") and to > g["to"]:
+            if to > g["to"] and not g.get("gave_up"):
                 g["to"] = to
+                g.pop("filled", None)
             return
     calendar.append({"kind": "feed_gap", "date": first, "to": to, "found": now.date().isoformat()})
-    note.append(f"Feed unread from {last:%m/%d %H:%M} to {now:%m/%d %H:%M}; {first} to {to} to be read from CourtListener")
+    note.append(f"Feed unread since {last:%m/%d %H:%M}; {first} to {to} to be read from CourtListener")
 
 
 def gap_days(g: dict) -> list[str]:
@@ -536,7 +545,7 @@ def fetch_rss(note: list[str]) -> list[dict]:
     try:
         root = ET.fromstring(http_get(RSS_URL))
     except Exception as e:  # network or XML error: continue without RSS
-        note.append(f"RSS unavailable ({type(e).__name__})")
+        note.append(f"RSS unavailable ({err_name(e)})")
         return []
     items = []
     for it in root.iter("item"):
@@ -649,7 +658,7 @@ def update_hearings(old: list[dict], cl_entries: dict, case_judge: dict, judges:
         note.append(f"court calendar {len(cal_rows)} proceedings over {len(cal_dates)} days")
     except Exception as e:  # noqa: BLE001 - keep the last copy when the court's site is down
         cal_rows, cal_dates = [], []
-        note.append(f"court calendar unavailable ({type(e).__name__})")
+        note.append(f"court calendar unavailable ({err_name(e)})")
     # The calendar names cases in short form ("24-1933"); match it to a civil case the data knows.
     short = {}
     for r in rows:
@@ -890,8 +899,7 @@ def main() -> int:
         if oldest and oldest > prev_dt:
             note.append(f"RSS window gap since {prev_dt:%m/%d %H:%M}")
     rss_ok = not any(n.startswith("RSS unavailable") for n in note)
-    if rss_ok:
-        note_gap(calendar, runs, now, note)   # days the feed went unread, to be read from CourtListener below
+    note_gap(calendar, runs, now, note)   # days the feed went unread, to be read from CourtListener below
 
     # --- CourtListener budget for this run, from its rate limits and the run log
     lim = limits()
@@ -1450,7 +1458,7 @@ def main() -> int:
     paused_until = cl.paused_until or (paused if paused and paused > now else None)
     searched = now if complete else since
     (DATA / "status.json").write_text(json.dumps({
-        "checked": now.isoformat(timespec="minutes"), "rss_items": len(rss), "rss_civil": len(rss_civil),
+        "checked": now.isoformat(timespec="minutes"), "rss_items": len(rss), "rss_civil": len(rss_civil), "rss_ok": rss_ok,
         "searched": searched.isoformat(timespec="minutes") if searched else "",
         "cl_paused_until": paused_until.isoformat(timespec="minutes") if paused_until else "",
         "through": through_row["date"], "pending": len(new_pending)}, indent=1) + "\n")

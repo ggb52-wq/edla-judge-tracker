@@ -211,6 +211,40 @@ class UpdateTest(unittest.TestCase):
         self.assertNotIn("gap_tried", run)
         self.assertEqual(len([r for r in read("calendar") if r["kind"] == "feed_gap"]), 1)
 
+    def test_feed_gap_while_the_feed_stays_refused(self):
+        # The court's servers refuse the runner (HTTP 403) and the feed was last read 80 hours ago. The days older than
+        # the feed's 24 hours are listed and read from CourtListener all the same, and a row already filled is opened
+        # again when another day has passed out of the feed's reach.
+        asked = []
+
+        def get(url, headers=None, timeout=45):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            if url.startswith(update.RSS_URL):
+                raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+            if q.get("type") == ["rd"] and "q" not in q:
+                asked.append(q["entry_date_filed_after"][0])
+                return json.dumps({"count": 7, "next": None, "results": self.gap_day(asked[-1])}).encode()
+            return fake_get(url, headers, timeout)
+        now = update.dt.datetime.now(update.CENTRAL)
+        day = lambda hours: (now - update.dt.timedelta(hours=hours)).date().isoformat()  # noqa: E731
+        run, gap, read = self.gap_run(get)
+        self.assertIn("RSS unavailable (HTTP 403)", run["note"])
+        self.assertFalse(run["rss_ok"])
+        self.assertEqual((gap["date"], gap["to"], gap["read"], gap["filled"]), (day(80), day(24), day(24), now.date().isoformat()))
+        self.assertTrue([o for o in read("orders") if (o["case"], o["doc"]) == ("2:26-cv-09101", "40")])
+        # Two days on and still refused: the same row runs two days further, and only the new days are asked for.
+        asked.clear()
+        cal = read("calendar")
+        for r in cal:
+            if r["kind"] == "feed_gap":
+                r.update({"date": day(80 + 48), "to": day(24 + 48), "read": day(24 + 48), "filled": day(48)})
+        runs = [{"at": (now - update.dt.timedelta(hours=80 + 48)).isoformat(timespec="minutes"), "note": "RSS 5 items (4 civil)"},
+                {"at": (now - update.dt.timedelta(hours=48)).isoformat(timespec="minutes"), "note": "RSS unavailable (HTTP 403)", "rss_ok": False}]
+        run, gap, read = self.gap_run(get, runs=runs, calendar=cal)
+        self.assertEqual(asked, [day(48), day(24)] if day(48) != day(24 + 48) else [day(24)])
+        self.assertEqual((gap["to"], gap["read"], gap["filled"]), (day(24), day(24), now.date().isoformat()))
+        self.assertEqual(len([r for r in read("calendar") if r["kind"] == "feed_gap"]), 1)
+
     def test_feed_gap_waits_for_calls(self):
         # A day of 300 entries is 15 pages. With fewer calls left than that, the day is stopped after its first page,
         # nothing is marked read, and the next attempt waits an hour. With enough calls it finishes.

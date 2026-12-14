@@ -20,6 +20,7 @@ import html
 import io
 import json
 import re
+import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -127,7 +128,7 @@ def update_submission_dates(old: dict, http_get, sections: dict, now: dt.datetim
         try:
             got = parse_submission_dates(http_get(url).decode("utf-8", "replace"))
         except Exception as e:  # keep the last copy for this section
-            note.append(f"submission dates {letter} unavailable ({type(e).__name__})")
+            note.append(f"submission dates {letter} unavailable ({err_name(e)})")
             continue
         if got["dates"]:
             prev = out["judges"].get(code) or {}
@@ -194,7 +195,7 @@ def update_notices(old: dict, http_get, now: dt.datetime, note: list) -> dict:
             known[n["url"]] = n
         out["news"] = sorted(known.values(), key=lambda n: (n["date"], n["url"]), reverse=True)[:NEWS_KEEP]
     except Exception as e:
-        note.append(f"court news unavailable ({type(e).__name__})")
+        note.append(f"court news unavailable ({err_name(e)})")
     try:
         rows = parse_general_orders(http_get(ORDERS).decode("utf-8", "replace"))
         if rows:
@@ -204,7 +205,7 @@ def update_notices(old: dict, http_get, now: dt.datetime, note: list) -> dict:
                 r["first_seen"] = seen[r["url"]] if r["url"] in seen else (today if out["orders"] else "")
             out["orders"] = sorted(rows, key=lambda r: (r["date"], r["title"]), reverse=True)
     except Exception as e:
-        note.append(f"general orders unavailable ({type(e).__name__})")
+        note.append(f"general orders unavailable ({err_name(e)})")
     return out
 
 
@@ -275,7 +276,7 @@ def update_appeals(old: dict, http_get, now: dt.datetime, note: list) -> dict:
     try:
         items = parse_ca5_feed(http_get(CA5_FEED))
     except Exception as e:
-        note.append(f"Fifth Circuit feed unavailable ({type(e).__name__})")
+        note.append(f"Fifth Circuit feed unavailable ({err_name(e)})")
         return old
     try:
         import pypdf  # noqa: F401
@@ -294,7 +295,7 @@ def update_appeals(old: dict, http_get, now: dt.datetime, note: list) -> dict:
         try:
             info = read_ca5_pdf(http_get(it["pdf"], {"Accept": "application/pdf"}, 60))
         except Exception as e:  # tried again next pass
-            note.append(f"Fifth Circuit PDF unavailable ({type(e).__name__})")
+            note.append(f"Fifth Circuit PDF unavailable ({err_name(e)})")
             continue
         seen[it["pdf"]] = today
         if info["district"] == "Eastern District of Louisiana" and "-cv-" in info["usdc"]:
@@ -336,6 +337,11 @@ def note_docket(dockets: dict, case: str, judge: str, d: dict, today: str) -> No
             row.setdefault("reassigned", []).append({"date": today, "from": row["judge"], "to": judge})
         row["judge"] = judge
     row["seen"] = today
+
+
+def err_name(e: BaseException) -> str:
+    """An error's name for the run note, with the status for an HTTP error ("HTTP 403")."""
+    return f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
 
 
 def load_json(path: Path, empty):

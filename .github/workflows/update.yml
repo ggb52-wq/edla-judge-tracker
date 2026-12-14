@@ -116,6 +116,14 @@ jobs:
               git fetch --quiet origin main && git reset --quiet --hard origin/main
             fi
             echo "::endgroup::"
+            # The court's servers can refuse one runner's address for as long as the runner lives: on Dec. 14, 2026 they
+            # answered every request of a run with an HTTP error (the feed, the calendar, the submission dates) while
+            # answering other machines. A pass that could not read the feed is therefore this run's last. The run still
+            # waits out the pass's 15 minutes, so the court is asked no more often, and the next run asks from a new runner.
+            if [ "$(python3 -c "import json; print(json.load(open('data/status.json')).get('rss_ok', True))" 2>/dev/null)" = "False" ]; then
+              echo "The feed was not read on this runner; the next check starts on a new one."
+              break
+            fi
             # Passes start 15 minutes apart, the last no later than 45 minutes into the run (usually four passes).
             if [ $(( started + 900 - t0 )) -gt 2700 ]; then break; fi
             left=$(( started + 900 - $(date +%s) ))
