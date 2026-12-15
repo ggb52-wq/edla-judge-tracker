@@ -1,4 +1,15 @@
 [
+{"at":"2026-12-15T09:11-06:00","case":"2:25-cv-01724","doc":"57","event":"Answer to Complaint","title":"Great American Assurance Company v. Weed et al","judge":"EEF"},
+{"at":"2026-12-15T09:04-06:00","case":"2:24-cv-01933","doc":"","event":"Correction of Docket Entry by Clerk","title":"Tran v. Gulf Coast Bank & Trust Company et al","judge":"WBV"},
+{"at":"2026-12-15T08:41-06:00","case":"2:26-cv-01829","doc":"","event":"Correction of Docket Entry by Clerk","title":"Hunter v. Utz Brands, Inc.","judge":"DJP"},
+{"at":"2026-12-15T08:40-06:00","case":"2:25-cv-02498","doc":"45","event":"Substitute Attorney","title":"Nationwide Mutual Insurance Company v. Fortier","judge":"EEF"},
+{"at":"2026-12-15T08:36-06:00","case":"2:25-cv-02002","doc":"","event":"Correction of Docket Entry by Clerk","title":"Young v. Kerry, et al","judge":"WBV"},
+{"at":"2026-12-15T08:31-06:00","case":"2:25-cv-00480","doc":"97","event":"Order on Motion for Leave to File","title":"D'Aquin v. Guste Homes et al","judge":"DJP"},
+{"at":"2026-12-15T08:28-06:00","case":"2:25-cv-02476","doc":"13","event":"Set Hearings","title":"Gambino v. United States of America","judge":""},
+{"at":"2026-12-15T08:28-06:00","case":"2:25-cv-02476","doc":"13","event":"Order","title":"Gambino v. United States of America","judge":""},
+{"at":"2026-12-15T08:25-06:00","case":"2:25-cv-01524","doc":"34","event":"Settlement Conference","title":"Walker v. L&G Towing, LLC et al","judge":"SSV"},
+{"at":"2026-12-15T08:21-06:00","case":"2:26-cv-01804","doc":"19","event":"~Util - Set/Reset Hearings","title":"Uria v. Southern Hens, LLC et al","judge":"WBV"},
+{"at":"2026-12-15T08:21-06:00","case":"2:26-cv-01804","doc":"19","event":"Order","title":"Uria v. Southern Hens, LLC et al","judge":"WBV"},
 {"at":"2026-12-15T07:40-06:00","case":"2:26-cv-00768","doc":"26","event":"Substitute Attorney","title":"Garner v. Ulta Beauty, Inc.","judge":"JTM"},
 {"at":"2026-12-14T22:56-06:00","case":"2:24-cv-01933","doc":"404","event":"Appeal In Forma Pauperis","title":"Tran v. Gulf Coast Bank & Trust Company et al","judge":"WBV"},
 {"at":"2026-12-14T22:17-06:00","case":"2:22-cv-01271","doc":"327","event":"Brief","title":"Hutchinson-Harper, et al v. Jefferson Parish School Board, et al","judge":"DJP"},
@@ -12,6 +23,7 @@
 {"at":"2026-12-14T17:13-06:00","case":"2:22-cv-05297","doc":"143","event":"Enroll as Counsel of Record","title":"Gordon v. New Orleans City et al","judge":"DJP"},
 {"at":"2026-12-14T17:12-06:00","case":"2:26-cv-02064","doc":"12","event":"Statement of Facts","title":"Stein v. Metropolitan Life Insurance Company","judge":"ASJ"},
 {"at":"2026-12-14T17:04-06:00","case":"2:26-cv-01836","doc":"60","event":"Dismiss","title":"Miller et al v. Smitty's Supply, Inc. et al","judge":"WBV"},
+{"at":"2026-12-14T17:04-06:00","case":"2:26-cv-01836","doc":"60","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Miller et al v. Smitty's Supply, Inc. et al","judge":"WBV"},
 {"at":"2026-12-14T17:01-06:00","case":"2:26-cv-02699","doc":"5","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Terrell Broom v. Assurant Insurance Company","judge":"JCZ"},
 {"at":"2026-12-14T16:59-06:00","case":"2:26-cv-02776","doc":"10","event":"Statement of Corporate Disclosure","title":"New Branch Ranch, LLC et al v. Cargill, Inc.","judge":""},
 {"at":"2026-12-14T16:54-06:00","case":"2:26-cv-01008","doc":"26","event":"Witness and Exhibit List","title":"300 Spruce Drive 2020, LLC v. Newrez LLC et al","judge":"ASJ"},
@@ -80,6 +92,7 @@
 {"at":"2026-12-14T15:27-06:00","case":"2:25-cv-00174","doc":"29","event":"Order on Motion to Dismiss Case","title":"Forman v. Ochsner Health System","judge":""},
 {"at":"2026-12-14T15:26-06:00","case":"2:26-cv-02837","doc":"1","event":"Complaint","title":"Wallace v. Sticker et al","judge":""},
 {"at":"2026-12-14T15:24-06:00","case":"2:26-cv-01836","doc":"59","event":"Dismiss Case","title":"Miller et al v. Smitty's Supply, Inc. et al","judge":"WBV"},
+{"at":"2026-12-14T15:24-06:00","case":"2:26-cv-01836","doc":"59","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Miller et al v. Smitty's Supply, Inc. et al","judge":"WBV"},
 {"at":"2026-12-14T15:23-06:00","case":"2:26-cv-02518","doc":"23","event":"Order","title":"ElementUS Minerals LLC v. Atalco Gramercy LLC","judge":""},
 {"at":"2026-12-14T15:21-06:00","case":"2:25-cv-02234","doc":"50","event":"Response/Memorandum in Support of Motion","title":"Volter v. James Marine Hahnville, LLC et al","judge":"EEF"},
 {"at":"2026-12-14T15:21-06:00","case":"2:24-cv-02767","doc":"69","event":"Status Report","title":"United States of America v. His Syndicate 0033 @ Lloyd's et al","judge":""},
@@ -1528,7 +1541,5 @@
 {"at":"2026-12-01T09:50-06:00","case":"2:26-cv-02545","doc":"","event":"Correction of Docket Entry by Clerk","title":"Spincer v. Universal Protection Service, LLC","judge":"ILRL"},
 {"at":"2026-12-01T09:49-06:00","case":"2:26-cv-01430","doc":"35","event":"Statement of Corporate Disclosure","title":"In the Matter of the Complaint of John J. Housey, Jr.","judge":"WBV"},
 {"at":"2026-12-01T09:36-06:00","case":"2:24-cv-01933","doc":"","event":"Correction of Docket Entry by Clerk","title":"Tran v. Gulf Coast Bank & Trust Company et al","judge":"WBV"},
-{"at":"2026-12-01T09:22-06:00","case":"2:25-cv-02050","doc":"33","event":"Notice (Other)","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","judge":""},
-{"at":"2026-12-01T09:13-06:00","case":"2:25-cv-02050","doc":"32","event":"Expedite","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","judge":""},
-{"at":"2026-12-01T09:13-06:00","case":"2:25-cv-00907","doc":"26","event":"Substitute Attorney","title":"Barker v. Dysart et al","judge":"BSL"}
+{"at":"2026-12-01T09:22-06:00","case":"2:25-cv-02050","doc":"33","event":"Notice (Other)","title":"Purnell v. Harley-Davidson Motor Company, Inc. et al","judge":""}
 ]
