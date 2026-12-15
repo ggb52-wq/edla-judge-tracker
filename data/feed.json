@@ -1508,13 +1508,5 @@
 {"at":"2026-12-01T14:21-06:00","case":"2:25-cv-01975","doc":"28","event":"Order","title":"Smith v. Common House 4 New Orleans, LLC","judge":""},
 {"at":"2026-12-01T14:21-06:00","case":"2:25-cv-01975","doc":"28","event":"Terminate Deadlines and Hearings","title":"Smith v. Common House 4 New Orleans, LLC","judge":""},
 {"at":"2026-12-01T14:20-06:00","case":"2:26-cv-00116","doc":"31","event":"Notice of Voluntary Dismissal","title":"Skypeak Fund I LP v. Celebration Riverboat Company, L.L.C. et al","judge":"NJB"},
-{"at":"2026-12-01T14:17-06:00","case":"2:26-cv-02738","doc":"1","event":"Complaint","title":"Mitchell v. Dominion Transport Specialist, LLC et al","judge":""},
-{"at":"2026-12-01T14:16-06:00","case":"2:26-cv-02737","doc":"2","event":"Statement of Corporate Disclosure","title":"Williams v. Petone et al","judge":""},
-{"at":"2026-12-01T14:12-06:00","case":"2:26-cv-02737","doc":"1","event":"Notice of Removal","title":"Williams v. Petone et al","judge":""},
-{"at":"2026-12-01T14:11-06:00","case":"2:26-cv-02597","doc":"10","event":"Stay","title":"Carpio-Castillo v. Safepoint Insurance Company","judge":"LMA"},
-{"at":"2026-12-01T14:10-06:00","case":"2:26-cv-02672","doc":"46","event":"Answer to Complaint","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
-{"at":"2026-12-01T14:07-06:00","case":"2:26-cv-01889","doc":"5","event":"Order on Motion for Extension of Time to Answer","title":"Scott III v. Southwest Airlines Co. et al","judge":"SM"},
-{"at":"2026-12-01T14:05-06:00","case":"2:26-cv-01168","doc":"37","event":"Order on Motion to Dismiss","title":"Singleton et al v. Jefferson Parish Board of Election Supervisors et al","judge":"SM"},
-{"at":"2026-12-01T14:03-06:00","case":"2:26-cv-01412","doc":"74","event":"Order on Motion to Enroll as Counsel of Record","title":"Olmstead et al v. Huntington Ingalls Incorporated et al","judge":"ILRL"},
-{"at":"2026-12-01T14:02-06:00","case":"2:25-cv-02473","doc":"21","event":"Order on Motion to Substitute Attorney","title":"Hite v. Ross Dress for Less, Inc.","judge":"SM"}
+{"at":"2026-12-01T14:17-06:00","case":"2:26-cv-02738","doc":"1","event":"Complaint","title":"Mitchell v. Dominion Transport Specialist, LLC et al","judge":""}
 ]
