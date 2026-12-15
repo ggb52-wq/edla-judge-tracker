@@ -1533,14 +1533,5 @@
 {"at":"2026-12-01T12:56-06:00","case":"2:25-cv-00892","doc":"20","event":"Order","title":"Leduke et al v. United States of America","judge":"DJP"},
 {"at":"2026-12-01T12:53-06:00","case":"2:25-cv-02297","doc":"15","event":"Order Dismissing Case","title":"Beevers v. Wal-Mart Louisiana, LLC","judge":""},
 {"at":"2026-12-01T12:50-06:00","case":"2:25-cv-00330","doc":"19","event":"~Util - Set/Reset Hearings","title":"Bougere et al v. Bobcat Contracting, LLC et al","judge":"DJP"},
-{"at":"2026-12-01T12:50-06:00","case":"2:25-cv-00330","doc":"19","event":"Order","title":"Bougere et al v. Bobcat Contracting, LLC et al","judge":"DJP"},
-{"at":"2026-12-01T12:47-06:00","case":"2:26-cv-00598","doc":"17","event":"Objection to Report and Recommendations","title":"Chase v. Social Security Administration","judge":"CJB"},
-{"at":"2026-12-01T12:46-06:00","case":"2:26-cv-02731","doc":"","event":"Correction of Docket Entry by Clerk","title":"Wilson v. Social Security Administration","judge":""},
-{"at":"2026-12-01T12:44-06:00","case":"2:26-cv-01771","doc":"25","event":"Continue","title":"Robinson v. Hammond City","judge":"ASJ"},
-{"at":"2026-12-01T12:44-06:00","case":"2:24-cv-02283","doc":"","event":"Text Order","title":"Ellsworth v. Zurich American Insurance Company et al","judge":"DJP"},
-{"at":"2026-12-01T12:43-06:00","case":"2:26-cv-01797","doc":"6","event":"Order on Motion for Extension of Time to Answer","title":"Briones v. Home Depot","judge":"BSL"},
-{"at":"2026-12-01T12:41-06:00","case":"2:25-cv-00787","doc":"36","event":"Order on Motion for Partial Summary Judgment","title":"Pittman v. United States Postal Service et al.","judge":"BSL"},
-{"at":"2026-12-01T12:39-06:00","case":"2:26-cv-02731","doc":"3","event":"Proceed In Forma Pauperis","title":"Wilson v. Social Security Administration","judge":""},
-{"at":"2026-12-01T12:39-06:00","case":"2:25-cv-01355","doc":"307","event":"Order on Motion to Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-01T12:35-06:00","case":"2:23-cv-06932","doc":"22","event":"Order on Motion to Reopen Case","title":"Levron v. United Services Automobile Association et al","judge":"BSL"}
+{"at":"2026-12-01T12:50-06:00","case":"2:25-cv-00330","doc":"19","event":"Order","title":"Bougere et al v. Bobcat Contracting, LLC et al","judge":"DJP"}
 ]
