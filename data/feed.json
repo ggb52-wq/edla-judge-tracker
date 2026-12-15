@@ -1,4 +1,18 @@
 [
+{"at":"2026-12-15T13:04-06:00","case":"2:26-cv-00651","doc":"87","event":"Summons Returned Executed","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""},
+{"at":"2026-12-15T12:59-06:00","case":"2:26-cv-02109","doc":"50","event":"Order on Motion for Miscellaneous Relief","title":"Lycee Francais International De La Louisiane v. Zaghia","judge":"BWA"},
+{"at":"2026-12-15T12:59-06:00","case":"2:25-cv-01409","doc":"83","event":"Leave to File Document","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
+{"at":"2026-12-15T12:56-06:00","case":"2:26-cv-02109","doc":"49","event":"Order on Motion to Dismiss Case","title":"Lycee Francais International De La Louisiane v. Zaghia","judge":"BWA"},
+{"at":"2026-12-15T12:52-06:00","case":"2:26-cv-02619","doc":"10","event":"Statement of Corporate Disclosure","title":"Fequant v. Jazz Casino Company, L.L.C.  et al","judge":"NJB"},
+{"at":"2026-12-15T12:46-06:00","case":"2:26-cv-02666","doc":"10","event":"Answer to Complaint - Notice of Removal","title":"Falls v. Doe et al","judge":"ASJ"},
+{"at":"2026-12-15T12:43-06:00","case":"2:26-cv-02137","doc":"9","event":"Amended Complaint","title":"Warner v. Marriott International Limited","judge":"CJB"},
+{"at":"2026-12-15T12:39-06:00","case":"2:23-cv-00987","doc":"188","event":"Response to Motion","title":"Inclusive Louisiana et al v. St. James Parish et al","judge":"CJB"},
+{"at":"2026-12-15T12:37-06:00","case":"2:25-cv-00686","doc":"116","event":"Dismiss Party","title":"McIntyre v. Huntington Ingalls Incorporated et al","judge":"ILRL"},
+{"at":"2026-12-15T12:31-06:00","case":"2:25-cv-01097","doc":"62","event":"Settlement Conference","title":"Brower v. LeBlanc et al","judge":"GGG"},
+{"at":"2026-12-15T12:26-06:00","case":"2:26-cv-02531","doc":"11","event":"Appear as Counsel of Record","title":"St Bernard Parish School Board v. Graham et al","judge":""},
+{"at":"2026-12-15T12:26-06:00","case":"2:25-cv-02354","doc":"212","event":"Answer to Complaint","title":"Arceneaux v. Huntington Ingalls Incorporated et al","judge":"ASJ"},
+{"at":"2026-12-15T12:26-06:00","case":"2:24-cv-02746","doc":"186","event":"Order","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
+{"at":"2026-12-15T12:25-06:00","case":"2:26-cv-02531","doc":"10","event":"Appear as Counsel of Record","title":"St Bernard Parish School Board v. Graham et al","judge":""},
 {"at":"2026-12-15T12:17-06:00","case":"2:26-cv-02748","doc":"8","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Ricks v. Federal Bureau of Investigation et al","judge":""},
 {"at":"2026-12-15T12:11-06:00","case":"2:26-cv-02816","doc":"7","event":"Order on Motion for Extension of Time to Answer","title":"Champlin v. East Jefferson Physicians Group, LLC","judge":""},
 {"at":"2026-12-15T12:08-06:00","case":"2:24-cv-02767","doc":"70","event":"~Util - Set/Reset Hearings","title":"United States of America v. His Syndicate 0033 @ Lloyd's et al","judge":""},
@@ -1523,8 +1537,5 @@
 {"at":"2026-12-01T13:28-06:00","case":"2:26-cv-00174","doc":"53","event":"Statement of Corporate Disclosure","title":"Nelson et al v. Shore Construction, LLC et al","judge":"DJP"},
 {"at":"2026-12-01T13:27-06:00","case":"2:26-cv-01200","doc":"15","event":"Summons Issued","title":"Henry v. Johnson Building of Metairie LLC","judge":""},
 {"at":"2026-12-01T13:24-06:00","case":"2:25-cv-00616","doc":"23","event":"Notice (Other)","title":"Malbrough v. Cress et al","judge":"DJP"},
-{"at":"2026-12-01T13:23-06:00","case":"2:26-cv-01650","doc":"9","event":"Memorandum","title":"AM-PM Services, Inc v. F&S Infrastructure, L.L.C. et al","judge":"JCZ"},
-{"at":"2026-12-01T13:13-06:00","case":"2:25-cv-00922","doc":"564","event":"Order on Motion to Dismiss Party","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
-{"at":"2026-12-01T13:07-06:00","case":"2:25-cv-02398","doc":"","event":"Text Order","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"},
-{"at":"2026-12-01T13:06-06:00","case":"2:26-cv-01358","doc":"8","event":"Protective Order","title":"McDaniel v. Walmart, Inc.","judge":""}
+{"at":"2026-12-01T13:23-06:00","case":"2:26-cv-01650","doc":"9","event":"Memorandum","title":"AM-PM Services, Inc v. F&S Infrastructure, L.L.C. et al","judge":"JCZ"}
 ]
