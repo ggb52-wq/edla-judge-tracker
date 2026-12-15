@@ -4501,5 +4501,8 @@
 {"date":"2026-12-15","time":"09:35","judge":"LMA","case":"2:26-cv-01354","doc":"16","title":"2126 Marais, LLC v. New Orleans City","event":"Set Hearings","src":"rss"},
 {"date":"2026-12-15","time":"10:14","judge":"BWA","case":"2:25-cv-01686","doc":"43","title":"Lacour v. Walmart Inc. et al","event":"Judgment","src":"rss"},
 {"date":"2026-12-15","time":"10:19","judge":"JTM","case":"2:26-cv-00962","doc":"40","title":"Joseph v. American General Life Insurance Company","event":"Scheduling Order","src":"rss"},
-{"date":"2026-12-15","time":"10:50","judge":"BWA","case":"2:26-cv-02129","doc":"33","title":"Hambrick v. Walgreen Co.","event":"Order","src":"rss"}
+{"date":"2026-12-15","time":"10:50","judge":"BWA","case":"2:26-cv-02129","doc":"33","title":"Hambrick v. Walgreen Co.","event":"Order","src":"rss"},
+{"date":"2026-12-15","time":"11:24","judge":"LMA","case":"2:26-cv-01734","doc":"6","title":"Jones v. Larry et al","event":"Judgment","src":"rss"},
+{"date":"2026-12-15","time":"12:04","judge":"NJB","case":"2:26-cv-00434","doc":"148","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","event":"Order","src":"rss"},
+{"date":"2026-12-15","time":"12:05","judge":"DJP","case":"2:26-cv-01829","doc":"26","title":"Hunter v. Utz Brands, Inc.","event":"Order","src":"rss"}
 ]
