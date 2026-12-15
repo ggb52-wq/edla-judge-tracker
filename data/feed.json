@@ -1526,12 +1526,5 @@
 {"at":"2026-12-01T13:23-06:00","case":"2:26-cv-01650","doc":"9","event":"Memorandum","title":"AM-PM Services, Inc v. F&S Infrastructure, L.L.C. et al","judge":"JCZ"},
 {"at":"2026-12-01T13:13-06:00","case":"2:25-cv-00922","doc":"564","event":"Order on Motion to Dismiss Party","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
 {"at":"2026-12-01T13:07-06:00","case":"2:25-cv-02398","doc":"","event":"Text Order","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"},
-{"at":"2026-12-01T13:06-06:00","case":"2:26-cv-01358","doc":"8","event":"Protective Order","title":"McDaniel v. Walmart, Inc.","judge":""},
-{"at":"2026-12-01T13:00-06:00","case":"2:24-cv-01702","doc":"75","event":"Set Hearings","title":"Dyer v. New Orleans City, et al","judge":"JVM"},
-{"at":"2026-12-01T13:00-06:00","case":"2:24-cv-01702","doc":"75","event":"Order","title":"Dyer v. New Orleans City, et al","judge":"JVM"},
-{"at":"2026-12-01T12:56-06:00","case":"2:25-cv-00892","doc":"20","event":"~Util - Set/Reset Hearings","title":"Leduke et al v. United States of America","judge":"DJP"},
-{"at":"2026-12-01T12:56-06:00","case":"2:25-cv-00892","doc":"20","event":"Order","title":"Leduke et al v. United States of America","judge":"DJP"},
-{"at":"2026-12-01T12:53-06:00","case":"2:25-cv-02297","doc":"15","event":"Order Dismissing Case","title":"Beevers v. Wal-Mart Louisiana, LLC","judge":""},
-{"at":"2026-12-01T12:50-06:00","case":"2:25-cv-00330","doc":"19","event":"~Util - Set/Reset Hearings","title":"Bougere et al v. Bobcat Contracting, LLC et al","judge":"DJP"},
-{"at":"2026-12-01T12:50-06:00","case":"2:25-cv-00330","doc":"19","event":"Order","title":"Bougere et al v. Bobcat Contracting, LLC et al","judge":"DJP"}
+{"at":"2026-12-01T13:06-06:00","case":"2:26-cv-01358","doc":"8","event":"Protective Order","title":"McDaniel v. Walmart, Inc.","judge":""}
 ]
