@@ -1,4 +1,5 @@
 [
+{"at":"2026-12-16T07:26-06:00","case":"2:26-cv-00459","doc":"72","event":"Amended Complaint","title":"Sanders v. Smith et al","judge":"ASJ"},
 {"at":"2026-12-16T06:58-06:00","case":"2:25-cv-01409","doc":"87","event":"Notice (Other)","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
 {"at":"2026-12-16T02:41-06:00","case":"2:25-cv-00772","doc":"126","event":"Miscellaneous Relief","title":"Fernandez et al v. American Sugar Refining, Inc. et al","judge":"CJB"},
 {"at":"2026-12-16T01:22-06:00","case":"2:25-cv-00772","doc":"125","event":"Expedite","title":"Fernandez et al v. American Sugar Refining, Inc. et al","judge":"CJB"},
@@ -1496,6 +1497,5 @@
 {"at":"2026-12-02T08:36-06:00","case":"2:25-cv-02405","doc":"23","event":"Notice (Other)","title":"Selders v. Bright Horizons Children's Center","judge":""},
 {"at":"2026-12-02T08:29-06:00","case":"2:25-cv-02405","doc":"22","event":"Response/Memorandum in Opposition to Motion","title":"Selders v. Bright Horizons Children's Center","judge":""},
 {"at":"2026-12-02T08:27-06:00","case":"2:23-cv-07296","doc":"179","event":"~Util - Set/Reset Hearings","title":"Banner v. Wright et al","judge":"NJB"},
-{"at":"2026-12-02T08:27-06:00","case":"2:23-cv-07296","doc":"179","event":"Order","title":"Banner v. Wright et al","judge":"NJB"},
-{"at":"2026-12-02T08:05-06:00","case":"2:26-cv-02353","doc":"4","event":"Waiver of Service Executed","title":"Haywood v. Equifax Information Services, LLC","judge":""}
+{"at":"2026-12-02T08:27-06:00","case":"2:23-cv-07296","doc":"179","event":"Order","title":"Banner v. Wright et al","judge":"NJB"}
 ]
