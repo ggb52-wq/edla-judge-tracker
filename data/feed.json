@@ -1447,14 +1447,5 @@
 {"at":"2026-12-02T12:28-06:00","case":"2:26-cv-02742","doc":"6","event":"Order Transferring Case","title":"Richardson v. Ochsner Clinic Foundation","judge":"BSL"},
 {"at":"2026-12-02T12:23-06:00","case":"2:26-cv-02689","doc":"6","event":"Order Transferring Case","title":"Cherry v. Ochsner Clinic Foundation","judge":""},
 {"at":"2026-12-02T12:19-06:00","case":"2:25-cv-00907","doc":"28","event":"Order on Motion to Substitute Attorney","title":"Barker v. Dysart et al","judge":"BSL"},
-{"at":"2026-12-02T12:17-06:00","case":"2:25-cv-00542","doc":"51","event":"Status Conference","title":"Caldwell v. Chet Morrison Contractors, LLC","judge":"BSL"},
-{"at":"2026-12-02T12:15-06:00","case":"2:25-cv-01355","doc":"312","event":"Order on Motion to Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-02T12:14-06:00","case":"2:25-cv-02480","doc":"19","event":"Order","title":"Alterbaum v. TradeWinds Towing, LLC","judge":"JCZ"},
-{"at":"2026-12-02T12:11-06:00","case":"2:25-cv-01355","doc":"311","event":"~Util - Add and Terminate Parties","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-02T12:11-06:00","case":"2:25-cv-01355","doc":"311","event":"Order","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-02T12:08-06:00","case":"2:23-cv-01433","doc":"86","event":"Order","title":"Dobard et al v. MOF-Preservation of Affordability Corp. et al","judge":"BWA"},
-{"at":"2026-12-02T12:05-06:00","case":"2:26-cv-02609","doc":"21","event":"Order on Motion to Substitute Attorney","title":"Cefalu Jr. v. Walgreens et al","judge":""},
-{"at":"2026-12-02T12:05-06:00","case":"2:26-cv-02491","doc":"48","event":"Answer to Crossclaim","title":"Pitre et al v. Huntington Ingalls Incorporated, et al","judge":"EEF"},
-{"at":"2026-12-02T12:05-06:00","case":"2:26-cv-01909","doc":"17","event":"Status Report","title":"Roberts v. Maintenance Dredging I, LLC","judge":"LMA"},
-{"at":"2026-12-02T12:01-06:00","case":"2:25-cv-00615","doc":"207","event":"Answer to Complaint","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"}
+{"at":"2026-12-02T12:17-06:00","case":"2:25-cv-00542","doc":"51","event":"Status Conference","title":"Caldwell v. Chet Morrison Contractors, LLC","judge":"BSL"}
 ]
