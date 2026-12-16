@@ -4623,5 +4623,10 @@
 {"date":"2026-12-15","time":"16:50","judge":"WBV","case":"2:24-cv-02446","doc":"136","title":"LAD Services of Louisiana, LLC v. Dragados/Hawaiian Dredging//Orion Jo","event":"Order","src":"rss"},
 {"date":"2026-12-15","time":"17:03","judge":"ILRL","case":"2:18-cv-05224","doc":"92","title":"Jefferson Parish v. Chevron U.S.A. Holdings Inc.","event":"Order of Recusal","src":"courtlistener"},
 {"date":"2026-12-15","time":"17:10","judge":"GGG","case":"2:25-cv-01269","doc":"50","title":"TMC Builders, LLC v. Clyne","event":"Order on Motion to Compel","src":"courtlistener"},
-{"date":"2026-12-16","time":"09:38","judge":"BWA","case":"2:23-cv-01433","doc":"88","title":"Dobard et al v. MOF-Preservation of Affordability Corp. et al","event":"Order","src":"rss"}
+{"date":"2026-12-16","time":"09:38","judge":"BWA","case":"2:23-cv-01433","doc":"88","title":"Dobard et al v. MOF-Preservation of Affordability Corp. et al","event":"Order","src":"rss"},
+{"date":"2026-12-16","time":"11:02","judge":"CJB","case":"2:25-cv-01891","doc":"20","title":"Baker v. Cryogenics Freight, LLC et al","event":"Order","src":"rss"},
+{"date":"2026-12-16","time":"11:05","judge":"CJB","case":"2:26-cv-01847","doc":"13","title":"Giambrone v. United States","event":"Order","src":"rss"},
+{"date":"2026-12-16","time":"11:07","judge":"ASJ","case":"2:25-cv-01099","doc":"49","title":"Landry, et al v. Orleans Parish Communication District","event":"Order","src":"rss"},
+{"date":"2026-12-16","time":"11:14","judge":"ASJ","case":"2:26-cv-00973","doc":"17","title":"Shelton v. United States of America","event":"Terminate Hearings","src":"rss"},
+{"date":"2026-12-16","time":"11:17","judge":"DJP","case":"2:25-cv-02445","doc":"26","title":"Paul v. Atlantic Specialty Insurance Company, et al","event":"Order Dismissing Case","src":"rss"}
 ]
