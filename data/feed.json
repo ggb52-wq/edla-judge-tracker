@@ -1443,12 +1443,5 @@
 {"at":"2026-12-02T15:03-06:00","case":"2:24-cv-02775","doc":"105","event":"Order","title":"Dupont v. Truong","judge":"JCZ"},
 {"at":"2026-12-02T15:02-06:00","case":"2:26-cv-02618","doc":"5","event":"Transfer Case to 5th Circuit","title":"Singleton v. Day et al","judge":"ILRL"},
 {"at":"2026-12-02T14:59-06:00","case":"2:26-cv-00779","doc":"178","event":"~Util - Set/Reset Hearings","title":"Gump v. Taylor-Seidenbach, Inc. et al","judge":"WBV"},
-{"at":"2026-12-02T14:59-06:00","case":"2:26-cv-00779","doc":"178","event":"Order","title":"Gump v. Taylor-Seidenbach, Inc. et al","judge":"WBV"},
-{"at":"2026-12-02T14:57-06:00","case":"2:26-cv-02412","doc":"","event":"Filing Fee Payment - Appear Pro Hac Vice - 100 dollars","title":"Ward v. BH Management","judge":"ASJ"},
-{"at":"2026-12-02T14:56-06:00","case":"2:26-cv-02506","doc":"12","event":"Order on Motion for Extension of Time to Answer","title":"Perry v. Boudreaux et al","judge":"EEF"},
-{"at":"2026-12-02T14:56-06:00","case":"2:26-cv-02041","doc":"10","event":"~Util - Set/Reset Hearings","title":"Schultz et al v. Fairway Electric, Inc. et al","judge":"BSL"},
-{"at":"2026-12-02T14:56-06:00","case":"2:26-cv-02041","doc":"10","event":"Order","title":"Schultz et al v. Fairway Electric, Inc. et al","judge":"BSL"},
-{"at":"2026-12-02T14:55-06:00","case":"2:26-cv-00247","doc":"32","event":"Response/Memorandum in Support of Motion","title":"Caldwell v. Einstein Charter School","judge":"JTM"},
-{"at":"2026-12-02T14:48-06:00","case":"2:26-cv-02077","doc":"13","event":"Statement of Corporate Disclosure","title":"Robinson v. Ports America Louisiana, L.L.C. et al","judge":"BSL"},
-{"at":"2026-12-02T14:47-06:00","case":"2:26-cv-02500","doc":"10","event":"Answer to Complaint","title":"In the Matter of STK Line S.A., as Owner, and Eagle Ship Management Co., Ltd., as Operator and Manager, of the M/V TSUNOMINE BULKER","judge":"JCZ"}
+{"at":"2026-12-02T14:59-06:00","case":"2:26-cv-00779","doc":"178","event":"Order","title":"Gump v. Taylor-Seidenbach, Inc. et al","judge":"WBV"}
 ]
