@@ -1475,12 +1475,5 @@
 {"at":"2026-12-02T09:56-06:00","case":"2:25-cv-00804","doc":"415","event":"Response/Memorandum in Opposition to Motion","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
 {"at":"2026-12-02T09:55-06:00","case":"2:23-cv-04352","doc":"127","event":"Response to Motion","title":"Walter v. New Orleans City et al","judge":"SM"},
 {"at":"2026-12-02T09:52-06:00","case":"2:26-cv-02493","doc":"2","event":"Temporary Restraining Order","title":"Szablya v. Social Security Administration","judge":"NJB"},
-{"at":"2026-12-02T09:52-06:00","case":"2:26-cv-02493","doc":"2","event":"Stay","title":"Szablya v. Social Security Administration","judge":"NJB"},
-{"at":"2026-12-02T09:47-06:00","case":"2:25-cv-00804","doc":"414","event":"Miscellaneous Relief","title":"Burches v. Equifax Information Services, LLC et al","judge":"SM"},
-{"at":"2026-12-02T09:44-06:00","case":"2:26-cv-02746","doc":"","event":"Initial Case Assignment","title":"VanAsselberg v. FCA US LLC","judge":""},
-{"at":"2026-12-02T09:39-06:00","case":"2:25-cv-01655","doc":"136","event":"Response/Memorandum in Opposition to Motion","title":"Stroupe v. State Farm Insurance Life Company","judge":"BSL"},
-{"at":"2026-12-02T09:38-06:00","case":"2:25-cv-02234","doc":"","event":"Correction of Docket Entry by Clerk","title":"Volter v. James Marine Hahnville, LLC et al","judge":"EEF"},
-{"at":"2026-12-02T09:36-06:00","case":"2:26-cv-02746","doc":"1","event":"Complaint","title":"VanAsselberg v. FCA US LLC","judge":""},
-{"at":"2026-12-02T09:36-06:00","case":"2:26-cv-01638","doc":"63","event":"Request for Summons Issued","title":"Pontious v. Taylor-Seidenbach Inc. et al","judge":"NJB"},
-{"at":"2026-12-02T09:36-06:00","case":"2:25-cv-01655","doc":"135","event":"Notice (Other)","title":"Stroupe v. State Farm Insurance Life Company","judge":"BSL"}
+{"at":"2026-12-02T09:52-06:00","case":"2:26-cv-02493","doc":"2","event":"Stay","title":"Szablya v. Social Security Administration","judge":"NJB"}
 ]
