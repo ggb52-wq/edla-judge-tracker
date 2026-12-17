@@ -999,6 +999,36 @@ class SignatureRoundThree(unittest.TestCase):
                    s="s", parties=[{"name": "Anderson", "side": ""}, {"name": "Drivestream, Inc.", "side": ""}])
         self.assertEqual([(r["party"], r["side"], r["confidence"]) for r in rows], [("", "plaintiff", "medium")])
 
+    def test_capacity_class_and_appeal_words_in_a_counsel_line(self):
+        cases = {
+            "Plaintiffs, Patrick Example, and all others similarly situated.": ("plaintiff", ["Patrick Example"]),
+            "Plaintiff, Individually and on Behalf of All Others Similarly Situated": ("plaintiff", []),
+            "Ashley Example, individually and on behalf of A.H.": ("", ["Ashley Example"]),
+            "Defendants, CP Marine Services, LLC . and Ten Mile Exchange, LLC.":
+                ("defendant", ["CP Marine Services, LLC", "Ten Mile Exchange, LLC"]),
+            "Appellee, Port Louis Owners Association, Inc.": ("appellee", ["Port Louis Owners Association, Inc."]),
+            "Plaintiffs Jared Example and Marc Sample, individually and on behalf of all others similarly situated":
+                ("plaintiff", ["Jared Example", "Marc Sample"]),
+        }
+        for who, (ptype, parties) in cases.items():
+            with self.subTest(who=who):
+                got = cp._parse_rep(who)
+                self.assertEqual((got["party_type"], got["parties"]), (ptype, parties))
+        self.assertEqual(cp.side_of("appellee"), "other")
+
+    def test_one_word_block_party_takes_the_one_fuller_name(self):
+        rows = sig("/s/ Jane Q. Doe\nJane Q. Doe, La. Bar No. 12345\nAttorneys for Plaintiff Example", plaintiff="PAT EXAMPLE")
+        self.assertEqual([(r["party"], r["side"]) for r in rows], [("Pat Example", "plaintiff")])
+        rows = sig("/s/ Jane Q. Doe\nJane Q. Doe, La. Bar No. 12345\nAttorneys for Rampart", plaintiff="PAT EXAMPLE")
+        self.assertEqual([r["party"] for r in rows], ["Rampart"])
+
+    def test_in_proper_person_is_not_a_name(self):
+        p1 = CAPTION.format(plaintiff="ERIC EXAMPLE", s="", title="COMPLAINT") + STAMP1 + "\n"
+        p2 = "The plaintiff asks for relief.\nIn Proper Person\nEric Example, pro se\n100 Main Street\n" + STAMP2 + "\n"
+        rows = cp.parse_signature_text([p1, p2], CASE, "1", kind="complaint")
+        self.assertTrue(rows)
+        self.assertNotIn("In Proper Person", [r["party"] for r in rows])
+
     def test_date_on_the_firm_line(self):
         rows = sig("Respectfully submitted,\nDated: June 16, 2026 EXAMPLE LAW FIRM LLC\nBy:\n"
                    "Jane Q. Example (La. Bar No. 12345)\n909 Poydras Street, Suite 3150\nNew Orleans, Louisiana 70112\n"
