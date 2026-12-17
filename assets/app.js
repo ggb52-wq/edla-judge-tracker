@@ -153,11 +153,13 @@
     // Days between Written Opinions Report periods that no report covers: their opinions are missing, so they are not working days for opinion rates.
     const gapDays = new Set(); D.calendar.filter((r) => r.kind === 'opinions_gap').forEach((r) => { for (let d = r.date; d <= r.to; d = addDays(d, 1)) gapDays.add(d); });
     const orStart = later(pick('orders_start'), floor);
-    // Days the checks did not read the docket (data/calendar.json "feed_gap") that CourtListener's record has not yet
-    // supplied. Their orders are incomplete, so they are not working days for order rates, and their orders stay out of
-    // the per-day counts until the days are read. A gap marked `filled` counts in full.
+    // Days the checks did not read the docket (data/calendar.json "feed_gap") whose orders CourtListener's record has
+    // not yet supplied. Their orders are incomplete, so they are not working days for order rates, and their orders stay
+    // out of the per-day counts until `orders` (the last day whose orders are in) reaches them. A gap marked `filled`
+    // counts in full. `read`, written by the first reader (Dec. 14 to 16, 2026), marked days from which no entry had been
+    // recovered, and is not used.
     const feedGaps = D.calendar.filter((r) => r.kind === 'feed_gap');
-    const feedGap = new Set(); feedGaps.filter((r) => !r.filled).forEach((r) => { for (let d = r.read ? addDays(r.read, 1) : r.date; d <= r.to; d = addDays(d, 1)) feedGap.add(d); });
+    const feedGap = new Set(); feedGaps.filter((r) => !r.filled).forEach((r) => { for (let d = r.orders ? addDays(r.orders, 1) : r.date; d <= r.to; d = addDays(d, 1)) feedGap.add(d); });
     // Dates on which an order set a hearing, by case, for "was a hearing set before the ruling".
     const hearingDays = {};
     D.orders.forEach((o) => { if (/hearing/i.test(o.event || '') && /set/i.test(o.event || '')) (hearingDays[o.case] = hearingDays[o.case] || []).push(o.date); });
@@ -755,9 +757,12 @@
     return (S.feedGaps || []).filter((g) => g.to >= S.since.orders).map((g) => {
       const span = g.date === g.to ? 'on ' + fmtDate(g.date) : 'from ' + fmtDate(g.date) + ' to ' + fmtDate(g.to);
       const head = `The site's checks of the docket did not run ${span}.`;
-      if (g.filled) return head + (g.mode === 'orders' ? ' Orders entered on those days come from CourtListener\u2019s record. Motions and other filings entered on those days are not on file.' : ' Entries for those days come from CourtListener\u2019s record of the court\u2019s feed.');
-      if (g.gave_up) return head + ' CourtListener did not supply those days. The site leaves those days out of orders per working day.';
-      return head + ` CourtListener\u2019s record of those days is being read${g.read ? ' (read through ' + fmtDate(g.read) + ')' : ''}. The site leaves each day out of orders per working day until the day has been read.`;
+      const src = 'CourtListener\u2019s record of the court\u2019s feed';
+      const rest = ' Other filings entered on those days are not on file.';
+      if (g.filled) return head + (g.motions_refused ? ` Orders entered on those days come from ${src}. Motions and other filings entered on those days are not on file.` : ` Orders and motions entered on those days come from ${src}.` + rest);
+      if (g.gave_up) return head + ' CourtListener did not supply the orders entered on those days. The site leaves those days out of orders per working day.';
+      if (g.orders && g.orders >= g.to) return head + ` Orders entered on those days come from ${src}. Motions entered on those days are being read${g.motions ? ' (read through ' + fmtDate(g.motions) + ')' : ''}.` + rest;
+      return head + ` Orders and motions entered on those days are being read from ${src}${g.orders ? ' (orders read through ' + fmtDate(g.orders) + ')' : ''}. The site leaves each day out of orders per working day until the day\u2019s orders have been read.`;
     }).join(' ');
   }
   // The chart at the top of Home: civil orders per working day, a trailing five-working-day average. The bold line is
