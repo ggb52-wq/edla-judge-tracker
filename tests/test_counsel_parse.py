@@ -1015,6 +1015,9 @@ class SignatureRoundThree(unittest.TestCase):
                 got = cp._parse_rep(who)
                 self.assertEqual((got["party_type"], got["parties"]), (ptype, parties))
         self.assertEqual(cp.side_of("appellee"), "other")
+        got = cp._parse_rep("Relator Joshua Example")
+        self.assertEqual((got["party_type"], got["parties"], cp.side_of(got["party_type"])),
+                         ("relator", ["Joshua Example"], "plaintiff"))
 
     def test_one_word_block_party_takes_the_one_fuller_name(self):
         rows = sig("/s/ Jane Q. Doe\nJane Q. Doe, La. Bar No. 12345\nAttorneys for Plaintiff Example", plaintiff="PAT EXAMPLE")
@@ -1034,6 +1037,34 @@ class SignatureRoundThree(unittest.TestCase):
                    "Jane Q. Example (La. Bar No. 12345)\n909 Poydras Street, Suite 3150\nNew Orleans, Louisiana 70112\n"
                    "Counsel for Plaintiff")
         self.assertEqual([(r["attorney"], r["firm"]) for r in rows], [("Jane Q. Example", "Example Law Firm LLC")])
+
+
+    def test_two_pro_se_plaintiffs_each_on_their_own_line(self):
+        # 2:26-cv-00286 doc 8: 'Jon F. Hyers' and 'Elizabeth R. Glass' each sign 'Name, Plaintiff, Pro Se'; the scan
+        # reads the first as 'bn F.Hyers'. Each plaintiff gets a row quoting that plaintiff's own line, spelled as the
+        # caption spells it.
+        p1 = CAPTION.format(plaintiff="JON F. HYERS AND CIVIL ACTION\nELIZABETH R. GLASS, NO. 26-286", s="s",
+                            title="OPPOSITION TO MOTION TO DISMISS") + STAMP1 + "\n"
+        p2 = ("The motion should be denied.\nRespectfully submitted,\nbn F.Hyers,Plaintiff,Pro Se\n100 Main Street\n"
+              "Metairie, LA. 70001\nElizabethR. Glass,Plaintiff,Pro Se\n100 Main Street\n" + STAMP2 + "\n")
+        rows = [r for r in cp.parse_signature_text([p1, p2], CASE, "8") if r["pro_se"]]
+        self.assertEqual([(r["party"], r["side"], r["quote"]) for r in rows],
+                         [("Jon F. Hyers", "plaintiff", "bn F.Hyers,Plaintiff,Pro Se"),
+                          ("Elizabeth R. Glass", "plaintiff", "ElizabethR. Glass,Plaintiff,Pro Se")])
+
+    def test_ampersand_inside_a_wrapped_client_name(self):
+        # 'Attorneys for Plaintiffs Madere & Sons' / 'Towing, L.L.C. and Deep South Construction & Salvage, L.L.C.'
+        # (2:26-cv-01037 doc 4): the '&' is inside the first client's name.
+        rows = sig("Respectfully submitted,\nBERG + KING LLC\n/s/ Nicholas H. Example\nNicholas H. Example (33006)\n"
+                   "Attorneys for Plaintiffs Madere & Sons\nTowing, L.L.C. and Deep South Construction & Salvage, L.L.C.",
+                   plaintiff="MADERE & SONS TOWING, L.L.C., ET AL.", s="s")
+        self.assertEqual(sorted(r["party"] for r in rows),
+                         ["Deep South Construction & Salvage, L.L.C.", "Madere & Sons Towing, L.L.C."])
+
+    def test_courtesy_title_before_a_person(self):
+        self.assertEqual([cp.evidence(CASE, party=n)["party"] for n in
+                          ("Ms. Johaire Example", "Fr. Kenneth Example", "Mr. Pat Example, Jr.", "Dr. Pepper Bottling Co.")],
+                         ["Johaire Example", "Kenneth Example", "Pat Example, Jr.", "Dr. Pepper Bottling Co."])
 
 
 class CoverSheetRoundOne(unittest.TestCase):
