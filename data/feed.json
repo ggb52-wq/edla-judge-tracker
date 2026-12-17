@@ -1,4 +1,22 @@
 [
+{"at":"2026-12-17T12:15-06:00","case":"2:24-cv-01376","doc":"54","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"Sullen v. Hutson et al","judge":"JTM"},
+{"at":"2026-12-17T12:14-06:00","case":"2:26-cv-01435","doc":"34","event":"Leave to File Document","title":"Custodio v. Young Audiences Charter Association, et al","judge":"SSV"},
+{"at":"2026-12-17T12:14-06:00","case":"2:25-cv-00533","doc":"72","event":"Order on Motion to Dismiss Party","title":"Nichols et al v. Whitney Oil & Gas, LLC et al","judge":"NJB"},
+{"at":"2026-12-17T12:12-06:00","case":"2:26-cv-02849","doc":"14","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"PT Persianran Pasifik Bersaudara v. Dampskibsselskabet Norden AS","judge":"BSL"},
+{"at":"2026-12-17T12:12-06:00","case":"2:26-cv-02849","doc":"14","event":"~Util - Terminate Motions","title":"PT Persianran Pasifik Bersaudara v. Dampskibsselskabet Norden AS","judge":"BSL"},
+{"at":"2026-12-17T12:12-06:00","case":"2:26-cv-02849","doc":"14","event":"Order","title":"PT Persianran Pasifik Bersaudara v. Dampskibsselskabet Norden AS","judge":"BSL"},
+{"at":"2026-12-17T12:12-06:00","case":"2:24-cv-02746","doc":"190","event":"Order on Motion to Expedite","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
+{"at":"2026-12-17T12:11-06:00","case":"2:25-cv-01409","doc":"89","event":"Reply to Response to Motion","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
+{"at":"2026-12-17T12:09-06:00","case":"2:25-cv-01409","doc":"88","event":"Order on Motion for Leave to File","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
+{"at":"2026-12-17T12:08-06:00","case":"2:26-cv-00146","doc":"16","event":"Dismiss","title":"Boudoin v. Walmart, Inc.","judge":"SM"},
+{"at":"2026-12-17T12:07-06:00","case":"2:25-cv-00615","doc":"221","event":"Request for Summons Issued","title":"LeBlanc v. Huntington Ingalls, Incorporated, et al","judge":"BWA"},
+{"at":"2026-12-17T12:04-06:00","case":"2:26-cv-02851","doc":"5","event":"Summons Issued","title":"Hawkins v. Fresh Market, Inc.","judge":""},
+{"at":"2026-12-17T12:04-06:00","case":"2:26-cv-01929","doc":"83","event":"Summons Submitted for Issuance","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"},
+{"at":"2026-12-17T12:02-06:00","case":"2:26-cv-02851","doc":"4","event":"Order","title":"Hawkins v. Fresh Market, Inc.","judge":""},
+{"at":"2026-12-17T12:00-06:00","case":"2:26-cv-02851","doc":"3","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Hawkins v. Fresh Market, Inc.","judge":""},
+{"at":"2026-12-17T11:42-06:00","case":"2:26-cv-02848","doc":"6","event":"Habeas Corpus Response Order","title":"Coleman v. Day et al","judge":""},
+{"at":"2026-12-17T11:30-06:00","case":"2:25-cv-01042","doc":"77","event":"1 - Notice of Deficient Filing","title":"Young v. Bogalusa City School District et al","judge":"WBV"},
+{"at":"2026-12-17T11:18-06:00","case":"2:26-cv-01432","doc":"23","event":"Answer to Complaint","title":"Edwards v. Ochsner Clinic Foundation","judge":"WBV"},
 {"at":"2026-12-17T11:18-06:00","case":"2:26-cv-00651","doc":"90","event":"Answer to Amended Complaint","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""},
 {"at":"2026-12-17T11:17-06:00","case":"2:26-cv-02848","doc":"5","event":"Order","title":"Coleman v. Day et al","judge":""},
 {"at":"2026-12-17T11:04-06:00","case":"2:26-cv-02849","doc":"13","event":"Expedite","title":"PT Persianran Pasifik Bersaudara v. Dampskibsselskabet Norden AS","judge":"BSL"},
@@ -1706,9 +1724,5 @@
 {"at":"2026-12-03T13:26-06:00","case":"2:26-cv-01195","doc":"95","event":"Miscellaneous Relief","title":"Perrer et al v. Union Carbide Corporation et al","judge":"JCZ"},
 {"at":"2026-12-03T13:00-06:00","case":"2:25-cv-00824","doc":"54","event":"Order on Motion to Dismiss","title":"Cazaubon et al v. PHH Mortgage Corporation","judge":"ASJ"},
 {"at":"2026-12-03T12:59-06:00","case":"2:26-cv-00873","doc":"19","event":"Order on Motion for Extension of Time to Answer","title":"Sanella Lovera v. U.S. Department of Homeland Security et al","judge":"WBV"},
-{"at":"2026-12-03T12:56-06:00","case":"2:25-cv-02398","doc":"64","event":"Reply to Response to Motion","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"},
-{"at":"2026-12-03T12:37-06:00","case":"2:26-cv-00444","doc":"43","event":"Miscellaneous Relief","title":"Labat et al v. Anco Insulations, Inc. et al","judge":"NJB"},
-{"at":"2026-12-03T12:34-06:00","case":"2:25-cv-02341","doc":"38","event":"Protective Order","title":"Horton v. Seatrax Services, Inc. et al","judge":"EEF"},
-{"at":"2026-12-03T12:31-06:00","case":"2:25-cv-01409","doc":"73","event":"Objections","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
-{"at":"2026-12-03T12:31-06:00","case":"2:25-cv-01196","doc":"65","event":"Answer to Amended Complaint","title":"Gomez v. Costco Wholesale Corporation et al","judge":"BWA"}
+{"at":"2026-12-03T12:56-06:00","case":"2:25-cv-02398","doc":"64","event":"Reply to Response to Motion","title":"JRK Residential Group, Inc.  v. Sevilla","judge":"JTM"}
 ]
