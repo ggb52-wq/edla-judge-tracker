@@ -1609,6 +1609,13 @@ class AuditRoundTwo(unittest.TestCase):
               "650 Poydras Street, Suite 1600\nNew Orleans, Louisiana 70130\nCounsel for Defendant United States\n" + STAMP2 + "\n")
         rows = cp.parse_signature_text([p1, p2], CASE, "1")
         self.assertEqual({(r["party"], r["side"]) for r in rows}, {("United States", "")})
+        # The filing's own caption: the court's heading names 'UNITED STATES' before the party does.
+        p1 = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nIn Admiralty\nUNITED STATES OF AMERICA,  )\n  )\n"
+              "     Plaintiff,  )\n  )\n v.  ) No.\n   )\nACME WIDGETS, INC.,  )\n Defendants.     )\n"
+              "UNITED STATES' VERIFIED COMPLAINT\n" + STAMP1 + "\n")
+        self.assertEqual(cp._caption_side([x.strip() for x in p1.splitlines()], "United States"), "plaintiff")
+        rows = cp.parse_signature_text([p1, p2], CASE, "1")
+        self.assertEqual({(r["party"], r["side"]) for r in rows}, {("United States", "")})
 
     def test_terminated_attorney_does_not_take_the_firm_listed_now(self):
         # 2:18-cv-05242: a party list read after the attorney's withdrawal shows the attorney's later firm.

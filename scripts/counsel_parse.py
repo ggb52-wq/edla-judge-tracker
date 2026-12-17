@@ -1708,6 +1708,10 @@ def _caption_text(line: str) -> str:
     return CAPTION_RIGHT_RE.split(re.split(r"\s[*)§:|}]|\s{3,}|\s\)$", line)[0])[0].strip(" ,;:*)§")
 
 
+COURT_HEAD_RE = re.compile(r"(?i)^\W*(?:in\s+the\s+)?united\s+states\s+(?:district|bankruptcy)\s+court\b|"
+                           r"^\W*(?:for\s+the\s+)?(?:eastern|western|middle)\s+district\s+of\b")
+
+
 def _caption_side(first_lines: list[str], party: str) -> str:
     """The side the caption gives a party: its name, then 'Plaintiff' or 'Defendant' within four lines."""
     want = norm_party(party).split()
@@ -1715,6 +1719,8 @@ def _caption_side(first_lines: list[str], party: str) -> str:
         return ""
     first_lines = _caption_lines(first_lines)
     for i, line in enumerate(first_lines):
+        if COURT_HEAD_RE.search(line):
+            continue                                 # 'UNITED STATES DISTRICT COURT' is the court, not the party
         have = norm_party(_caption_text(line)).split()
         if not have or not any(have[k:k + len(want)] == want for k in range(len(have) - len(want) + 1)):
             continue
