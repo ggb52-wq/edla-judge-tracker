@@ -56,6 +56,9 @@ def norm_party_type(t) -> str:
     s = re.sub(r"\bcomplainants?\b", "plaintiff", s)                    # 'come complainants' names the plaintiffs
     s = re.sub(r"\b(plaintiff|defendant|petitioner|respondent|claimant|intervenor|movant|garnishee|appellee|appellant|relator)s\b",
                r"\1", s)
+    # 'Intervenor-Plaintiff', 'Plaintiff-Intervenor', 'plaintiffs-in-intervention': CM/ECF's 'intervenor plaintiff'.
+    s = re.sub(r"^(?:intervenor[\s-]+(plaintiff|defendant)|(plaintiff|defendant)[\s-]+(?:intervenor|in[\s-]+intervention))$",
+               lambda m: "intervenor " + (m.group(1) or m.group(2)), s)
     return s
 
 
@@ -591,8 +594,8 @@ ROLE_RE = re.compile(r"^(?:the\s+)?(?:(?:removing|moving|nominal|settling|remain
                      r"(?P<role>(?:(?:third[-\s]?party|intervenor|intervening|counter[-\s]?|cross[-\s]?|"
                      r"consolidated|limitation)\s*)?(?:plaintiffs?|defendants?|petitioners?|respondents?|claimants?|"
                      r"complainants?|intervenors?|movants?|garnishees?|appell(?:ee|ant)s?|relators?|interested\s+part(?:y|ies))"
-                     r"(?:[-\s]in[-\s]limitation)?"            # 'Petitioners-in-Limitation'
-                     r"(?:\s*[-/]\s*(?:(?:counter|cross)(?:[-\s]?claim)?[-\s]?)?(?:plaintiffs?|defendants?|claimants?)(?:-in-\w+)?|"
+                     r"(?:[-\s]in[-\s](?:limitation|intervention))?"   # 'Petitioners-in-Limitation', 'Plaintiffs-in-Intervention'
+                     r"(?:\s*[-/]\s*(?:(?:counter|cross)(?:[-\s]?claim)?[-\s]?)?(?:plaintiffs?|defendants?|claimants?|intervenors?)(?:-in-\w+)?|"
                      # 'Plaintiff and Counter-Claim Defendant', 'Defendant and Third-Party Plaintiff': one party's two roles
                      r"\s+and\s+(?:(?:counter|cross)(?:[-\s]?claim)?[-\s]?|third[-\s]?party\s+)"
                      r"(?:plaintiffs?|defendants?|claimants?)(?:-in-\w+)?)?)"
@@ -650,7 +653,8 @@ def _strip_period(s: str) -> str:
 
 
 CLASS_RE = re.compile(r"(?i)^(?:the\s+)?(?:(?:proposed|putative|certified|conditionally\s+certified|settlement)\s+)?"
-                      r"(?:FLSA\s+)?(?:sub-?)?(?:class(?:es)?|collectives?)(?:\s+action)?(?:\s+members?)?$|"
+                      r"(?:FLSA\s+)?(?:sub-?)?(?:class(?:es)?(?:\s*+(?:/|and|&)?\s*+collectives?)?|collectives?)(?:\s+action)?"
+                      r"(?:\s+members?)?$|"
                       r"^(?:all\s+)?others\s+similarly\s+situated$|^(?:the\s+)?members\s+of\s+the\s+"
                       r"(?:(?:proposed|putative|certified)\s+)?(?:FLSA\s+)?(?:class|collective)$")
 
@@ -663,10 +667,10 @@ def role_prefix(s: str) -> tuple[str, str]:
         tail = ""                                    # 'Plaintiff and the Proposed Class': the class is not a party
     elif not m or re.match(r"(?i)(?:and|&)\s", tail):
         return "", clean(s)                          # 'All Plaintiffs and City of New Orleans' is a list, not a prefix
-    if not tail:
-        return norm_party_type(ROLE_SPLIT_RE.split(m.group("role"), maxsplit=1)[0]), ""
-    role = ROLE_SPLIT_RE.split(m.group("role"), maxsplit=1)[0]
-    return norm_party_type(role), clean(s)[m.end():].strip()
+    whole = norm_party_type(m.group("role"))
+    role = whole if whole in ("intervenor plaintiff", "intervenor defendant") else \
+        norm_party_type(ROLE_SPLIT_RE.split(m.group("role"), maxsplit=1)[0])   # 'Intervenor-Plaintiff' is one role
+    return role, clean(s)[m.end():].strip() if tail else ""
 
 
 def group_type(p: str) -> str:
@@ -757,6 +761,15 @@ def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
         chunk = re.sub(r"(?i)^and\s+(?=[A-Z]|the\s)", "", chunk)
         for si, sub in enumerate(_and_pieces(chunk)):
             pieces.append((sub, ci > 0 and si == 0 and not lead_and))
+    # 'ADM GRAIN RIVER SYSTEM, INC. & AGRINATIONAL INSURANCE COMPANY': the suffix closes one name and '&' opens the next.
+    split_pieces: list[tuple[str, bool]] = []
+    for p, after_comma in pieces:
+        sm = re.match(r"(?i)((?:inc|llc|l\.l\.c|corp|ltd|co|l\.p|lp|plc|p\.c|n\.a|s\.a)\.?)\s*+(?:&|and)\s+(?=[A-Z])(.+)$", p)
+        if sm and split_pieces and len(sm.group(2).split()) >= 2:
+            split_pieces += [(sm.group(1), after_comma), (sm.group(2), False)]
+        else:
+            split_pieces.append((p, after_comma))
+    pieces = split_pieces
     merged: list[str] = []
     for p, after_comma in pieces:
         if p.startswith("the ") and len(p) > 4 and p[4].isupper():
@@ -1561,7 +1574,9 @@ def _att_name(name: str) -> str:
     for _ in range(4):
         t = re.sub(r"(?:\s*[,(]\s*(?i:t\.?\s?a\.?|esq\.?|esquire|trial\s+attorney|lead\s+counsel)|"
                    r"\s+(?:T\.\s?A\.?|Esq\.?|Esquire|TA))\s*\)?\s*$", "", s)
-        t = re.sub(rf"[\s,]+(?:{US_STATES}|La\.|Tex\.|Fla\.|Ga\.|Colo\.|Cal\.)\s*$", "", t)
+        t = re.sub(rf"[\s,]+(?:{US_STATES}|La\.|Tex\.|Fla\.|Ga\.|Colo\.|Cal\.|[A-Z]{{2}}(?=\s+Fed))(?:\s+Fed(?:eral|\.)?)?\s*$",
+                   "", t)                            # 'Gregg C. Greenberg, MD Fed. Bar No. 17291': Maryland's federal bar
+        t = re.sub(r"^.*?\balong\s+with\s+(?=[A-Z])", "", t)   # 'Madden, along with Patrick T. Isacks (Louisiana Bar ...
         t = t.strip(" ,;:(*")
         if t == s:
             break
@@ -1599,6 +1614,9 @@ def _attorney_on_line(s: str):
     if m:
         name = s[: m.start()]
         bar = bar_of(m)
+        fed = re.search(r"(?:^|[\s,])([A-Z]{2})\s+Fed(?:eral|\.)?\s*$", name)
+        if fed and fed.group(1) != "LA":
+            bar = ""                                 # another state's federal bar number
     elif bare:
         name, bar = bare.group("name"), bare.group("a") or bare.group("b")
     else:
@@ -1841,11 +1859,12 @@ INTRO_END_RE = re.compile(                           # starts only at the first 
     r"|\s*,\s*(?:an?|the)\s+(?:persons?|major|corporation|company|limited|louisiana|delaware|texas|foreign|domestic|"
     r"nonprofit|non-profit|political|municipal|business|national|federal|state)\b"
     r"|(?:\s*[,;]\s+|\s+)(?:persons?|individuals?|residents?|domiciliar(?:y|ies))\s+of\b"
+    r"|\s+an?\s+(?:persons?|major|resident|domiciliary)\s+(?:of|domiciled)\b"
     r"|(?:\s*[,;]\s*|\s+|\b)(?:on\s+behalf\s+of|individually|each\s+individually|in\s+(?:his|her|its|their)\s+(?:official|"
     r"individual|capacity|capacities)|in\s+the\s+above|appearing|being\s+(?:of|a|an|the)|through|by\s+and\s+through|"
     r"by\s+(?:its|his|her|their)\s|and\s+for\s+(?:his|her|its|their)|for\s+the\s+reasons|pursuant|with\s+respect|"
     r"respectfully|hereby|and\s+(?:respectfully|hereby|moves?|files?|submits?|represents?|avers?|states?|brings?|"
-    r"alleges?|says?|shows?))\b"
+    r"alleges?|says?|shows?|upon\s+suggesting|upon\s+suggestion|suggests?))\b"
     r"|\s+(?:respectfully|hereby|moves?|files?|submits?|brings?|represents?|avers?|opposes?|responds?|alleges?|"
     r"designates?)\b)", re.I)
 PARTICLES = {"de", "del", "della", "van", "von", "der", "la", "le", "du", "di", "da", "y", "e", "and", "of", "the", "et",
@@ -1941,7 +1960,7 @@ def _intro(lines: list[str], kind: str) -> dict:
         lead = m.group(0).lower()
         rest = re.sub(r"^\s*,?\s*", "", rest)
         counsel = False
-        pm = re.match(r"(?i)(?:by\s+and\s+)?through\s+(?:(?:its|his|her|their)\s+)?(?:undersigned\s+)?(?:counsel|attorneys?)"
+        pm = re.match(r"(?i)(?:by\s+and\s+)?through\s+(?:(?:its|his|her|their|the)\s+)?(?:undersigned\s+)?(?:counsel|attorneys?)"
                       r"(?:\s+of\s+record)?\s*,?\s*", rest)
         if pm:
             counsel, rest = True, rest[pm.end():]
@@ -2620,11 +2639,18 @@ def parse_signature_text(pages, case, doc, date="", url="", kind="", attachment=
     cap = "low" if other_court else "medium" if (att or not stamp_ok) else "high"
     kind_side = {"complaint": "plaintiff", "amended_complaint": "plaintiff", "state_petition": "plaintiff",
                  "notice_of_removal": "defendant", "answer": "defendant"}.get(k, "")
+    # 'IN THE MATTER OF THE COMPLAINT OF RO BOATS, LLC ... PETITIONING FOR EXONERATION FROM OR LIMITATION OF LIABILITY' /
+    # 'ANSWER TO LIMITATION COMPLAINT, CLAIM, AND CROSS-CLAIM OF ETHAN WOODMAN': a claimant's answer, not a defendant's.
+    limitation = k == "answer" and bool(LIMITATION_CASE_RE.search(" ".join(first_lines[:40])))
+    if limitation:
+        kind_side = "other"
     lines = _doc_lines(pages)
     base = {"doc": str(doc or ""), "date": str(date or "")[:10], "url": str(url or ""), "source_type": "document_signature"}
     out: list[dict] = []
     blocks = _blocks(lines)
     intro = _intro(lines[: min(blocks[0][0] if blocks else len(lines), 400)], k)
+    if limitation:
+        intro["kind_type"] = "claimant in limitation"
     titles = " ".join(_title_lines(first_lines[:40]))
     # An amicus paper's 'Counsel for' parties are amici, unless the title opposes the amicus filing.
     intro["amicus"] = bool(re.search(r"\bAMIC(?:US|I)\b", titles)) and not re.search(
@@ -2723,6 +2749,10 @@ def _initials_of(short: str, name: str) -> bool:
     return "".join(w[0] for w in words).upper() == short
 
 
+LIMITATION_CASE_RE = re.compile(r"(?i)\bexoneration\s+from\b|\blimitation\s+of\s+liability\b|\blimitation\s+complaint\b|"
+                                r"\bpetition(?:ers?|ing)?\s+(?:for|in)\s+(?:exoneration|limitation)\b")
+
+
 def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near="", intro=None) -> list[dict]:
     name = display_name(_att_name(x["name"]))
     quote = " | ".join(q for q in (x["line"], firm, rep[1]["line"] if rep else "") if q)
@@ -2770,7 +2800,11 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
                     party = sorted(fuller, key=len)[-1]
             side = side_of(info["party_type"]) if info["party_type"] else ""
             ptype = info["party_type"]
-            if not side:
+            if side in ("plaintiff", "defendant") and _caption_side(first_lines, party) in ("plaintiff", "defendant") \
+                    and _caption_side(first_lines, party) != side:
+                side = ptype = ""                    # 'Counsel for Defendant United States' under 'UNITED STATES OF
+                                                     # AMERICA, Plaintiff': the paper contradicts itself
+            elif not side:
                 cs = _caption_side(first_lines, party)
                 said = _intro_side(party, intro)     # 'comes Defendant, Burlington Resources ...'
                 if said and (not cs or cs == said):
@@ -2821,7 +2855,8 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
         for p, pt in named:
             # The quote carries the opening paragraph's words that name the party.
             q = dict(common, quote=_party_quote(common["quote"], "", " | Opening paragraph: " + _window(intro.get("said") or "", p)))
-            out.append(evidence(case, party=p, party_type=(info["party_type"] if info else "") or pt or side, side=side,
+            kt = intro.get("kind_type") if side == kind_side else ""
+            out.append(evidence(case, party=p, party_type=(info["party_type"] if info else "") or pt or kt or side, side=side,
                                 confidence=_cap("high" if one else "medium", cap), **q))
         return out
     sole = _caption_sole_plaintiff(first_lines) if side == "plaintiff" else ""
@@ -2833,7 +2868,7 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
     if party and sole and same_party(party, sole):
         # The quote carries the caption's own words for the party, beside the block that names the side.
         common["quote"] = " | ".join(q for q in (common["quote"], _caption_basis(first_lines)) if q)
-    ptype = (info["party_type"] if info else "") or side
+    ptype = (info["party_type"] if info else "") or (intro.get("kind_type") if side == kind_side else "") or side
     return [evidence(case, party=party, party_type=ptype, side=side, confidence=_cap(conf, cap), **common)]
 
 
@@ -3176,7 +3211,9 @@ def _structured_rows(case, rel, pmap, amap, base, as_of) -> list[dict]:
         terminated = any(cd in TERMINATED_ROLES for cd in codes)
         quote = f"Listed: {a['name']}" + (f" ({', '.join(roles)})" if roles else "") + f" for {p['name']}" + \
                 (f" ({ptype})" if ptype else "")
-        out.append(evidence(case, attorney=a["name"], firm=a["firm"], roles=roles,
+        # CM/ECF keeps one contact block per attorney and shows the current one on every docket: for an attorney
+        # terminated in the case, the firm listed is where the attorney is now, not where the attorney was then.
+        out.append(evidence(case, attorney=a["name"], firm="" if terminated else a["firm"], roles=roles,
                             event="terminated" if terminated else "listed",
                             date=max(info["term_dates"]) if terminated and info["term_dates"] else ("" if terminated else as_of),
                             quote=quote, **common))

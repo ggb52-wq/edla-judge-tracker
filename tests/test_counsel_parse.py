@@ -1551,6 +1551,76 @@ class AuditRoundTwo(unittest.TestCase):
         self.assertIsNone(cp._attorney_on_line("TOMMY EXAMPLE #250 d/b/a: EXAMPLE RETAIL STORES, LLC, and"))
         self.assertIsNotNone(cp._attorney_on_line("Jane Q. Example (#12345)"))
 
+    def test_name_in_a_sentence_and_another_states_federal_bar(self):
+        # 2:23-cv-07193 doc 70 and 2:20-cv-02764 doc 1.
+        self.assertEqual(cp._attorney_on_line("Sample, along with Patrick T. Example (Louisiana Bar No. 3922), will "
+                                              "continue to serve as counsel"), ("Patrick T. Example", "3922", []))
+        self.assertEqual(cp._attorney_on_line("Gregg C. Example, MD Fed. Bar No. 17291"), ("Gregg C. Example", "", []))
+        self.assertEqual(cp._attorney_on_line("Jane Q. Example, LA Bar No. 12345"), ("Jane Q. Example", "12345", []))
+        for who in ("Plaintiff and the Class Collective", "Plaintiffs and the Class/Collective", "Plaintiff and the Collective"):
+            self.assertEqual(cp.role_prefix(who), ("plaintiff", ""), who)
+
+    def test_audit_round_three_clients(self):
+        # 2:26-cv-02397 doc 20: '..., ADM GRAIN RIVER SYSTEM, INC. & AGRINATIONAL INSURANCE COMPANY'.
+        self.assertEqual(cp._parse_rep("EXAMPLE GRAIN COMPANY, EXAMPLE RIVER TRANSPORTATION CO., LLC, EXAMPLE GRAIN RIVER "
+                                       "SYSTEM, INC. & SAMPLE INSURANCE COMPANY").get("parties"),
+                         ["Example Grain Company", "Example River Transportation Co., LLC", "Example Grain River System, Inc.",
+                          "Sample Insurance Company"])
+        self.assertEqual(cp._split_parties("Smith & Sons, Inc. & Co"), ["Smith & Sons", "Inc. & Co"])
+        # 2:18-cv-05222: 'Intervenor-Plaintiff, the State of Louisiana, ex rel. ...' is on the plaintiff side.
+        for who in ("Intervenor-Plaintiff, the State of Louisiana", "Plaintiff-Intervenor State of Louisiana",
+                    "Plaintiffs-in-Intervention, State of Louisiana"):
+            self.assertEqual(cp._parse_rep(who).get("party_type"), "intervenor plaintiff", who)
+        self.assertEqual(cp.side_of("Intervenor-Defendant"), "defendant")
+        self.assertEqual(cp.side_of("Intervenor"), "other")
+
+    def test_audit_round_three_opening_paragraphs(self):
+        p2 = ("WHEREFORE, plaintiffs pray for judgment.\nRespectfully submitted,\nJANE Q. EXAMPLE, BAR# 25810\n"
+              "JANE Q. EXAMPLE & ASSOCIATES, LLC\n100 Main Street\nNew Orleans, LA 70130\nAttorneys for Plaintiffs\n" + STAMP2 + "\n")
+        head = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nPAT EXAMPLE, and SAM\nEXAMPLE,\nPlaintiffs\n"
+                "-versus-\nACME WIDGETS, INC.\nDefendants\nCOMPLAINT\n")
+        # 2:25-cv-01597 doc 1: 'through the undersigned counsel comes, A and B, and upon suggesting ...'.
+        one = head + ("NOW INTO COURT, through the undersigned counsel comes, Pat Example\nand Sam Example, and upon suggesting "
+                      "to this honorable court that Plaintiffs wish\nto submit a complaint, respectfully represent the following:\n")
+        self.assertEqual({r["party"] for r in cp.parse_signature_text([one + STAMP1, p2], CASE, "1")},
+                         {"Pat Example", "Sam Example"})
+        # 2:22-cv-01222 doc 1: 'comes Plaintiff, Timothy Shannon, a resident of ...'.
+        self.assertEqual(cp._intro_list("Pat Example, a resident of the County of Leake, who respectfully avers")[1],
+                         ["Pat Example"])
+
+    def test_limitation_answer_is_the_claimants(self):
+        # 2:26-cv-01010 doc 7: 'ANSWER TO LIMITATION COMPLAINT, CLAIM, AND CROSS-CLAIM OF ETHAN WOODMAN'.
+        p1 = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nIN THE MATTER OF THE COMPLAINT * CIV. ACT. NO. 26-9999\n"
+              "OF EXAMPLE BOATS, LLC AS OWNER * \nOF THE M/V EXAMPLE, PETITIONING *\nFOR EXONERATION FROM OR *\n"
+              "LIMITATION OF LIABILITY *\nANSWER TO LIMITATION COMPLAINT, CLAIM, AND\nCROSS-CLAIM OF PAT EXAMPLE\n"
+              "NOW INTO COURT comes, PAT EXAMPLE a person of the full age of majority,\nwho for his Answer, Affirmative "
+              "Defenses, and Claim in response to the Complaint\n" + STAMP1 + "\n")
+        p2 = ("Respectfully Submitted,\n/s/Jane Q. Example\nJANE Q. EXAMPLE (22677)\nJOHN R. SAMPLE (29896)\nTHE EXAMPLE FIRM\n"
+              "400 Poydras Street, Suite 2090\nNew Orleans, Louisiana 70130\n" + STAMP2 + "\n")
+        rows = cp.parse_signature_text([p1, p2], CASE, "7")
+        self.assertEqual({(r["attorney"], r["party"], r["side"], r["party_type"]) for r in rows},
+                         {(a, "Pat Example", "other", "claimant in limitation") for a in ("Jane Q. Example", "John R. Sample")})
+
+    def test_block_and_caption_disagree_on_the_side(self):
+        # 2:23-cv-02305 doc 1: 'Counsel for Defendant United States' on the United States' own complaint.
+        p1 = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nUNITED STATES OF AMERICA,\nPlaintiff,\nv.\n"
+              "ACME WIDGETS, INC.,\nDefendant.\nVERIFIED COMPLAINT\n" + STAMP1 + "\n")
+        p2 = ("Respectfully submitted,\n/s/ Jane Q. Example\nJANE Q. EXAMPLE (#12345)\nAssistant United States Attorney\n"
+              "650 Poydras Street, Suite 1600\nNew Orleans, Louisiana 70130\nCounsel for Defendant United States\n" + STAMP2 + "\n")
+        rows = cp.parse_signature_text([p1, p2], CASE, "1")
+        self.assertEqual({(r["party"], r["side"]) for r in rows}, {("United States", "")})
+
+    def test_terminated_attorney_does_not_take_the_firm_listed_now(self):
+        # 2:18-cv-05242: a party list read after the attorney's withdrawal shows the attorney's later firm.
+        rel = {(1, 2): {"codes": {5}, "term_dates": ["2018-09-13"]}, (3, 2): {"codes": {2}, "term_dates": []}}
+        amap = {1: {"name": "Jane Q. Example", "firm": "Later Firm, LLP", "pro_se": False},
+                3: {"name": "John R. Sample", "firm": "Sample & Cole, LLP", "pro_se": False}}
+        pmap = {2: {"name": "Acme Widgets, Inc.", "ptype": "defendant", "terminated": None}}
+        rows = cp._structured_rows(CASE, rel, pmap, amap, {"doc": "", "url": "", "source_type": "ia_docket_json"},
+                                   "2026-12-01")
+        self.assertEqual({(r["attorney"], r["firm"], r["event"]) for r in rows},
+                         {("Jane Q. Example", "", "terminated"), ("John R. Sample", "Sample & Cole, LLP", "listed")})
+
     def test_initial_followed_by_a_comma(self):
         self.assertEqual(cp.display_name("Christopher T, Grace, III"), "Christopher T. Grace, III")
         self.assertEqual(cp.display_name("John Smith, Jr."), "John Smith, Jr.")
