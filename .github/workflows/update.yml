@@ -62,6 +62,17 @@ jobs:
         if: steps.gate.outputs.skip != 'true'
         run: pip install --quiet pypdf==5.4.0
 
+      - name: Install the OCR tools
+        if: steps.gate.outputs.skip != 'true'
+        # Counsel of record (scripts/counsel.py) reads a filing that is a scanned image with tesseract. apt can be slow or
+        # down; the run goes on without the tools and leaves those pages unread. GitHub asks for "apt-get update" before
+        # an install, because the runner's package lists go stale.
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          { sudo apt-get update -q >/dev/null && sudo apt-get install -y -q --no-install-recommends tesseract-ocr poppler-utils; } \
+            || echo "::warning::OCR tools not installed; counsel PDFs that are images are skipped"
+
       - name: Check the feed every 15 minutes for about an hour, committing after each check
         if: steps.gate.outputs.skip != 'true'
         timeout-minutes: 75
@@ -74,14 +85,27 @@ jobs:
           COURTLISTENER_PER_HOUR: ${{ vars.COURTLISTENER_PER_HOUR }}
           COURTLISTENER_PER_DAY: ${{ vars.COURTLISTENER_PER_DAY }}
           COURTLISTENER_SEARCH_MINUTES: ${{ vars.COURTLISTENER_SEARCH_MINUTES }}
+          # Counsel of record (scripts/counsel.py): CourtListener calls a day and a pass, seconds a pass, Internet Archive
+          # requests, PDFs, and OCR pages a pass, OCR on (1) or off (0), seconds between archive requests, and opinion
+          # texts read a pass. Leave unset for the defaults in scripts/counsel.py.
+          COUNSEL_DAILY_CALLS: ${{ vars.COUNSEL_DAILY_CALLS }}
+          COUNSEL_PASS_CALLS: ${{ vars.COUNSEL_PASS_CALLS }}
+          COUNSEL_SECONDS: ${{ vars.COUNSEL_SECONDS }}
+          COUNSEL_IA_REQUESTS: ${{ vars.COUNSEL_IA_REQUESTS }}
+          COUNSEL_PDFS: ${{ vars.COUNSEL_PDFS }}
+          COUNSEL_OCR_PAGES: ${{ vars.COUNSEL_OCR_PAGES }}
+          COUNSEL_OCR: ${{ vars.COUNSEL_OCR }}
+          COUNSEL_IA_PACE: ${{ vars.COUNSEL_IA_PACE }}
+          COUNSEL_OPINION_FILES: ${{ vars.COUNSEL_OPINION_FILES }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           commit() {
             # Commit all data (and new opinion text) when it changed, or when the run log carries something later runs need: a CourtListener
             # pause, or calls that count against the hourly and daily limits. Otherwise commit only data/status.json,
-            # the time of this check, so the site shows the feed is being read.
-            if [ -z "$(git status --porcelain -- data/orders.json data/opinions.json data/link_checks.json data/outcomes.json data/motions.json data/govinfo.json data/feed.json data/hearings.json data/dockets.json data/notices.json data/submission_dates.json data/appeals.json data/magistrates.json opinions_text)" ] \
+            # the time of this check, so the site shows the feed is being read. The counsel files are in the list so that
+            # a pass whose only progress was on counsel (Internet Archive reads, which make no CourtListener call) is kept.
+            if [ -z "$(git status --porcelain -- data/orders.json data/opinions.json data/link_checks.json data/outcomes.json data/motions.json data/govinfo.json data/feed.json data/hearings.json data/dockets.json data/notices.json data/submission_dates.json data/appeals.json data/magistrates.json data/counsel data/counsel_index.json data/counsel_coverage.json data/counsel_state.json data/counsel_ia.json data/counsel_appellate.json data/counsel_mdl.json data/counsel_pilot.json opinions_text)" ] \
                && ! python3 -c "import json,sys; r=json.load(open('data/runs.json'))[-1]; sys.exit(0 if r.get('cl_paused_until') or r.get('cl_calls') else 1)"; then
               echo "No new entries."
               cp data/status.json "$RUNNER_TEMP/status.json"
@@ -104,15 +128,28 @@ jobs:
             git fetch --quiet origin main && git reset --quiet --hard origin/main
             return 1
           }
+          # A failed pass is reset to main below. The counsel store and state that the pass wrote before each PDF it read
+          # (scripts/counsel.py, checkpoint()) are kept and put back after the next pull, so a PDF that stopped a pass is
+          # not read again and the evidence read before it is kept; only this workflow writes those files.
+          keep="${RUNNER_TEMP:-/tmp}/counsel_keep"
+          save_counsel() {
+            rm -rf "$keep"; mkdir -p "$keep"
+            cp -r data/counsel data/counsel_state.json data/counsel_ia.json "$keep"/ 2>/dev/null || true
+          }
+          restore_counsel() {
+            if [ -d "$keep" ]; then cp -r "$keep"/. data/ && rm -rf "$keep"; fi
+            return 0
+          }
           failed=0; pass=0; t0=$(date +%s)
           while :; do
             pass=$((pass + 1)); started=$(date +%s)
             echo "::group::Pass $pass, $(date -u +%H:%M) UTC"
             # One failed pass does not stop the others; the run is marked failed at the end.
-            if ! { git pull --quiet --rebase origin main && python -u scripts/update.py && commit; }; then
+            if ! { git pull --quiet --rebase origin main && restore_counsel && python -u scripts/update.py && commit; }; then
               echo "::error::Pass $pass failed"
               failed=1
               git rebase --abort 2>/dev/null || true
+              save_counsel
               git fetch --quiet origin main && git reset --quiet --hard origin/main
             fi
             echo "::endgroup::"

@@ -1,0 +1,60 @@
+name: Report counsel of record
+description: Report an attorney who represents a party in a civil case in this court, with a link to a public record that shows it. The repository owner checks every submission before the site shows it.
+title: "Counsel: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The repository owner checks every submission against its source before the site shows it. Until then the submission is recorded as pending and the site does not show it. A reply repeats the answers exactly as they will be recorded; the owner checks those answers. An edit that changes an answer returns the submission to pending. Closing the issue withdraws the submission.
+
+        Answer in plain text under each question. A submission that holds HTML or Markdown link markup, or that asks a question twice, is not recorded. Characters that do not print, such as zero-width spaces, are removed from the answers.
+
+        Link a public record that anyone can open without a login: a CourtListener docket or document page, the Internet Archive's copy of a filing, the court's website, the Fifth Circuit's website, uscourts.gov, or GovInfo. This form does not ask for a PACER login or a PACER document; do not log in to PACER or buy a document to fill it in.
+
+        Enter names only. Do not enter email addresses, telephone or fax numbers, or street addresses; the form removes any it finds. Everything entered here is public on GitHub.
+  - type: input
+    id: case
+    attributes:
+      label: Case number
+      description: As the tracker shows it, for example 2:24-cv-01933
+    validations:
+      required: true
+  - type: input
+    id: attorney
+    attributes:
+      label: Attorney name
+      description: As the record names the attorney, for example Jane Q. Doe
+    validations:
+      required: true
+  - type: input
+    id: firm
+    attributes:
+      label: Law firm
+      description: The firm's name only
+  - type: input
+    id: party
+    attributes:
+      label: Represented party
+      description: The party the attorney represents, as the docket names it. Leave it blank when the record names only the side.
+  - type: dropdown
+    id: side
+    attributes:
+      label: Side
+      options:
+        - Plaintiff
+        - Defendant
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Public source URL
+      description: The address of the record that shows the representation, beginning https:// (courtlistener.com, archive.org, laed.uscourts.gov, ca5.uscourts.gov, uscourts.gov, or govinfo.gov)
+    validations:
+      required: true
+  - type: input
+    id: effective
+    attributes:
+      label: Effective date
+      description: The date of that record (the filing date of the appearance, motion, or order), in the form 2026-11-23

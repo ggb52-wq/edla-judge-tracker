@@ -25,6 +25,12 @@ The workflow needs the repository secrets `COURTLISTENER_TOKEN` (a CourtListener
 
 Baseline: PACER Written Opinions Reports (Jan. 1, 2022, to Oct. 20, 2026, less Dec. 22 to 31, 2025) and PACER Docket Activity Report, civil orders (9/17–10/16/2026).
 
+## Counsel of record
+
+`scripts/counsel.py` adds the attorneys and firms in each civil case from free public records: docket text, CourtListener's party lists (within a daily share of the account's calls), CourtListener's public file store, the Internet Archive's copies of filings and dockets, signature blocks and civil cover sheets in those filings (with OCR for scanned pages), and opinions. It buys nothing and does not read PACER or CM/ECF. Each entry names its source and a confidence level, and the site shows entries of high and medium confidence only. Email addresses, telephone and fax numbers, and street addresses are never kept. `scripts/counsel_appellate.py` keeps the attorneys who argued Louisiana appeals at the Fifth Circuit apart from district-court counsel, and `scripts/counsel_mdl.py` keeps the court-appointed leadership of each MDL apart from counsel in member cases.
+
+Anyone can report counsel the records miss with the "Report counsel of record" issue form (`.github/ISSUE_TEMPLATE/counsel.yml`), which asks for a link to a public source and no PACER login. `.github/workflows/counsel_contrib.yml` runs `scripts/record_counsel.py`. The bot's reply repeats the answers exactly as they will be recorded. A submission is verified only when the repository owner opened the issue, or applied the label `counsel-verified` after the bot's reply that shows the answers (each reply ends with a hash of the answers, and the label must follow it); until then `data/counsel_contrib.json` holds only the issue number and a hash, never the answers. An edit that changes an answer returns the submission to pending, and closing or deleting the issue, or the owner removing the label, withdraws it.
+
 ## Local work
 
 ```

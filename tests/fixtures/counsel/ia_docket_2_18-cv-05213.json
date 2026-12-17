@@ -1,0 +1,1968 @@
+{
+ "id": 6874241,
+ "docket_number": "2:18-cv-05213",
+ "case_name": "Jefferson Parish v. Anadarko E&P Onshore, LLC",
+ "pacer_case_id": "217753",
+ "date_filed": "2018-05-23",
+ "date_terminated": "2018-06-27",
+ "date_modified": "2020-10-07T04:54:57.922842Z",
+ "nature_of_suit": "890 Other Statutory Actions",
+ "cause": "28:1367 Other Property Damage",
+ "assigned_to_str": "Ivan Lemelle",
+ "absolute_url": "/docket/6874241/jefferson-parish-v-anadarko-ep-onshore-llc/",
+ "parties": [
+  {
+   "id": 5589262,
+   "name": "Jefferson Parish",
+   "party_types": [
+    {
+     "id": 6549695,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Plaintiff",
+     "date_terminated": null,
+     "extra_info": "",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945299,
+     "name": "Donald T. Carmouche",
+     "roles": [
+      {
+       "id": 76623746,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623747,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945301,
+     "name": "Andre' Collins Gaudin",
+     "roles": [
+      {
+       "id": 76623749,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Burglass & Tankersley, L.L.C.\n5213 Airline Dr.\nMetairie, LA 70001\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945302,
+     "name": "Brandon J. Taylor",
+     "roles": [
+      {
+       "id": 76623751,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Cossich, Sumich, Parsiola & Taylor, LCC\n8397 Highway 23\nSuite 100\nBelle Chasse, LA 70037\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945303,
+     "name": "Brian T Carmouche",
+     "roles": [
+      {
+       "id": 76623752,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945304,
+     "name": "Bruce D. Burglass , Jr.",
+     "roles": [
+      {
+       "id": 76623756,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Burglass & Tankersley, L.L.C.\n5213 Airline Dr.\nMetairie, LA 70001\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945305,
+     "name": "Christopher D. Martin",
+     "roles": [
+      {
+       "id": 76623758,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945306,
+     "name": "Darren David Sumich",
+     "roles": [
+      {
+       "id": 76623761,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Cossich, Sumich, Parsiola & Taylor, LCC\n8397 Highway 23\nSuite 100\nBelle Chasse, LA 70037\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945309,
+     "name": "David Allen Parsiola",
+     "roles": [
+      {
+       "id": 76623767,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Cossich, Sumich, Parsiola & Taylor, LCC\n8397 Highway 23\nSuite 100\nBelle Chasse, LA 70037\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945311,
+     "name": "Diane Adele Owen",
+     "roles": [
+      {
+       "id": 76623772,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945315,
+     "name": "John Hogarth Carmouche",
+     "roles": [
+      {
+       "id": 76623779,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945316,
+     "name": "Leah C. Poole",
+     "roles": [
+      {
+       "id": 76623784,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945318,
+     "name": "Philip Francis Cossich , Jr.",
+     "roles": [
+      {
+       "id": 76623787,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Cossich, Sumich, Parsiola & Taylor, LCC\n8397 Highway 23\nSuite 100\nBelle Chasse, LA 70037\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945321,
+     "name": "Ross Joseph Donnes",
+     "roles": [
+      {
+       "id": 76623795,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945324,
+     "name": "Scott Owen Gaspard",
+     "roles": [
+      {
+       "id": 76623799,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Burglass & Tankersley, L.L.C.\n5213 Airline Dr.\nMetairie, LA 70001\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945326,
+     "name": "Todd J Wimberley",
+     "roles": [
+      {
+       "id": 76623802,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945328,
+     "name": "Victor Lynn Marcello",
+     "roles": [
+      {
+       "id": 76623806,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945329,
+     "name": "William Robert Coenen , III",
+     "roles": [
+      {
+       "id": 76623809,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Talbot, Carmouche & Marcello\n17405 Perkins Rd.\nBaton Rouge, LA 70810\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589291,
+   "name": "Louisiana State",
+   "party_types": [
+    {
+     "id": 6549726,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Intervenor Plaintiff",
+     "date_terminated": null,
+     "extra_info": "ex rel, Jeff Landry, Attorney General",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    },
+    {
+     "id": 6549724,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Intervenor",
+     "date_terminated": null,
+     "extra_info": "through the Louisiana Department of Natural Resources, Office of Coastal Management, Thomas F. Harris, Secretary",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945330,
+     "name": "James Blake Canfield",
+     "roles": [
+      {
+       "id": 76623813,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623814,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "State of Louisiana (Department of Natural Resources)\n617 North Third Street\nSuite 1240\nBaton Rouge, LA 70804\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945331,
+     "name": "Donald W. Price",
+     "roles": [
+      {
+       "id": 76623816,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Natural Resources\nP.O. Box 94396\nBaton Rouge, LA 70804\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945332,
+     "name": "Megan K. Terrell",
+     "roles": [
+      {
+       "id": 76623818,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (94005)\nP. O. Box 94005\nBaton Rouge, LA 70804-9005\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945334,
+     "name": "Ryan Michael Seidemann",
+     "roles": [
+      {
+       "id": 76623823,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623824,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (Civil Div -Baton Rouge)\n1885 N. 3rd Street\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945336,
+     "name": "Michelle Marney White",
+     "roles": [
+      {
+       "id": 76623830,
+       "role": 6,
+       "role_raw": "TERMINATED: 04/30/2019",
+       "date_action": "2019-04-30"
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (Civil Div -Baton Rouge)\n1885 N. 3rd Street\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945338,
+     "name": "Wilbur Lafayette Stiles , III",
+     "roles": [
+      {
+       "id": 76623832,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (1185 N 3rd St)\n1185 North 3rd Street\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589291,
+   "name": "Louisiana State",
+   "party_types": [
+    {
+     "id": 6549726,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Intervenor Plaintiff",
+     "date_terminated": null,
+     "extra_info": "ex rel, Jeff Landry, Attorney General",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    },
+    {
+     "id": 6549724,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Intervenor",
+     "date_terminated": null,
+     "extra_info": "through the Louisiana Department of Natural Resources, Office of Coastal Management, Thomas F. Harris, Secretary",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945330,
+     "name": "James Blake Canfield",
+     "roles": [
+      {
+       "id": 76623813,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623814,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "State of Louisiana (Department of Natural Resources)\n617 North Third Street\nSuite 1240\nBaton Rouge, LA 70804\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945331,
+     "name": "Donald W. Price",
+     "roles": [
+      {
+       "id": 76623816,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Natural Resources\nP.O. Box 94396\nBaton Rouge, LA 70804\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945332,
+     "name": "Megan K. Terrell",
+     "roles": [
+      {
+       "id": 76623818,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (94005)\nP. O. Box 94005\nBaton Rouge, LA 70804-9005\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945334,
+     "name": "Ryan Michael Seidemann",
+     "roles": [
+      {
+       "id": 76623823,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623824,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (Civil Div -Baton Rouge)\n1885 N. 3rd Street\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945336,
+     "name": "Michelle Marney White",
+     "roles": [
+      {
+       "id": 76623830,
+       "role": 6,
+       "role_raw": "TERMINATED: 04/30/2019",
+       "date_action": "2019-04-30"
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (Civil Div -Baton Rouge)\n1885 N. 3rd Street\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945338,
+     "name": "Wilbur Lafayette Stiles , III",
+     "roles": [
+      {
+       "id": 76623832,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Louisiana Department of Justice (1185 N 3rd St)\n1185 North 3rd Street\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589293,
+   "name": "Anadarko E&P Onshore, LLC",
+   "party_types": [
+    {
+     "id": 6549727,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Defendant",
+     "date_terminated": null,
+     "extra_info": "As Successor in Interest to Union Pacific Resources Company",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945340,
+     "name": "Deborah DeRoche Kuchler",
+     "roles": [
+      {
+       "id": 76623837,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623838,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kuchler Polk Weiner, LLC (New Orleans)\n1615 Poydras St.\nSuite 1300\nNew Orleans, LA 70112\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945342,
+     "name": "Michele Hale DeShazo",
+     "roles": [
+      {
+       "id": 76623840,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kuchler Polk Weiner, LLC (New Orleans)\n1615 Poydras St.\nSuite 1300\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945345,
+     "name": "Robert Edward Guidry",
+     "roles": [
+      {
+       "id": 76623845,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kuchler Polk Weiner, LLC (New Orleans)\n1615 Poydras St.\nSuite 1300\nNew Orleans, LA 70112\n(504) 555-0100 xt. 124\nEmail: counsel@example.com\n",
+     "phone": "",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945347,
+     "name": "Sarah E. Iiams",
+     "roles": [
+      {
+       "id": 76623847,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kuchler Polk Schell Weiner & Richeson, L.L.C.\n1615 Poydras Street\nSuite 1300\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589296,
+   "name": "Stone Energy Corporation",
+   "party_types": [
+    {
+     "id": 6549730,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Defendant",
+     "date_terminated": null,
+     "extra_info": "",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945350,
+     "name": "Gerald F. Slattery , Jr.",
+     "roles": [
+      {
+       "id": 76623852,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623853,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      },
+      {
+       "id": 76623974,
+       "role": 6,
+       "role_raw": "TERMINATED: 04/01/2019",
+       "date_action": "2019-04-01"
+      }
+     ],
+     "contact_raw": "Slattery, Marino & Roberts\nEnergy Center\n1100 Poydras St.\nSuite 1800\nNew Orleans, LA 70458\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589297,
+   "name": "Chevron U.S.A. Inc.",
+   "party_types": [
+    {
+     "id": 6549731,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Defendant",
+     "date_terminated": null,
+     "extra_info": "",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945354,
+     "name": "Michael Raudon Phillips",
+     "roles": [
+      {
+       "id": 76623859,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623860,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      },
+      {
+       "id": 76623919,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623920,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller LLP (New Orleans)\nFirst Bank & Trust Tower\n909 Poydras Street\nSuite 3600\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945356,
+     "name": "Alexandra Giselle White",
+     "roles": [
+      {
+       "id": 76623865,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623927,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Susman Godfrey, LLP (Houston)\n1000 Louisiana St.\nSuite 5100\nHouston, TX 77002\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945359,
+     "name": "Brett P. Fenasci",
+     "roles": [
+      {
+       "id": 76623870,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623932,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Gregorio, Chafin, Johnson, & Poolson, LLC (New Orleans)\n111 Veterans Memorial Blvd.\nSuite 1520\nMetairie, LA 70005\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945361,
+     "name": "Charles Simon McCowan , III",
+     "roles": [
+      {
+       "id": 76623874,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623937,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller (Baton Rouge)\nII City Plaza\n400 Convention St.\nSuite 700\nPO Box 3513 (70821-3513)\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945363,
+     "name": "Claire E. Juneau",
+     "roles": [
+      {
+       "id": 76623877,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623941,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller LLP (New Orleans)\nFirst Bank & Trust Tower\n909 Poydras Street\nSuite 3600\nNew Orleans, LA 70112\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945367,
+     "name": "Eric Julian Mayer",
+     "roles": [
+      {
+       "id": 76623885,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623947,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Susman Godfrey, LLP (Houston)\n1000 Louisiana St.\nSuite 5100\nHouston, TX 77002\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945373,
+     "name": "Pamela Roman Mascari",
+     "roles": [
+      {
+       "id": 76623894,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623953,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller (Baton Rouge)\nII City Plaza\n400 Convention St.\nSuite 700\nPO Box 3513 (70821-3513)\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945376,
+     "name": "Shannon A Shelton",
+     "roles": [
+      {
+       "id": 76623899,
+       "role": 6,
+       "role_raw": "TERMINATED: 09/14/2018",
+       "date_action": "2018-09-14"
+      },
+      {
+       "id": 76623959,
+       "role": 6,
+       "role_raw": "TERMINATED: 09/14/2018",
+       "date_action": "2018-09-14"
+      }
+     ],
+     "contact_raw": "Pendley, Baudin & Coffin, LLP (New Orleans)\n1515 Poydras Street\nSuite 1400\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589312,
+   "name": "Anschutz Corporation",
+   "party_types": [
+    {
+     "id": 6549746,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Defendant",
+     "date_terminated": null,
+     "extra_info": "",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945380,
+     "name": "Richard Stuart Pabst",
+     "roles": [
+      {
+       "id": 76623905,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623906,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller LLP (New Orleans)\nFirst Bank & Trust Tower\n909 Poydras Street\nSuite 3600\nNew Orleans, LA 70112\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945383,
+     "name": "Richard D. McConnell , Jr.",
+     "roles": [
+      {
+       "id": 76623910,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller (Baton Rouge)\nII City Plaza\n400 Convention St.\nSuite 700\nPO Box 3513 (70821-3513)\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945385,
+     "name": "Tyler Moore Kostal",
+     "roles": [
+      {
+       "id": 76623913,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller LLP (New Orleans)\nFirst Bank & Trust Tower\n909 Poydras Street\nSuite 3600\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589324,
+   "name": "Chevron U.S.A. Holdings, Inc.",
+   "party_types": [
+    {
+     "id": 6549758,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Defendant",
+     "date_terminated": null,
+     "extra_info": "As Successor in Interest to Texaco Inc.",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945354,
+     "name": "Michael Raudon Phillips",
+     "roles": [
+      {
+       "id": 76623859,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623860,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      },
+      {
+       "id": 76623919,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623920,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller LLP (New Orleans)\nFirst Bank & Trust Tower\n909 Poydras Street\nSuite 3600\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945356,
+     "name": "Alexandra Giselle White",
+     "roles": [
+      {
+       "id": 76623865,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623927,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Susman Godfrey, LLP (Houston)\n1000 Louisiana St.\nSuite 5100\nHouston, TX 77002\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945359,
+     "name": "Brett P. Fenasci",
+     "roles": [
+      {
+       "id": 76623870,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623932,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Gregorio, Chafin, Johnson, & Poolson, LLC (New Orleans)\n111 Veterans Memorial Blvd.\nSuite 1520\nMetairie, LA 70005\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945361,
+     "name": "Charles Simon McCowan , III",
+     "roles": [
+      {
+       "id": 76623874,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623937,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller (Baton Rouge)\nII City Plaza\n400 Convention St.\nSuite 700\nPO Box 3513 (70821-3513)\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945363,
+     "name": "Claire E. Juneau",
+     "roles": [
+      {
+       "id": 76623877,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623941,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller LLP (New Orleans)\nFirst Bank & Trust Tower\n909 Poydras Street\nSuite 3600\nNew Orleans, LA 70112\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945367,
+     "name": "Eric Julian Mayer",
+     "roles": [
+      {
+       "id": 76623885,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623947,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Susman Godfrey, LLP (Houston)\n1000 Louisiana St.\nSuite 5100\nHouston, TX 77002\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945373,
+     "name": "Pamela Roman Mascari",
+     "roles": [
+      {
+       "id": 76623894,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623953,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Kean Miller (Baton Rouge)\nII City Plaza\n400 Convention St.\nSuite 700\nPO Box 3513 (70821-3513)\nBaton Rouge, LA 70802\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945376,
+     "name": "Shannon A Shelton",
+     "roles": [
+      {
+       "id": 76623899,
+       "role": 6,
+       "role_raw": "TERMINATED: 09/14/2018",
+       "date_action": "2018-09-14"
+      },
+      {
+       "id": 76623959,
+       "role": 6,
+       "role_raw": "TERMINATED: 09/14/2018",
+       "date_action": "2018-09-14"
+      }
+     ],
+     "contact_raw": "Pendley, Baudin & Coffin, LLP (New Orleans)\n1515 Poydras Street\nSuite 1400\nNew Orleans, LA 70112\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  },
+  {
+   "id": 5589352,
+   "name": "Talos Petroleum, L.L.C.",
+   "party_types": [
+    {
+     "id": 6549786,
+     "criminal_counts": [],
+     "criminal_complaints": [],
+     "name": "Defendant",
+     "date_terminated": null,
+     "extra_info": "successor to Stone Energy Corporation",
+     "highest_offense_level_opening": "",
+     "highest_offense_level_terminated": ""
+    }
+   ],
+   "extra_info": "",
+   "attorneys": [
+    {
+     "id": 3945350,
+     "name": "Gerald F. Slattery , Jr.",
+     "roles": [
+      {
+       "id": 76623852,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623853,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      },
+      {
+       "id": 76623974,
+       "role": 6,
+       "role_raw": "TERMINATED: 04/01/2019",
+       "date_action": "2019-04-01"
+      }
+     ],
+     "contact_raw": "Slattery, Marino & Roberts\nEnergy Center\n1100 Poydras St.\nSuite 1800\nNew Orleans, LA 70458\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945400,
+     "name": "Elizabeth S. Wheeler",
+     "roles": [
+      {
+       "id": 76623965,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      },
+      {
+       "id": 76623966,
+       "role": 2,
+       "role_raw": "LEAD ATTORNEY",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Liskow & Lewis (New Orleans)\nOne Shell Square\n701 Poydras St.\nSuite 5000\nNew Orleans, LA 70139-5099\n(504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    },
+    {
+     "id": 3945403,
+     "name": "Jonathan J Fox",
+     "roles": [
+      {
+       "id": 76623977,
+       "role": 1,
+       "role_raw": "ATTORNEY TO BE NOTICED",
+       "date_action": null
+      }
+     ],
+     "contact_raw": "Liskow & Lewis (New Orleans)\nOne Shell Square\n701 Poydras St.\nSuite 5000\nNew Orleans, LA 70139-5099\n(504) 555-0100\nFax: (504) 555-0100\nEmail: counsel@example.com\n",
+     "phone": "(504) 555-0100",
+     "fax": "",
+     "email": "counsel@example.com"
+    }
+   ]
+  }
+ ],
+ "docket_entries": [
+  {
+   "entry_number": 1,
+   "date_filed": "2018-05-23",
+   "description": "NOTICE OF REMOVAL from 24th JDC, Jefferson Parish, case number 732-772 C (Filing fee $400 receipt number 053L-6895552) filed by Chevron U.S.A. Inc., Chevron U.S.A. Holdings, Inc. (Attachments: # 1 Civil Cover Sheet, # 2 Exhibit 1, Part 1, # 3 Exhibit 1, Part 2, # 4 Exhibit 1, Part 3, # 5 Exhibit 1, Part 4, # 6 Exhibit 1, Part 5, # 7 Exhibit 1, Part 6, # 8 Exhibit 2, # 9 Exhibit 3, # 10 Exhibit 4, # 11 Exhibit 5, # 12 Exhibit 6, # 13 Exhibit 7, # 14 Exhibit 8, # 15 Exhibit 9, # 16 Exhibit 10, # 17 Exhibit 11, # 18 Exhibit 12, # 19 Exhibit 13, # 20 Exhibit 14, # 21 Exhibit 15, # 22 Exhibit 16, # 23 Exhibit 17, # 24 Exhibit 18, # 25 Exhibit 19, # 26 Exhibit 20, # 27 Exhibit 21, # 28 Exhibit 22, # 29 Exhibit 23, # 30 Exhibit 24, # 31 Exhibit 25, # 32 Exhibit 26, # 33 Exhibit 27, # 34 Exhibit 28, # 35 Exhibit 29, # 36 Exhibit 30, # 37 Exhibit 31, # 38 Exhibit 32, # 39 Exhibit 33, # 40 Exhibit 34, # 41 Exhibit 35, # 42 Exhibit 36, # 43 Exhibit 37, # 44 Exhibit 38, # 45 Exhibit 39, # 46 Exhibit 40, # 47 Exhibit 41, # 48 Exhibit 42, # 49 Exhibit 43, # 50 Exhibit 44, # 51 Exhibit 45, # 52 Exhibit 46, # 53 Exhibit 47, # 54 Exhibit 48, # 55 Exhibit 49, # 56 Exhibit 50, # 57 Exhibit 51)Attorney Michael Raudon Phillips added to party Chevron U.S.A. Holdings Inc.(pty:dft), Attorney Michael Raudon Phillips added to party Chevron U.S.A. Inc.(pty:dft).(Phillips, Michael) (Attachment 1 replaced on 5/24/2018) (sbs). (Attachment 8 replaced on 5/24/2018) (sbs). Modified text on 5/24/2018 (sbs). (Entered: 05/23/2018)",
+   "recap_documents": [
+    {
+     "document_number": "1",
+     "attachment_number": null,
+     "description": "Notice of Removal",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 2,
+   "date_filed": "2018-05-23",
+   "description": "Initial Case Assignment to Judge Jay C. Zainey and Magistrate Judge Karen Wells Roby. (djg) (Entered: 05/23/2018)",
+   "recap_documents": [
+    {
+     "document_number": "2",
+     "attachment_number": null,
+     "description": "",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 3,
+   "date_filed": "2018-05-24",
+   "description": "Directive of the Clerk regarding compliance with 28:1447(b) re: 1 Notice of Removal, filed by Chevron U.S.A. Inc., Chevron U.S.A. Holdings Inc. By the Clerk.(sbs) (Entered: 05/24/2018)",
+   "recap_documents": [
+    {
+     "document_number": "3",
+     "attachment_number": null,
+     "description": "Order",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 4,
+   "date_filed": "2018-05-24",
+   "description": "Correction of Docket Entry by Clerk re 1 Notice of Removal. **Filing attorney did not properly format the pdf of Civil Cover Sheet. The pdf should not have the 3 red buttons at the bottom. When using a FORM, fill in the applicable fields then click the red PRINT button at the bottom to print the document to pdf format. Clerk has taken corrective action. ALSO, filing attorney did not convert attachment 8 completely prior to filing. When docket clerk reviewed the document, the information was able to be edited. Clerk has replaced attachment 8 with pdf images that cannot be edited.** (sbs) (Entered: 05/24/2018)",
+   "recap_documents": [
+    {
+     "document_number": "4",
+     "attachment_number": null,
+     "description": "",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 5,
+   "date_filed": "2018-05-24",
+   "description": "ORDER TRANSFERRING CASE. Case transferred to Judge Ivan L.R. Lemelle and Magistrate Judge Daniel E. Knowles, III. Judge Jay C. Zainey and Magistrate Judge Karen Wells Roby no longer assigned to case. Signed by Judge Jay C. Zainey on 5/24/2018.(caa) (Entered: 05/24/2018)",
+   "recap_documents": [
+    {
+     "document_number": "5",
+     "attachment_number": null,
+     "description": "Order Transferring Case",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 6,
+   "date_filed": "2018-05-25",
+   "description": "Statement of Corporate Disclosure by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. identifying Corporate Parent Chevron Corporation for Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Juneau, Claire) (Entered: 05/25/2018)",
+   "recap_documents": [
+    {
+     "document_number": "6",
+     "attachment_number": null,
+     "description": "Statement of Corporate Disclosure",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 7,
+   "date_filed": "2018-05-29",
+   "description": "Motion before the JPML for Coordinated Pretrial Proceedings Pursuant to 28:1407 (Attachments: # 1 Memorandum in Support, # 2 Exhibit 1, # 3 Exhibit 2, # 4 Certificate Service)(mmv) (Entered: 05/30/2018)",
+   "recap_documents": [
+    {
+     "document_number": "7",
+     "attachment_number": null,
+     "description": "Statement",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 8,
+   "date_filed": "2018-05-30",
+   "description": "**DEFICIENT** MOTION to Stay Pending MDL Determination by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc.. Motion(s) will be submitted on 6/20/2018. (Attachments: # 1 Memorandum in Support, # 2 Notice of Submission)(Mascari, Pamela) Modified on 5/31/2018 (jls). (Entered: 05/30/2018)",
+   "recap_documents": [
+    {
+     "document_number": "8",
+     "attachment_number": null,
+     "description": "Stay",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 9,
+   "date_filed": "2018-05-31",
+   "description": "MOTION to Stay Pending MDL Determination by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. Motion(s) will be submitted on 6/20/2018. (Attachments: # 1 Memorandum in Support, # 2 Notice of Submission)(Mascari, Pamela) Modified text on 6/1/2018 (jls). (Entered: 05/31/2018)",
+   "recap_documents": [
+    {
+     "document_number": "9",
+     "attachment_number": null,
+     "description": "Stay",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 10,
+   "date_filed": "2018-06-01",
+   "description": "Statement of Corporate Disclosure by Anschutz Corporation (Kostal, Tyler) (Entered: 06/01/2018)",
+   "recap_documents": [
+    {
+     "document_number": "10",
+     "attachment_number": null,
+     "description": "Statement of Corporate Disclosure",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 11,
+   "date_filed": "2018-06-03",
+   "description": "NOTICE of Stay Entered in the Western District of Louisiana Pending MDL Determination by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Attachments: # 1 Exhibit 1)(White, Alexandra) (Entered: 06/03/2018)",
+   "recap_documents": [
+    {
+     "document_number": "11",
+     "attachment_number": null,
+     "description": "Notice (Other)",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 12,
+   "date_filed": "2018-06-04",
+   "description": "Statement of Corporate Disclosure by Talos Petroleum, L.L.C. identifying Corporate Parent Talos Energy, Inc., Corporate Parent Talos Production, L.L.C,, Corporate Parent Talos Production, L.L.C,, Corporate Parent Talos Energy, L.L.C. for Talos Petroleum, L.L.C. (Slattery, Gerald) (Entered: 06/04/2018)",
+   "recap_documents": [
+    {
+     "document_number": "12",
+     "attachment_number": null,
+     "description": "Statement of Corporate Disclosure",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 13,
+   "date_filed": "2018-06-04",
+   "description": "RESPONSE/MEMORANDUM in Opposition filed by Jefferson Parish re 9 MOTION to Stay Pending MDL Determination . (Marcello, Victor) (Entered: 06/04/2018)",
+   "recap_documents": [
+    {
+     "document_number": "13",
+     "attachment_number": null,
+     "description": "Response/Memorandum in Opposition to Motion",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 14,
+   "date_filed": "2018-06-04",
+   "description": "Statement of Corporate Disclosure by Anadarko E&P Onshore, LLC identifying Corporate Parent Anadarko Consolidated Holdings LLC, Corporate Parent Anadarko Petroleum Corporation, Corporate Parent Kerr-McGee Worldwide Corporation, Corporate Parent Anadarko USH1 Corporation for Anadarko E&P Onshore, LLC (DeShazo, Michele) (Entered: 06/04/2018)",
+   "recap_documents": [
+    {
+     "document_number": "14",
+     "attachment_number": null,
+     "description": "Statement of Corporate Disclosure",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 15,
+   "date_filed": "2018-06-05",
+   "description": "RESPONSE/MEMORANDUM in Opposition filed by Louisiana, State re 9 MOTION to Stay Pending MDL Determination . (Seidemann, Ryan) (Entered: 06/05/2018)",
+   "recap_documents": [
+    {
+     "document_number": "15",
+     "attachment_number": null,
+     "description": "Response/Memorandum in Opposition to Motion",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 16,
+   "date_filed": "2018-06-05",
+   "description": "EXPARTE/CONSENT MOTION for Leave to File Reply Brief re rec. doc. 9 by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Attachments: # 1 Proposed Order, # 2 Proposed Pleading, # 3 Exhibit 1, # 4 Exhibit 2)(Cobb, Shannon) Modified text on 6/6/2018 (jls). (Entered: 06/05/2018)",
+   "recap_documents": [
+    {
+     "document_number": "16",
+     "attachment_number": null,
+     "description": "Leave to File Document",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 17,
+   "date_filed": "2018-06-06",
+   "description": "Notice of Compliance with 28 U.S.C. 1447(b) by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. re 3 Order. (Attachments: # 1 Exhibit A, # 2 Exhibit B)(Mascari, Pamela) (Entered: 06/06/2018)",
+   "recap_documents": [
+    {
+     "document_number": "17",
+     "attachment_number": null,
+     "description": "Notice of Compliance",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 18,
+   "date_filed": "2018-06-07",
+   "description": "EXPARTE/CONSENT MOTION for Leave to File Sur-Reply in Support of Motion to Stay, rec. doc. 9 by Jefferson Parish, Louisiana Department of Natural Resources, Office of Coastal Management, Louisiana State. (Attachments: # 1 Proposed Pleading, # 2 Proposed Order, # 3 Exhibit A)(Marcello, Victor) Modified text on 6/8/2018 (jls). (Entered: 06/07/2018)",
+   "recap_documents": [
+    {
+     "document_number": "18",
+     "attachment_number": null,
+     "description": "Leave to File Document",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 19,
+   "date_filed": "2018-06-08",
+   "description": "**DEFICIENT** RESPONSE/MEMORANDUM in Opposition filed by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. re 18 MOTION for Leave to File Sur-Reply in Support of Motion to Stay or in the Alternative, Motion for Leave to File Response to Plaintiffs' Sur-Reply. (Attachments: # 1 Memorandum in Support, # 2 Proposed Order)(Mascari, Pamela) Modified on 6/11/2018 (jls). (Entered: 06/08/2018)",
+   "recap_documents": [
+    {
+     "document_number": "19",
+     "attachment_number": null,
+     "description": "Response/Memorandum in Opposition to Motion",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 20,
+   "date_filed": "2018-06-11",
+   "description": "RESPONSE/MEMORANDUM in Opposition by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. re 18 MOTION for Leave to File Sur-Reply in Support of Motion to Stay (Shelton, Shannon) Modified event/text on 6/12/2018 (jls). (Entered: 06/11/2018)",
+   "recap_documents": [
+    {
+     "document_number": "20",
+     "attachment_number": null,
+     "description": "Leave to File Document",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 21,
+   "date_filed": "2018-06-11",
+   "description": "EXPARTE/CONSENT MOTION for Leave to File Response to Plaintiffs Sur-Reply, rec. doc. 18 by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Attachments: # 1 Proposed Order, # 2 Proposed Pleading)(Shelton, Shannon) Modified text on 6/12/2018 (jls). (Entered: 06/11/2018)",
+   "recap_documents": [
+    {
+     "document_number": "21",
+     "attachment_number": null,
+     "description": "Leave to File Document",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 22,
+   "date_filed": "2018-06-12",
+   "description": "Correction of Docket Entry by Clerk re 20 MOTION for Leave to File Opposition to Plaintiffs Motion for Leave to File Sur-Reply. **Filing attorney selected incorrect event. Correct event is RESPONSE/MEMORANDUM in Opposition. Clerk took corrective action by changing the event.** (jls) (Entered: 06/12/2018)",
+   "recap_documents": [
+    {
+     "document_number": "22",
+     "attachment_number": null,
+     "description": "",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 23,
+   "date_filed": "2018-06-12",
+   "description": "NOTICE by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. of Stay Entered in Case Nos. 2:18-cv-5257 (E.D. La.) and 2:18-cv-5258. (Attachments: # 1 Exhibit 1)(Shelton, Shannon) (Entered: 06/12/2018)",
+   "recap_documents": [
+    {
+     "document_number": "23",
+     "attachment_number": null,
+     "description": "Notice (Other)",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 24,
+   "date_filed": "2018-06-12",
+   "description": "EXPARTE/CONSENT Joint MOTION for Leave to File Excess Pages for Memo in Support of Motion for Remand by Jefferson Parish, Louisiana Department of Natural Resources, Office of Coastal Management, Louisiana State. (Attachments: # 1 Memorandum in Support of Motion to File in Excess of Page Limits, # 2 Proposed Order re Motion for Leave to file Excess of Page Limits, # 3 Proposed Joint Motion for Remand, # 4 Memo in Support of Motion for Remand, # 5 Notice of Submission re Motion for Remand, # 6 Proposed Order on Motion for Remand, # 7 Exhibit 1, Part 1 of 14, # 8 Exhibit 1, Part 2 of 14, # 9 Exhibit 1, Part 3 of 14, # 10 Exhibit 1, Part 4 of 14, # 11 Exhibit 1, Part 5 of 14, # 12 Exhibit 1, Part 6 of 14, # 13 Exhibit 1, Part 7 of 14, # 14 Exhibit 1, Part 8 of 14, # 15 Exhibit 1, Part 9 of 14, # 16 Exhibit 1, Part 10 of 14, # 17 Exhibit 1, Part 11 of 14, # 18 Exhibit 1, Part 12 of 14, # 19 Exhibit 1, Part 13 of 14, # 20 Exhibit 1, Part 14 of 14, # 21 Exhibits 2 - 6, # 22 Exhibits 7 - 19, # 23 Exhibits 20 - 33, # 24 Exhibits 34 - 47)(Marcello, Victor) (Entered: 06/12/2018)",
+   "recap_documents": [
+    {
+     "document_number": "24",
+     "attachment_number": null,
+     "description": "File Excess Pages",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 25,
+   "date_filed": "2018-06-15",
+   "description": "Statement of Corporate Disclosure by Talos Petroleum, L.L.C. identifying Corporate Parent Talos Energy Inc., Corporate Parent Talos Production, L.L.C., Corporate Parent Talos Energy LLC for Talos Petroleum, L.L.C. (Slattery, Gerald) Modified text and filer on 6/18/2018 (sbs). (Entered: 06/15/2018)",
+   "recap_documents": [
+    {
+     "document_number": "25",
+     "attachment_number": null,
+     "description": "Statement of Corporate Disclosure",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 26,
+   "date_filed": "2018-06-15",
+   "description": "CERTIFICATE OF SERVICE by Talos Petroleum, L.L.C. re 25 Statement of Corporate Disclosure. (Slattery, Gerald) Modified text and filer on 6/18/2018 (sbs). (Entered: 06/15/2018)",
+   "recap_documents": [
+    {
+     "document_number": "26",
+     "attachment_number": null,
+     "description": "Certificate of Service",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 27,
+   "date_filed": "2018-06-18",
+   "description": "Correction of Docket Entry by Clerk re 26 Certificate of Service, 25 Statement of Corporate Disclosure. **Filing attorney incorrectly selected Stone Energy Corporation as filer. The correct filer is Talos Petroleum, L.L.C. Clerk took corrective action.** (sbs) (Entered: 06/18/2018)",
+   "recap_documents": [
+    {
+     "document_number": "27",
+     "attachment_number": null,
+     "description": "",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 28,
+   "date_filed": "2018-06-19",
+   "description": "NOTICE by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. of MDL Hearing Session and Stay Orders. (Attachments: # 1 Exhibit 1, # 2 Exhibit 2)(Shelton, Shannon) (Entered: 06/19/2018)",
+   "recap_documents": [
+    {
+     "document_number": "28",
+     "attachment_number": null,
+     "description": "Notice (Other)",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 29,
+   "date_filed": "2018-06-19",
+   "description": "MOTION to Remand to State Court by Jefferson Parish. Motion(s) will be submitted on 7/11/2018. (Attachments: # 1 Memorandum in Support, # 2 Notice of Submission, # 3 Proposed Order, # 4 Exhibit 1 part 1 of 3, # 5 Exhibit 1 part 2 of 3, # 6 Exhibit 1 part 3 of 3, # 7 Exhibits 2 - 13)(Marcello, Victor) Modified text on 6/20/2018 (jls). (Entered: 06/19/2018)",
+   "recap_documents": [
+    {
+     "document_number": "29",
+     "attachment_number": null,
+     "description": "Remand to State Court",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 30,
+   "date_filed": "2018-06-20",
+   "description": "Joint MOTION to Remand by Louisiana Department of Natural Resources, Office of Coastal Management, Louisiana State, ex rel. Jeff Landry, Attorney General. Motion(s) will be submitted on 7/11/2018. (Attachments: # 1 Exhibit 1, Pt. 1 of 16, # 2 Exhibit 1, Pt. 2 of 16, # 3 Exhibit 1, Pt. 3 of 16, # 4 Exhibit 1, Pt. 4 of 16, # 5 Exhibit 1, Pt. 5 of 16, # 6 Exhibit 1, Pt. 6 of 16, # 7 Exhibit 1, Pt. 7 of 16, # 8 Exhibit 1, Pt. 8 of 16, # 9 Exhibit 1, Pt. 9 of 16, # 10 Exhibit 1, Pt. 10 of 16, # 11 Exhibit 1, Pt. 11 of 16, # 12 Exhibit 1, Pt. 12 of 16, # 13 Exhibit 1, Pt. 13 of 16, # 14 Exhibit 1, Pt. 14 of 16, # 15 Exhibit 1, Pt. 15 of 16, # 16 Exhibit 1, Pt. 16 of 16, # 17 Exhibits 2 - 4, # 18 Proposed Order, # 19 Memorandum in Support, # 20 Notice of Submission)(Price, Donald) Modified text/added submission date on 6/20/2018 (jls). (Entered: 06/20/2018)",
+   "recap_documents": [
+    {
+     "document_number": "30",
+     "attachment_number": null,
+     "description": "Remand",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 31,
+   "date_filed": "2018-06-20",
+   "description": "ORDER: IT IS ORDERED that the 18 motion is DENIED. The proposed pleading will not aid resolution of the underlying motion to stay, which has been fully briefed for review by all parties. Signed by Judge Ivan L.R. Lemelle on 6/20/2018. (jls) (Entered: 06/20/2018)",
+   "recap_documents": [
+    {
+     "document_number": "31",
+     "attachment_number": null,
+     "description": "Order on Motion for Leave to File",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 32,
+   "date_filed": "2018-06-20",
+   "description": "ORDER: IT IS ORDERED that the 16 motion is GRANTED. The proposed pleading and exhibits attached to the motion shall be filed into the record. Signed by Judge Ivan L.R. Lemelle on 6/20/2018. (jls) (Entered: 06/20/2018)",
+   "recap_documents": [
+    {
+     "document_number": "32",
+     "attachment_number": null,
+     "description": "Order on Motion for Leave to File",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 33,
+   "date_filed": "2018-06-20",
+   "description": "REPLY to Response to Motion filed by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. re 9 MOTION to Stay Pending MDL Determination . (Attachments: # 1 Exhibit 1, # 2 Exhibit 2)(jls) (Entered: 06/20/2018)",
+   "recap_documents": [
+    {
+     "document_number": "33",
+     "attachment_number": null,
+     "description": "Reply to Response to Motion",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 34,
+   "date_filed": "2018-06-20",
+   "description": "Correction of Docket Entry by Clerk re 30 MOTION to Remand . **1) Filing attorney should have entered Submission Date of 7/11/2018. No further action is necessary. **2) Attachments had duplicate descriptions. For attachments, select either a category OR enter a description, but not both since this results in duplicate docket text. Clerk took corrective action. **3) When filing a joint motion, be sure to UNCHECK THE ASSOCIATION FOR ANY PARTY YOU DO NOT REPRESENT at the prompt, \"The following attorney/party associations do not exist for the above case(s)...\". Filing attorney incorrectly created association with defendant, Louisiana State ex rel, Jeff Landry, Attorney General. Clerk took corrective action.** (jls) (Entered: 06/20/2018)",
+   "recap_documents": [
+    {
+     "document_number": "34",
+     "attachment_number": null,
+     "description": "",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 35,
+   "date_filed": "2018-06-21",
+   "description": "EXPARTE/CONSENT MOTION for Extension of Time to File Response/Reply as to 30 Joint MOTION to Remand, 29 MOTION to Remand to State Court by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Attachments: # 1 Memorandum in Support, # 2 Proposed Order)(Mascari, Pamela) Modified text on 6/22/2018 (jls). (Entered: 06/21/2018)",
+   "recap_documents": [
+    {
+     "document_number": "35",
+     "attachment_number": null,
+     "description": "Extension of Time to File Response/Reply",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 36,
+   "date_filed": "2018-06-25",
+   "description": "ORDER: IT IS ORDERED that Plaintiffs' 24 motion for leave to file a motion to remand that exceeds the Local Rules page limits is GRANTED. IT IS FURTHER ORDERED that Plaintiff Parish of Jefferson's 29 second Motion to Remand is DISMISSED as unnecessary and duplicative in light of the Court's decision granting Plaintiffs' motion for leave to file a motion to remand that exceeds the Local Rules page limits. Signed by Judge Ivan L.R. Lemelle on 6/20/2018. (jls) (Entered: 06/25/2018)",
+   "recap_documents": [
+    {
+     "document_number": "36",
+     "attachment_number": null,
+     "description": "Order on Motion for Leave to File Excess Pages",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 37,
+   "date_filed": "2018-06-25",
+   "description": "Joint MOTION for Remand by Jefferson Parish, Louisiana Department of Natural Resources, Office of Coastal Management, Louisiana State ex rel. Jeff Landry, Attorney General. Motion(s) will be submitted on 7/11/2018. (Attachments: # 1 Memorandum in Support, # 2 Notice of Submission, # 3 Proposed Order, # 4 Exhibit 1, pt. 1 of 14, # 5 Exhibit 1, pt. 2 of 14, # 6 Exhibit 1, pt. 3 of 14, # 7 Exhibit 1, pt. 4 of 14, # 8 Exhibit 1, pt. 5 of 14, # 9 Exhibit 1, pt. 6 of 14, # 10 Exhibit 1, pt. 7 of 14, # 11 Exhibit 1, pt. 8 of 14, # 12 Exhibit 1, pt. 9 of 14, # 13 Exhibit 1, pt. 10 of 14, # 14 Exhibit 1, pt. 11 of 14, # 15 Exhibit 1, pt. 12 of 14, # 16 Exhibit 1, pt. 13 of 14, # 17 Exhibit 11, pt. 14 of 14, # 18 Exhibits 2 - 6, # 19 Exhibits 7 - 19, # 20 Exhibits 20 - 33, # 21 Exhibits 34 - 47)(jls) (Entered: 06/25/2018)",
+   "recap_documents": [
+    {
+     "document_number": "37",
+     "attachment_number": null,
+     "description": "Remand",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 38,
+   "date_filed": "2018-06-27",
+   "description": "ORDER: IT IS ORDERED that the 9 Motion to Stay is GRANTED and the above-captioned matter is STAYED pending a decision by the Judicial Panel on Multidistrict Litigation, and that this action shall be ADMINISTRATIVELY CLOSED, as set forth in document. IT IS FURTHER ORDERED that the Parties shall, within ten (10) days of a decision by the JPML regarding the above-referenced motion, provide this Court with an update as to the status and/or result of said motion; and B) if warranted, Plaintiff shall file a motion to reopen the case and lift the stay provided such motion is filed no later than ten (10) days after a determination by the JPML. Signed by Judge Ivan L.R. Lemelle on 6/26/2018. (jls) (Entered: 06/27/2018)",
+   "recap_documents": [
+    {
+     "document_number": "38",
+     "attachment_number": null,
+     "description": "Order on Motion to Stay",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 39,
+   "date_filed": "2018-08-02",
+   "description": "Notice of JPML Ruling and Related Case(s) by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Attachments: # 1 Appendix 1, # 2 Exhibit 1 to Appendix, # 3 Exhibit 2 to Appendix)(White, Alexandra) Modified text on 8/3/2018 (jls). (Entered: 08/02/2018)",
+   "recap_documents": [
+    {
+     "document_number": "39",
+     "attachment_number": null,
+     "description": "Notice of Related Case(s)",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 40,
+   "date_filed": "2018-08-03",
+   "description": "CROSS-NOTICE of Position on Relatedness of Cases by Jefferson Parish, Louisiana State, Louisiana State re 39 Notice of Related Case(s) and of JPML Ruling. (Attachments: # 1 Exhibit A Plaintiff's Memo in Opposition to Motion for Coordinated Pretrial Proceedings, # 2 Exhibit B Plaintiff-Intervenor Memo in Opposition to Motion for Coordinated Pretrial Proceedings)(Carmouche, John) Modified text on 8/6/2018 (jls). (Entered: 08/03/2018)",
+   "recap_documents": [
+    {
+     "document_number": "40",
+     "attachment_number": null,
+     "description": "Notice (Other)",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 41,
+   "date_filed": "2018-08-05",
+   "description": "Response/Reply by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. to 40 Cross-Notice (Attachments: # 1 Exhibit 1)(White, Alexandra) Modified TEXT on 8/6/2018 (jls). (Entered: 08/05/2018)",
+   "recap_documents": [
+    {
+     "document_number": "41",
+     "attachment_number": null,
+     "description": "Response/Reply",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 42,
+   "date_filed": "2018-08-09",
+   "description": "Supplemental NOTICE by Jefferson Parish, Louisiana State, Louisiana State re 39 Notice of Related Case(s), 40 Cross-Notice, 41 Response/Reply Regarding Relatedness. (Marcello, Victor) Modified text on 8/10/2018 (jls). (Entered: 08/09/2018)",
+   "recap_documents": [
+    {
+     "document_number": "42",
+     "attachment_number": null,
+     "description": "Notice (Other)",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 43,
+   "date_filed": "2018-09-12",
+   "description": "EXPARTE/CONSENT MOTION to Withdraw Shannon A. Shelton as Attorney by Chevron U.S.A. Holdings, Inc., Chevron U.S.A. Inc. (Attachments: # 1 Proposed Order)(Juneau, Claire) Modified text on 9/13/2018 (jls). (Entered: 09/12/2018)",
+   "recap_documents": [
+    {
+     "document_number": "43",
+     "attachment_number": null,
+     "description": "Withdraw as Attorney",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 44,
+   "date_filed": "2018-09-14",
+   "description": "ORDER GRANTING 43 Motion to Withdraw as Attorney. Attorney Shannon A Shelton is hereby WITHDRAWN as counsel of record for Defendants Chevron U.S.A., Inc. and Chevron U.S.A. Holdings, Inc. Signed by Judge Ivan L.R. Lemelle on 9/13/2018. (jls) (Entered: 09/14/2018)",
+   "recap_documents": [
+    {
+     "document_number": "44",
+     "attachment_number": null,
+     "description": "Order on Motion to Withdraw as Attorney",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 45,
+   "date_filed": "2019-03-29",
+   "description": "EXPARTE/CONSENT MOTION to Substitute Attorney. Attorney Elizabeth S. Wheeler and Jonathan J. Fox to be substituted in place of Gerald F. Slattery by Talos Petroleum, L.L.C. (Attachments: # 1 Proposed Order)Attorney Elizabeth S. Wheeler added to party Talos Petroleum, L.L.C.(pty:dft).(Wheeler, Elizabeth) Modified text on 3/29/2019 (am). (Main Document 45 replaced on 4/2/2019) (am). (Attachment 1 replaced on 4/2/2019) (am). (Entered: 03/29/2019)",
+   "recap_documents": [
+    {
+     "document_number": "45",
+     "attachment_number": null,
+     "description": "Substitute Attorney",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 46,
+   "date_filed": "2019-04-01",
+   "description": "ORDER: IT IS ORDERED that the 45 motion is GRANTED. Gerald F. Slattery, Jr. is hereby WITHDRAWN as counsel of record and SUBSTITUTED by Elizabeth S. Wheeler and Jonathan J. Fox for Defendant Talos Petroleum, LLC. Signed by Judge Ivan L.R. Lemelle on 04/01/2019. (am) (Entered: 04/01/2019)",
+   "recap_documents": [
+    {
+     "document_number": "46",
+     "attachment_number": null,
+     "description": "Order on Motion to Substitute Attorney",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 47,
+   "date_filed": "2019-04-29",
+   "description": "EXPARTE/CONSENT MOTION to Withdraw Michelle M. White as Attorney by Louisiana State. (Attachments: # 1 Exhibit, # 2 Proposed Order)(Seidemann, Ryan) (Entered: 04/29/2019)",
+   "recap_documents": [
+    {
+     "document_number": "47",
+     "attachment_number": null,
+     "description": "Withdraw as Attorney",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  },
+  {
+   "entry_number": 48,
+   "date_filed": "2019-04-30",
+   "description": "ORDER GRANTING 47 Motion to Withdraw as Attorney. Attorney Michelle Marney White terminated. Signed by Judge Ivan L.R. Lemelle on 04/30/2019. (am) (Entered: 05/01/2019)",
+   "recap_documents": [
+    {
+     "document_number": "48",
+     "attachment_number": null,
+     "description": "Order on Motion to Withdraw as Attorney",
+     "filepath_local": null,
+     "is_available": false
+    }
+   ]
+  }
+ ]
+}

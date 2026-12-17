@@ -514,8 +514,15 @@ class UpdateTest(unittest.TestCase):
             runs = [{"at": (now - update.dt.timedelta(hours=search_hours_ago)).isoformat(timespec="minutes"), "cl_calls": 20,
                      "searched": True, "search_tried": True, "note": "RSS 5 items (4 civil)"},
                     {"at": (now - update.dt.timedelta(minutes=20)).isoformat(timespec="minutes"), "note": "RSS 5 items (4 civil)"}]
-            with mock.patch.object(update, "account_usage", lambda token, note: {"hour": 50, "day": 30}):
+            seen = []
+
+            def counsel_pass(ctx):                                                # what the counsel pass may spend
+                seen.append(ctx.cl.budget - ctx.cl.calls)
+                return {}
+            with mock.patch.object(update, "account_usage", lambda token, note: {"hour": 50, "day": 30}), \
+                    mock.patch.object(update.counsel, "run_pass", counsel_pass):
                 run, gap, read = self.gap_run(get, runs=runs, calendar=base + [{**row, **({"found": found} if found else {})}], env=env)
+            self.assertEqual(seen, [0])                                         # the kept calls are the gap's alone, never counsel's
             return run, gap, asked
         run, gap, asked = pass_with(1)
         self.assertIn("The feed gap's read takes the calls kept for the search due", run["note"])
@@ -534,6 +541,32 @@ class UpdateTest(unittest.TestCase):
         run, gap, asked = pass_with(1, found=old)
         self.assertIn(f"Keeping {update.SEARCH_KEEP} CourtListener calls for the next search (0 of 22 free)", run["note"])
         self.assertEqual(asked, [])
+
+    def test_counsel_stands_aside_while_a_feed_gap_has_days_to_read(self):
+        # The account has calls to spare and the next search is hours off, but the third page of the gap day's orders
+        # times out: the day is still to read, so the counsel pass gets no CourtListener call, as the lookups get none.
+        # Once the gap is read, the counsel pass gets its share again.
+        now = update.dt.datetime.now(update.CENTRAL)
+        day = (now - update.dt.timedelta(hours=30)).date().isoformat()
+
+        def pass_with(state):
+            asked, seen = [], []
+
+            def counsel_pass(ctx):
+                seen.append(ctx.cl.budget - ctx.cl.calls)
+                return {}
+            with mock.patch.object(update, "account_usage", lambda token, note: {"hour": 50, "day": 125}), \
+                    mock.patch.object(update.counsel, "run_pass", counsel_pass):
+                run, gap, read = self.gap_run(self.gap_pages(day, state, asked), hours=30)
+            return seen, gap
+        seen, gap = pass_with({"timeout": 3})
+        self.assertNotIn("orders", gap)
+        self.assertEqual(seen, [0])
+        seen, gap = pass_with({})
+        self.assertEqual(gap["orders"], day)
+        self.assertIsNotNone(gap.get("filled"))
+        self.assertEqual(len(seen), 1)
+        self.assertGreater(seen[0], 0)
 
     def test_feed_gap_row_from_the_first_reader_starts_over(self):
         # The reader of Dec. 14 to 16, 2026 asked for every document of a day and marked the day read, but CourtListener's
@@ -1030,7 +1063,9 @@ class UpdateTest(unittest.TestCase):
 
         def endless(url, headers=None, timeout=45):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-            if q.get("type") == ["r"] and "entry_date_filed_after" in q or "page=" in url and "type=r" in url:
+            # The order search only: the counsel pass's own "added to party" sweep (scripts/counsel.py) has its own cap.
+            if (q.get("type") == ["r"] and "entry_date_filed_after" in q or "page=" in url and "type=r" in url) \
+                    and q.get("q") != ['"added to party"']:
                 pages["n"] += 1
                 return json.dumps({"next": "https://www.courtlistener.com/api/rest/v4/search/?type=r&page=%d" % pages["n"], "results": []}).encode()
             return fake_get(url, headers, timeout)
