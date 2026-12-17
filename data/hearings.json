@@ -382,6 +382,8 @@
 {"date":"2026-12-17","time":"13:30","judge":"BWA","case_short":"","what":"Criminal Matters","title":"","text":"Criminal matters at 1:30 p.m.","crim":true,"room":"351","src":"court_calendar","v":2,"seen":"2026-12-17","case":""},
 {"date":"2026-12-17","time":"","entered":"13:48","judge":"DJP","case":"2:22-cv-02111","doc":"142","title":"Schlumbrecht et al v. Topel et al","what":"Status Conference","src":"minute_entry","seen":"2026-12-17"},
 {"date":"2026-12-17","time":"","judge":"EEF","case_short":"24-149","what":"Sentencing","title":"BROWN","text":"Criminal hearing: 24-149 BROWN---sentencing","crim":true,"room":"C468","src":"court_calendar","v":2,"seen":"2026-12-17","case":""},
+{"date":"2026-12-17","time":"","entered":"16:39","judge":"JCZ","case":"2:26-cv-02179","doc":"25","title":"Toro de Paula v. Ladwig et al","what":"Status Conference","src":"minute_entry","seen":"2026-12-17"},
+{"date":"2026-12-17","time":"","entered":"16:38","judge":"JTM","case":"2:25-cv-00888","doc":"31","title":"Hill v. Turlich et al","what":"Status Conference","src":"minute_entry","seen":"2026-12-17"},
 {"date":"2026-12-17","time":"","entered":"13:56","judge":"LMA","case":"2:26-cv-01037","doc":"44","title":"Madere & Sons Towing, LLC et al v. U.S. Specialty Insurance Company","what":"Status Conference","src":"minute_entry","seen":"2026-12-17"},
 {"date":"2026-12-17","time":"","entered":"13:46","judge":"LMA","case":"2:26-cv-01675","doc":"21","title":"Buck Kreihs Marine Repair, LLC v. Boa Marine, LLC et al","what":"Status Conference","src":"minute_entry","seen":"2026-12-17"},
 {"date":"2026-12-17","time":"","entered":"13:26","judge":"WBV","case":"2:25-cv-00759","doc":"49","title":"Arcoz v. Aymond,  et al","what":"Pretrial Conference","src":"minute_entry","seen":"2026-12-17"},
