@@ -403,15 +403,137 @@ class UpdateTest(unittest.TestCase):
         class Stub:   # read_day alone: 50 pages against a pass that can never hold more than 42 calls, then 30 left of 50
             budget, calls = 100, 0
 
-            def get(self, path, params=None):
+            def get(self, path, params=None, timeout=45):
                 self.calls += 1
                 return {"count": 1000, "next": update.CL_BASE + "search/?cursor=2", "results": [{"n": self.calls}]}
         cl = Stub()
-        self.assertEqual(update.read_day(cl, {}, 42), ([{"n": 1}], "big", 50))
+        self.assertEqual(update.read_day(cl, {}, 42), ([{"n": 1}], "big", 50, None))
         cl = Stub()
         cl.budget = 31
-        self.assertEqual(update.read_day(cl, {}, 60), ([{"n": 1}], "short", 50))
+        self.assertEqual(update.read_day(cl, {}, 60), ([{"n": 1}], "short", 50, None))
         self.assertEqual(cl.calls, 1)
+
+    def gap_pages(self, day, state, asked):
+        """A fake CourtListener whose orders of `day` run to five pages, one order a page (documents 101 to 105). It logs
+        each page asked for. state["timeout"] names a page that times out; state["refuse"] a cursor answered HTTP 400."""
+        def get(url, headers=None, timeout=45):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            what = self.gap_asked(url)
+            cursor = q.get("cursor", [""])[0]
+            if (what == ("orders", day)) or (cursor and what is None):
+                page = int(cursor[1:]) if cursor else 1
+                asked.append(page)
+                if page == state.get("timeout"):
+                    raise TimeoutError("timed out")
+                if cursor and cursor == state.get("refuse"):
+                    raise urllib.error.HTTPError(url, 400, "Bad Request", {}, None)
+                nxt = None if page >= 5 else update.CL_BASE + f"search/?type=r&cursor=c{page + 1}"
+                case = {"docketNumber": "2:26-cv-09101", "docket_id": 9101, "caseName": "Gap v. Filled", "assignedTo": "Brandon S. Long",
+                        "recap_documents": [{"document_number": 100 + page, "entry_date_filed": day, "short_description": "Order",
+                                             "description": "", "meta": {"date_created": f"{day}T16:30:00Z"}}]}
+                return json.dumps({"count": 100, "next": nxt, "results": [case]}).encode()
+            if what and what[1] == day:                                         # the day's motions
+                return json.dumps({"count": 0, "next": None, "results": []}).encode()
+            return fake_get(url, headers, timeout)
+        return get
+
+    @staticmethod
+    def gap_later(runs, minutes):
+        for r in runs:
+            r["at"] = (update.dt.datetime.fromisoformat(r["at"]) - update.dt.timedelta(minutes=minutes)).isoformat(timespec="minutes")
+        return runs
+
+    def test_feed_gap_day_resumes_where_a_timeout_stopped_it(self):
+        # The third of a day's five pages times out. The orders of the two pages read are kept, the row marks the page
+        # that did not come, and the next read asks for that page and the two after it, and does not ask for page 1
+        # again. On Dec. 16, 2026 a timeout on the last page of Dec. 8 cost the day 19 calls in place of 8.
+        now = update.dt.datetime.now(update.CENTRAL)
+        day = (now - update.dt.timedelta(hours=30)).date().isoformat()
+        asked, state = [], {"timeout": 3}
+        get = self.gap_pages(day, state, asked)
+        run, gap, read = self.gap_run(get, hours=30)
+        self.assertEqual(asked, [1, 2, 3])
+        self.assertEqual(gap["at"], ["orders", day, "c3", 2, 5])
+        self.assertNotIn("orders", gap)
+        self.assertEqual((run["gap_tried"], run["gap_days"]), (True, 0))
+        self.assertIn("read failed", run["note"])
+        self.assertIn("CourtListener TimeoutError", run["note"])
+        self.assertEqual(update.gap_want(gap), 3)                               # the three pages still to come
+        docs = lambda: sorted(o["doc"] for o in read("orders") if o["case"] == "2:26-cv-09101" and o["date"] == day)  # noqa: E731
+        self.assertEqual(docs(), ["101", "102"])
+        # A quarter of an hour on, the failed read still waits its hour.
+        asked.clear()
+        state.clear()
+        run, gap, read = self.gap_run(get, runs=self.gap_later(read("runs"), 15), calendar=read("calendar"))
+        self.assertEqual(asked, [])
+        self.assertEqual(gap["at"], ["orders", day, "c3", 2, 5])
+        # After the hour the read goes on from the third page and the day is finished, then its motions.
+        run, gap, read = self.gap_run(get, runs=self.gap_later(read("runs"), update.GAP_RETRY_MINUTES), calendar=read("calendar"))
+        self.assertEqual(asked, [3, 4, 5])
+        self.assertEqual((gap["orders"], gap["motions"], gap["filled"]), (day, day, now.date().isoformat()))
+        self.assertNotIn("at", gap)
+        self.assertEqual(docs(), ["101", "102", "103", "104", "105"])
+
+    def test_feed_gap_cursor_refused_reads_the_day_again(self):
+        # CourtListener answers HTTP 400 to the cursor a cut read left. The mark is dropped, the refusal does not count
+        # toward giving the read up, and the next read takes the day from its first page.
+        now = update.dt.datetime.now(update.CENTRAL)
+        day = (now - update.dt.timedelta(days=3)).date().isoformat()
+        asked, state = [], {"refuse": "c3"}
+        get = self.gap_pages(day, state, asked)
+        cal = json.loads((self.tmp / "data/calendar.json").read_text()) + [
+            {"kind": "feed_gap", "date": day, "to": day, "found": (now - update.dt.timedelta(days=1)).date().isoformat(),
+             "at": ["orders", day, "c3", 2, 5], "v": 2}]
+        runs = [{"at": (now - update.dt.timedelta(minutes=20)).isoformat(timespec="minutes"), "note": "RSS 5 items (4 civil)"}]
+        run, gap, read = self.gap_run(get, runs=runs, calendar=cal)
+        self.assertEqual(asked, [3])
+        self.assertIn(f"CourtListener refused the cursor for the orders of {day} (HTTP 400); the day is read from its first page", run["note"])
+        self.assertNotIn("at", gap)
+        self.assertNotIn("fails", gap)
+        self.assertNotIn("orders_refused", gap)
+        asked.clear()
+        state.clear()
+        run, gap, read = self.gap_run(get, runs=self.gap_later(read("runs"), update.GAP_RETRY_MINUTES + 15), calendar=read("calendar"))
+        self.assertEqual(asked, [1, 2, 3, 4, 5])
+        self.assertEqual((gap["orders"], gap["filled"]), (day, now.date().isoformat()))
+
+    def test_feed_gap_read_takes_the_calls_kept_for_a_distant_search(self):
+        # CourtListener's own count leaves 30 of the day's calls: 22 above the margin, fewer than the 24 kept for the
+        # next search plus a day's read. With the search 11 hours off, the gap's read takes them (calls come back 24
+        # hours after they were made, so calls held around the clock are calls out of circulation). With the search
+        # two hours off, the 24 are kept and the read waits.
+        now = update.dt.datetime.now(update.CENTRAL)
+        day = (now - update.dt.timedelta(days=3)).date().isoformat()
+        env = {"COURTLISTENER_PER_HOUR": "50", "COURTLISTENER_PER_DAY": "125", "COURTLISTENER_SEARCH_MINUTES": "720"}
+        row = {"kind": "feed_gap", "date": day, "to": day, "found": (now - update.dt.timedelta(days=1)).date().isoformat(), "v": 2}
+        base = json.loads((self.tmp / "data/calendar.json").read_text())
+
+        def pass_with(search_hours_ago, found=None):
+            asked = []
+            get = self.gap_pages(day, {}, asked)
+            runs = [{"at": (now - update.dt.timedelta(hours=search_hours_ago)).isoformat(timespec="minutes"), "cl_calls": 20,
+                     "searched": True, "search_tried": True, "note": "RSS 5 items (4 civil)"},
+                    {"at": (now - update.dt.timedelta(minutes=20)).isoformat(timespec="minutes"), "note": "RSS 5 items (4 civil)"}]
+            with mock.patch.object(update, "account_usage", lambda token, note: {"hour": 50, "day": 30}):
+                run, gap, read = self.gap_run(get, runs=runs, calendar=base + [{**row, **({"found": found} if found else {})}], env=env)
+            return run, gap, asked
+        run, gap, asked = pass_with(1)
+        self.assertIn("The feed gap's read takes the calls kept for the search due", run["note"])
+        self.assertNotIn("Keeping", run["note"])
+        self.assertEqual(asked, [1, 2, 3, 4, 5])
+        self.assertEqual(gap["orders"], day)
+        self.assertFalse(run["search_tried"])
+        self.assertEqual(run["cl_calls"], 6)                                    # five pages of orders and one of motions: the gap is
+        self.assertIsNotNone(gap.get("filled"))                                 # filled, and the calls left go to no lookup
+        run, gap, asked = pass_with(10)                                         # the search is due in two hours
+        self.assertIn(f"Keeping {update.SEARCH_KEEP} CourtListener calls for the next search (0 of 22 free)", run["note"])
+        self.assertEqual((asked, run["cl_calls"]), ([], 0))
+        self.assertNotIn("orders", gap)
+        # A gap found more than GAP_HOLD_DAYS ago does not take them either.
+        old = (now - update.dt.timedelta(days=update.GAP_HOLD_DAYS + 1)).date().isoformat()
+        run, gap, asked = pass_with(1, found=old)
+        self.assertIn(f"Keeping {update.SEARCH_KEEP} CourtListener calls for the next search (0 of 22 free)", run["note"])
+        self.assertEqual(asked, [])
 
     def test_feed_gap_row_from_the_first_reader_starts_over(self):
         # The reader of Dec. 14 to 16, 2026 asked for every document of a day and marked the day read, but CourtListener's
