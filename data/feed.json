@@ -1650,10 +1650,5 @@
 {"at":"2026-12-03T09:10-06:00","case":"2:26-cv-02258","doc":"9","event":"Reply to Response to Motion","title":"Grant v. Federal Express Corporation","judge":"DJP"},
 {"at":"2026-12-03T09:07-06:00","case":"2:25-cv-01409","doc":"68","event":"Response/Memorandum in Opposition to Motion","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
 {"at":"2026-12-03T09:07-06:00","case":"2:25-cv-00824","doc":"53","event":"Dismiss","title":"Cazaubon et al v. PHH Mortgage Corporation","judge":"ASJ"},
-{"at":"2026-12-03T09:02-06:00","case":"2:26-cv-02088","doc":"17","event":"Protective Order","title":"Flettrich v. Home Depot U.S.A., Inc.","judge":"ILRL"},
-{"at":"2026-12-03T08:56-06:00","case":"2:26-cv-02088","doc":"16","event":"Order on Motion for Protective Order","title":"Flettrich v. Home Depot U.S.A., Inc.","judge":"ILRL"},
-{"at":"2026-12-03T08:54-06:00","case":"2:25-cv-01977","doc":"24","event":"~Util - Set/Reset Hearings","title":"Garno v. Sunstone St. Charles, LLC, et al","judge":"SSV"},
-{"at":"2026-12-03T08:54-06:00","case":"2:25-cv-01977","doc":"24","event":"Order","title":"Garno v. Sunstone St. Charles, LLC, et al","judge":"SSV"},
-{"at":"2026-12-03T08:51-06:00","case":"2:26-cv-02201","doc":"10","event":"Set Hearings","title":"Ditta v. Social Security Administration","judge":"ILRL"},
-{"at":"2026-12-03T08:51-06:00","case":"2:26-cv-02201","doc":"10","event":"Social Security Response Order","title":"Ditta v. Social Security Administration","judge":"ILRL"}
+{"at":"2026-12-03T09:02-06:00","case":"2:26-cv-02088","doc":"17","event":"Protective Order","title":"Flettrich v. Home Depot U.S.A., Inc.","judge":"ILRL"}
 ]
