@@ -129,7 +129,7 @@ UNIT_RE = re.compile(r"(?i)\b(?:Suite|Ste\.)\s*[\w-]+|\bP\.?\s*O\.?\s*Box\s+\d+|
 STATES = (r"A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|"
           r"Louisiana|Texas|Mississippi|Alabama|Florida|Georgia|California|New\s+York|Illinois|Tennessee|Oklahoma|Arkansas")
 CITY_RE = re.compile(rf"(?<![A-Za-z.'’-])(?:\b[A-Z][A-Za-z.'’-]*\s+){{0,3}}[A-Z][A-Za-z.'’-]*,?\s+(?:{STATES})\.?\s+\d{{5}}(?:-\d{{4}})?\b")
-ADDRESS_LINE_RE = re.compile(rf"^\s*(?:\d{{1,6}}[A-Za-z]?\s+.*\b(?:{STREET_WORDS})\b|(?:Suite|Ste\.?|Floor|P\.?\s*O\.?\s*Box|"
+ADDRESS_LINE_RE = re.compile(rf"^\s*+(?:\d{{1,6}}[A-Za-z]?\s+.*\b(?:{STREET_WORDS})\b|(?:Suite|Ste\.?|Floor|P\.?\s*O\.?\s*Box|"
                              rf"Post\s+Office\s+Box)\b|.*\b(?:{STATES})\.?\s+\d{{5}}(?:-\d{{4}})?\s*$)", re.I)
 
 
@@ -332,7 +332,7 @@ def display_name(name) -> str:
     """'DONALD E. MCKAY, JR.' -> 'Donald E. McKay, Jr.'; mixed case is kept; spacing and ' , Jr.' are tidied."""
     s = clean(name).strip(" ,;:")
     s = re.sub(r"\s+,", ",", s)
-    s = re.sub(r"^(?:/s/|s/)\s*", "", s)
+    s = re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", s)
     letters = [c for c in s if c.isalpha()]
     if letters and (all(c.isupper() for c in letters) or all(c.islower() for c in letters)):
         s = " ".join(_cap_word(w) for w in s.split())
@@ -422,8 +422,8 @@ def display_firm(name) -> str:
     s = re.sub(r",(?=[A-Za-z]{2})", ", ", s)                    # 'BEARMAN,CALDWELL'
     s = re.sub(r"\s+,", ",", s)                                 # 'GALLOWAY , JOHNSON'
     s = re.sub(r"(?<![A-Za-z.])P\.\s?C(?![A-Za-z.])", "P.C.", s)  # 'P.C' (the last period lost)
-    letters = [c for c in re.sub(r"(?i)(?<![A-Za-z])[adfn]/[bk]/a(?![A-Za-z])", "", s) if c.isalpha()]
-    if letters and all(c.isupper() for c in letters):
+    letters = [c for c in re.sub(r"(?i)(?<![A-Za-z])[adfn]/[bk]/a(?![A-Za-z])|\bMc(?=[A-Z]{2})", "", s) if c.isalpha()]
+    if letters and all(c.isupper() for c in letters):     # 'SCHONEKAS, EVANS, McGOEY &' reads as capitals
         out = []
         for i, w in enumerate(s.split()):
             core = w.rstrip(",;")
@@ -566,8 +566,8 @@ def _and_splits(left: str, right: str) -> bool:
     'Department of Wildlife and Fisheries' stay one."""
     if right.startswith("the "):
         return True
-    if _last_word(left) in AND_END:
-        return True
+    if _last_word(left) in AND_END or (re.search(r"\d\s*$", left) and re.match(r"[A-Z][A-Za-z]", right.strip())):
+        return True                                  # '... subscribing to Certificate No. AMR-36854-07 and HDI ...'
     if role_prefix(right)[0] and not role_prefix(right)[1]:
         return True
     return _person_like(left) and _person_like(right)
@@ -618,6 +618,7 @@ def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
             p = p[4:]
             after_comma = False
         if merged and (ENTITY_PIECE_RE.match(p) or p[0].islower() or JOIN_PIECE_RE.match(p) or TITLE_PIECE_RE.match(p)
+                       or re.match(r"(?i)(?:inc|llc|l\.l\.c|corp|ltd|co)\.?\s+(?:d/b/a|f/k/a|a/k/a|n/k/a|dba)\s", p)
                        or p in ("State", "City", "Parish", "County", "Town", "Village")
                        or (SUBUNIT_RE.match(p) and re.search(r"\b(?:Department|Agency|Ministry)\b", merged[-1]))
                        or (after_comma and "\x00" not in p and not re.search(r"[A-Z]\.", p) and
@@ -1252,7 +1253,7 @@ def _kind(titles: list[str], upper: str, state: bool) -> str:
 
 # ---------------------------------------------------------------- signature blocks
 RESP_RE = re.compile(r"(?i)\brespectfully\s+submitted\b")
-SLASH_RE = re.compile(r"(?<![A-Za-z0-9/])/?s/\s*(?P<name>[^/]*)$")
+SLASH_RE = re.compile(r"(?<![A-Za-z0-9/])/?[sS]/\s*(?P<name>[^/]*)$")     # '/s/ Jane Doe', 's/Jane Doe', 'S/ Jane Doe'
 # A bar number. `st` names the state when the label gives one: only a Louisiana bar roll number is kept as `bar`
 # ('Colorado Bar #16364' still marks the line as an attorney's).
 BAR_RE = re.compile(r"(?:^|(?<=[\s,(]))(?:"
@@ -1260,13 +1261,15 @@ BAR_RE = re.compile(r"(?:^|(?<=[\s,(]))(?:"
                     r"Ga\.?|GA|Georgia|Cal\.?|California|CA|Ill\.?|Illinois|IL|Oregon|Ore\.?|OR|Colorado|Colo\.?|CO|D\.\s?C\.?|DC|"
                     r"Va\.?|Virginia|VA|N\.\s?Y\.?|NY|New\s+York|Arkansas|Ark\.?|AR|Tennessee|Tenn\.?|TN|Ohio|OH|Pennsylvania|"
                     r"Pa\.?|PA|New\s+Jersey|N\.\s?J\.?|NJ|Washington|Wash\.?|WA|Massachusetts|Mass\.?|MA|State)\s+)?"
-                    r"(?i:(?:State\s+)?Bar\s*(?:Roll\s*)?(?:No\.?|Number|#|Num\.?|ID)|Bar\s+Roll|LSBA\s*(?:No\.?|#)?|"
+                    r"(?i:(?:State\s+)?Bar\s*(?:Roll\.?\s*)?(?:No\.?|Number|#|Num\.?|ID)|Bar\s+Roll|LSBA\s*(?:No\.?|#)?|"
                     r"S\.\s?B\.\s*(?:No\.?|#)?|Roll\s+No\.?)\s*[:.]?\s*#?\s*(?P<n1>\d{3,8})"
                     r"|(?:La\.?|LA)\s*#\s*(?P<n2>\d{3,8})"
                     r"|#\s*(?P<n3>\d{3,8})"
                     r"|(?<=\()No\.\s*(?P<n4>\d{3,8})(?=\))"
                     r")(?![\d/])")
-PHV_MARK_RE = re.compile(r"(?i)(?<!\s)\(?\s*(?:admitted\s+)?pro\s+hac\s+vice(?:\s+(?:admission\s+)?(?:pending|forthcoming|to\s+be\s+filed))?\s*\)?")
+PHV_MARK_RE = re.compile(r"(?i)(?<!\s)\(?\s*(?:admitted\s+)?pro\s+hac\s+vice(?:\s+(?:admission\s+)?(?:pending|forthcoming|to\s+be\s+filed))?\s*\)?"
+                         r"|(?<!\s)\s*[\[(]PHV[\])]")             # 'Nora Ahmed* [PHV]'
+PHV_WORD_RE = re.compile(r"(?i)pro\s+hac|[\[(]PHV[\])]")
 TA_RE = re.compile(r"(?i)(?:^|[\s,(])T\.\s?A\.?(?:$|[\s,)])|\btrial\s+attorney\b")
 REP_RE = re.compile(r"^\s*(?:(?:(?:Attorneys?|Counsel|Lawyers?)(?:\s+of\s+record)?\s+(?:for|to))|On\s+behalf\s+of|Representing)\b"
                     r"\s*:?\s*(?P<who>.*)$", re.I)
@@ -1284,12 +1287,38 @@ COUNSEL_PHRASE_RE = re.compile(r"(?i)\b(?:undersigned\s+counsel|through\s+(?:his
 SIGNATURE_MARK_RE = re.compile(r"(?i)(?<![A-Za-z0-9/])/?s/|\bsignature\b|\brespectfully\s+submitted\b|\bsigned\b")
 
 
+def _unspace(raw: str) -> str:
+    """A letter-spaced line from a PDF's text layer, 'C h r i s t opher L. Williams' / 'L a .  B a r  R o l l  N o.
+    32269' / 'W I L L I A M S  L I T I G A T I O N ,  L . L . C .', read back as words: two or more spaces part words,
+    and a single character joins the token after it when that token is one character or goes on in lower case (a
+    capital after three or more letters that end in lower case starts a word). A line is read this way only
+    when single letters make up four or more of its tokens and at least two in five."""
+    toks = raw.split()
+    singles = sum(1 for x in toks if len(x) == 1 and x.isalpha())
+    if singles < 4 or singles * 5 < len(toks) * 2:
+        return raw
+    words = []
+    for group in re.split(r" {2,}", raw.strip()):
+        parts = group.split(" ")
+        cur, last = parts[0], parts[0]
+        for tok in parts[1:]:
+            if tok and len(last) == 1 and (len(tok) == 1 or tok[0].islower() or tok[0] in ".,@&'’-") \
+                    and not (len(tok) == 1 and tok.isupper() and len(cur) >= 3 and cur[-1].islower()):
+                cur += tok                           # 'R e s p e c t f u l l y S u bmitted' parts at the capital S
+            else:
+                words.append(cur)
+                cur = tok
+            last = tok
+        words.append(cur)
+    return " ".join(w for w in words if w)
+
+
 def _doc_lines(pages) -> list[str]:
     """All lines of the pages, with the CM/ECF stamp lines taken out."""
     out = []
     for p in pages:
         for raw in str(p or "").splitlines():
-            s = clean(raw)
+            s = clean(_unspace(raw))
             if s and (STAMP_LINE_RE.search(s) or STAMP_RE.search(s)):
                 continue
             # A word's first letter split off onto a line of its own: 'T' / 'yler A. Litke*', 'A' / 'ttorneys for'.
@@ -1305,11 +1334,19 @@ def _firm_like(s: str) -> bool:
         return False
     if is_address_line(s) or is_contact_line(s) or re.search(r"(?i)\bat\s+law\b|\bcounsel\b|\bjudge\b", s):
         return False
-    if re.search(r"(?i)\b(?:llp|llc|plc|aplc|pllc)\b|\bL\.L\.[CP]\.?|\bLaw\s+(?:Firm|Offices?|Group)\b", s):
-        return True
+    if re.search(r"(?i)\b(?:llp|llc|plc|aplc|pllc)\b|\bL\.L\.[CP]\.?|\b(?:Law|Legal)\s+(?:Firm|Offices?|Group|Clinic)\b|"
+                 r"\bFoundation\b", s):
+        return True                                  # 'Tulane Environmental Law Clinic', 'ACLU Foundation of Louisiana'
     letters = [c for c in s if c.isalpha()]
-    return bool(FIRM_MARK_RE.search(s)) and bool(letters) and (
-        sum(c.isupper() for c in letters) / len(letters) > 0.8 or "&" in s or re.search(r"\b(?:P\.\s?C|L\.?C)\b", s))
+    if not letters:
+        return False
+    upper = sum(c.isupper() for c in letters) / len(letters) > 0.8
+    # 'CONNICK AND CONNICK', 'THE YOUNG FIRM': two surnames joined by AND, or a name that ends in FIRM, in capitals.
+    if upper and (re.fullmatch(r"[A-Z][A-Z'’.-]+(?:,?\s+[A-Z][A-Z'’.-]+)?,?\s+AND\s+[A-Z][A-Z'’.-]+", s)
+                  and not any(w.lower().strip(",.") in NAME_STOP for w in s.split() if w != "AND")
+                  or re.fullmatch(r"(?:THE\s+)?(?:[A-Z][A-Z'’.-]+\s+){1,3}FIRM", s)):
+        return True
+    return bool(FIRM_MARK_RE.search(s)) and (upper or "&" in s or re.search(r"\b(?:P\.\s?C|L\.?C)\b", s))
 
 
 # 'Donald T. Carmouche (2226)', 'Jane Doe, 37070, T.A.', 'John Roe - 20351': a bar roll number with no label, read
@@ -1329,12 +1366,12 @@ def bar_of(m) -> str:
 
 def _att_name(name: str) -> str:
     """An attorney's name without '/s/', 'T.A.', 'Esq.', 'Trial Attorney', or a state named before 'Bar No.'."""
-    s = re.sub(r"^(?:/s/|s/)\s*", "", clean(name))
+    s = re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", clean(name)).rstrip(" *")
     for _ in range(4):
         t = re.sub(r"(?:\s*[,(]\s*(?i:t\.?\s?a\.?|esq\.?|esquire|trial\s+attorney|lead\s+counsel)|"
                    r"\s+(?:T\.\s?A\.?|Esq\.?|Esquire|TA))\s*\)?\s*$", "", s)
         t = re.sub(rf"[\s,]+(?:{US_STATES}|La\.|Tex\.|Fla\.|Ga\.|Colo\.|Cal\.)\s*$", "", t)
-        t = t.strip(" ,;:(")
+        t = t.strip(" ,;:(*")
         if t == s:
             break
         s = t
@@ -1347,7 +1384,7 @@ def _attorney_on_line(s: str):
     if TA_RE.search(s):
         roles.append("trial attorney")
     m = BAR_RE.search(s)
-    bare = None if m else BARE_BAR_RE.match(re.sub(r"^(?:/s/|s/)\s*", "", s))
+    bare = None if m else BARE_BAR_RE.match(re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", s))
     if m:
         name = s[: m.start()]
         bar = bar_of(m)
@@ -1355,15 +1392,15 @@ def _attorney_on_line(s: str):
         name, bar = bare.group("name"), bare.group("a") or bare.group("b")
     else:
         pm = PHV_MARK_RE.search(s)
-        if not pm or not re.search(r"(?i)pro\s+hac", s):
+        if not pm or not PHV_WORD_RE.search(s):
             return None
         name, bar = s[: pm.start()], ""
         roles.append("pro hac vice")
-    if PHV_MARK_RE.search(s) and re.search(r"(?i)pro\s+hac", s) and "pro hac vice" not in roles:
+    if PHV_MARK_RE.search(s) and PHV_WORD_RE.search(s) and "pro hac vice" not in roles:
         roles.append("pro hac vice")
     if re.search(r"(?i)pro\s+hac\s+vice\s+(?:admission\s+)?(?:pending|forthcoming|to\s+be\s+filed)|"
-                 r"\(?\s*(?:PHV|pro\s+hac\s+vice)\s+(?:application|motion)\s+(?:pending|forthcoming)", s):
-        roles.append("pro hac vice pending")
+                 r"\(?\s*(?:PHV|pro\s+hac\s+vice)\s+(?:application|motion)\s+(?:pending|forthcoming)|[\[(]PHV[\])]", s):
+        roles.append("pro hac vice pending")       # '[PHV]' marks the lawyer, not the court's admission
     return (_att_name(name), bar, roles)
 
 
@@ -1382,14 +1419,21 @@ def _parse_rep(who: str) -> dict:
         return {"ok": False}
     parties = []
     if rest:
+        # '..., under Account Policy: 838145' names the policy, not another party.
+        rest = re.sub(r"(?i),?\s+under\s+(?:(?:account|master|binder)\s+)?(?:polic(?:y|ies)|account)\b.*$", "", rest)
         parties = [_display_party(p) for p in _split_parties(rest, on_and=True) if _party_ok(p)]
         if not parties:
             return {"ok": bool(ptype), "party_type": ptype, "parties": []}
     return {"ok": True, "party_type": ptype, "parties": parties}
 
 
+# The right-hand column of a caption run onto the party's line: 'GARY HART CIVIL NO. 22:25-cv-1548'.
+CAPTION_RIGHT_RE = re.compile(r"\s(?=(?:CIVIL\s+(?:ACTION|NO\b)|Civil\s+(?:Action|No\b)|CASE\s+NO|Case\s+No|DOCKET\s+NO|"
+                              r"SECTION\b|Section\s*:|JUDGE\b|Judge\s*:|MAG(?:ISTRATE)?\b\.?|DIVISION\b|NO\.\s*\d))")
+
+
 def _caption_text(line: str) -> str:
-    return re.split(r"\s[*)§:|}]|\s{3,}|\s\)$", line)[0].strip(" ,;:*)§")
+    return CAPTION_RIGHT_RE.split(re.split(r"\s[*)§:|}]|\s{3,}|\s\)$", line)[0])[0].strip(" ,;:*)§")
 
 
 def _caption_side(first_lines: list[str], party: str) -> str:
@@ -1430,7 +1474,10 @@ def _caption_lines(first_lines: list[str]) -> list[str]:
     """The caption: the first page's lines up to the first line of prose (six or more lowercase words)."""
     out = []
     for line in first_lines[:60]:
-        if len(re.findall(r"\b[a-z]{2,}\b", line)) >= 6:
+        # 'WILLIAM RODRIGUEZ, individually and' / 'on behalf of all similarly situated,' is still the caption.
+        plain = re.sub(r"(?i)\b(?:individually|on\s+behalf\s+of|(?:him|her|them|it)sel(?:f|ves)|all|others|and|"
+                       r"similarly|situated|as|of|the|his|her|its|their)\b", "", line)
+        if len(re.findall(r"\b[a-z]{2,}\b", plain)) >= 6 or len(re.findall(r"\b[a-z]{2,}\b", line)) >= 10:
             break
         out.append(line)
     return out
@@ -1446,6 +1493,10 @@ def _caption_sole_plaintiff(first_lines: list[str]) -> str:
             continue
         names = []
         for j in range(i - 1, max(-1, i - 5), -1):
+            if re.fullmatch(r"\s*[-_=*]{3,}\s*x?\s*", cap[j]):
+                break                                # a rule of dashes above the caption
+            if re.match(r"^\s*[*)§:|}]", cap[j]):
+                continue                             # ': CASE NO.:', the right-hand column of a ruled caption
             t = _caption_text(cap[j]).strip(" ,;:*)§_-")
             if not t:
                 continue
@@ -1460,6 +1511,10 @@ def _caption_sole_plaintiff(first_lines: list[str]) -> str:
         if not names:
             return ""
         whole = re.sub(r"^(?:NO|No)\.\s*", "", " ".join(names)).strip(" ,;")
+        # 'WILLIAM RODRIGUEZ, individually and on behalf of all similarly situated': one named plaintiff for a class.
+        rep = re.search(r"(?i),\s*(?:individually\b|on\s+behalf\s+of\s+(?:(?:him|her|them|it)sel(?:f|ves)\s+and\s+)?all\b)", whole)
+        if rep and rep.start() <= len(names[0]):
+            whole, names = whole[: rep.start()].strip(" ,;"), [whole[: rep.start()]]
         if re.search(r"(?i)\bet\s+al\b|\s(?:and|&)\s|;|on\s+behalf|individually", whole):
             return ""
         if len(names) == 2 and not re.search(r"(?i)(?:d/b/a|,)\s*$", names[0]):
@@ -1468,6 +1523,201 @@ def _caption_sole_plaintiff(first_lines: list[str]) -> str:
             return display_name(whole)
         return _display_party(whole) if _party_ok(whole) else ""
     return ""
+
+
+# ---------------------------------------------------------------- the opening paragraph: who comes into court
+# 'NOW INTO COURT, through undersigned counsel, come plaintiffs, Alvin Hills, Donnell Matlock, and Jack Martin (together,
+# "Plaintiffs"), who ...'; 'Plaintiff, JOSEPH HENRY, by and through his undersigned counsel, hereby files ...'; 'The
+# Complaint of Plaintiffs, Melissa Hignell; ...; and Jimmie Taylor respectfully represents'.
+INTRO_LEAD_RE = re.compile(r"(?i)\bnow\s+(?:in\s*to|into)\s+(?:this\s+(?:honorable\s+)?)?court\b|\bnow\s+come\s*s?\b|"
+                           r"\bplease\s+take\s+notice\s+that\b|\bthe\s+(?:complaint|petition)\s+of\b")
+INTRO_ROLE_RE = re.compile(r"(?<![A-Za-z])(?:Plaintiffs?|PLAINTIFFS?|Defendants?|DEFENDANTS?|Petitioners?|Complainants?|"
+                           r"Intervenors?|Claimants?|Respondents?)(?![A-Za-z])")
+INTRO_COUNSEL_RE = re.compile(r"(?i)\bundersigned\s+(?:counsel|attorneys?)\b|\bthrough\s+(?:its|his|her|their)\s+"
+                              r"(?:counsel|attorneys?)\b")
+INTRO_END_RE = re.compile(                           # starts only at the first space of a run, so a search stays linear
+    r"(?<!\s)(?:"
+    r"\s*\((?!\s*(?:f/k/a|d/b/a|a/k/a|n/k/a|formerly)\b)"
+    r"|(?:\s*[,;]\s+|\s+)(?:who|which|whom|that)\b"
+    r"|\s*,\s*(?:an?|the)\s+(?:persons?|major|corporation|company|limited|louisiana|delaware|texas|foreign|domestic|"
+    r"nonprofit|non-profit|political|municipal|business|national|federal|state)\b"
+    r"|(?:\s*[,;]\s+|\s+)(?:persons?|individuals?|residents?|domiciliar(?:y|ies))\s+of\b"
+    r"|(?:\s*[,;]\s*|\s+|\b)(?:on\s+behalf\s+of|individually|each\s+individually|in\s+(?:his|her|its|their)\s+(?:official|"
+    r"individual|capacity|capacities)|in\s+the\s+above|appearing|being\s+(?:of|a|an|the)|through|by\s+and\s+through|"
+    r"by\s+(?:its|his|her|their)\s|and\s+for\s+(?:his|her|its|their)|for\s+the\s+reasons|pursuant|with\s+respect|"
+    r"respectfully|hereby|and\s+(?:respectfully|hereby|moves?|files?|submits?|represents?|avers?|states?|brings?|"
+    r"alleges?|says?|shows?))\b"
+    r"|\s+(?:respectfully|hereby|moves?|files?|submits?|brings?|represents?|avers?|opposes?|responds?|alleges?|"
+    r"designates?)\b)", re.I)
+PARTICLES = {"de", "del", "della", "van", "von", "der", "la", "le", "du", "di", "da", "y", "e", "and", "of", "the", "et",
+             "al", "on", "in", "as", "by", "for", "his", "her", "its", "to", "a", "an", "dba", "fka", "aka"}
+
+
+def _ocr_join(p: str) -> str:
+    """'Rose l Nufable Hernandez' -> 'Rosel Nufable Hernandez'; 'Isais Santiago Dingl asan' -> '... Dinglasan': a
+    lower-case fragment that is no particle joins the capitalized word before it."""
+    return re.sub(r"\b([A-Z][a-z]+) ([a-z]{1,8})\b(?![.'’-])",
+                  lambda m: m.group(0) if m.group(2) in PARTICLES else m.group(1) + m.group(2), p)
+
+
+def _intro_list(rest: str):
+    """(party type, parties, the text after the list) for the list a paper opens with: 'plaintiffs, Alvin Hills,
+    Donnell Matlock, and Jack Martin (together ...)'. None when the list does not read cleanly as whole names."""
+    rest = rest[:700]
+    m = INTRO_END_RE.search(rest)
+    if not m or m.start() > 450:
+        return None
+    lst, after = rest[: m.start()], rest[m.start():]
+    if re.match(r"\s*\([^()]{0,80}\)\s*,\s*(?:an?|the)\s+\w", after) \
+            and re.search(r",?\s+and\s+(?:the\s+)?[A-Z]", after[:300]):
+        return None                                  # 'the FMIA ("FMIA"), a Louisiana nonprofit ..., and the VCPORA'
+    lst = re.sub(r"(?i)\s*\(\s*(?:f/k/a|d/b/a|a/k/a|n/k/a|formerly)[^()]*\)", "", lst).strip(" ,;")
+    if re.search(r"(?i)\bet\s+al\b|\bsimilarly\s+situated\b|\bothers\b", lst):
+        return None                                  # 'Cierra and Michael Dobard, et al': not every party is named
+    ptype, body = role_prefix(lst)
+    body = re.sub(r"^(?i:your)\s+", "", body)
+    if not body:
+        return None
+    semi = ";" in body
+    pieces: list[str] = []
+    for chunk in (re.split(r"\s*;\s*", body) if semi else [body]):
+        chunk = re.sub(r"^(?:and|AND)\s+", "", chunk.strip(" ,"))
+        if semi:
+            chunk = re.sub(r",\s+[a-z][a-z ]*$", "", chunk)    # 'Sybil Hotard, spouse'
+        for p in _split_parties(chunk) if chunk else []:
+            sm = re.fullmatch(r"([A-Z][a-z]+)\s+(?:and|&)\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+([A-Z][A-Za-z'’-]+))", p)
+            if sm and _person_like(sm.group(2)) and not _person_like(sm.group(1)):
+                pieces += [f"{sm.group(1)} {sm.group(3)}", sm.group(2)]   # 'Samantha and Bob McRaney'
+            else:
+                pieces.append(p)
+    pieces = [_ocr_join(p) for p in pieces]
+    if not pieces or len(pieces) > MAX_FILER_PARTIES or not all(_party_ok(p) and len(p.split()) >= 2 and _namey(p)
+                                                                for p in pieces):
+        return None
+    out: list[str] = []
+    for p in pieces:
+        p = _display_party(p)
+        if not any(same_party(p, q) for q in out):
+            out.append(p)
+    return ptype, out, after
+
+
+NAME_LOWER = {"of", "and", "the", "de", "du", "la", "le", "van", "von", "der", "del", "ex", "rel", "rel.", "d/b/a", "f/k/a",
+              "a/k/a", "n/k/a", "dba", "fka", "aka", "et", "for", "in", "on", "at", "y", "da", "di", "des"}
+
+
+def _namey(p: str) -> bool:
+    """Reads as a name and not as prose: at most twelve words, no lower-case word but a particle or connector, no
+    paragraph number, no role word."""
+    words = p.replace(",", " ").split()
+    return (0 < len(words) <= 12 and not any(re.fullmatch(r"\d+\.?|[IVX]+\.", w) for w in words)
+            and all(w[0].isupper() or w[0].isdigit() or w.lower().strip(".,") in NAME_LOWER or w[0] in "&'’(" for w in words)
+            and not INTRO_ROLE_RE.search(p) and not re.search(r"(?i)\b(?:undersigned|counsel|court)\b", p))
+
+
+def _intro_side_type(ptype: str, kind: str) -> str:
+    """A party type from the opening paragraph; a notice of removal's 'petitioners' are the removing defendants."""
+    if kind == "notice_of_removal" and side_of(ptype) in ("", "plaintiff"):
+        return "defendant"
+    return ptype
+
+
+def _intro(lines: list[str], kind: str) -> dict:
+    """The parties a paper says come into court through its counsel, from its opening paragraph, and a map of party
+    names to the roles the paper's text gives them ('plaintiff, the Parish of Plaquemines, and intervenors, the State
+    of Louisiana ...'; '... and BP America Production Company (together, "the removing Defendants")'), used only to
+    give a side to a party a signature block names. {'parties': [(name, type)], 'counsel': bool, 'roles': [...]}"""
+    text = " ".join(x for x in lines if x)[:60000]
+    out = {"parties": [], "counsel": False, "roles": []}
+    cands = []
+    for m in INTRO_LEAD_RE.finditer(text):
+        rest = text[m.end(): m.end() + 1200]
+        lead = m.group(0).lower()
+        rest = re.sub(r"^\s*,?\s*", "", rest)
+        counsel = False
+        pm = re.match(r"(?i)(?:by\s+and\s+)?through\s+(?:(?:its|his|her|their)\s+)?(?:undersigned\s+)?(?:counsel|attorneys?)"
+                      r"(?:\s+of\s+record)?\s*,?\s*", rest)
+        if pm:
+            counsel, rest = True, rest[pm.end():]
+        cm = re.match(r"(?i)come\s*s?\b\s*,?\s*", rest)
+        if cm:
+            rest = rest[cm.end():]
+        elif lead.startswith("now into") or lead.startswith("now in"):
+            if not INTRO_ROLE_RE.match(rest):
+                continue                             # 'NOW INTO COURT' with neither 'come' nor a role: not a list
+        got = _intro_list(rest)
+        if got:
+            cands.append((m.start(), got[0], got[1], counsel or bool(INTRO_COUNSEL_RE.search(got[2][:220])), got[2]))
+    for m in INTRO_ROLE_RE.finditer(text):
+        if m.start() and not re.search(r"(?:[.:;]\s*|\bthat\s)$", text[max(0, m.start() - 6): m.start()]):
+            continue                                 # a role word that opens a sentence: 'Plaintiff, JOSEPH HENRY, by ...'
+        got = _intro_list(text[m.start(): m.start() + 900])
+        if got and INTRO_COUNSEL_RE.search(got[2][:220]):
+            cands.append((m.start(), got[0], got[1], True, got[2]))
+    if cands:
+        pos, ptype, parties, counsel, after = min(cands, key=lambda c: c[0])
+        am = re.match(r"\s*(?:\([^()]{0,80}\)\s*)?,?\s*appearing\s+(?:herein\s+)?as\s+(?:an?\s+)?(?P<r>intervenors?|"
+                      r"plaintiffs?|defendants?|claimants?)\b", after, re.I)
+        if am and not ptype:
+            ptype = norm_party_type(am.group("r"))   # 'comes St. Tammany Parish Government (the "Parish"), appearing as Intervenor'
+        ptype = _intro_side_type(ptype, kind)
+        out["parties"] = [(p, ptype) for p in parties]
+        out["counsel"] = counsel
+        out["roles"] += [(p, ptype) for p in parties if ptype]
+    out["roles"] += _alias_roles(text, kind)
+    return out
+
+
+ALIAS_RE = re.compile(r"\(\s*(?:together|collectively)\b[^()]{0,20}?[\"“”](?P<alias>[^\"“”()]{2,60})[\"“”]\s*\)")
+CLAUSE_ROLE_RE = re.compile(rf"(?i)(?:^|,?(?<!\s)\s+and\s+|,\s+)(?:the\s+)?(?P<role>(?:removing\s+|intervening\s+|third[-\s]?party\s+)?"
+                            rf"(?:plaintiffs?|defendants?|intervenors?|petitioners?|complainants?|claimants?|respondents?))"
+                            rf"(?:\s*,\s+|\s+)(?=(?:the\s+)?[A-Z])")
+
+
+def _alias_roles(text: str, kind: str) -> list[tuple[str, str]]:
+    """Roles from a clause that names its parties and closes with '(collectively "Plaintiffs")' or '(together, "the
+    removing Defendants")': the role word before each run of names, else the alias's own role word."""
+    out = []
+    for m in ALIAS_RE.finditer(text):
+        am = re.search(r"(?i)\b(plaintiffs?|defendants?|intervenors?|petitioners?|complainants?)\b", m.group("alias"))
+        pre = text[max(0, m.start() - 600): m.start()]
+        cuts = [0]
+        for b in re.finditer(r"[.;:]\s+(?=[A-Z])|\]\s*,\s*", pre):
+            prev = pre[: b.start()].rstrip()
+            word = re.findall(r"[A-Za-z.]+$", prev)
+            w = word[-1].rstrip(".").lower() if word else ""
+            if b.group().startswith("]") or prev.endswith((")", "]")) or (w and w not in ABBREV_END and "." not in w
+                                                                          and len(w) > 1):
+                cuts.append(b.end())                 # a sentence's end, not 'Inc.' or 'U.S.A.'
+        clause = re.sub(r"\s*\((?:formerly|f/k/a|d/b/a|now)[^()]*\)", "", pre[cuts[-1]:]).strip(" ,")
+        if len(clause) > 450 or cuts[-1] == 0 and len(pre) >= 600:
+            continue
+        roles = list(CLAUSE_ROLE_RE.finditer(clause))
+        segs = []
+        if roles and roles[0].start() == 0:
+            for i, r in enumerate(roles):
+                end = roles[i + 1].start() if i + 1 < len(roles) else len(clause)
+                segs.append((norm_party_type(r.group("role")), clause[r.end(): end]))
+        elif not roles and am:
+            segs.append((norm_party_type(am.group(1)), clause))
+        else:
+            continue
+        rows = []
+        for ptype, seg in segs:
+            parties = _split_parties(seg)
+            if not parties or not all(_party_ok(p) and _namey(p) for p in parties):
+                rows = []
+                break
+            rows += [(p, _intro_side_type(ptype, kind)) for p in parties]
+        out += rows
+    return out
+
+
+def _intro_side(party: str, intro: dict) -> str:
+    """The side the paper's own text gives a party ('' when it gives none or two)."""
+    sides = {side_of(pt) for p, pt in (intro or {}).get("roles", []) if pt and (same_party(p, party)
+             or norm_party(p).replace(" ", "") == norm_party(party).replace(" ", ""))}
+    return sides.pop() if len(sides) == 1 else ""
 
 
 def _blocks(lines: list[str]) -> list[tuple[int, int, int]]:
@@ -1528,6 +1778,8 @@ def _rep_wraps(who: str, nxt: str, head: str) -> bool:
         return False
     if not who or DANGLING_RE.search(who) or (re.match(r"^(?:and|AND|&)\s+[A-Z][^,;:\d]*$", nxt) and len(nxt.split()) <= 8):
         return True                                  # 'Chevron Pipeline Company' / 'and The Texas Company'
+    if re.match(r"^(?:and|AND|&)\s+[A-Z][A-Za-z]", nxt) and re.search(r"\d\s*$", who):
+        return True                                  # '... Certificate No. AMR-36854-07' / 'and HDI Global Specialty SE, ...'
     joined = _plain(who.split(",")[-1] + " " + nxt) if "," in who else _plain(re.sub(r"(?i)^(?:the\s+)?(?:plaintiffs?|"
                                                                                       r"defendants?)\s+", "", who) + " " + nxt)
     last = _plain(re.sub(r"(?i)^(?:the\s+)", "", re.split(r"(?i)\s(?:and|&)\s", who)[-1]) + " " + nxt)
@@ -1584,7 +1836,7 @@ def _block_entries(lines: list[str], a: int, b: int, head: str = "") -> tuple[li
                 prev = next((lines[q] for q in range(k - 1, max(a - 1, k - 4), -1) if lines[q]
                              and not re.fullmatch(r"(?i)\s*(?:trial\s+(?:counsel|attorney)|lead\s+counsel|t\.?\s?a\.?)\s*",
                                                   lines[q]) and not OFFICIAL_TITLE_RE.fullmatch(lines[q])), "")
-                prev = re.sub(r"^(?:/s/|s/)\s*", "", prev).strip(" ,")
+                prev = _att_name(prev)               # 'Kyle Schonekas (T.A.)' / 'La. Bar Roll No. 11817'
                 same = next((x for x in atts if _person_like(prev) and same_person(prev, x["name"])), None)
                 if same and bar and not same["bar"]:
                     same["bar"] = bar                # the signer's bar number on the line below the name
@@ -1624,7 +1876,7 @@ def _plain_attorneys(lines: list[str], a: int, b: int, atts: list[dict], firms: 
     firm_idx = {k for k, _ in firms}
 
     def name_line(q: int) -> bool:
-        t = lines[q]
+        t = re.sub(r"\s*\*+$", "", lines[q])       # 'Christian T. Kemnitz*': the footnote mark of proposed counsel
         nxt = next((lines[k] for k in range(q + 1, min(b, q + 3)) if lines[k]), "")
         # A person's name with an initial ('Joseph G. Jevic III'), no comma but before a suffix, and not the head of a
         # wrapped firm name or a public official's name above the title ('LIZ MURRILL' / 'ATTORNEY GENERAL').
@@ -1634,6 +1886,11 @@ def _plain_attorneys(lines: list[str], a: int, b: int, atts: list[dict], firms: 
                 and not REP_RE.match(t) and not OFFICIAL_TITLE_RE.fullmatch(t) and not PRO_SE_RE.search(t)
                 and not OFFICIAL_TITLE_RE.fullmatch(nxt) and not re.match(r"\s*&", nxt))
 
+    def again(q: int) -> bool:
+        """The signer's name typed again in the run: 'By: /s/ Sarah Weber' / 'Christian T. Kemnitz*' / 'Sarah Weber*'."""
+        t = re.sub(r"\s*\*+$", "", lines[q])
+        return len(t) < 60 and _person_like(t) and any(same_person(t, x["name"]) for x in atts)
+
     out: list[dict] = []
     q = a
     while q < b:
@@ -1642,7 +1899,7 @@ def _plain_attorneys(lines: list[str], a: int, b: int, atts: list[dict], firms: 
             continue
         run = [q]                                    # a run of name lines, with contact and blank lines between
         r = q + 1
-        while r < b and (name_line(r) or not lines[r] or is_contact_line(lines[r])):
+        while r < b and (name_line(r) or not lines[r] or is_contact_line(lines[r]) or again(r)):
             if name_line(r):
                 run.append(r)
             r += 1
@@ -1709,9 +1966,18 @@ FIRM_KIND_RE = re.compile(r"(?i)(?:an?\s+)?(?:professional\s+)?(?:law\s+)?(?:cor
                           r"(?:company|partnership)|partnership(?:\s+of\s+professional\s+(?:law\s+)?corporations)?)\.?")
 
 
+def _bar_only(t: str) -> bool:
+    """A line that holds a bar number and no name: 'La. Bar Roll No. 32269', 'Bar No. 26605'."""
+    m = BAR_RE.search(t)
+    return bool(m) and not re.search(r"[A-Za-z]{2}", t[: m.start()].replace("Bar", "").replace("La", "")) \
+        and not re.search(r"[A-Za-z]{3}", t[m.end():])
+
+
 def _sig_noise(t: str) -> bool:
-    """A line of a signature block that says nothing about the firm: blank, contact, '/s/', page number, a rule."""
+    """A line of a signature block that says nothing about the firm: blank, contact, '/s/', page number, a rule, a bar
+    number alone, or an OCR crumb of three characters or fewer ('ty(')."""
     return (not t or is_contact_line(t) or bool(SLASH_RE.search(t)) or bool(re.fullmatch(r"\d{1,3}", t))
+            or _bar_only(t) or (len(t) <= 3 and not re.fullmatch(r"(?i)(?:llc|llp|plc|apc|inc|ltd|l\.?c\.?|jr\.?|sr\.?)", t))
             or bool(re.fullmatch(r"[_\-–—=.\s]{3,}", t)) or bool(re.match(r"(?i)^by\s*:?\s*$", t))
             or bool(PHV_MARK_RE.fullmatch(t)) or bool(TA_RE.fullmatch(t)) or bool(re.fullmatch(r"(?i)of\s+counsel", t)))
 
@@ -1746,14 +2012,40 @@ def _firm_first_groups(lines: list[str], a: int, idxs: list[int]) -> dict:
     return out
 
 
-def _firm_for(lines: list[str], idx: int, a: int, b: int, att_idx: set, firm_first: bool) -> str:
+DOMAIN_RE = re.compile(r"@\s?([A-Za-z0-9-]{2,40})\.")
+DOMAIN_DROP = {"and", "the", "llc", "llp", "lc", "law", "firm", "group", "pc", "apc", "aplc", "plc", "pllc", "of"}
+
+
+def _domain_firm(t: str, domains: set) -> str:
+    """A line that names no firm by its form ('TAGGART MORTON', no LLC) but matches the email domain the block gives
+    ('pstaub@taggartmorton.com'): the firm. A person's name or anything else on the line is never read this way."""
+    if not domains or not t or len(t) > 60 or re.search(r"[\d@/:;()]", t) or is_address_line(t) or is_contact_line(t) \
+            or REP_RE.match(t) or RESP_RE.search(t) or OFFICIAL_TITLE_RE.fullmatch(t) or not 1 <= len(t.split()) <= 5:
+        return ""
+    words = re.findall(r"[a-z0-9]+", _ascii(t).lower())
+    key, key2 = "".join(words), "".join(w for w in words if w not in DOMAIN_DROP)
+    for d in domains:
+        d = d.lower()
+        if len(d) >= 6 and len(key2) >= 6 and (d in (key, key2) or d.startswith(key2) or key2.startswith(d) and len(d) >= 8):
+            return t
+    return ""
+
+
+def _firm_for(lines: list[str], idx: int, a: int, b: int, att_idx: set, firm_first: bool, name: str = "") -> str:
     """The firm of the attorney on line `idx`. A block that names its firm before its lawyers ('Respectfully submitted,
     / KEAN MILLER LLP / address / /s/ Jane Doe / Jane Doe (#12345)') gives the nearest firm line above, past the
     signature, address, and contact lines, and stops at another group's lawyer. The first firm line directly below the
     lawyer's group comes first in either layout; in a block that lists lawyers first the search above stops at an
     address. A line 'Attorney at Law' ends the search below: a sole practitioner has no firm."""
+    domains = {m.group(1) for q in range(max(0, a - 3), min(len(lines), b + 6)) for m in DOMAIN_RE.finditer(lines[q])}
+    domains = {d for d in domains if not any(same_person(lines[q], d) for q in att_idx)}
+
     def skip(q: int) -> bool:
         return q in att_idx or _sig_noise(lines[q])
+
+    def own(t: str) -> bool:
+        """The lawyer's own name, or a lawyer's of the block, typed again."""
+        return _person_like(t) and (same_person(t, name) or any(same_person(_att_name(lines[q]), t) for q in att_idx))
 
     def down() -> str:
         q, persons = idx + 1, 0
@@ -1765,7 +2057,16 @@ def _firm_for(lines: list[str], idx: int, a: int, b: int, att_idx: set, firm_fir
             nxt = lines[q + 1] if q + 1 < b else ""
             if re.search(r"[,&]\s*$", t) and nxt and _firm_like(nxt) and not is_address_line(nxt) \
                     and not is_contact_line(nxt) and len(t) < 60:
-                return t + " " + nxt                 # 'Kenneth C. Bordes,' / 'Attorney at Law, LLC'
+                return t + " " + nxt
+            if re.search(r",\s*$", t) and name and same_person(t.rstrip(" ,"), name) \
+                    and re.fullmatch(r"(?i)(?:an?\s+)?attorneys?\s+at\s+law,?\s+(?:a\s+)?(?:professional\s+)?(?:law\s+)?"
+                                     r"(?:l\.?\s?l\.?\s?c|a?\.?\s?p\.?\s?l?\.?\s?c|l\.?\s?l\.?\s?p|corporation)\.?", nxt):
+                return t + " " + nxt                 # 'Kenneth C. Bordes,' / 'Attorney at Law, LLC': his own firm
+            dom = "" if own(t) else _domain_firm(t, domains)
+            if dom:                                  # 'TAGGART MORTON' over the address, 'pstaub@taggartmorton.com'
+                if q + 1 < b and _firm_like(lines[q + 1]) and _firm_wrap_head(t, lines[q + 1]):
+                    return t + " " + lines[q + 1]    # 'BARRASSO USDIN KUPPERMAN' / 'FREEMAN & SARVER, L.L.C.'
+                return dom
             if OFFICIAL_TITLE_RE.fullmatch(t):
                 q += 1                               # 'Special Assistant Attorney General' / 'Faircloth, Melton ..., LLC'
                 continue
@@ -1801,11 +2102,14 @@ def _firm_for(lines: list[str], idx: int, a: int, b: int, att_idx: set, firm_fir
                 past_rep = True                      # 'FIRM, LLC' / 'Attorney for Plaintiff' / '/s/ Name'
                 q -= 1
                 continue
-            if (re.search(r"(?i)\battorneys?\s+at\s+law\b", t) and not _firm_like(t)) or FIRM_KIND_RE.fullmatch(t):
-                q -= 1                               # 'AVERILL & REANEY' / 'ATTORNEYS AT LAW LLC'
+            if (re.search(r"(?i)\bat\s+law\b", t) and len(t.split()) <= 6 and not _firm_like(t)) or FIRM_KIND_RE.fullmatch(t):
+                q -= 1                               # 'AVERILL & REANEY' / 'ATTORNEYS AT LAW LLC' (OCR 'ArroRNEYs AT LAw')
                 continue
             if _firm_like(t):
                 return _firm_at(lines, q, min(a, q), b)
+            dom = "" if own(t) else _domain_firm(t, domains)
+            if dom:
+                return dom
             if persons < 4 and len(t) < 60 and _person_like(t):
                 persons += 1                         # 'CHALOS & CO, PC' / 'George M. Chalos' / 'Pro Hac Vice ...'
                 q -= 1
@@ -1860,7 +2164,20 @@ def parse_signature_text(pages, case, doc, date="", url="", kind="", attachment=
     lines = _doc_lines(pages)
     base = {"doc": str(doc or ""), "date": str(date or "")[:10], "url": str(url or ""), "source_type": "document_signature"}
     out: list[dict] = []
-    for a, anchor, b in _blocks(lines):
+    blocks = _blocks(lines)
+    intro = _intro(lines[: min(blocks[0][0] if blocks else len(lines), 400)], k)
+    titles = " ".join(_title_lines(first_lines[:40]))
+    # An amicus paper's 'Counsel for' parties are amici, unless the title opposes the amicus filing.
+    intro["amicus"] = bool(re.search(r"\bAMIC(?:US|I)\b", titles)) and not re.search(
+        r"\b(?:OPPOSITION|OPPOSE|RESPONSE|REPLY|OBJECTION)\b", titles)
+    reps_in_doc = 0
+    for a, anchor, b in blocks:
+        reps_in_doc += sum(1 for q in range(a, b) if REP_RE.match(lines[q]) or FOR_HEAD_RE.match(lines[q]))
+    intro["blocks"] = len(blocks)
+    intro["reps"] = reps_in_doc
+    intro["as_to_form"] = any(re.search(r"(?i)\b(?:approved|agreed|consented?)\s+(?:as\s+)?to\s+(?:form|content)", x)
+                              for x in lines)
+    for a, anchor, b in blocks:
         before = lines[:a] if a <= 800 else lines[:80] + lines[a - 720:a]
         head = _plain(" ".join(before))                  # the paper above the block, to tell a wrapped party name
         atts, reps, firms = _block_entries(lines, a, b, head)
@@ -1872,15 +2189,15 @@ def parse_signature_text(pages, case, doc, date="", url="", kind="", attachment=
         governing = _assign([x["idx"] for x in atts], reps, att_first)
         firm_first = _firm_first_groups(lines, a, sorted(att_idx))
         for x, rep in zip(atts, governing):
-            firm = _firm_for(lines, x["idx"], a, b, att_idx, firm_first.get(x["idx"], False))
+            firm = _firm_for(lines, x["idx"], a, b, att_idx, firm_first.get(x["idx"], False), x["name"])
             near = " ".join(lines[max(a, x["idx"] - 3): x["idx"] + 4])
-            out += _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near)
+            out += _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near, intro)
     if not out:
         out += _pro_se_rows(case, pages, lines, first_lines, k, base, cap)
     return _dedupe(out)
 
 
-def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near="") -> list[dict]:
+def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near="", intro=None) -> list[dict]:
     name = display_name(_att_name(x["name"]))
     quote = " | ".join(q for q in (x["line"], firm, rep[1]["line"] if rep else "") if q)
     info = rep[1] if rep else None
@@ -1912,25 +2229,57 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
     common = dict(base, attorney=name, firm=display_firm(firm) if firm else "", bar=x["bar"], roles=roles,
                   event="signed", quote=quote)
     rows = []
+    intro = intro or {}
     if info and info["parties"]:
         for party in info["parties"][:MAX_FILER_PARTIES]:
             side = side_of(info["party_type"]) if info["party_type"] else ""
+            ptype = info["party_type"]
             if not side:
                 cs = _caption_side(first_lines, party)
-                side = cs if not kind_side or not cs or cs == kind_side else ""
-                side = side or (kind_side if not cs else side)
-            ptype = info["party_type"] or (side if side in ("plaintiff", "defendant") else "")
+                said = _intro_side(party, intro)     # 'comes Defendant, Burlington Resources ...'
+                if said and (not cs or cs == said):
+                    side = said
+                    ptype = next((pt for p, pt in intro["roles"] if side_of(pt) == said and (same_party(p, party) or
+                                  norm_party(p).replace(" ", "") == norm_party(party).replace(" ", ""))), said)
+                elif said:
+                    side = ""                        # the caption and the paper disagree
+                elif not cs and intro.get("amicus"):
+                    side, ptype = "other", "amicus"
+                else:
+                    side = cs if not kind_side or not cs or cs == kind_side else ""
+                    side = side or (kind_side if not cs else side)
+            ptype = ptype or (side if side in ("plaintiff", "defendant") else "")
             rows.append(evidence(case, party=party, party_type=ptype, side=side, confidence=_cap("high", cap), **common))
         return rows
     side = side_of(info["party_type"]) if info else kind_side
+    said = intro.get("parties") or []
+    roles = {side_of(pt) for _, pt in said}
+    if not side and said and len(roles) == 1 and "" not in roles and intro.get("counsel") and not intro.get("reps"):
+        side = roles.pop()                           # 'NOW INTO COURT, through undersigned counsel, comes Plaintiff, ...'
     if not side:
         return [evidence(case, confidence="low", **common)]
     party = _fill_party(side, parties, first_lines)
     conf = "medium"
-    if not party and side == "plaintiff":
+    named = [(p, pt) for p, pt in said if side_of(pt) == side or (not pt and side == kind_side)]
+    if party and not (len(named) == 1 and same_party(party, named[0][0])):
+        named = []                                   # the case's party list fills the party unless the paper agrees
+    if named and len(named) == len(said):
+        # The paper names the parties that come into court through its counsel ('come plaintiffs, A, B, and C'): each
+        # is a relationship. One party is high when the block names the side, or when the paper's only signature block
+        # names no party and nothing in the paper is signed for another party ('approved as to form').
+        one = len(named) == 1 and (bool(info) or intro.get("counsel") and intro.get("blocks") == 1
+                                   and not intro.get("reps") and not intro.get("as_to_form"))
+        out = []
+        for p, pt in named:
+            out.append(evidence(case, party=p, party_type=(info["party_type"] if info else "") or pt or side, side=side,
+                                confidence=_cap("high" if one else "medium", cap), **common))
+        return out
+    if side == "plaintiff" and info:
+        sole = _caption_sole_plaintiff(first_lines)
+        if sole and (not party or same_party(party, sole)):
+            party, conf = party or sole, "high"      # the block names the side and the caption names one plaintiff
+    elif not party and side == "plaintiff":
         party = _caption_sole_plaintiff(first_lines)
-        if party and info:
-            conf = "high"                            # the block names the side and the caption names one plaintiff
     ptype = (info["party_type"] if info else "") or side
     return [evidence(case, party=party, party_type=ptype, side=side, confidence=_cap(conf, cap), **common)]
 
@@ -1969,7 +2318,7 @@ def _pro_se_rows(case, pages, lines, first_lines, kind, base, cap) -> list[dict]
     plaintiff = _caption_plaintiff(first_lines)
     for i, s in enumerate(tail):
         if PRO_SE_RE.search(s) and not re.search(r"(?i)attorney|counsel", s):
-            near = [re.sub(r"^(?:/s/|s/)\s*", "", x) for x in tail[max(0, i - 2): i + 3]]
+            near = [re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", x) for x in tail[max(0, i - 2): i + 3]]
             near = [re.sub(r"(?i)[,\s(]*\bpro\s*se\b.*$", "", x).strip(" ,") for x in near]
             who = next((display_name(x) for x in near if _person_like(x)), plaintiff)
             if who:
@@ -2028,7 +2377,7 @@ def parse_cover_sheet(text, case, doc, date="", url="", side="") -> list[dict]:
         att_idx = {y["idx"] for y in atts}
         firm_first = _firm_first_groups(lines, 0, sorted(att_idx))
         for x, rep in zip(atts, _assign([y["idx"] for y in atts], reps, att_first)):
-            firm = _firm_for(lines, x["idx"], 0, len(lines), att_idx, firm_first.get(x["idx"], False))
+            firm = _firm_for(lines, x["idx"], 0, len(lines), att_idx, firm_first.get(x["idx"], False), x["name"])
             for party in (rep[1]["parties"] if rep and rep[1].get("parties") else [""])[:MAX_FILER_PARTIES]:
                 out.append(evidence(case, attorney=display_name(x["name"]), bar=x["bar"], firm=display_firm(firm) if firm else "",
                                     party=party, side=s, party_type=s, confidence="medium",

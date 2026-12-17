@@ -399,10 +399,11 @@ class Documents(unittest.TestCase):
     def test_bizer_complaint(self):
         (r,) = doc_rows("bizer_complaint")
         self.assertEqual((r["attorney"], r["firm"], r["side"], r["party"], r["confidence"]),
-                         ("Andrew D. Bizer", "The Bizer Law Firm, LLC", "plaintiff", "", "medium"))
-        # The case's party list may fill the party for a side-only block; it stays medium.
+                         ("Andrew D. Bizer", "The Bizer Law Firm, LLC", "plaintiff", "Joseph Henry", "high"))
+        # The complaint opens 'Plaintiff, JOSEPH HENRY, by and through his undersigned counsel', and its one signature
+        # block signs for the plaintiff: the paper itself ties the lawyer to the party, with or without a party list.
         (r,) = doc_rows("bizer_complaint", parties=["Joseph Henry"])
-        self.assertEqual((r["party"], r["side"], r["confidence"]), ("Joseph Henry", "plaintiff", "medium"))
+        self.assertEqual((r["party"], r["side"], r["confidence"]), ("Joseph Henry", "plaintiff", "high"))
 
     def test_sierra_club_ocr(self):
         rows = doc_rows("sierra_club_complaint_ocr")
@@ -816,9 +817,14 @@ class SignatureRoundOne(unittest.TestCase):
         self.assertEqual(sorted(r["party"] for r in rows), ["Jared Example", "Marc Sample"])
 
     def test_proposed_class_is_not_a_party(self):
+        # The one named plaintiff of a putative class action is a party; the proposed class is not.
         rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n"
                    "Attorneys for Plaintiff and the Proposed Class", plaintiff="PAT EXAMPLE, individually and on behalf "
                    "of all others similarly situated")
+        self.assertEqual([(r["party"], r["side"]) for r in rows], [("Pat Example", "plaintiff")])
+        rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n"
+                   "Attorneys for Plaintiffs and the Proposed Class", plaintiff="PAT EXAMPLE and SAM SAMPLE, individually "
+                   "and on behalf of all others similarly situated")
         self.assertEqual([(r["party"], r["side"]) for r in rows], [("", "plaintiff")])
 
     def test_sole_plaintiff_fills_a_side_only_block(self):
@@ -919,7 +925,8 @@ class FieldsRoundOne(unittest.TestCase):
         n = 200_000
         hostile = ["A" * n, "A" + " " * (n - 1), "1" * n, ("Ab-" * n)[:n], ("Jane Q. Example, " * n)[:n],
                    (("A" * 40 + " " + "B. " * 3) * n)[:n], ("1 " * n)[:n], ("x(" * n)[:n], ("Abc and " * n)[:n],
-                   ("A. " * n)[:n], ("Counsel for " * n)[:n], ("re [1] " * n)[:n]]
+                   ("A. " * n)[:n], ("Counsel for " * n)[:n], ("re [1] " * n)[:n], "\t" * n, ("a " * n)[:n],
+                   (", " * n)[:n], ("Plaintiff, " * n)[:n], ("NOW INTO COURT, come plaintiffs, " * n)[:n]]
         rxs = [(k, v) for k, v in vars(cp).items() if k.endswith("_RE") and isinstance(v, re.Pattern)]
         self.assertGreater(len(rxs), 60)
         for name, rx in rxs:
