@@ -590,6 +590,9 @@ def _and_pieces(p: str) -> list[str]:
     return [x.strip() for x in out if x.strip()]
 
 
+DEGREE_RE = re.compile(r",\s*+(?:D\.\s?D\.\s?S|M\.\s?D|D\.\s?O|D\.\s?M\.\s?D|Ph\.\s?D|D\.\s?V\.\s?M|R\.\s?N)\.?(?=[\s,;]|$)")
+
+
 def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
     """Split a list of party names on commas and on 'and' where it joins two names (`_and_splits`; `on_and` is kept
     for callers and no longer changes the reading), joining back 'Inc.', 'LLC Maryland', 'ex rel. ...', 'Attorney
@@ -597,6 +600,10 @@ def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
     Residents and Associates'), and the 'State' of 'Louisiana, State'. `known` names (CM/ECF's own, from 'added to
     party' in the same entry) are never split."""
     s = clean(s).strip(" ,;")
+    # A degree after a person's name ('MARK WIGHTMAN, D.D.S.  COURTNEY WIGHTMAN, D.D.S. and ...') closes the name; the
+    # degree inside a company's name ('E.M. Dimitri D.O. PMC') stays.
+    s = DEGREE_RE.sub(",", s)
+    s = re.sub(r",(?:\s*,)+", ",", s).strip(" ,;")
     if not s:
         return []
     keep = {}
@@ -1236,7 +1243,22 @@ def classify_document(first_page_text) -> dict:
     return {"kind": kind, "court_paper": kind in ("order", "opinion", "minute_entry"), "state_court": state}
 
 
+FILING_WORD_RE = re.compile(r"\b(?:MOTION|MEMORANDUM|OPPOSITION|REPLY|RESPONSE|OBJECTIONS?)\b")
+
+
+def _filing_first(titles: list[str]):
+    """The match of a motion's or a brief's word that comes before 'COMPLAINT' in the title, read across its wrapped
+    lines ("DEFENDANTS' CONSOLIDATED MOTION TO DISMISS SECOND AMENDED" / "COMPLAINT'S 'LINCCA' CLAIMS"): such a paper
+    is about a complaint, not one. None otherwise."""
+    for i, t in enumerate(titles):
+        m = FILING_WORD_RE.search(t)
+        if m and re.search(r"\bCOMPLAINT\b", t[m.end():] + " " + (titles[i + 1] if i + 1 < len(titles) else "")):
+            return m
+    return None
+
+
 def _kind(titles: list[str], upper: str, state: bool) -> str:
+    first = _filing_first(titles)
     if re.search(r"CIVIL\s+COVER\s+SHEET|^JS\s*-?\s*44\b", upper[:600], re.M) or any("CIVIL COVER SHEET" in t for t in titles):
         return "civil_cover_sheet"
     if state and "PETITION" in upper:
@@ -1253,8 +1275,9 @@ def _kind(titles: list[str], upper: str, state: bool) -> str:
         ("motion_phv", lambda t: re.match(MOTION_LEAD + r"MOTION\b.*\bPRO\s+HAC\s+VICE", t)),
         ("notice_of_appearance", lambda t: re.search(r"NOTICE\s+OF\s+(?:APPEARANCE|ENROLLMENT)", t)),
         ("answer", lambda t: re.match(r"^(?:(?:FIRST\s+|SECOND\s+)?AMENDED\s+)?ANSWER\b", t) or "ANSWER AND AFFIRMATIVE" in t),
-        ("amended_complaint", lambda t: re.search(r"\b(?:AMENDED|SUPPLEMENTAL)\b.*\bCOMPLAINT\b", t) and not NOT_COMPLAINT_LEAD.match(t)),
-        ("complaint", lambda t: not NOT_COMPLAINT_LEAD.match(t) and (
+        ("amended_complaint", lambda t: re.search(r"\b(?:AMENDED|SUPPLEMENTAL)\b.*\bCOMPLAINT\b", t) and not NOT_COMPLAINT_LEAD.match(t)
+         and not first),
+        ("complaint", lambda t: not NOT_COMPLAINT_LEAD.match(t) and not first and (
             re.match(r"^(?:(?:VERIFIED|CLASS\s+ACTION|CIVIL\s+RIGHTS|ORIGINAL|SEAMAN'?S?|COLLECTIVE\s+ACTION|SHAREHOLDER|"
                      r"DERIVATIVE|PRISONER)\s+)*COMPLAINT\b", t) or re.search(r"\bCOMPLAINT\s+(?:FOR|AND\s+JURY|IN\s+ADMIRALTY|WITH\s+JURY)", t)
             or (re.match(r"^PETITION\s+(?:FOR|TO)\b", t) and not state))),
@@ -1265,6 +1288,8 @@ def _kind(titles: list[str], upper: str, state: bool) -> str:
     for kind, test in checks:
         if any(test(t) for t in titles):
             return kind
+    if first:                                        # "DEFENDANTS' CONSOLIDATED MOTION TO DISMISS ..."
+        return "motion" if first.group(0) == "MOTION" else "memorandum"
     return "other"
 
 
@@ -1278,7 +1303,7 @@ BAR_RE = re.compile(r"(?:^|(?<=[\s,(]))(?:"
                     r"Ga\.?|GA|Georgia|Cal\.?|California|CA|Ill\.?|Illinois|IL|Oregon|Ore\.?|OR|Colorado|Colo\.?|CO|D\.\s?C\.?|DC|"
                     r"Va\.?|Virginia|VA|N\.\s?Y\.?|NY|New\s+York|Arkansas|Ark\.?|AR|Tennessee|Tenn\.?|TN|Ohio|OH|Pennsylvania|"
                     r"Pa\.?|PA|New\s+Jersey|N\.\s?J\.?|NJ|Washington|Wash\.?|WA|Massachusetts|Mass\.?|MA|State)\s+)?"
-                    r"(?i:(?:State\s+)?Bar\s*(?:Roll\.?\s*)?(?:No\.?|Number|#|Num\.?|ID)|Bar\s+Roll|LSBA\s*(?:No\.?|#)?|"
+                    r"(?i:(?:State\s+)?Bar\s*(?:Roll\.?\s*)?(?:No\.?|Number|#|Num\.?|ID)|Bar\s+Roll|LSBA?\s*(?:No\.?|#)?|"
                     r"S\.\s?B\.\s*(?:No\.?|#)?|Roll\s+No\.?)\s*[:.]?\s*#?\s*(?P<n1>\d{3,8})"
                     r"|(?:La\.?|LA)\s*#\s*(?P<n2>\d{3,8})"
                     r"|#\s*(?P<n3>\d{3,8})"
@@ -1644,6 +1669,10 @@ def _intro_side_type(ptype: str, kind: str) -> str:
     return ptype
 
 
+MOVERS_RE = re.compile(r"\W{0,4}(?:by\s+and\s+)?through\s+(?:(?:its|his|her|their)\s+)?(?:undersigned\s+)?(?:counsel|attorneys?)"
+                       r"(?:\s+of\s+record)?\W{0,4}(?:(?:hereby|respectfully|jointly)\s+){0,2}(?:moves?|submits?|files?|opposes?)\b", re.I)
+
+
 def _intro(lines: list[str], kind: str) -> dict:
     """The parties a paper says come into court through its counsel, from its opening paragraph, and a map of party
     names to the roles the paper's text gives them ('plaintiff, the Parish of Plaquemines, and intervenors, the State
@@ -1671,11 +1700,14 @@ def _intro(lines: list[str], kind: str) -> dict:
         if got:
             cands.append((m.start(), got[0], got[1], counsel or bool(INTRO_COUNSEL_RE.search(got[2][:220])), got[2]))
     for m in INTRO_ROLE_RE.finditer(text):
-        if m.start() and not re.search(r"(?:[.:;]\s*|\bthat\s)$", text[max(0, m.start() - 6): m.start()]) \
-                and not re.search(r"\b(?:COMPLAINT|PETITION|ANSWER|DAMAGES|RELIEF|DEMAND(?:ED)?|INJUNCTION|REMOVAL)\s*$",
-                                  text[max(0, m.start() - 16): m.start()]):
+        mid = bool(m.start()) and not re.search(r"(?:[.:;]\s*|\bthat\s)$", text[max(0, m.start() - 6): m.start()]) \
+            and not re.search(r"\b(?:COMPLAINT|PETITION|ANSWER|DAMAGES|RELIEF|DEMAND(?:ED)?|INJUNCTION|REMOVAL)\s*$",
+                              text[max(0, m.start() - 16): m.start()])
+        if mid and not re.search(r",\s*$", text[max(0, m.start() - 4): m.start()]):
             continue                                 # a role word that opens a sentence: 'Plaintiff, JOSEPH HENRY, by ...'
-        got = _intro_list(text[m.start(): m.start() + 900])
+        got = _intro_list(text[m.start(): m.start() + 1500])
+        if mid and got and not MOVERS_RE.match(got[2]):
+            continue                                 # '..., Defendants A, B, and C, by and through their attorneys, move'
         if got and INTRO_COUNSEL_RE.search(got[2][:220]):
             cands.append((m.start(), got[0], got[1], True, got[2]))
     if cands:
@@ -1815,6 +1847,14 @@ def _rep_wraps(who: str, nxt: str, head: str) -> bool:
         return True                                  # 'Chevron Pipeline Company' / 'and The Texas Company'
     if re.match(r"^(?:and|AND|&)\s+[A-Z][A-Za-z]", nxt) and re.search(r"\d\s*$", who):
         return True                                  # '... Certificate No. AMR-36854-07' / 'and HDI Global Specialty SE, ...'
+    # The next line's first words finish a name the paper gives above ('Attorneys for Louisiana Children's Medical' /
+    # 'Center, Inc. and West Jefferson Holdings,'; the caption names 'Louisiana Children's Medical Center, Inc.').
+    tail = re.sub(r"(?i)^(?:the\s+)?(?:plaintiffs?|defendants?)\s+", "", re.split(r",|\s(?:and|&)\s", who)[-1].strip())
+    for n in (1, 2, 3):
+        lead = " ".join(nxt.split(",")[0].split()[:n])
+        done = _plain(tail + " " + lead)
+        if head and tail and len(done.split()) >= 3 and f" {done} " in f" {head} ":
+            return True                              # 'General Health System, Baton' / 'Rouge General Medical Center, ...'
     joined = _plain(who.split(",")[-1] + " " + nxt) if "," in who else _plain(re.sub(r"(?i)^(?:the\s+)?(?:plaintiffs?|"
                                                                                       r"defendants?)\s+", "", who) + " " + nxt)
     last = _plain(re.sub(r"(?i)^(?:the\s+)", "", re.split(r"(?i)\s(?:and|&)\s", who)[-1]) + " " + nxt)

@@ -927,6 +927,56 @@ class SignatureRoundThree(unittest.TestCase):
         rows = cp.parse_signature_text([p1, p2], CASE, "5", kind="complaint")
         self.assertFalse(any(re.search(r"(?i)certification|closing|rev", r["party"]) for r in rows))
 
+    def test_degree_after_a_name_closes_the_name(self):
+        self.assertEqual(cp._split_parties("MARK EXAMPLE, D.D.S.  COURTNEY EXAMPLE, D.D.S. and EXAMPLE FAMILY DENTAL, LLC"),
+                         ["MARK EXAMPLE", "COURTNEY EXAMPLE", "EXAMPLE FAMILY DENTAL, LLC"])
+        self.assertEqual(cp._split_parties("Jane Roe, M.D., and Acme Clinic, LLC"), ["Jane Roe", "Acme Clinic, LLC"])
+        self.assertEqual(cp._split_parties("E.M. DIMITRI D.O. PMC D/B/A DIMITRI DERMATOLOGY"),
+                         ["E.M. DIMITRI D.O. PMC D/B/A DIMITRI DERMATOLOGY"])
+
+    def test_lsb_marks_a_bar_number(self):
+        self.assertEqual(cp._attorney_on_line("DONESIA D. TURNER, LSB #23338")[:2], ("DONESIA D. TURNER", "23338"))
+
+    def test_next_line_finishes_a_name_the_paper_gives(self):
+        # 'Attorneys for General Health System, Baton' / 'Rouge General Medical Center, Kendall' / 'Johnson and Dionne
+        # Viator' (2:19-cv-11680 doc 112): the motion's opening paragraph names Baton Rouge General Medical Center.
+        rows = sig("/s/ Sam Sample\nSam Sample (La. Bar No. 12345)\nEXAMPLE LAW FIRM LLP\n"
+                   "Attorneys for Example Health System, Baton\nRouge Example Medical Center, Kendall\nJohnson and Dionne Viator",
+                   title="DEFENDANTS' MOTION TO DISMISS\nDefendants Example Health System, Baton Rouge Example Medical "
+                         "Center, Kendall Johnson, and Dionne Viator move to dismiss.")
+        self.assertEqual(sorted(r["party"] for r in rows),
+                         ["Baton Rouge Example Medical Center", "Dionne Viator", "Example Health System", "Kendall Johnson"])
+
+    def test_motion_about_a_complaint_is_a_motion(self):
+        page = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nPAT EXAMPLE\nPlaintiff\nv.\n"
+                "ACME WIDGETS, INC.\nDefendant\nDEFENDANTS' CONSOLIDATED MOTION TO DISMISS SECOND AMENDED\n"
+                "COMPLAINT'S CLAIMS\nDefendants move to dismiss.\n")
+        self.assertEqual(cp.classify_document(page)["kind"], "motion")
+        page2 = page.replace("DEFENDANTS' CONSOLIDATED MOTION TO DISMISS SECOND AMENDED\nCOMPLAINT'S CLAIMS",
+                             "DEFENDANT'S MOTION TO DISMISS AMENDED COMPLAINT")
+        self.assertEqual(cp.classify_document(page2)["kind"], "motion")
+        for title, kind in (("FIRST AMENDED COMPLAINT", "amended_complaint"), ("COMPLAINT FOR DAMAGES", "complaint"),
+                            ("VERIFIED COMPLAINT AND MOTION FOR TEMPORARY RESTRAINING ORDER", "complaint")):
+            with self.subTest(title=title):
+                self.assertEqual(cp.classify_document(page.replace(
+                    "DEFENDANTS' CONSOLIDATED MOTION TO DISMISS SECOND AMENDED\nCOMPLAINT'S CLAIMS", title))["kind"], kind)
+        # The movers' block names no side; the paper is a motion, so no side is taken from the word 'complaint'.
+        p1 = page + STAMP1 + "\n"
+        p2 = "/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\nAttorneys for Acme Widgets, Inc.\n" + STAMP2
+        rows = cp.parse_signature_text([p1, p2], CASE, "5")
+        self.assertEqual([(r["party"], r["side"]) for r in rows], [("Acme Widgets, Inc.", "defendant")])
+
+    def test_movers_named_after_a_comma(self):
+        lines = ["For the reasons set forth in the memorandum, Defendants Acme Widgets, Inc., Example Holdings, LLC, and "
+                 "Pat Sample, by and through their attorneys, hereby move this Court to dismiss the complaint."]
+        got = cp._intro(lines, "motion")
+        self.assertEqual([p for p, _ in got["parties"]], ["Acme Widgets, Inc.", "Example Holdings, LLC", "Pat Sample"])
+        self.assertEqual({t for _, t in got["parties"]}, {"defendant"})
+        # A party the paper describes, not one that comes into court through its counsel.
+        lines = ["Plaintiff opposes the motion filed by the defendant, Defendant Acme Widgets, Inc., through its counsel, "
+                 "which the Court should deny."]
+        self.assertEqual(cp._intro(lines, "memorandum")["parties"], [])
+
     def test_date_on_the_firm_line(self):
         rows = sig("Respectfully submitted,\nDated: June 16, 2026 EXAMPLE LAW FIRM LLC\nBy:\n"
                    "Jane Q. Example (La. Bar No. 12345)\n909 Poydras Street, Suite 3150\nNew Orleans, Louisiana 70112\n"
