@@ -59,6 +59,7 @@ USER_AGENT = "edla-judge-tracker (github.com/ggb52-wq/edla-judge-tracker)"
 CL_SITE = "https://www.courtlistener.com"
 CL_CALL_BUDGET = 360    # absolute ceiling per run; the real budget comes from CourtListener's limits (see limits())
 SEARCH_RESERVE = 12     # calls a search for new entries needs; a run that cannot afford one saves its calls for the next
+SEARCH_KEEP = 24        # calls the lookups and gap reads leave on the account, by CourtListener's own count, for the next search
 LINK_RECHECK_DAYS = 7
 OPINION_LOOKBACK_DAYS = 5   # written opinions are marked free on PACER a day or more after they are filed
 OPINION_CHECK_MINUTES = 180 # how often to ask CourtListener for newly marked written opinions (it marks them each morning)
@@ -76,11 +77,14 @@ RUN_SECONDS = 11 * 60   # CourtListener calls stop after this, so the run saves 
 # queue stopped the checks for seven days, and the order search, which looks back ORDER_WINDOW_DAYS, would have left
 # Dec. 7 to 10 with the orders of one morning.
 GAP_HOURS = 26
-GAP_MAX_CALLS = 30      # calls one pass may spend reading a gap from CourtListener
-GAP_MIN_CALLS = 4       # a pass with fewer calls left does not start on a gap day
-GAP_RETRY_MINUTES = 60  # after a gap read that failed, the next one waits this long
-GAP_MAX_FAILS = 2       # refused requests (HTTP 400, 403, 404) before the read of every entry is given up for the order search
-GAP_PAGE_LIMIT = 60     # pages for one day of entries (20 a page; a weekday has about 470)
+GAP_MAX_CALLS = 30      # calls one pass may spend reading a gap from CourtListener (more for one day known to need more)
+GAP_MIN_CALLS = 8       # a pass with fewer calls left does not start on a gap day (one read of a weekday is 7 or 8 pages)
+GAP_RETRY_MINUTES = 60  # after a gap read that failed (not one that was only short of calls), the next one waits this long
+GAP_MAX_FAILS = 2       # refused requests (HTTP 400, 403, 404) before one of the gap's two reads is given up
+GAP_PAGE_LIMIT = 60     # pages for one day of one read (20 cases a page)
+GAP_HOLD_DAYS = 6       # days after a gap is found that the link lookups stand aside for its reads; then an unfinished read of the motions is closed
+GAP_YIELD_HOURS = 3     # a gap's reads leave SEARCH_KEEP calls for the next search only when the search is due within this many hours
+GAP_TIMEOUT = 90        # seconds a gap read waits for one page: at 45, two of the first four reads lost a page to a timeout (Dec. 16, 2026)
 MAX_FAILURES = 5        # consecutive failed lookups before a run gives up on CourtListener for the rest of the run
 RETRY_AFTER_MAX = 60    # longest wait honored on an HTTP 429
 LOW_COVERAGE = 50
@@ -173,6 +177,14 @@ NOT_MOTION_RE = re.compile(r"order|judgment entered|^(?:response|reply|oppositio
 # The order search's words: entries the court's "order" category covers, as CourtListener's short descriptions name them.
 ORDER_QUERY = ("short_description:order OR short_description:judgment OR short_description:hearing OR "
                "short_description:hearings OR short_description:transferred OR short_description:recommendations")
+# The words of a motion's name as the court's feed gives it ("Compel", "Leave to File Document", "Appear Pro Hac Vice"),
+# one for every name the feed has shown (tests/test_update.py checks the names on file against this list). Used to read
+# the motions of a day the feed went unread (read_gap). Orders on motions match too; is_motion_event leaves them out.
+MOTION_WORDS = ("motion", "miscellaneous", "hac", "leave", "extension", "enroll", "continue", "dismiss", "substitute", "pauperis",
+                "expedite", "compel", "withdraw", "summary", "stay", "seal", "amend", "limine", "default", "appoint", "sanctions",
+                "vacate", "reconsideration", "reopen", "intervene", "remand", "strike", "fees", "consolidate", "injunction",
+                "pleadings", "quash", "transfer", "exclude", "recuse", "sever", "bifurcate", "certify")
+MOTION_QUERY = " OR ".join(f"short_description:{w}" for w in MOTION_WORDS)
 # EDLA docket text: "Motion(s) will be submitted on 11/4/2026" or "set for submission on 11/4/2026".
 MOTION_TEXT_QUERY = 'description:"submitted on" OR description:"set for submission"'
 SUBMISSION_RE = re.compile(r"submi(?:tted|ssion)\s+(?:on\s+)?(\d{1,2})/(\d{1,2})/(\d{2,4})", re.I)
@@ -409,19 +421,28 @@ def usage_left(obj) -> dict:
     return out
 
 
-def account_usage(token: str | None, note: list[str]) -> dict:
+def account_usage(token: str | None, note: list[str]) -> dict | None:
     """What CourtListener itself counts as left on this key (see usage_left). The run log counts only this updater's calls,
     and the key is also used outside it: on Dec. 13, 2026, with the updater stopped, the account still showed 109 of its
-    125 daily calls used. The api-usage endpoint has its own small limit and does not count against the key's calls."""
+    125 daily calls used. The api-usage endpoint has its own small limit and does not count against the key's calls.
+
+    {} means the run log's count stands (no token, an answer in another layout, or the endpoint refused the key). None
+    means CourtListener did not answer (a timeout, a dropped connection, HTTP 429 or 5xx): the pass then makes no
+    CourtListener call. On Dec. 14, 2026 three passes went on by the run log's count after such a failure; their calls
+    failed too (a search cut short, HTTP 503), and the third was refused at the limit with a wait of 2.3 hours."""
     if not token:
         return {}
     try:
         return usage_left(json.loads(http_get(CL_BASE + "api-usage/", {"Authorization": f"Token {token}"}, 20)))
     except urllib.error.HTTPError as e:
         note.append(f"CourtListener usage not read (HTTP {e.code})")
-    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
+        return None if e.code == 429 or e.code >= 500 else {}
+    except ValueError as e:   # an answer that is not JSON
         note.append(f"CourtListener usage not read ({type(e).__name__})")
-    return {}
+        return {}
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
+        note.append(f"CourtListener usage not read ({type(e).__name__})")
+        return None
 
 
 # ---------------------------------------------------------------- the feed's gaps
@@ -433,9 +454,9 @@ def rss_read(r: dict) -> bool:
 def note_gap(calendar: list[dict], runs: list[dict], now: dt.datetime, note: list[str]) -> None:
     """List the days the feed went unread: from the day of the last pass that read it to the day 24 hours before this one
     (the feed shows 24 hours, so entries older than that are in no later read of it, whenever the feed is next read).
-    Each stretch is one calendar row, {"kind": "feed_gap", "date": first day, "to": last day, "found": today}; `read` is
-    added as CourtListener supplies the days and `filled` when all are in. The first day was read in part and is read
-    again in full. While the feed stays unread (the court's servers refusing the runner, say) the row's last day moves
+    Each stretch is one calendar row, {"kind": "feed_gap", "date": first day, "to": last day, "found": today, "v": 2};
+    `orders` and `motions` are added as CourtListener supplies the days' orders and then their motions, and `filled`
+    when both are in (see read_gap). The first day was read in part and is read again in full. While the feed stays unread (the court's servers refusing the runner, say) the row's last day moves
     forward each day, so the site keeps reading the docket from CourtListener, a day behind."""
     last = max((run_time(r) for r in runs if rss_read(r) and run_time(r)), default=None)
     if last is None or now - last <= dt.timedelta(hours=GAP_HOURS):
@@ -447,13 +468,30 @@ def note_gap(calendar: list[dict], runs: list[dict], now: dt.datetime, note: lis
                 g["to"] = to
                 g.pop("filled", None)
             return
-    calendar.append({"kind": "feed_gap", "date": first, "to": to, "found": now.date().isoformat()})
+    calendar.append({"kind": "feed_gap", "date": first, "to": to, "found": now.date().isoformat(), "v": 2})
     note.append(f"Feed unread since {last:%m/%d %H:%M}; {first} to {to} to be read from CourtListener")
 
 
-def gap_days(g: dict) -> list[str]:
-    """The days of a gap CourtListener has not yet supplied, oldest first."""
-    d = dt.date.fromisoformat(g["read"]) + dt.timedelta(days=1) if g.get("read") else dt.date.fromisoformat(g["date"])
+GAP_READS = (("orders", ORDER_QUERY), ("motions", MOTION_QUERY))   # a gap's two reads, in this order
+
+
+def gap_upgrade(g: dict) -> bool:
+    """Bring a gap row written by the first reader (Dec. 14 to 16, 2026) to the present one. That reader asked for every
+    document of a day (type rd) and marked the day `read`, but CourtListener's document results carry no case number
+    ("excluding docket metadata", its documentation says), so every row was dropped: Dec. 7 and 8, 2026 were marked
+    read with no entry recovered, at 24 calls a day. Such a row starts over. Returns whether the row changed."""
+    if g.get("v") == 2:
+        return False
+    for k in ("read", "mode", "need", "at", "fails", "filled", "gave_up"):
+        g.pop(k, None)
+    g["v"] = 2
+    return True
+
+
+def gap_days(g: dict, read: str) -> list[str]:
+    """The days of a gap that one of its reads ("orders" or "motions") has not yet supplied, oldest first."""
+    last = g.get(read, "")
+    d = dt.date.fromisoformat(last) + dt.timedelta(days=1) if last else dt.date.fromisoformat(g["date"])
     out = []
     while d.isoformat() <= g["to"]:
         out.append(d.isoformat())
@@ -461,15 +499,86 @@ def gap_days(g: dict) -> list[str]:
     return out
 
 
+def gap_reads(g: dict) -> list[str]:
+    """The reads a gap still wants, in order: each of "orders" and "motions" that has a day left and that CourtListener
+    has not refused."""
+    return [read for read, _ in GAP_READS if not g.get(read + "_refused") and gap_days(g, read)]
+
+
+def gap_need(g: dict) -> int:
+    """Calls the gap's next day is known to need (0 when not yet asked): the page count CourtListener gave for that day
+    on a pass that could not afford it. A pass with fewer calls left does not ask again."""
+    reads, need = gap_reads(g), g.get("need") or []
+    if reads and len(need) == 3 and need[0] == reads[0] and gap_days(g, reads[0])[:1] == [need[1]]:
+        return int(need[2])
+    return 0
+
+
+def gap_mark(g: dict, read: str, day: str) -> list | None:
+    """Where an earlier read of this day was cut: [cursor of the page that did not come, pages read, pages in all] from
+    the row's `at` ([read, day, cursor, pages read, pages in all]), or None."""
+    at = g.get("at") or []
+    return list(at[2:]) if len(at) == 5 and at[:2] == [read, day] and at[2] else None
+
+
+def day_calls(g: dict, read: str, day: str) -> int:
+    """Calls a pass must have left to start one day of one read: the pages still to come for a day cut short, the
+    pages CourtListener gave for a day sized earlier (`need`), and GAP_MIN_CALLS at the least for a day not yet asked."""
+    mark = gap_mark(g, read, day)
+    if mark:
+        return max(1, int(mark[2]) - int(mark[1]))
+    need = g.get("need") or []
+    return max(GAP_MIN_CALLS, int(need[2]) if len(need) == 3 and need[:2] == [read, day] else 0)
+
+
+def gap_want(g: dict) -> int:
+    """Calls a pass must have left for the gap's next day (0 when no read is left)."""
+    reads = gap_reads(g)
+    return day_calls(g, reads[0], gap_days(g, reads[0])[0]) if reads else 0
+
+
+def gap_pressing(calendar: list[dict], today: str) -> bool:
+    """Whether a gap found within GAP_HOLD_DAYS still has days to read. Its reads then come before the link lookups
+    (which wait) and before the calls kept for a search that is more than GAP_YIELD_HOURS off."""
+    hold_from = (dt.date.fromisoformat(today) - dt.timedelta(days=GAP_HOLD_DAYS)).isoformat()
+    return any(r.get("kind") == "feed_gap" and not r.get("filled") and not r.get("gave_up") and gap_reads(r)
+               and r.get("found", today) >= hold_from for r in calendar)
+
+
+def page_cursor(url) -> str:
+    """The cursor in one of CourtListener's "next" addresses ("" when the address has none)."""
+    return (urllib.parse.parse_qs(urllib.parse.urlparse(str(url)).query).get("cursor") or [""])[0]
+
+
+def gap_state(g: dict) -> str:
+    """How far a gap's reads have come, for the run note."""
+    if g.get("filled"):
+        return "filled" + (" (orders only)" if g.get("motions_refused") else "")
+    parts = [f"{read} read through {g[read]}" for read, _ in GAP_READS if g.get(read)]
+    return "; ".join(parts) or "no day finished"
+
+
 def last_gap_try(runs: list[dict]) -> dt.datetime | None:
-    """The last gap read that finished no day; the next one waits GAP_RETRY_MINUTES from it."""
-    return max((run_time(r) for r in runs if r.get("gap_tried") and not r.get("gap_days") and run_time(r)), default=None)
+    """The last gap read that finished no day; the next one waits GAP_RETRY_MINUTES from it. A read that stopped only
+    because the day needed more calls than the pass had (`gap_short`) does not wait: the row's `need` or `at` holds it back."""
+    return max((run_time(r) for r in runs if r.get("gap_tried") and not r.get("gap_days") and not r.get("gap_short") and run_time(r)),
+               default=None)
+
+
+def docket_docs(dockets: list[dict]):
+    """The documents nested in CourtListener's case results (search type r), each with its case's number, name, judge,
+    and id beside its own fields. Document results (type rd) do not name the case, so every read of documents goes
+    through the cases."""
+    for d in dockets:
+        for rd in d.get("recap_documents") or []:
+            yield {**rd, "docketNumber": d.get("docketNumber"), "caseName": d.get("caseName"),
+                   "assignedTo": d.get("assignedTo"), "docket_id": d.get("docket_id")}
 
 
 def gap_entry(r: dict) -> dict | None:
-    """One civil docket entry from a CourtListener document result, in the shape of a feed item, or None for a criminal
-    case, an attachment, or a row without a case number and filing date."""
-    case, kind = base_case(r.get("docketNumber", ""))
+    """One civil docket entry from a CourtListener document (a docket_docs row), in the shape of a feed item, or None
+    for a criminal case, an attachment, or a row without a case number and filing date."""
+    case, kind = base_case(r.get("docketNumber") or "")
     date = str(r.get("entry_date_filed") or "")[:10]
     if kind != "cv" or r.get("attachment_number") or not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
         return None
@@ -483,70 +592,131 @@ def gap_entry(r: dict) -> dict | None:
             "date": date, "when": when, "judge": judge_code(r.get("assignedTo")), "text": str(r.get("description") or "").strip()}
 
 
-def read_day(cl: "CourtListener", params: dict) -> tuple[list[dict], bool]:
-    """Every result of one day's query, and whether the read reached the last page. A day whose remaining pages cost
-    more calls than the pass has left is stopped after its first page, so the calls are not spent on a read that
-    cannot finish."""
+def read_day(cl: "CourtListener", params: dict, most: int, mark: list | None = None) -> tuple[list[dict], str, int, list | None]:
+    """Every result of one day's query, how the read ended, the day's pages (0 when CourtListener gave no count), and
+    where a read that was cut stands. The ending is "done" (the last page was read); "short" (the remaining pages cost
+    more calls than the pass has left, so the read stops after its first page and the calls are not spent on a read
+    that cannot finish); "big" (more pages than `most`, the most calls any one pass can have, or than GAP_PAGE_LIMIT:
+    no pass can finish the day); or "cut" (a call was refused or failed, or time or calls ran out).
+
+    A read cut after its first page returns [cursor, pages read, pages in all], the cursor being that of the page that
+    was asked for and did not come. Passed back as `mark` on a later pass, the read goes on from that page: the rows of
+    the pages before it were returned, and saved, by the pass that read them. On Dec. 16, 2026 a timeout on the last
+    page of Dec. 8 sent the next read back to page 1, and the day cost 19 calls in place of 8."""
     rows: list[dict] = []
-    data = cl.get("search/", params)
-    pages = 0
+    pages = total = 0
+    cursor = ""
+    if mark:
+        cursor, pages, total = str(mark[0]), int(mark[1]), int(mark[2])
+        data = cl.get("search/", {**params, "cursor": cursor}, GAP_TIMEOUT)
+    else:
+        data = cl.get("search/", params, GAP_TIMEOUT)
+    first = not mark
     while data:
         rows.extend(data.get("results") or [])
         pages += 1
         nxt = data.get("next")
         if not nxt:
-            return rows, True
+            return rows, "done", max(pages, total), None
         count = data.get("count")
-        if pages == 1 and isinstance(count, int) and (count > 20 * GAP_PAGE_LIMIT or -(-count // 20) - 1 > cl.budget - cl.calls):
-            return rows, False
-        if pages >= GAP_PAGE_LIMIT or not str(nxt).startswith(CL_BASE):   # the token goes only to CourtListener's own API
-            return rows, False
-        data = cl.get(nxt)
-    return rows, False
+        if first and isinstance(count, int) and not isinstance(count, bool):
+            total = -(-count // 20)
+            if total > min(GAP_PAGE_LIMIT, most):
+                return rows, "big", total, None
+            if total - 1 > cl.budget - cl.calls:
+                return rows, "short", total, None
+        first = False
+        if pages >= GAP_PAGE_LIMIT:
+            return rows, "big", max(pages + 1, total), None
+        if not str(nxt).startswith(CL_BASE):   # the token goes only to CourtListener's own API
+            return rows, "cut", total, None
+        cursor = page_cursor(nxt)
+        data = cl.get(nxt, timeout=GAP_TIMEOUT)
+    return rows, "cut", total, ([cursor, pages, total] if cursor and pages else None)
 
 
-def read_gap(cl: "CourtListener", g: dict, today: str, note: list[str]) -> tuple[list[dict], int]:
+def read_gap(cl: "CourtListener", g: dict, today: str, note: list[str], most: int = GAP_PAGE_LIMIT) -> tuple[list[dict], int]:
     """Read a gap's remaining days from CourtListener, oldest first, as far as this pass's calls go. Returns the civil
-    entries read (gap_entry rows; a day cut short still gives the rows it reached) and the number of days finished.
-    `read` on the gap row moves to the last day finished and `filled` is set when the last day is in.
+    entries read (gap_entry rows; a day cut short still gives the rows it reached) and the number of day reads finished.
 
-    The first request for every entry of a day (type rd, no search words) had not been tried against CourtListener when
-    this was written (Dec. 14, 2026). If CourtListener refuses it GAP_MAX_FAILS times, the gap row's `mode` becomes
-    "orders" and the days are read with the order search's own query, which recovers orders and leaves motions and other
-    filings of those days off the site; if that is refused as well, `gave_up` is set and the days stay out of the
-    site's per-day figures."""
+    Two reads, both in the shape of the order search (type r: cases, each with its matching entries), which the updater
+    has made every day since Oct. 2026:
+    1. The orders of each day (ORDER_QUERY). `orders` on the gap row moves to the last day finished; the site counts a
+       day's orders from then on.
+    2. The motions of each day (MOTION_QUERY). `motions` moves to the last day finished.
+    `filled` is set when both are in. Other filings of those days (responses, notices, minute entries) are not read:
+    CourtListener's results that list every document (type rd) do not name the case (see gap_upgrade).
+    A day CourtListener answers with more pages than the pass has calls for is stopped after its first page, and `need`
+    ([read, day, calls]) keeps later passes from asking until they have that many (see gap_need). A day cut after its
+    first page (a timeout, a dropped connection) leaves `at` ([read, day, cursor, pages read, pages in all]) and the next
+    read goes on from the page that did not come (see read_day); when CourtListener refuses the cursor, `at` is dropped
+    and the day is read from its first page. A read CourtListener
+    refuses GAP_MAX_FAILS times (HTTP 400, 403, 404), or a day too large for any pass, is given up (`orders_refused`,
+    `motions_refused`). With the orders in and the motions given up the row is `filled`; with the orders given up,
+    `gave_up` is set and the days stay out of the site's per-day figures.
+    A case shows at most three matching entries (`more_docs` marks a case with more); the note counts such cases."""
     entries: list[dict] = []
-    done = 0
-    for day in gap_days(g):
-        if cl.budget - cl.calls < GAP_MIN_CALLS or cl.throttled or cl.out_of_time:
+    done = more = 0
+    stopped = False
+    for read, query in GAP_READS:
+        if stopped:
             break
-        orders_only = g.get("mode") == "orders"
-        params = {"type": "r", "court": "laed", "q": ORDER_QUERY} if orders_only else {"type": "rd", "court": "laed"}
-        rows, complete = read_day(cl, {**params, "entry_date_filed_after": day, "entry_date_filed_before": day})
-        if orders_only:   # dockets, each with its matching entries: the same fields one level down
-            rows = [{"docketNumber": d.get("docketNumber"), "caseName": d.get("caseName"), "assignedTo": d.get("assignedTo"), **rd}
-                    for d in rows for rd in d.get("recap_documents") or []]
-        for r in rows:
-            e = gap_entry(r)
-            if e and g["date"] <= e["date"] <= g["to"]:
-                entries.append(e)
-        if not complete:
-            if cl.last_status in (400, 403, 404):
+        if g.get(read + "_refused"):
+            continue
+        for day in gap_days(g, read):
+            mark = gap_mark(g, read, day)   # where an earlier read of this day was cut
+            if cl.budget - cl.calls < day_calls(g, read, day) or cl.throttled or cl.out_of_time:
+                stopped = True
+                break
+            dockets, ended, pages, left = read_day(cl, {"type": "r", "court": "laed", "q": query, "entry_date_filed_after": day,
+                                                        "entry_date_filed_before": day}, most, mark)
+            more += sum(1 for d in dockets if d.get("more_docs") is True and base_case(d.get("docketNumber") or "")[1] == "cv")
+            for r in docket_docs(dockets):
+                e = gap_entry(r)
+                if e and g["date"] <= e["date"] <= g["to"]:
+                    entries.append(e)
+            if ended == "done":
+                g.pop("fails", None)
+                g.pop("need", None)
+                g.pop("at", None)
+                g[read] = day
+                done += 1
+                continue
+            stopped = True
+            if ended == "short":
+                g["need"] = [read, day, pages]
+                note.append(f"Feed gap: the {read} of {day} need {pages} CourtListener calls in one pass; waiting for them")
+                break
+            refused = ended == "cut" and cl.last_status in (400, 403, 404)
+            if mark and refused and not dockets:
+                # CourtListener does not take the cursor any longer: the day is read from its first page, and the
+                # refusal does not count toward giving the read up.
+                g.pop("at", None)
+                note.append(f"Feed gap: CourtListener refused the cursor for the {read} of {day} (HTTP {cl.last_status}); the day is read from its first page")
+                break
+            if left:
+                g["at"] = [read, day, *left]
+            if refused:
                 g["fails"] = g.get("fails", 0) + 1
-                if g["fails"] >= GAP_MAX_FAILS:
-                    g.pop("fails")
-                    if orders_only:
-                        g["gave_up"] = today
-                        note.append(f"CourtListener refused the read of {g['date']} to {g['to']} (HTTP {cl.last_status}); those days stay out of per-day figures")
-                    else:
-                        g["mode"] = "orders"
-                        note.append(f"CourtListener refused the read of every entry (HTTP {cl.last_status}); {g['date']} to {g['to']} will be read for orders only")
+            if ended == "big" or (refused and g["fails"] >= GAP_MAX_FAILS):
+                why = f"{day} runs to {pages} pages, more than one pass can read" if ended == "big" else f"HTTP {cl.last_status}"
+                g.pop("fails", None)
+                g.pop("need", None)
+                g.pop("at", None)
+                g[read + "_refused"] = today
+                note.append(f"CourtListener did not supply the {read} of {g['date']} to {g['to']} ({why})")
             break
+    if more:
+        note.append(f"Feed gap: {more} civil cases showed more than three matching entries on a day; the entries past three were not read")
+    if not gap_reads(g):
+        g.pop("need", None)
+        g.pop("at", None)
         g.pop("fails", None)
-        g["read"] = day
-        done += 1
-    if g.get("read", "") >= g["to"]:
-        g["filled"] = today
+        if gap_days(g, "orders"):   # the order query was refused: the days' orders are not in
+            g["gave_up"] = today
+            note.append(f"CourtListener did not supply the orders of {g['date']} to {g['to']}; those days stay out of per-day figures")
+        else:
+            g["filled"] = today
     return entries, done
 
 
@@ -928,13 +1098,18 @@ def main() -> int:
     hour_used, day_used = calls_since(runs, now, 60), calls_since(runs, now, 24 * 60)
     allowance = max(0, min(lim["hour"] - hour_used, lim["day"] - day_used) - LIMIT_MARGIN)
     paused = next((run_time({"at": r["cl_paused_until"]}) for r in reversed(runs) if r.get("cl_paused_until")), None)
+    real: dict | None = {}
+    lookup_cap: int | None = None   # calls this pass may reach before the lookups stop, when a gap's read took the kept calls
     if paused and paused > now:
         allowance = 0
         note.append(f"CourtListener paused until {paused:%m/%d %H:%M}")
     elif allowance:
         # CourtListener's own count of what is left, which also covers calls made outside this updater.
         real = account_usage(os.environ.get("COURTLISTENER_TOKEN"), note)
-        if real:
+        if real is None:
+            allowance = 0
+            note.append("CourtListener did not answer; no CourtListener calls this pass")
+        elif real:
             by_account = max(0, min(real.get("hour", lim["hour"]), real.get("day", lim["day"])) - LIMIT_MARGIN)
             if by_account < allowance:
                 note.append(f"CourtListener's own count leaves {by_account} calls after the margin "
@@ -954,6 +1129,25 @@ def main() -> int:
         # Lookups between searches leave a search's worth of the day's calls above the margin, or they use it all and searches
         # wait for hours (reserved against the bare limit, they left 109 of 125 used and no search for 12 hours, Oct. 24, 2026).
         allowance = max(0, min(allowance, lim["day"] - day_used - LIMIT_MARGIN - SEARCH_RESERVE))
+        # The same against CourtListener's own count (since Dec. 16, 2026). The key is used outside the updater for about
+        # 30 calls a day, which the run log does not see: the lookups spent the account to its last call each evening,
+        # and on Dec. 15 and 16, 2026 the order search ran once a day, when the day's calls came back, in place of twice.
+        # While a gap is being read (the lookups then make no call), the kept calls go to its reads until the search is
+        # GAP_YIELD_HOURS off (since Dec. 17, 2026). The account's calls come back 24 hours after they were made, so the
+        # 24 kept around the clock were 24 fewer in circulation each day: from 7 p.m. on Dec. 16 to 8 a.m. on Dec. 17 the
+        # reads got 27 calls and finished two of the gap's seven days, and through the night a day's read stood 8 calls
+        # away with 22 to 35 on the account. A search's own calls of the day before come back as the search falls due.
+        if real and "day" in real:
+            search_at = tried + dt.timedelta(minutes=lim["search_minutes"]) if tried else None
+            yields = bool(search_at and search_at - now > dt.timedelta(hours=GAP_YIELD_HOURS) and gap_pressing(calendar, today))
+            kept = max(0, real["day"] - LIMIT_MARGIN - (0 if yields else SEARCH_KEEP))
+            if yields:
+                lookup_cap = max(0, real["day"] - LIMIT_MARGIN - SEARCH_KEEP)   # the kept calls go to the gap's reads alone
+                note.append(f"The feed gap's read takes the calls kept for the search due {search_at:%H:%M}")
+            if kept < allowance:
+                if not yields:
+                    note.append(f"Keeping {SEARCH_KEEP} CourtListener calls for the next search ({kept} of {allowance} free)")
+                allowance = kept
     op_last = last_opinion_check(runs)
     op_gate = max((t for t in (op_last, last_opinion_try(runs)) if t), default=None)
     op_due = op_gate is None or now - op_gate >= dt.timedelta(minutes=OPINION_CHECK_MINUTES)
@@ -1089,8 +1283,10 @@ def main() -> int:
     # replies to motions, set no submission date on any of 684 motions (Oct. 18 to Nov. 6, 2026), and cut the read short.
     docket_texts: list[dict] = []  # docket text read this pass, for the trade secret and noncompete finder
     if do_search:
-        for r in cl.paged("search/", {"type": "rd", "court": "laed", "q": MOTION_TEXT_QUERY,
-                                       "entry_date_filed_after": order_from, "entry_date_filed_before": today}, limit_pages=3):
+        # Asked as cases with their matching entries (type r) since Dec. 16, 2026. The request for documents alone
+        # (type rd) returns no case number, so every row it returned from Oct. 18 was skipped and no date was ever set.
+        for r in docket_docs(cl.paged("search/", {"type": "r", "court": "laed", "q": MOTION_TEXT_QUERY,
+                                                   "entry_date_filed_after": order_from, "entry_date_filed_before": today}, limit_pages=3)):
             case, kind = base_case(r.get("docketNumber", ""))
             doc = str(r.get("document_number") or r.get("entry_number") or "")
             event = (r.get("short_description") or "").strip()
@@ -1123,21 +1319,42 @@ def main() -> int:
     # The order search is judged on its own calls: a gap read below that fails or runs out of time does not reopen it.
     search_cut = cl.out_of_time or cl.throttled or cl.failed
 
-    # --- Days the feed went unread (data/calendar.json "feed_gap"), read from CourtListener: every civil entry of each
-    # day, oldest day first. Orders, motions, and the saved feed take the entries exactly as they take the feed's.
+    # --- Days the feed went unread (data/calendar.json "feed_gap"), read from CourtListener: the orders of each day,
+    # oldest day first, then the motions. Orders, motions, and the saved feed take the entries as they take the feed's.
     gap_items: list[dict] = []
     gap_done = 0
+    gap_short = False
+    hold_from = (now.date() - dt.timedelta(days=GAP_HOLD_DAYS)).isoformat()
+    for r in calendar:
+        if r.get("kind") != "feed_gap":
+            continue
+        if gap_upgrade(r):
+            note.append(f"Feed gap {r['date']} to {r['to']}: the earlier read recovered no entry; the days are read again")
+        # A gap found more than GAP_HOLD_DAYS ago whose orders are in and whose motions are not: closed with the orders,
+        # so the lookups held back for it (below) run again and the site states a settled result.
+        if (not r.get("filled") and not r.get("gave_up") and r.get("found", today) < hold_from
+                and not gap_days(r, "orders") and gap_reads(r) == ["motions"]):
+            note.append(f"Feed gap {r['date']} to {r['to']}: the motions were not read within {GAP_HOLD_DAYS} days ({gap_state(r)}); closed with the orders in")
+            r.update({"motions_refused": today, "filled": today})
+            r.pop("need", None)
+            r.pop("at", None)
     open_gaps = [g for g in calendar if g.get("kind") == "feed_gap" and not g.get("filled") and not g.get("gave_up")]
     gap_wait = last_gap_try(runs)
-    gap_tried = bool(open_gaps and cl.token and not search_cut and cl.budget - cl.calls >= GAP_MIN_CALLS
-                     and (gap_wait is None or now - gap_wait >= dt.timedelta(minutes=GAP_RETRY_MINUTES)))
+    g = min(open_gaps, key=lambda r: r["date"]) if open_gaps else None
+    # A day CourtListener has already sized (gap_need) is not asked for again until the pass has the calls to finish it;
+    # a day cut short wants the pages still to come (gap_want).
+    gap_calls = gap_want(g) if g else 0
+    gap_ready = bool(g and cl.token and not search_cut and (gap_wait is None or now - gap_wait >= dt.timedelta(minutes=GAP_RETRY_MINUTES)))
+    gap_tried = gap_ready and cl.budget - cl.calls >= gap_calls
+    if gap_ready and not gap_tried and not cl.throttled:
+        note.append(f"Feed gap {g['date']} to {g['to']}: {gap_state(g)}; the next read needs {gap_calls} CourtListener calls and {max(0, cl.budget - cl.calls)} are left")
     if gap_tried:
-        g = min(open_gaps, key=lambda r: r["date"])
-        log(f"reading the feed gap {g['date']} to {g['to']} from CourtListener (read through {g.get('read') or 'none'})")
+        log(f"reading the feed gap {g['date']} to {g['to']} from CourtListener ({gap_state(g)})")
         kept = (cl.budget, cl.failed, cl.truncated, cl.calls)
-        cl.budget = min(cl.budget, cl.calls + GAP_MAX_CALLS)
-        found, gap_done = read_gap(cl, g, today, note)
+        cl.budget = min(cl.budget, cl.calls + max(GAP_MAX_CALLS, gap_calls))
+        found, gap_done = read_gap(cl, g, today, note, most=max(GAP_MIN_CALLS, min(lim["hour"], lim["day"]) - LIMIT_MARGIN))
         gap_failed = cl.failed
+        gap_short = bool(g.get("need") or g.get("at")) and not gap_failed   # stopped for want of calls or time: no hour's wait
         cl.budget, cl.failed, cl.truncated = kept[:3]
         for e in found:
             key = (e["case"], e["doc"])
@@ -1161,8 +1378,7 @@ def main() -> int:
             gap_items.append(e)
         before = len(added_orders)
         take_orders()
-        state = "filled" if g.get("filled") else f"read through {g['read']}" if g.get("read") else "no day finished"
-        note.append(f"Feed gap {g['date']} to {g['to']}: {state}; {len(found)} civil entries, {len(added_orders) - before} orders, "
+        note.append(f"Feed gap {g['date']} to {g['to']}: {gap_state(g)}; {len(found)} civil entries, {len(added_orders) - before} orders, "
                     f"{cl.calls - kept[3]} calls" + ("; read failed" if gap_failed else ""))
     for m in motions:  # judges learned since the motion was seen
         if not m.get("judge") and case_judge.get(m["case"]):
@@ -1339,6 +1555,8 @@ def main() -> int:
         start = cl.calls
         left = max(0, min(cl.budget - cl.calls,
                           lim["day"] - day_used - cl.calls - LIMIT_MARGIN - SEARCH_RESERVE - OPINION_RESERVE))
+        if lookup_cap is not None:   # the calls kept for the search went to the feed gap's reads alone
+            left = max(0, min(left, lookup_cap - cl.calls))
         cl.budget = cl.calls + (counsel.pass_cap(runs, now, dict(os.environ), left) if cl.token else 0)
         seen_texts: set[tuple[str, str]] = set()
         counsel_texts: list[dict] = []
@@ -1368,6 +1586,15 @@ def main() -> int:
     # --- CourtListener addresses for opinions already in the data. These lookups leave a search's and an opinion
     # check's worth of the day's calls, or they spend the day down and the opinion checks wait for hours.
     cl.budget = min(cl.budget, cl.calls + max(0, lim["day"] - day_used - cl.calls - LIMIT_MARGIN - SEARCH_RESERVE - OPINION_RESERVE))
+    # While a gap has days left to read, the lookups stand aside (for GAP_HOLD_DAYS from the day the gap was found). They
+    # spend whatever a pass has left (about 70 calls a day, Dec. 3 to 6, 2026), and a day's read needs its calls in one
+    # pass: on Dec. 14 and 15, 2026 the lookups took each pass's calls and one gap day a night was read.
+    if g and cl.token and not g.get("filled") and not g.get("gave_up") and gap_reads(g) and g.get("found", today) >= hold_from:
+        if cl.budget > cl.calls:
+            note.append(f"Lookups wait for the feed gap's read ({cl.budget - cl.calls} calls kept)")
+        cl.budget = min(cl.budget, cl.calls)
+    if lookup_cap is not None:   # a gap filled on this pass: the lookups do not spend the calls that were kept for the search
+        cl.budget = min(cl.budget, max(cl.calls, lookup_cap))
     linked, read = link_opinions(cl, opinions, link_checks, outcomes, today, texts) if cl.token else (0, 0)
     if linked:
         note.append(f"{linked} opinion links added")
@@ -1498,7 +1725,7 @@ def main() -> int:
                  "orders_added": len(added_orders), "opinions_added": len(added_opinions),
                  "pending": len(new_pending), "ok": not cl.errors and bool(rss or cl.calls),
                  "cl_calls": cl.calls, "searched": complete, "search_tried": do_search, "op_tried": do_opinions, "op_checked": op_ok,
-                 "rss_ok": rss_ok, **({"gap_tried": True, "gap_days": gap_done} if gap_tried else {}),
+                 "rss_ok": rss_ok, **({"gap_tried": True, "gap_days": gap_done, **({"gap_short": True} if gap_short else {})} if gap_tried else {}),
                  **({"counsel_calls": counsel_calls} if counsel_calls else {}), **({"counsel_ia": counsel_ia} if counsel_ia else {}),
                  **({"cl_paused_until": cl.paused_until.isoformat(timespec="minutes")} if cl.paused_until else {}),
                  "note": "; ".join(note), "pending_items": new_pending})

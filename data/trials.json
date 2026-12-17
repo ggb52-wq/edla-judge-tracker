@@ -137,6 +137,23 @@
 "first_seen":"2026-11-06"
 },
 {
+"case":"2:23-cv-07296",
+"title":"Banner v. Wright",
+"judge":"NJB",
+"kind":"jury",
+"days":[],
+"set_for":[
+{
+"date":"2027-08-30",
+"time":"09:00",
+"what":"Jury Trial"
+}
+],
+"events":[],
+"held":false,
+"first_seen":"2026-12-16"
+},
+{
 "case":"2:24-cv-00423",
 "title":"Brown v. Williams",
 "judge":"SSV",
@@ -174,7 +191,7 @@
 },
 {
 "case":"2:24-cv-01693",
-"title":"Petroclint Baclawsen Services LTD et al v. Clear Water Marine, LLC et ",
+"title":"Petroclint Baclawsen Services LTD v. Clear Water Marine, LLC",
 "judge":"DJP",
 "kind":"bench",
 "days":[
@@ -211,6 +228,11 @@
 "date":"2026-11-12",
 "doc":"79",
 "event":"Proposed Findings of Fact & Conclusions of Law"
+},
+{
+"date":"2026-12-07",
+"doc":"84",
+"event":"Judgment - Consent"
 }
 ],
 "held":false,
