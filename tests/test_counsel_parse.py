@@ -1061,6 +1061,24 @@ class SignatureRoundThree(unittest.TestCase):
         self.assertEqual(sorted(r["party"] for r in rows),
                          ["Deep South Construction & Salvage, L.L.C.", "Madere & Sons Towing, L.L.C."])
 
+    def test_pro_se_filer_named_in_the_opening_sentence(self):
+        # 2:25-cv-02405 doc 22 (scanned, read by OCR): the caption is not legible, the title 'SUMMARY JUDGMENT' stands
+        # beside the opening sentence, and the opening sentence names the filer.
+        p1 = ("UNITED STATES DISTRICT COURT\nPLAINTIFF'S MOTION FOR\nSUMMARY JUDGMENT\n"
+              "NOW INTO COURT comes Plaintiff, Tina Example, appearing pro se, who respectfully submits this motion.\n"
+              + STAMP1 + "\n")
+        p2 = "The motion should be granted.\n" + STAMP2 + "\n"
+        rows = [r for r in cp.parse_signature_text([p1, p2], CASE, "22") if r["pro_se"]]
+        self.assertEqual([r["party"] for r in rows], ["Tina Example"])
+        self.assertFalse(cp._person_like("Summary Judgment"))
+
+    def test_collective_members_are_not_a_party(self):
+        # 'Counsel for Plaintiff, Class, and Collective Members' (2:20-cv-01515 doc 1, a wage case): the plaintiff's side,
+        # no party named 'Collective Members'.
+        for line in ("Plaintiff, Class, and Collective Members", "Plaintiff and the FLSA Collective",
+                     "Plaintiffs and Collective Action Members"):
+            self.assertEqual(cp._parse_rep(line), {"ok": True, "party_type": "plaintiff", "parties": []}, line)
+
     def test_courtesy_title_before_a_person(self):
         self.assertEqual([cp.evidence(CASE, party=n)["party"] for n in
                           ("Ms. Johaire Example", "Fr. Kenneth Example", "Mr. Pat Example, Jr.", "Dr. Pepper Bottling Co.")],

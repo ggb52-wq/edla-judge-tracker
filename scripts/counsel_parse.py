@@ -247,7 +247,11 @@ NAME_STOP = {"attorney", "attorneys", "counsel", "plaintiff", "plaintiffs", "def
              "partners", "associates", "exhibit", "notice", "re", "by", "on", "behalf", "certificate", "service",
              "verification", "hereby", "dated", "date", "signature", "via", "see", "attachment", "plc", "pc", "apc",
              "aplc", "ltd", "co", "bank", "insurance", "american", "national", "orleans", "new", "pro", "se", "hac",
-             "vice", "admitted", "pending", "lead", "notary", "public", "commission", "witness"}
+             "vice", "admitted", "pending", "lead", "notary", "public", "commission", "witness",
+             # a paper's title ('SUMMARY JUDGMENT' beside a pro se signature is not a person)
+             "judgment", "summary", "dismiss", "memorandum", "opposition", "support", "brief", "reply", "response",
+             "complaint", "petition", "answer", "damages", "injunction", "relief", "proposed", "amended", "default",
+             "jury", "demand", "motions"}
 
 
 def _strip_suffix(name: str) -> tuple[str, str]:
@@ -535,9 +539,10 @@ def _strip_period(s: str) -> str:
     return s.rstrip(" ,;:")
 
 
-CLASS_RE = re.compile(r"(?i)^(?:the\s+)?(?:(?:proposed|putative|certified|settlement)\s+)?(?:sub-?)?class(?:es)?"
-                      r"(?:\s+members?)?$|^(?:all\s+)?others\s+similarly\s+situated$|^(?:the\s+)?members\s+of\s+the\s+"
-                      r"(?:(?:proposed|putative|certified)\s+)?class$")
+CLASS_RE = re.compile(r"(?i)^(?:the\s+)?(?:(?:proposed|putative|certified|conditionally\s+certified|settlement)\s+)?"
+                      r"(?:FLSA\s+)?(?:sub-?)?(?:class(?:es)?|collectives?)(?:\s+action)?(?:\s+members?)?$|"
+                      r"^(?:all\s+)?others\s+similarly\s+situated$|^(?:the\s+)?members\s+of\s+the\s+"
+                      r"(?:(?:proposed|putative|certified)\s+)?(?:FLSA\s+)?(?:class|collective)$")
 
 
 def role_prefix(s: str) -> tuple[str, str]:
@@ -2433,6 +2438,11 @@ DATED_PREFIX_RE = re.compile(r"^(?i:dated)\s*:?\s*(?:(?:this\s+)?\d{1,2}(?:st|nd
 # The court's pro se forms carry their name in each page's footer ('Pro Se 7 (Rev. 12/16) Complaint for Employment
 # Discrimination') and number their parts ('VI. Certification and Closing'): neither is a signature.
 PRO_SE_FORM_RE = re.compile(r"(?i)\bpro\s*se\s*\d{1,2}\s*\(\s*rev\b")
+# A paper's opening sentence that names its pro se filer: 'NOW INTO COURT comes Plaintiff, Tina Example, appearing pro
+# se, who respectfully submits ...'.
+PRO_SE_INTRO_RE = re.compile(r"(?i)\b(?:comes?|appears?)\s+(?:now\s+)?(?:the\s+)?(?:plaintiffs?|defendants?|petitioners?)"
+                             r",?\s+([A-Z][A-Za-z.'’-]*(?:\s+[A-Z][A-Za-z.'’-]*){1,4}),?\s+(?:who\s+(?:is\s+)?)?"
+                             r"(?:appearing\s+|proceeding\s+)?(?:pro\s*se|in\s+proper\s+person|self[-\s]represented)\b")
 FORM_HEAD_RE = re.compile(r"(?i)^\s*(?:[IVX]{1,5}|[A-H])\s*\.\s|\b(?:certification|closing|complaint|petition|section|"
                           r"rev\.?|form|page|instructions?|exhibit|relief|jurisdiction|parties)\b")
 
@@ -2482,6 +2492,9 @@ def _pro_se_rows(case, pages, lines, first_lines, kind, base, cap) -> list[dict]
             # spells it when the caption names that person; else a name on the lines around it.
             own = re.sub(r"(?i)[,\s(]*(?:\b(?:plaintiffs?|defendants?)\b[,\s]*)?\bpro\s*se\b.*$", "",
                          re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", s)).strip(" ,")
+            said = PRO_SE_INTRO_RE.search(s)        # 'comes Plaintiff, Tina Example, appearing pro se, who ...'
+            if said:
+                own = said.group(1)
             words = {w.lower() for w in re.findall(r"[A-Za-z]{3,}", s)}
             named = [p for p in people if p.split()[-1].lower() in words]
             near = [re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", x) for x in tail[max(0, i - 2): i + 3]]
