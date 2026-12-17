@@ -1,4 +1,23 @@
 [
+{"at":"2026-12-17T13:16-06:00","case":"2:26-cv-01929","doc":"84","event":"Order","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"},
+{"at":"2026-12-17T13:13-06:00","case":"2:26-cv-02865","doc":"1","event":"Notice of Removal","title":"Olmos v. Crimson Eagle Trucking Company, LLC et al","judge":""},
+{"at":"2026-12-17T13:13-06:00","case":"2:26-cv-00609","doc":"16","event":"Dismiss Case","title":"Quinn  v. Walmart Inc.","judge":"BWA"},
+{"at":"2026-12-17T13:13-06:00","case":"2:25-cv-01504","doc":"36","event":"Order Dismissing Case","title":"Purvis, et al v. Nationstar Mortgage LLC","judge":""},
+{"at":"2026-12-17T13:10-06:00","case":"2:25-cv-02108","doc":"36","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Lashley v. Berry's Reliable Resources, LLC et al","judge":"ILRL"},
+{"at":"2026-12-17T13:09-06:00","case":"2:26-cv-02672","doc":"123","event":"Order","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
+{"at":"2026-12-17T13:08-06:00","case":"2:26-cv-02860","doc":"4","event":"Statement of Corporate Disclosure","title":"Berghausen et al v. Safeco Insurance Company of America","judge":""},
+{"at":"2026-12-17T13:05-06:00","case":"2:26-cv-02860","doc":"3","event":"Notice of Compliance","title":"Berghausen et al v. Safeco Insurance Company of America","judge":""},
+{"at":"2026-12-17T13:02-06:00","case":"2:26-cv-02704","doc":"28","event":"Order on Motion to Appear Pro Hac Vice","title":"Payton et al v. DK Crown Holdings, Inc. et al","judge":"EEF"},
+{"at":"2026-12-17T12:59-06:00","case":"2:26-cv-02704","doc":"27","event":"Order on Motion to Appear Pro Hac Vice","title":"Payton et al v. DK Crown Holdings, Inc. et al","judge":"EEF"},
+{"at":"2026-12-17T12:54-06:00","case":"2:25-cv-01327","doc":"49","event":"Response/Memorandum in Opposition to Motion","title":"Young v. Orleans Parish Sheriff's Office et al","judge":"BWA"},
+{"at":"2026-12-17T12:52-06:00","case":"2:25-cv-01049","doc":"","event":"Text Order","title":"In the Matter of LabMar Inland, LLC., et al","judge":"JTM"},
+{"at":"2026-12-17T12:36-06:00","case":"2:26-cv-02581","doc":"","event":"USCA Case Number","title":"Dantzler v. United States Department of Justice et al","judge":"EEF"},
+{"at":"2026-12-17T12:31-06:00","case":"2:23-cv-06108","doc":"57","event":"USCA Order","title":"Causeway Partners, L.L.C. v. Certain Underwriters and Syndicates at Lloyds, London , et al","judge":"SM"},
+{"at":"2026-12-17T12:28-06:00","case":"2:25-cv-01448","doc":"30","event":"~Util - Set/Clear Flags","title":"Allen v. Vannoy","judge":"CJB"},
+{"at":"2026-12-17T12:28-06:00","case":"2:25-cv-01448","doc":"30","event":"Order","title":"Allen v. Vannoy","judge":"CJB"},
+{"at":"2026-12-17T12:25-06:00","case":"2:26-cv-02619","doc":"12","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"Fequant v. Jazz Casino Company, L.L.C.  et al","judge":"NJB"},
+{"at":"2026-12-17T12:20-06:00","case":"2:25-cv-00759","doc":"48","event":"Order on Motion to Expedite","title":"Arcoz v. Aymond,  et al","judge":"WBV"},
+{"at":"2026-12-17T12:19-06:00","case":"2:25-cv-02550","doc":"54","event":"Order on Motion for Extension of Time to Answer","title":"Sears v. Slidell City et al","judge":"GGG"},
 {"at":"2026-12-17T12:15-06:00","case":"2:24-cv-01376","doc":"54","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"Sullen v. Hutson et al","judge":"JTM"},
 {"at":"2026-12-17T12:14-06:00","case":"2:26-cv-01435","doc":"34","event":"Leave to File Document","title":"Custodio v. Young Audiences Charter Association, et al","judge":"SSV"},
 {"at":"2026-12-17T12:14-06:00","case":"2:25-cv-00533","doc":"72","event":"Order on Motion to Dismiss Party","title":"Nichols et al v. Whitney Oil & Gas, LLC et al","judge":"NJB"},
@@ -1720,6 +1739,5 @@
 {"at":"2026-12-03T13:43-06:00","case":"2:26-cv-01284","doc":"","event":"Correction of Docket Entry by Clerk","title":"Williams v. ABC Insurance Company, et al","judge":"NJB"},
 {"at":"2026-12-03T13:34-06:00","case":"2:26-cv-02623","doc":"4","event":"Waiver of Service Executed","title":"Hartman v. Orleans Parish District Attorney's Office et al","judge":""},
 {"at":"2026-12-03T13:34-06:00","case":"2:25-cv-01898","doc":"56","event":"Release of Funds","title":"Benoit v. Nationstar Mortgage, LLC","judge":"JTM"},
-{"at":"2026-12-03T13:29-06:00","case":"2:26-cv-01399","doc":"14","event":"Enroll as Counsel of Record","title":"Lathers v. U.S. Xpress, Inc.","judge":"BSL"},
-{"at":"2026-12-03T13:26-06:00","case":"2:26-cv-01195","doc":"95","event":"Miscellaneous Relief","title":"Perrer et al v. Union Carbide Corporation et al","judge":"JCZ"}
+{"at":"2026-12-03T13:29-06:00","case":"2:26-cv-01399","doc":"14","event":"Enroll as Counsel of Record","title":"Lathers v. U.S. Xpress, Inc.","judge":"BSL"}
 ]
