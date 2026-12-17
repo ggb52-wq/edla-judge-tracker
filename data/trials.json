@@ -137,6 +137,23 @@
 "first_seen":"2026-11-06"
 },
 {
+"case":"2:23-cv-07296",
+"title":"Banner v. Wright et al",
+"judge":"NJB",
+"kind":"jury",
+"days":[],
+"set_for":[
+{
+"date":"2027-08-30",
+"time":"09:00",
+"what":"Jury Trial"
+}
+],
+"events":[],
+"held":false,
+"first_seen":"2026-12-16"
+},
+{
 "case":"2:24-cv-00423",
 "title":"Brown v. Williams",
 "judge":"SSV",
