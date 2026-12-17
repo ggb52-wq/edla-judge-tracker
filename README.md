@@ -25,6 +25,10 @@ The workflow needs the repository secrets `COURTLISTENER_TOKEN` (a CourtListener
 
 Baseline: PACER Written Opinions Reports (Jan. 1, 2022, to Oct. 20, 2026, less Dec. 22 to 31, 2025) and PACER Docket Activity Report, civil orders (9/17–10/16/2026).
 
+## Counsel of record
+
+`scripts/counsel.py` adds the attorneys and firms in each civil case from free public records: docket text, CourtListener's party lists, the Internet Archive's copies of filings and dockets, civil cover sheets, and opinions. It does not use PACER. Each entry names its source and a confidence level, and the site shows entries of high and medium confidence only. Email addresses, telephone and fax numbers, and street addresses are never kept. Anyone can report counsel the records miss with the "Report counsel of record" issue form (`.github/ISSUE_TEMPLATE/counsel.yml`), which asks for a link to a public source and no PACER login. `.github/workflows/counsel_contrib.yml` runs `scripts/record_counsel.py`, which writes the submission to `data/counsel_contrib.json` as pending; it counts as verified only when the repository owner opened the issue or applied the label `counsel-verified`.
+
 ## Local work
 
 ```

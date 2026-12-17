@@ -40,6 +40,9 @@ import magistrates
 import opinion_text
 import search_index
 import citations
+import counsel
+import counsel_appellate
+import counsel_mdl
 import trade_secrets
 import trials
 from outcome_text import classify, motion_doc
@@ -211,10 +214,17 @@ def save(name: str, rows) -> None:
     (DATA / f"{name}.json").write_text("[\n" + body + "\n]\n")
 
 
-def http_get(url: str, headers: dict | None = None, timeout: int = 45) -> bytes:
+def http_get(url: str, headers: dict | None = None, timeout: int = 45, max_bytes: int | None = None) -> bytes:
+    """The body of a GET. With max_bytes, a longer body is refused (ValueError) after reading one byte past the limit,
+    so a mislabeled file cannot fill the runner's memory."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+        if max_bytes is None:
+            return resp.read()
+        body = resp.read(max_bytes + 1)
+        if len(body) > max_bytes:
+            raise ValueError(f"response over {max_bytes} bytes")
+        return body
 
 
 def err_name(e: BaseException) -> str:
@@ -1014,7 +1024,7 @@ def main() -> int:
                                     "entry_date_filed_before": today}, limit_pages=25) if do_search else []):
         case, kind = base_case(d.get("docketNumber", ""))
         info = {"case": case, "kind": kind, "judge": judge_code(d.get("assignedTo")),
-                "title": (d.get("caseName") or "")[:70]}
+                "title": (d.get("caseName") or "")[:70], "docket_id": d.get("docket_id")}
         docket_info[d.get("docket_id")] = info
         court_info.note_docket(dockets, case, info["judge"], d, today)
         if info["judge"]:
@@ -1320,6 +1330,41 @@ def main() -> int:
     except ImportError:
         note.append("Opinion text skipped: pypdf not installed")
 
+    # --- Counsel of record (scripts/counsel.py): free sources first (the docket text this pass already read, opinion text,
+    # the Internet Archive's copies of RECAP filings), then a daily share of CourtListener calls (COUNSEL_DAILY_CALLS),
+    # taken ahead of the opinion lookups below and inside the same reserve. Never PACER.
+    counsel_calls = counsel_ia = 0
+    kept = (cl.budget, cl.failed, cl.truncated)
+    try:
+        start = cl.calls
+        left = max(0, min(cl.budget - cl.calls,
+                          lim["day"] - day_used - cl.calls - LIMIT_MARGIN - SEARCH_RESERVE - OPINION_RESERVE))
+        cl.budget = cl.calls + (counsel.pass_cap(runs, now, dict(os.environ), left) if cl.token else 0)
+        seen_texts: set[tuple[str, str]] = set()
+        counsel_texts: list[dict] = []
+        for t in ([{"case": e["case"], "doc": e["doc"], "date": e.get("date", ""), "text": e.get("text") or "",
+                    "docket_id": e.get("docket_id")} for e in cl_entries.values() if e["kind"] == "cv"]
+                  + docket_texts + [{"case": e["case"], "doc": e["doc"], "date": e["date"], "text": e.get("text") or ""}
+                                    for e in gap_items if e.get("case")]):
+            if t["text"] and (t["case"], t["doc"]) not in seen_texts:
+                seen_texts.add((t["case"], t["doc"]))
+                counsel_texts.append(t)
+        res = counsel.run_pass(counsel.Context(
+            data_dir=DATA, text_dir=texts.root, now=now, today=today, cl=cl,
+            deadline=min(cl.deadline, time.monotonic() + int(os.environ.get("COUNSEL_SECONDS") or 150)),
+            ia_max=int(os.environ.get("COUNSEL_IA_REQUESTS") or 60), note=note, log=log, docket_texts=counsel_texts,
+            dockets=dockets, orders=orders + added_orders, opinions=opinions + added_opinions, motions=motions,
+            feed=load("feed") if (DATA / "feed.json").exists() else [], case_judge=case_judge, env=dict(os.environ),
+            # Through this module's http_get, so the tests' stand-in answers these requests too.
+            fetch=lambda url, headers=None, timeout=45, max_bytes=None: http_get(url, headers, timeout, **({"max_bytes": max_bytes} if max_bytes else {}))))
+        counsel_calls, counsel_ia = cl.calls - start, res.get("ia_requests", 0)
+    except Exception as e:  # noqa: BLE001 - counsel data must never stop the pass's orders and opinions
+        note.append(f"Counsel pass failed ({type(e).__name__}: {str(e)[:120]})")
+        import traceback
+        traceback.print_exc()
+    finally:
+        cl.budget, cl.failed, cl.truncated = kept
+
     # --- CourtListener addresses for opinions already in the data. These lookups leave a search's and an opinion
     # check's worth of the day's calls, or they spend the day down and the opinion checks wait for hours.
     cl.budget = min(cl.budget, cl.calls + max(0, lim["day"] - day_used - cl.calls - LIMIT_MARGIN - SEARCH_RESERVE - OPINION_RESERVE))
@@ -1386,6 +1431,22 @@ def main() -> int:
         new = fn(old)
         if new is not old:
             court_info.save_json(DATA / f"{name}.json", new)
+    # Counsel kept apart from counsel of record (methodology.html#counsel): the attorneys who argued Louisiana appeals in
+    # the Fifth Circuit (its oral-argument feed, once a day; tied to a case here only through data/appeals.json), and the
+    # leadership rosters on the court's MDL contacts pages (every 30 days, 10 seconds before each request, the court's
+    # robots.txt crawl delay; only MDLs whose CM/ECF flag is on a case on file).
+    for path, mod, fn in ((DATA / "counsel_appellate.json", counsel_appellate,
+                           lambda old: counsel_appellate.update(old, http_get, now, note) if counsel_appellate.due(old, now) else old),
+                          (DATA / "counsel_mdl.json", counsel_mdl,
+                           lambda old: counsel_mdl.update(old, lambda url: (time.sleep(counsel_mdl.CRAWL_DELAY), http_get(url))[1],
+                                                          now, note, counsel_mdl.inventory_flags(dockets), sleep=lambda s: None))):
+        try:
+            old = mod.load(path) if path.exists() else {}
+            new = fn(old)
+            if new != old:
+                mod.save(path, new)
+        except Exception as e:  # noqa: BLE001 - these pages never hold up the pass
+            note.append(f"{path.stem} not updated ({type(e).__name__})")
     # The calendar too, before the run log is written, so its notes ("court calendar N proceedings ...") are in it.
     hearing_rows = update_hearings(load("hearings") if (DATA / "hearings.json").exists() else [], cl_entries, case_judge,
                                    judges, orders + opinions + motions, now, note,
@@ -1438,6 +1499,7 @@ def main() -> int:
                  "pending": len(new_pending), "ok": not cl.errors and bool(rss or cl.calls),
                  "cl_calls": cl.calls, "searched": complete, "search_tried": do_search, "op_tried": do_opinions, "op_checked": op_ok,
                  "rss_ok": rss_ok, **({"gap_tried": True, "gap_days": gap_done} if gap_tried else {}),
+                 **({"counsel_calls": counsel_calls} if counsel_calls else {}), **({"counsel_ia": counsel_ia} if counsel_ia else {}),
                  **({"cl_paused_until": cl.paused_until.isoformat(timespec="minutes")} if cl.paused_until else {}),
                  "note": "; ".join(note), "pending_items": new_pending})
     runs = runs[-500:]

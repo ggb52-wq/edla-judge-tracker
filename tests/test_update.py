@@ -690,7 +690,9 @@ class UpdateTest(unittest.TestCase):
 
         def endless(url, headers=None, timeout=45):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-            if q.get("type") == ["r"] and "entry_date_filed_after" in q or "page=" in url and "type=r" in url:
+            # The order search only: the counsel pass's own "added to party" sweep (scripts/counsel.py) has its own cap.
+            if (q.get("type") == ["r"] and "entry_date_filed_after" in q or "page=" in url and "type=r" in url) \
+                    and q.get("q") != ['"added to party"']:
                 pages["n"] += 1
                 return json.dumps({"next": "https://www.courtlistener.com/api/rest/v4/search/?type=r&page=%d" % pages["n"], "results": []}).encode()
             return fake_get(url, headers, timeout)
