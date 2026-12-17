@@ -1125,6 +1125,53 @@ class SignatureRoundThree(unittest.TestCase):
                          ["Johaire Example", "Kenneth Example", "Pat Example, Jr.", "Dr. Pepper Bottling Co."])
 
 
+    def test_and_over_a_co_counsel_firm_is_not_a_second_client(self):
+        # 'Attorneys for Perry Francis Lartigue' / 'and' / 'THE KNOLL LAW FIRM, LLC' / two lawyers / 'Co-Counsel for
+        # Perry Francis Lartigue' (2:23-cv-07234 doc 1): the firm is co-counsel's, not a client, and its name drops 'and'.
+        rows = sig("Respectfully submitted,\n/s/ Catherine B. Rice\nCATHERINE BARRETT RICE (#30034)\nAARON BROUSSARD (#30134)\n"
+                   "RICE LAW, LLC\n100 Main Street\nNew Orleans, LA 70112\nAttorneys for Perry Francis Lartigue\nand\n"
+                   "THE KNOLL LAW FIRM, LLC\nJEROLD EDWARD KNOLL (#2214)\nLAURA BISHOP KNOLL (#33689)\nPost Office Box 426\n"
+                   "Marksville, LA 71351\nCo-Counsel for Perry Francis Lartigue", plaintiff="PERRY FRANCIS LARTIGUE")
+        got = {(r["attorney"], r["party"], r["firm"], r["side"]) for r in rows}
+        self.assertIn(("Jerold Edward Knoll", "Perry Francis Lartigue", "The Knoll Law Firm, LLC", "plaintiff"), got)
+        self.assertIn(("Aaron Broussard", "Perry Francis Lartigue", "Rice Law, LLC", "plaintiff"), got)
+        self.assertEqual({r["party"] for r in rows}, {"Perry Francis Lartigue"})
+        self.assertEqual(cp.display_firm("THE CALUDA GROUP,, LLC"), "The Caluda Group, LLC")
+
+    def test_counterclaim_role_runs_onto_the_next_line(self):
+        # 'Counsel for Plaintiff and Counter-Claim' / 'Defendant, Liberty Mutual Insurance' / 'Company' (2:23-cv-03258).
+        rows = sig("/s/ Robert A. Example\nROBERT A. EXAMPLE, JR., #17034\nEXAMPLE & EXAMPLE, LLC\n600 Jefferson Street\n"
+                   "Lafayette, Louisiana 70501\nCounsel for Plaintiff and Counter-Claim\nDefendant, Liberty Mutual Insurance\n"
+                   "Company")
+        self.assertEqual({(r["party"], r["side"]) for r in rows}, {("Liberty Mutual Insurance Company", "plaintiff")})
+        self.assertEqual(cp._parse_rep("Defendant and Third-Party Plaintiff, Acme, Inc.")["party_type"], "defendant")
+        self.assertFalse(cp._parse_rep("Plaintiffs and Defendants")["ok"])
+
+    def test_two_columns_of_lawyers(self):
+        # One client for both columns (2:23-cv-00302 doc 1): both lawyers, no firm, the caption's plaintiff.
+        rows = sig("RESPECTFULLY SUBMITTED:\nTHE CALUDA GROUP,, LLC\ns/Garth J. Ridge\nGARTH J. RIDGE William G. Cherbonnier, Jr.\n"
+                   "Attorney for Plaintiff Attorney for Plaintiff\nBar Roll Number: 20589 Bar Roll Number 04031\n"
+                   "251 Florida Street, Suite 301 2550 Belle Chase Highway, Suite 215", plaintiff="NINA LOUP")
+        got = {(r["attorney"], r["party"], r["side"], r["firm"]) for r in rows}
+        self.assertEqual(got, {("Garth J. Ridge", "Nina Loup", "plaintiff", ""),
+                               ("William G. Cherbonnier, Jr.", "Nina Loup", "plaintiff", "")})
+        # A client for each column (2:23-cv-06467 doc 56): which lawyer signs for which client is not in the text, so
+        # every row is kept back.
+        rows = sig("Respectfully submitted,\n/s/ Andre G. Coudrain  /s/ Mark E. Hanna\n"
+                   "Andre G. Coudrain (#1789)  Mark E. Hanna (#19336)\nIndigo K. Diekmann (#39639)  John P. Davello (#39082)\n"
+                   "Cashe Coudrain & Bass  Mouledoux, Bland, Legrand & Brackett, LLC\nP. O. Drawer 1509  701 Poydras Street, "
+                   "Suite 600\nHammond, LA 70404  New Orleans, LA 70139\nAttorneys for City of Hammond,  Attorneys for Craig Dunn")
+        self.assertTrue(rows)
+        self.assertEqual({r["confidence"] for r in rows}, {"low"})
+        self.assertIn("John P. Davello", {r["attorney"] for r in rows})
+        self.assertNotIn("Attorneys for Craig Dunn", {r["party"] for r in rows})
+        # One lawyer with two bar numbers on one line is not two columns.
+        rows = sig("/s/ Jane Q. Example\nJane Q. Example (TX Bar No. 24012345) (LA Bar No. 34567)\nEXAMPLE LAW FIRM, LLC\n"
+                   "100 Main Street\nNew Orleans, LA 70112\nCounsel for Acme Widgets, Inc.")
+        self.assertEqual({(r["attorney"], r["party"], r["firm"]) for r in rows},
+                         {("Jane Q. Example", "Acme Widgets, Inc.", "Example Law Firm, LLC")})
+
+
 class CoverSheetRoundOne(unittest.TestCase):
     SHEET = ("JS 44 (Rev. 04/21) CIVIL COVER SHEET\nI. (a) PLAINTIFFS\nPat Example\nDEFENDANTS\nAcme Widgets, Inc.\n"
              "(c) Attorneys (Firm Name, Address, and Telephone Number)\n{box}\nAttorneys (If Known)\n\n"
