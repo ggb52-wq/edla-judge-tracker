@@ -1172,6 +1172,19 @@ class SignatureRoundThree(unittest.TestCase):
                          {("Jane Q. Example", "Acme Widgets, Inc.", "Example Law Firm, LLC")})
 
 
+    def test_short_name_in_capitals_takes_the_name_it_abbreviates(self):
+        # 'Attorney for petitioner SBPSB' under 'comes petitioner The St. Bernard Parish School Board' (2:24-cv-01952 doc 9).
+        p1 = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nTHE ST. BERNARD PARISH CIVIL ACTION NO. 24-01952\n"
+              "SCHOOL BOARD\nPetitioner\nVERSUS SECTION L\nTHE BOARD OF COMMISSIONERS\nOF THE PORT OF NEW ORLEANS\n"
+              "Respondent MAGISTRATE 5\nMOTION TO REMAND\nNOW INTO COURT, through undersigned counsel, comes petitioner The St.\n"
+              "Bernard Parish School Board who respectfully represents that:\n" + STAMP1 + "\n")
+        p2 = "Respectfully submitted,\n/s/ David C. Example\nDAVID C. EXAMPLE (Bar No. 30907)\nAttorney for petitioner SBPSB\n" + STAMP2
+        rows = cp.parse_signature_text([p1, p2], CASE, "9")
+        self.assertEqual([(r["party"], r["side"]) for r in rows], [("The St. Bernard Parish School Board", "plaintiff")])
+        self.assertIn("Named in the case: The St. Bernard Parish School Board", rows[0]["quote"])
+        self.assertFalse(cp._initials_of("SBP", "The St. Bernard Parish School Board"))
+
+
 class CoverSheetRoundOne(unittest.TestCase):
     SHEET = ("JS 44 (Rev. 04/21) CIVIL COVER SHEET\nI. (a) PLAINTIFFS\nPat Example\nDEFENDANTS\nAcme Widgets, Inc.\n"
              "(c) Attorneys (Firm Name, Address, and Telephone Number)\n{box}\nAttorneys (If Known)\n\n"

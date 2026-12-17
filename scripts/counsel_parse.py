@@ -2414,6 +2414,15 @@ def parse_signature_text(pages, case, doc, date="", url="", kind="", attachment=
     return _dedupe(out)
 
 
+def _initials_of(short: str, name: str) -> bool:
+    """'SBPSB' and 'The St. Bernard Parish School Board': a word in capitals of three letters or more that spells the
+    first letters of the name's capitalized words."""
+    if not re.fullmatch(r"[A-Z]{3,8}", short or ""):
+        return False
+    words = [w for w in re.findall(r"[A-Za-z][\w'’]*", re.sub(r"(?i)^the\s+", "", name or "")) if w[0].isupper()]
+    return "".join(w[0] for w in words).upper() == short
+
+
 def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near="", intro=None) -> list[dict]:
     name = display_name(_att_name(x["name"]))
     quote = " | ".join(q for q in (x["line"], firm, rep[1]["line"] if rep else "") if q)
@@ -2449,12 +2458,14 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
     intro = intro or {}
     if info and info["parties"]:
         for party in info["parties"][:MAX_BLOCK_PARTIES]:
+            word = party
             if len(party.split()) == 1:
                 # 'Attorneys for Plaintiff Smith', 'Attorneys for Rampart': the one fuller name the case or the paper
                 # gives for that word, else the block's own word.
                 fuller = {n for n in [x for x, _ in listed if isinstance(x, str)] + [p for p, _ in (intro or {}).get("parties") or []]
                           + [_caption_sole_plaintiff(first_lines)]
-                          if n and len(n.split()) > 1 and re.search(r"(?i)(?<![\w-])" + re.escape(party) + r"(?![\w-])", n)}
+                          if n and len(n.split()) > 1 and (re.search(r"(?i)(?<![\w-])" + re.escape(party) + r"(?![\w-])", n)
+                                                            or _initials_of(party, n))}
                 if len({norm_party(n) for n in fuller}) == 1:
                     party = sorted(fuller, key=len)[-1]
             side = side_of(info["party_type"]) if info["party_type"] else ""
@@ -2474,7 +2485,9 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
                     side = cs if not kind_side or not cs or cs == kind_side else ""
                     side = side or (kind_side if not cs else side)
             ptype = ptype or (side if side in ("plaintiff", "defendant") else "")
-            rows.append(evidence(case, party=party, party_type=ptype, side=side, confidence=_cap("high", cap), **common))
+            # The block's one word gave way to the case's fuller name: the quote carries that name too.
+            said_q = dict(common, quote=f"{common['quote']} | Named in the case: {party}") if party != word else common
+            rows.append(evidence(case, party=party, party_type=ptype, side=side, confidence=_cap("high", cap), **said_q))
         return rows
     side = side_of(info["party_type"]) if info else kind_side
     said = intro.get("parties") or []
