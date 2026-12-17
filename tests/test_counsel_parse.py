@@ -1095,6 +1095,27 @@ class SignatureRoundThree(unittest.TestCase):
         self.assertEqual(cp.scrub("Smith Law | 1100 Poydras Street, Suite 2900 | Counsel for Plaintiff"),
                          "Smith Law| Counsel for Plaintiff")
 
+    def test_class_representative_fiduciary_and_vessel_roles(self):
+        # 2:25-cv-01252 doc 40: a class representative is a plaintiff.
+        self.assertEqual(cp._parse_rep("Jenna Example, individually and as putative class representative"),
+                         {"ok": True, "party_type": "plaintiff", "parties": ["Jenna Example"]})
+        # 2:24-cv-00836: the administrator's capacity ends at the decedent's name; the '&' after it joins the next party.
+        self.assertEqual(cp._parse_rep("DOUGLAS A. EXAMPLE, II, Individually & As Administrator of the Succession of "
+                                       "Karen Example & ASHLYNN SAMPLE")["parties"], ["Douglas A. Example, II", "Ashlynn Sample"])
+        # 2:23-cv-02492: the vessel role is not part of the owner's name; a '&' inside a name stays.
+        self.assertEqual(cp._parse_rep("Defendant Acme Marine, LLC, as owner and operator of the M/V EXAMPLE STAR, and "
+                                       "Beta Corp.")["parties"], ["Acme Marine, LLC", "Beta Corp."])
+        self.assertEqual(cp._parse_rep("Plaintiffs Madere & Sons Towing, L.L.C. and Deep South Construction & Salvage, "
+                                       "L.L.C.")["parties"],
+                         ["Madere & Sons Towing, L.L.C.", "Deep South Construction & Salvage, L.L.C."])
+
+    def test_note_to_the_clerk_does_not_continue_a_client_line(self):
+        rows = sig("Respectfully submitted,\n/s/ Derek A. Example\nDerek A. Example (#12345)\nEXAMPLE LAW FIRM LLC\n"
+                   "Attorneys for Acme Shipping Pte Ltd, charterer, and/or owner of the M/V EXAMPLE STAR\n"
+                   "Please Hold Service")
+        self.assertTrue(rows)
+        self.assertFalse([r["party"] for r in rows if "Please" in r["party"] or "Service" in r["party"]])
+
     def test_courtesy_title_before_a_person(self):
         self.assertEqual([cp.evidence(CASE, party=n)["party"] for n in
                           ("Ms. Johaire Example", "Fr. Kenneth Example", "Mr. Pat Example, Jr.", "Dr. Pepper Bottling Co.")],

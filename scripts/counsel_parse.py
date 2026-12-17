@@ -1482,6 +1482,19 @@ CAPACITY_RE = re.compile(r"(?i)(?<![\s,]),?\s*+(?:and\s+)?(?:(?:all\s+)?others\s
                          r"(?:(?:all\s+)?others|(?:a|the)\s+class|(?:all\s+)?(?:those|persons)\s+similarly)[^;]*)\.?\s*$")
 
 
+CLASS_REP_RE = re.compile(r"(?i)\b(?:putative\s+|proposed\s+)?class\s+representatives?\b|\bon\s+behalf\s+of\s+(?:all\s+)?"
+                          r"others\s+similarly\s+situated\b|\b(?:putative|proposed)\s+class(?:es)?\b")
+FIDUCIARY_RE = re.compile(r"(?i)(?<![\s,]),?\s*+individually\s+and\s+as\s+(?:the\s+)?(?:(?:natural|legal|personal|duly\s+appointed|"
+                          r"independent|provisional)\s+)?(?:administrat(?:or|rix)|executor|executrix|(?:succession\s+)?"
+                          r"representative|tutor|tutrix|curator|guardian|trustee)\b(?:\s+(?:of|for)\s+(?:the\s+)?"
+                          r"(?:(?:succession|estate)\s+of\s+(?:the\s+)?(?:late\s+)?)?"
+                          r"(?-i:[A-Z][\w.'’-]*(?:\s+[A-Z][\w.'’-]*){0,3}))?(\s*&(?=\s))?")
+VESSEL_ROLE_RE = re.compile(r"(?i)(?<![\s,]),?\s++as\s+(?:the\s+)?(?:(?:registered|record|bareboat|demise|disponent)\s+)?(?:owners?|"
+                            r"operators?|managers?|charterers?|operator/manager)\b[^;]{0,160}?\bof\s+(?:the\s+)?"
+                            r"(?:M/V|M\.V\.|MV|F/V|vessel|barge|tug|tugboat|dredge)\b"
+                            r"(?-i:\s+[A-Z0-9][\w.'’-]*(?:\s+[A-Z0-9][\w.'’-]*){0,4})?")
+
+
 def _parse_rep(who: str) -> dict:
     """'Counsel for Waffle House, Inc.' -> parties ['Waffle House, Inc.']; 'COUNSEL FOR DEFENDANTS' -> side only."""
     w = _strip_period(clean(who)).strip(" :")
@@ -1499,6 +1512,16 @@ def _parse_rep(who: str) -> dict:
     rest = re.sub(r"(?<=\w)\s+\.(?=\s|$)", ".", rest)   # 'CP Marine Services, LLC . and Ten Mile Exchange, LLC.'
     # A capacity or the class is not a party: 'Patrick Breaux, and all others similarly situated', 'Ashley Verdin,
     # individually and on behalf of A.H.', 'Individually and on Behalf of All Others Similarly Situated'.
+    rest = re.sub(r"(?i)\bindividually\s*&\s*(?=as\b|on\s+behalf\b|in\b)", "individually and ", rest)
+    # A class representative is a plaintiff ('Attorneys for Jenna Example, individually and as putative class
+    # representative', 2:25-cv-01252 doc 40, whose caption does not label the parties).
+    if not ptype and CLASS_REP_RE.search(rest):
+        ptype = "plaintiff"
+    # 'Douglas A. Example, II, Individually & As Administrator of the Succession of Karen Example & Ashlynn Example': the
+    # fiduciary capacity ends at the decedent's name, and the '&' after it joins the next party.
+    rest = FIDUCIARY_RE.sub(lambda m: " and" if m.group(1) else "", rest)
+    # 'BW Aldrich Pte Ltd as the operator/manager, charterer, and/or registered owner of the M/V Hafnia Rhine'.
+    rest = VESSEL_ROLE_RE.sub("", rest)
     rest = CAPACITY_RE.sub("", rest).strip(" ,;:")
     if not rest and ptype:
         return {"ok": True, "party_type": ptype, "parties": []}
@@ -1872,7 +1895,8 @@ def _rep_wraps(who: str, nxt: str, head: str) -> bool:
     """Whether the next line continues a 'Counsel for' line: the line ends mid-name ('Department of', 'Joseph P.'), or
     the two lines together give a name the first page also gives ('Torrent Gulf' + 'Coast III, LLC')."""
     if not nxt or is_address_line(nxt) or is_contact_line(nxt) or SLASH_RE.search(nxt) or REP_RE.match(nxt) \
-            or _attorney_on_line(nxt) or len(nxt.split()) > 16 or CERT_RE.search(nxt) or STOP_RE.search(nxt):
+            or _attorney_on_line(nxt) or len(nxt.split()) > 16 or CERT_RE.search(nxt) or STOP_RE.search(nxt) \
+            or re.match(r"(?i)please\b", nxt):          # a note to the clerk: Please Hold Service, PLEASE SERVE
         return False
     # A list of names that runs on over several lines ('Counsel for Defendants Jeffrey Martin Landry,' / 'Elizabeth Murrill,
     # Cade Brumley, Conrad Appel, Judy' / 'Armstrong, Kevin Berken, ...' / 'Hollis, ..., and Ronnie' / 'Morris'): the text
