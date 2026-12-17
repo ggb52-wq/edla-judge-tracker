@@ -1655,8 +1655,5 @@
 {"at":"2026-12-03T08:54-06:00","case":"2:25-cv-01977","doc":"24","event":"~Util - Set/Reset Hearings","title":"Garno v. Sunstone St. Charles, LLC, et al","judge":"SSV"},
 {"at":"2026-12-03T08:54-06:00","case":"2:25-cv-01977","doc":"24","event":"Order","title":"Garno v. Sunstone St. Charles, LLC, et al","judge":"SSV"},
 {"at":"2026-12-03T08:51-06:00","case":"2:26-cv-02201","doc":"10","event":"Set Hearings","title":"Ditta v. Social Security Administration","judge":"ILRL"},
-{"at":"2026-12-03T08:51-06:00","case":"2:26-cv-02201","doc":"10","event":"Social Security Response Order","title":"Ditta v. Social Security Administration","judge":"ILRL"},
-{"at":"2026-12-03T08:38-06:00","case":"2:26-cv-02227","doc":"11","event":"Set Hearings","title":"Elliott v. Sun Finance Co. LLC","judge":"LMA"},
-{"at":"2026-12-03T08:38-06:00","case":"2:26-cv-02227","doc":"11","event":"Order","title":"Elliott v. Sun Finance Co. LLC","judge":"LMA"},
-{"at":"2026-12-03T08:31-06:00","case":"2:19-cv-11144","doc":"248","event":"Letter Regarding Writ of Certiorari","title":"Collett v. Weyerhaeuser Company et al","judge":"EEF"}
+{"at":"2026-12-03T08:51-06:00","case":"2:26-cv-02201","doc":"10","event":"Social Security Response Order","title":"Ditta v. Social Security Administration","judge":"ILRL"}
 ]
