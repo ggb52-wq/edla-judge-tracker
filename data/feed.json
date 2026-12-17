@@ -1709,16 +1709,5 @@
 {"at":"2026-12-03T17:16-06:00","case":"2:23-cv-01839","doc":"244","event":"Appear Pro Hac Vice","title":"Louisiana State et al v. Department of Homeland Security et al","judge":"DJP"},
 {"at":"2026-12-03T17:13-06:00","case":"2:25-cv-02166","doc":"36","event":"Order","title":"Bennett, Jr. v. Illinois Central Railroad Company et al","judge":"JCZ"},
 {"at":"2026-12-03T17:10-06:00","case":"2:26-cv-02749","doc":"5","event":"Order","title":"Camp v. JW Marriott Management","judge":"LMA"},
-{"at":"2026-12-03T17:10-06:00","case":"2:26-cv-01900","doc":"17","event":"Order","title":"Berry v. Woodfork","judge":"SM"},
-{"at":"2026-12-03T17:09-06:00","case":"2:26-cv-02749","doc":"4","event":"~Util - Set/Clear Flags","title":"Camp v. JW Marriott Management","judge":"LMA"},
-{"at":"2026-12-03T17:09-06:00","case":"2:26-cv-02749","doc":"4","event":"Order","title":"Camp v. JW Marriott Management","judge":"LMA"},
-{"at":"2026-12-03T17:08-06:00","case":"2:26-cv-02749","doc":"3","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Camp v. JW Marriott Management","judge":"LMA"},
-{"at":"2026-12-03T17:07-06:00","case":"2:26-cv-02003","doc":"15","event":"Order on Motion to Enroll as Counsel of Record","title":"A-1 Service, Inc. et al v. Atlantic Casualty Insurance Company","judge":""},
-{"at":"2026-12-03T17:07-06:00","case":"2:26-cv-01616","doc":"9","event":"Notice (Other)","title":"Barnes, et al v. General Motors LLC","judge":"GGG"},
-{"at":"2026-12-03T17:07-06:00","case":"2:22-cv-03015","doc":"118","event":"Attorney Fees","title":"In Re: Whitney Oil & Gas LLC","judge":"JTM"},
-{"at":"2026-12-03T17:04-06:00","case":"2:26-cv-01752","doc":"10","event":"Set Hearings","title":"Jackson v. OSG Ship Management, Inc. et al","judge":"EEF"},
-{"at":"2026-12-03T17:04-06:00","case":"2:26-cv-01752","doc":"10","event":"Order","title":"Jackson v. OSG Ship Management, Inc. et al","judge":"EEF"},
-{"at":"2026-12-03T17:00-06:00","case":"2:23-cv-02578","doc":"115","event":"Status Conference","title":"O.E. v. New Orleans Regional Transit Authority","judge":"NJB"},
-{"at":"2026-12-03T16:59-06:00","case":"2:25-cv-00892","doc":"22","event":"Order Dismissing Case","title":"Leduke et al v. United States of America","judge":"DJP"},
-{"at":"2026-12-03T16:55-06:00","case":"2:26-cv-00575","doc":"28","event":"Order","title":"Saeed v. United States Government et al","judge":"NJB"}
+{"at":"2026-12-03T17:10-06:00","case":"2:26-cv-01900","doc":"17","event":"Order","title":"Berry v. Woodfork","judge":"SM"}
 ]
