@@ -1433,5 +1433,128 @@ class FieldsRoundOne(unittest.TestCase):
             cp.firm_clean(h[:20_000])
             self.assertLess(time.perf_counter() - start, 5.0)
 
+class AuditRoundTwo(unittest.TestCase):
+    """Precision audit, round two, and a scan of the firm list (made-up names set in the shapes the filings used)."""
+
+    def test_representation_line_broken_at_a_hyphen(self):
+        # 2:22-cv-00504 doc 1: 'ATTORNEYS FOR PETITIONERS-IN-' / 'LIMITATION, MAGNOLIA FLEET, LLC AND' / 'RIVER TUG LLC'.
+        rows = sig("Respectfully submitted,\n/s/ Jane Q. Example\nEXAMPLE, BAKER & COLE, LLC\nJANE Q. EXAMPLE (#12345)\n"
+                   "JOHN R. SAMPLE (#23456)\n100 Poydras Street, Suite 2250\nNew Orleans, LA 70163\n"
+                   "ATTORNEYS FOR PETITIONERS-IN-\nLIMITATION, BAYOU FLEET, LLC AND\nRIVER TOW LLC")
+        self.assertEqual({(r["attorney"], r["party"], r["side"]) for r in rows},
+                         {(a, p, "other") for a in ("Jane Q. Example", "John R. Sample")
+                          for p in ("Bayou Fleet, LLC", "River Tow LLC")})
+        self.assertEqual(cp.role_prefix("Petitioners-in-Limitation, Bayou Fleet, LLC")[1], "Bayou Fleet, LLC")
+
+    def test_policy_description_and_a_number_wrapped_to_the_next_line(self):
+        # 2:22-cv-03874 doc 1: 'Attorneys for all Insurers on Account Policy No. 840553: Certain Underwriters ...'.
+        self.assertEqual(cp._parse_rep("Attorneys for all Insurers on Account Policy No. 840553: Certain Underwriters at "
+                                       "Lloyd's, London, severally subscribing to Certificate No. AMR - 73525, Indian "
+                                       "Harbor Insurance Company").get("parties"),
+                         ["Certain Underwriters at Lloyd's, London, severally subscribing to Certificate No. AMR - 73525",
+                          "Indian Harbor Insurance Company"])
+        rows = sig("Respectfully submitted,\nEXAMPLE COLE, LLC\n/s/ Jane Q. Example\nJANE Q. EXAMPLE (#12345)\n"
+                   "100 Poydras Street\nNew Orleans, LA 70163\nAttorneys for Certain Underwriters at Lloyd's, London, "
+                   "severally subscribing to Certificate No.\nAMR-73525, and Indian Harbor Insurance Company")
+        self.assertEqual({r["party"] for r in rows},
+                         {"Certain Underwriters at Lloyd's, London, severally subscribing to Certificate No. AMR-73525",
+                          "Indian Harbor Insurance Company"})
+
+    def test_client_named_above_its_lawyers(self):
+        # 2:25-cv-01780 doc 70: 'ATTORNEYS FOR PLAINTIFF C-' / 'INNOVATION, L.L.C.' / 'AND' / 'DEFENDANT STAR V PARTNERS
+        # LLC' / 's/ Laura E. Carlisle': the second client heads the lawyers below it.
+        rows = sig("Respectfully submitted,\nEXAMPLE DUNBAR LLP\nBY: /s/ Carl J. Sample\nCarl J. Sample (Bar #37530)\n"
+                   "100 Canal Street, Suite 2000\nNew Orleans, Louisiana 70130\n\nATTORNEYS FOR PLAINTIFF PAT\nEXAMPLE\n\nAND\n\n"
+                   "DEFENDANT ACME WIDGETS, INC.\n  s/ Laura E. Bright\nLAURA E. BRIGHT (33760)\nBRIGHT & COLE, LC\n"
+                   "201 St. Charles Avenue, Suite 3600\nNew Orleans, Louisiana 70170")
+        self.assertEqual(rows_of(rows), [
+            ("Carl J. Sample", "Pat Example", "plaintiff", "Example Dunbar LLP", "37530", "high", False),
+            ("Laura E. Bright", "Acme Widgets, Inc.", "defendant", "Bright & Cole, LC", "33760", "high", False)])
+
+    def test_lawyer_in_the_next_column_of_a_representation_line(self):
+        # 2:22-cv-03181 doc 3: 'Counsel for Plaintiffs Rhett E. King #23811'.
+        rows = sig("Respectfully submitted,\nKING LAW, APLC\n/s/ Jane Q. Example\nJane Q. Example #12345\n100 Main Street\n"
+                   "New Orleans, LA 70130\nCounsel for Plaintiffs Rhett E. King #23811")
+        self.assertEqual({(r["attorney"], r["bar"], r["side"]) for r in rows},
+                         {("Jane Q. Example", "12345", "plaintiff"), ("Rhett E. King", "23811", "plaintiff")})
+        self.assertNotIn("Rhett", " ".join(r["party"] for r in rows))
+
+    def test_representation_line_that_closes_the_group_above_it(self):
+        # The first group's lawyers carry no bar number; its 'Counsel for' line does not govern the lawyer below it.
+        rows = sig("Respectfully submitted,\nEXAMPLE LAW FIRM\n100 Main Street\nNew Orleans, LA 70130\nCounsel for Pat Example\n\n"
+                   "/s/ John R. Sample\nJOHN R. SAMPLE (#23456)\nSAMPLE & COLE, LLP\n200 Main Street\nNew Orleans, LA 70130\n"
+                   "Counsel for Acme Widgets, Inc.")
+        self.assertEqual({(r["attorney"], r["party"], r["side"]) for r in rows},
+                         {("John R. Sample", "Acme Widgets, Inc.", "defendant")})
+
+    def test_sole_plaintiff_from_a_caption_without_a_label(self):
+        # 2:20-cv-02389 doc 1: the plaintiff's name on the line above 'VERSUS', with no 'Plaintiff' label.
+        p1 = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nPAT Q. EXAMPLE      *     CIVIL ACTION NO. 26-9999\n"
+              "VERSUS              *     SECTION \"A\"\nACME WIDGETS, INC.   *\nCOMPLAINT\n" + STAMP1 + "\n")
+        p2 = ("WHEREFORE, plaintiff prays for judgment.\nRespectfully submitted,\n/s/ Jane Q. Example\nJANE Q. EXAMPLE (#12345)\n"
+              "EXAMPLE LAW, LLC\n100 Main Street\nNew Orleans, LA 70130\nCounsel for Plaintiff\n" + STAMP2 + "\n")
+        self.assertEqual({(r["attorney"], r["party"], r["side"]) for r in cp.parse_signature_text([p1, p2], CASE, "1")},
+                         {("Jane Q. Example", "Pat Q. Example", "plaintiff")})
+        two = p1.replace("PAT Q. EXAMPLE      *", "PAT Q. EXAMPLE AND SAM EXAMPLE *")
+        self.assertEqual({r["party"] for r in cp.parse_signature_text([two, p2], CASE, "1")}, {""})
+
+    def test_opening_paragraph_forms(self):
+        p2 = ("WHEREFORE, plaintiff prays for judgment.\nRespectfully submitted,\n/s/ Jane Q. Example\nJANE Q. EXAMPLE (#12345)\n"
+              "EXAMPLE LAW, LLC\n100 Main Street\nNew Orleans, LA 70130\nCounsel for Plaintiffs\n" + STAMP2 + "\n")
+        head = "UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nPAT Q. EXAMPLE, ET AL.\nVERSUS\nACME WIDGETS, INC.\nCOMPLAINT\n"
+        # 2:22-cv-03733: 'The Complaint for Damages of ...'.
+        one = head + "The Complaint for Damages of Pat Q. Example, a person of the full age of majority, respectfully represents:\n"
+        self.assertEqual({r["party"] for r in cp.parse_signature_text([one + STAMP1, p2], CASE, "1")}, {"Pat Q. Example"})
+        # 2:25-cv-01706: 'Plaintiffs ... and ... ("Plaintiffs"), allege the following'.
+        two = head + 'Plaintiffs Pat Q. Example and Sam Example ("Plaintiffs"), allege the following against Acme Widgets, Inc.:\n'
+        self.assertEqual({r["party"] for r in cp.parse_signature_text([two + STAMP1, p2], CASE, "1")},
+                         {"Pat Q. Example", "Sam Example"})
+
+    def test_date_line_before_the_firm(self):
+        self.assertEqual(cp.DATED_PREFIX_RE.sub("", "Dated this 19th day of August, 2025. EXAMPLE LAW, LLC"), "EXAMPLE LAW, LLC")
+        self.assertEqual(cp.DATED_PREFIX_RE.sub("", "Dated: June 16, 2026. STONE EXAMPLE LLC"), "STONE EXAMPLE LLC")
+
+    def test_firm_names_from_the_scan(self):
+        firm = lambda f, a="Jane Q. Example": cp.display_firm(cp.evidence(CASE, attorney=a, firm=f)["firm"])
+        self.assertEqual(firm("POOLSON \u05c0ODEN"), "Poolson | Oden")             # a Hebrew paseq for the bar
+        self.assertEqual(firm("A. A. ADKINSON, ATT, EY, LLC"), "")                # 'ATTORNEY' broken by the text layer
+        self.assertEqual(cp.display_firm("CARVER, DARDEN, KORETZKY, TESSIER, FINN, BLOSSMAN & AREAUX L. L. C."),
+                         "Carver, Darden, Koretzky, Tessier, Finn, Blossman & Areaux L.L.C.")
+        two = "Webb Example Friedlander LLP The Law Office of D. Gill Sample"
+        self.assertEqual(firm(two, "Jeffrey Sandman"), "Webb Example Friedlander LLP")
+        self.assertEqual(firm(two, "D. Gill Sample"), "The Law Office of D. Gill Sample")
+        self.assertEqual(firm("THOMAS LAW OFFICE LLC LAW OFFICE OF VELEKA EXAMPLE, LLC", "Hunter F. Thomas"),
+                         "Thomas Law Office LLC")
+        for kept in ("Thompson, Coe, Cousins & Irons, LLP", "Chalos & Co, PC", "Meyer Wilson Co., LPA", "Smith, Jr., LLC",
+                     "Bohman | Morse, LLC", "Liskow & Lewis, APLC", "Kean Miller LLP"):
+            self.assertEqual(firm(kept), kept)
+
+    def test_two_lawyers_named_on_one_line(self):
+        # 2:23-cv-02123 doc 1: 'Jeffrey Sandman      D. Gill Sperlein' / 'LA Bar No. 39073     CA Bar No. 172887 (pro hac
+        # vice pending)' / 'Webb Daniel Friedlander LLP   The Law Office of D. Gill Sperlein'.
+        rows = sig("Respectfully submitted,\nBy attorneys:\n/s/ Jeffrey Sandman\n___________________\n"
+                   "Jeffrey Sandman      D. Gill Sample\nLA Bar No. 39073     CA Bar No. 172887 (pro hac vice pending)\n"
+                   "Webb Example Friedlander LLP   The Law Office of D. Gill Sample\n100 Magazine St., Ste 364     345 Grove Street\n"
+                   "New Orleans, LA  70115     San Francisco, CA  94102\nCounsel for Plaintiff")
+        got = {(r["attorney"], r["bar"], r["firm"]) for r in rows}
+        self.assertEqual(got, {("Jeffrey Sandman", "39073", "Webb Example Friedlander LLP"),
+                               ("D. Gill Sample", "", "The Law Office of D. Gill Sample")})   # a California number
+        by = {r["attorney"]: r for r in rows}
+        self.assertEqual((by["D. Gill Sample"]["roles"], by["D. Gill Sample"]["confidence"]), (["pro hac vice"], "medium"))
+        self.assertNotIn("pro hac vice", by["Jeffrey Sandman"]["roles"])
+        self.assertEqual(cp._name_pair("Jeffrey Sandman D. Gill Sample"), ("Jeffrey Sandman", "D. Gill Sample"))
+        for one in ("John A. Smith", "Mary Ann Smith Jones", "Patrick J. Sanders", "Karen Smith Jones A. Cole"):
+            self.assertIsNone(cp._name_pair(one), one)
+
+    def test_store_number_before_a_trade_name_is_not_a_lawyer(self):
+        # 2:22-cv-00196 doc 1: 'TOMMY HILFIGER #250 d/b/a: PVH RETAIL STORES, LLC, and'.
+        self.assertIsNone(cp._attorney_on_line("TOMMY EXAMPLE #250 d/b/a: EXAMPLE RETAIL STORES, LLC, and"))
+        self.assertIsNotNone(cp._attorney_on_line("Jane Q. Example (#12345)"))
+
+    def test_initial_followed_by_a_comma(self):
+        self.assertEqual(cp.display_name("Christopher T, Grace, III"), "Christopher T. Grace, III")
+        self.assertEqual(cp.display_name("John Smith, Jr."), "John Smith, Jr.")
+
+
 if __name__ == "__main__":
     unittest.main()
