@@ -839,6 +839,9 @@ class SignatureRoundOne(unittest.TestCase):
     def test_sole_plaintiff_fills_a_side_only_block(self):
         rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\nCounsel for Plaintiff")
         self.assertEqual([(r["party"], r["side"], r["confidence"]) for r in rows], [("Pat Example", "plaintiff", "high")])
+        # The quote carries the caption's own words for the party beside the block that names the side.
+        self.assertEqual(rows[0]["quote"], "Jane Q. Example (#12345) | EXAMPLE LAW FIRM, LLC | Counsel for Plaintiff | "
+                                           "Caption: PAT EXAMPLE / Plaintiff")
 
     def test_pro_hac_vice_pending_is_never_high(self):
         block = ("Respectfully submitted,\nEXAMPLE LAW FIRM, LLC\nBy: /s/ Sam Sample\nJane Q. Example (#12345)\n"

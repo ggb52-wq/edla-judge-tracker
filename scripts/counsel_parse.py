@@ -1599,11 +1599,22 @@ def _caption_sole_plaintiff(first_lines: list[str]) -> str:
     """The caption's plaintiff when it names exactly one, above a singular 'Plaintiff' label: 'RITA GENTILE' /
     'Plaintiff'; 'MAXWELL HEIRSCH, INC d/b/a' / 'VISITING ANGELS,' / 'Plaintiff,'. '' for 'Plaintiffs', 'et al.', or
     names joined by 'and'."""
+    return _caption_sole(first_lines)[0]
+
+
+def _caption_basis(first_lines: list[str]) -> str:
+    """The caption's own words behind `_caption_sole_plaintiff`, for a row's quote: 'Caption: RITA GENTILE / Plaintiff'."""
+    got = _caption_sole(first_lines)
+    return "Caption: " + got[1] if got[0] and got[1] else ""
+
+
+def _caption_sole(first_lines: list[str]) -> tuple[str, str]:
     cap = _caption_lines(first_lines)
     for i, line in enumerate(cap[:40]):
         if not re.match(r"(?i)^\W*plaintiff\b(?!s)[\s,.;:]*(?:[*)§:|}].*)?$", line):
             continue
         names = []
+        label = _caption_text(line).strip(" ,;:*)§_-") or line.strip()
         for j in range(i - 1, max(-1, i - 5), -1):
             if re.fullmatch(r"\s*[-_=*]{3,}\s*x?\s*", cap[j]):
                 break                                # a rule of dashes above the caption
@@ -1614,27 +1625,28 @@ def _caption_sole_plaintiff(first_lines: list[str]) -> str:
                 continue
             if re.search(r"(?i)district|court|louisiana\s*$|division|civil\s+action|case\s+no|^no\b|section|^-+x?$|^_+$", t) \
                     and not names:
-                return ""
+                return "", ""
             if re.search(r"(?i)\b(?:district|court|division)\b|^-+x?$|^_+$", t):
                 break
             names.insert(0, t)
             if len(names) > 2:
-                return ""
+                return "", ""
         if not names:
-            return ""
+            return "", ""
+        basis = " / ".join(names + [label])
         whole = re.sub(r"^(?:NO|No)\.\s*", "", " ".join(names)).strip(" ,;")
         # 'WILLIAM RODRIGUEZ, individually and on behalf of all similarly situated': one named plaintiff for a class.
         rep = re.search(r"(?i),\s*(?:individually\b|on\s+behalf\s+of\s+(?:(?:him|her|them|it)sel(?:f|ves)\s+and\s+)?all\b)", whole)
         if rep and rep.start() <= len(names[0]):
             whole, names = whole[: rep.start()].strip(" ,;"), [whole[: rep.start()]]
         if re.search(r"(?i)\bet\s+al\b|\s(?:and|&)\s|;|on\s+behalf|individually", whole):
-            return ""
+            return "", ""
         if len(names) == 2 and not re.search(r"(?i)(?:d/b/a|,)\s*$", names[0]):
-            return ""
+            return "", ""
         if _person_like(whole):
-            return display_name(whole)
-        return _display_party(whole) if _party_ok(whole) else ""
-    return ""
+            return display_name(whole), basis
+        return (_display_party(whole), basis) if _party_ok(whole) else ("", "")
+    return "", ""
 
 
 # ---------------------------------------------------------------- the opening paragraph: who comes into court
@@ -2433,12 +2445,15 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
             out.append(evidence(case, party=p, party_type=(info["party_type"] if info else "") or pt or side, side=side,
                                 confidence=_cap("high" if one else "medium", cap), **common))
         return out
+    sole = _caption_sole_plaintiff(first_lines) if side == "plaintiff" else ""
     if side == "plaintiff" and info:
-        sole = _caption_sole_plaintiff(first_lines)
         if sole and (not party or same_party(party, sole)):
             party, conf = party or sole, "high"      # the block names the side and the caption names one plaintiff
     elif not party and side == "plaintiff":
-        party = _caption_sole_plaintiff(first_lines)
+        party = sole
+    if party and sole and same_party(party, sole):
+        # The quote carries the caption's own words for the party, beside the block that names the side.
+        common["quote"] = " | ".join(q for q in (common["quote"], _caption_basis(first_lines)) if q)
     ptype = (info["party_type"] if info else "") or side
     return [evidence(case, party=party, party_type=ptype, side=side, confidence=_cap(conf, cap), **common)]
 
