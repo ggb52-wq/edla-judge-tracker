@@ -1224,6 +1224,103 @@ class SignatureRoundThree(unittest.TestCase):
         self.assertEqual(cp._caption_side(["ACME WIDGETS, INC.", "SECTION “F” Defendants"], "Acme Widgets, Inc."), "defendant")
 
 
+class SignatureRoundFour(unittest.TestCase):
+    """Precision audit, round one: the parties a 'Counsel for' line names, firms set beside or above the lawyer, and
+    quotes that must show what they support."""
+
+    def test_clients_joined_by_and_or_ampersand(self):
+        cases = {
+            "Defendants, Nancy Grace and iHEARTMEDIA + ENTERTAINMENT, INC.": ["Nancy Grace", "iHEARTMEDIA + ENTERTAINMENT, INC."],
+            "Plaintiffs Damom Cook & Jonathan Keno": ["Damom Cook", "Jonathan Keno"],
+            "Certain Underwriters at Lloyd's, London, Severally Subscribing to Policy No. B0180PG1234":
+                ["Certain Underwriters at Lloyd's, London, Severally Subscribing to Policy No. B0180PG1234"],
+            "Dragados/Hawaiian Dredging/Orion, a Joint Venture": ["Dragados/Hawaiian Dredging/Orion, a Joint Venture"],
+            "h.wood Group": ["h.wood Group"],
+            "eBay Inc.": ["eBay Inc."],
+            "Smith & Jones": ["Smith & Jones"],
+            "Madere & Sons Towing, LLC": ["Madere & Sons Towing, LLC"],
+            "Johnson & Johnson Consumer Inc.": ["Johnson & Johnson Consumer Inc."],
+            "Procter & Gamble Company": ["Procter & Gamble Company"],
+        }
+        for who, want in cases.items():
+            self.assertEqual(cp._parse_rep(who).get("parties"), want, who)
+        self.assertFalse(cp._parse_rep("iPhone users").get("ok"))
+        self.assertEqual(cp.display_firm("DRAGADOS/HAWAIIAN DREDGING/ORION"), "Dragados/Hawaiian Dredging/Orion")
+
+    def test_firm_beside_the_lawyer_in_the_left_column(self):
+        # 2:23-cv-02861 doc 1: 'LUGENBUHL, WHEATON, PECK,   JOSEPH P. BRIGGETT (#33029)' / 'RANKIN & HUBBARD   Suite 2775'.
+        rows = sig("Respectfully submitted,\n/s/ Joseph P. Briggett\nLUGENBUHL, WHEATON, PECK,   JOSEPH P. BRIGGETT (#33029)\n"
+                   "RANKIN & HUBBARD    Suite 2775, Pan-American Life Building\n601 Poydras Street, Suite 2775\n"
+                   "New Orleans, LA 70130\nAttorneys for Central Boat Rentals, Inc.")
+        self.assertEqual({(r["attorney"], r["party"], r["firm"]) for r in rows},
+                         {("Joseph P. Briggett", "Central Boat Rentals, Inc.", "Lugenbuhl, Wheaton, Peck, Rankin & Hubbard")})
+
+    def test_firm_name_wrapped_before_its_suffix(self):
+        # 2:22-cv-02510 doc 1: 'GORDON & REES SCULLY' / 'MANSUKHANI, LLP'.
+        rows = sig("Respectfully submitted,\nGORDON & REES SCULLY\nMANSUKHANI, LLP\nKay Baxter /s/\nKay Baxter (LSBA No. 22938)\n"
+                   "Jay R. Boltin (LSBA No. 29765)\n201 St. Charles Ave., Suite 2500\nNew Orleans, Louisiana 70170\n"
+                   "Attorneys for Sparks Energy, Mitchell Quaid Weisinger, and Continental Casualty Company")
+        self.assertEqual({r["firm"] for r in rows}, {"Gordon & Rees Scully Mansukhani, LLP"})
+        self.assertEqual({r["party"] for r in rows},
+                         {"Sparks Energy", "Mitchell Quaid Weisinger", "Continental Casualty Company"})
+
+    def test_name_read_from_the_line_above_is_in_the_quote(self):
+        # 2:26-cv-01793 doc 1: the name on one line, 'Texas Bar No. 24137055 (pro hac vice)' on the next.
+        rows = sig("Respectfully submitted,\n/s/ Evan Spencer\nEvan Spencer La. Bar Roll No. 40204\nKamran I. Mohiuddin\n"
+                   "Texas Bar No. 24137055 (pro hac vice)\nAttorneys for Plaintiff Continental Republic Capital, LLC")
+        got = {r["attorney"]: r["quote"] for r in rows}
+        self.assertIn("Kamran I. Mohiuddin", got)
+        self.assertTrue(got["Kamran I. Mohiuddin"].startswith("Kamran I. Mohiuddin Texas Bar No. 24137055"))
+
+    def test_quote_keeps_the_client_it_supports(self):
+        # 2:23-cv-01173 doc 1: ten insurers after 'Counsel for defendants'; the ninth lay past the quote's limit.
+        insurers = ["Indian Harbor Insurance Company", "QBE Specialty Insurance Company", "Steadfast Insurance Company",
+                    "General Security Indemnity Company of Arizona", "United Specialty Insurance Company",
+                    "Lexington Insurance Company", "Safety Specialty Insurance Company",
+                    "Old Republic Union Insurance Company", "GeoVera Specialty Insurance Company"]
+        rows = sig("Respectfully submitted,\n/s/ Talbot M. Quinn\nTALBOT M. QUINN, #36632\nDEUTSCH KERRIGAN, LLP\n"
+                   "755 Magazine Street\nNew Orleans, LA 70130\nCounsel for defendants, " + ", ".join(insurers[:-1])
+                   + ", and " + insurers[-1])
+        got = {r["party"]: r["quote"] for r in rows}
+        self.assertEqual(set(got), set(insurers))
+        for party, quote in got.items():
+            self.assertLessEqual(len(quote), cp.QUOTE_MAX)
+            self.assertIn(party.lower(), quote.lower())
+        self.assertIn("Counsel for defendants … GeoVera Specialty Insurance Company", got["GeoVera Specialty Insurance Company"])
+        self.assertEqual(cp._party_quote("A | Counsel for X", "X"), "A | Counsel for X")
+
+    def test_opening_paragraph_in_the_quote(self):
+        # 2:25-cv-02214 doc 1: the block does not name the client; the opening paragraph does.
+        p1 = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\nEZEQUIEL TALE-TOC,\nPlaintiff,\nv.\n"
+              "JOSEPH FALVEY, in his individual capacity,\nDefendant.\nCOMPLAINT\n"
+              "NOW COMES Plaintiff, Ezequiel Tale-Toc, through undersigned counsel, who respectfully states as follows.\n"
+              + STAMP1 + "\n")
+        p2 = ("WHEREFORE, Plaintiff prays for judgment.\nRespectfully submitted,\nBIZER & DEREUS, LLC\n"
+              "/s/ Garret S. DeReus\nGarret S. DeReus (LA # 35105)\n3319 St. Claude Ave.\nNew Orleans, LA 70117\n" + STAMP2 + "\n")
+        rows = cp.parse_signature_text([p1, p2], CASE, "1", kind="complaint")
+        self.assertEqual([(r["attorney"], r["party"], r["side"]) for r in rows],
+                         [("Garret S. DeReus", "Ezequiel Tale-Toc", "plaintiff")])
+        self.assertIn("Opening paragraph: NOW COMES Plaintiff, Ezequiel Tale-Toc", rows[0]["quote"])
+
+    def test_letters_from_a_seal_are_not_a_name(self):
+        # 2:24-cv-02178 doc 1: 'MM EY #341' read from a scanned page.
+        self.assertFalse(cp._person_like("Mm Ey"))
+        self.assertTrue(cp._person_like("Jo Ann Li"))
+        self.assertEqual(sig("Respectfully submitted,\nMM EY #341\nCounsel for Plaintiff"), [])
+
+    def test_names_firms_and_parties_as_printed(self):
+        self.assertEqual(cp.display_name("M olly McDiarmid"), "Molly McDiarmid")
+        self.assertEqual(cp.display_name("J van Meerveld"), "J van Meerveld")
+        for raw, want in {"HALE DEVALL, LLC.": "Hale Devall, LLC", "Cara Stone, Llp.": "Cara Stone, LLP",
+                          "Cossich, Sumich, Parsiola & Taylor, LCC": "Cossich, Sumich, Parsiola & Taylor, LLC",
+                          "Kean Miller LLP": "Kean Miller LLP"}.items():
+            self.assertEqual(cp.display_firm(raw), want)
+        for raw, want in {"Santander Consumer Usa Inc. d/b/a Chrysler Capital": "Santander Consumer USA Inc. d/b/a Chrysler Capital",
+                          "Sherri L. Swanson/": "Sherri L. Swanson", "Angela Lawrence |": "Angela Lawrence",
+                          "AT&T Corp.": "AT&T Corp."}.items():
+            self.assertEqual(cp.party_case(raw), want)
+
+
 class CoverSheetRoundOne(unittest.TestCase):
     SHEET = ("JS 44 (Rev. 04/21) CIVIL COVER SHEET\nI. (a) PLAINTIFFS\nPat Example\nDEFENDANTS\nAcme Widgets, Inc.\n"
              "(c) Attorneys (Firm Name, Address, and Telephone Number)\n{box}\nAttorneys (If Known)\n\n"

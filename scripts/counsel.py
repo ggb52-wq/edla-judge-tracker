@@ -482,6 +482,7 @@ def record_from_evidence(ev: dict, known: list[dict]) -> dict | None:
         if k:
             party = k["name"]
             side = side or k.get("side") or ""
+        party = cp.party_case(party)
     r = new_record(case)
     r.update({"attorney_name": attorney, "attorney_normalized": cp.norm_person(attorney) if attorney else "",
               "represented_party": party, "party_normalized": _npart(party) if party else "", "party_type": ptype,
