@@ -2865,11 +2865,13 @@ def coverage(store: Store, inv: dict, st: dict, runs: list | None = None, now: d
                 g["with_firm"] += 1
             if any(not r["attorney_name"] for r in pubs):
                 g["pro_se_cases"] += 1
+            # Methods count the cases in which they name counsel (a pro se party is counted under pro_se_cases), so a
+            # method's count never exceeds with_attorney, the figure the site divides it by.
             types = set()
-            for r in pubs:
+            for r in atts:
                 rt = {s["source_type"] for s in r["sources"] if s["source_type"] in METHOD_BITS}
                 types |= rt
-                if len(rt) == 1 and r["attorney_name"]:
+                if len(rt) == 1:
                     g["only_method"][next(iter(rt))]["relationships"] += 1
             for m in types:
                 g["by_method"][m] += 1

@@ -5271,7 +5271,10 @@
     if (by) src = Object.entries(by).map(([k, v]) => ({ label: cnMethodLabel(k), m: cnMethodOf(k), n: cnNum(v) }));
     else { const rows = CNS.rows.filter((r) => cnTracked(r.case)); src = CN_METHODS.map((m) => ({ label: m[2], m, n: new Set(rows.filter((r) => r.methods & m[0]).map((r) => r.case)).size })); }
     src = src.filter((r) => r.n).sort((x, y) => y.n - x.n);
-    if (src.length && src[0].m && N && (src.length < 2 || src[1].n < src[0].n)) setHead('cn-h-src', `${src[0].m[3]} counsel in more of these cases than any other source: ${fmt.int(src[0].n)} of ${fmt.int(N)}.`);
+    // A method's count is a share of the cases with counsel identified; a file whose count runs past N (one written before
+    // pro se cases were kept out of the method counts) gets the plain heading.
+    if (src.length === 1 && src[0].m && N && src[0].n <= N) setHead('cn-h-src', `${src[0].m[3]} counsel in ${fmt.int(src[0].n)} of these ${fmt.int(N)} cases.`);
+    else if (src.length > 1 && src[0].m && N && src[0].n <= N && src[1].n < src[0].n) setHead('cn-h-src', `${src[0].m[3]} counsel in more of these cases than any other source: ${fmt.int(src[0].n)} of ${fmt.int(N)}.`);
     else setPlain('cn-h-src', 'Cases by source of the record');
     $('cn-src').replaceChildren(src.length ? countBars(src) : el('p', { className: 'empty', textContent: 'No sources recorded yet.' }));
     const only = t.only_method && typeof t.only_method === 'object' ? Object.entries(t.only_method).map(([k, v]) => ({ label: cnMethodLabel(k).toLowerCase(), n: cnNum(v && typeof v === 'object' ? v.cases : v) })).filter((x) => x.n) : [];

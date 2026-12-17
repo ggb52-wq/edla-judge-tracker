@@ -1317,14 +1317,18 @@ class Coverage(Base):
         # (Until Dec. 17, 2026 no_information counted it too, so the two figures overlapped.)
         self.assertEqual((t["total"], t["with_attorney"], t["with_plaintiff_counsel"], t["with_defense_counsel"], t["with_both"],
                           t["pro_se_cases"], t["no_information"], t["relationships"], t["docket_text_cases"]),
-                         (3, 1, 1, 1, 1, 1, 0, 2, 2))
+                         (3, 1, 1, 1, 1, 1, 0, 2, 1))
         self.assertEqual(t["pro_se_only"], 1)
         for g in (t, al):
             self.assertEqual(g["with_attorney"] + g["pro_se_only"] + g["no_information"] + g["awaiting"], g["total"])
         self.assertEqual((al["total"], al["with_attorney"], al["with_plaintiff_counsel"], al["with_both"], al["relationships"]),
                          (4, 2, 2, 1, 3))
-        self.assertEqual(al["by_method"]["docket_text"], 3)
-        self.assertEqual(al["only_method"]["docket_text"], {"relationships": 3, "cases": 3})
+        # A method counts the cases in which it names counsel: b's pro se party is under pro_se_cases, so no method's
+        # count exceeds with_attorney (the site's "46 of 42" on Dec. 17, 2026 counted pro se cases under the method).
+        self.assertEqual(al["by_method"]["docket_text"], 2)
+        self.assertEqual(al["only_method"]["docket_text"], {"relationships": 3, "cases": 2})
+        for g in (t, al):
+            self.assertTrue(all(n <= g["with_attorney"] for n in g["by_method"].values()))
         self.assertEqual((t["awaiting"], t["with_firm"]), (1, 0))
         self.assertIn("added", cov["sweeps"])
         self.assertEqual(cov["cl_calls_24h"], 0)
