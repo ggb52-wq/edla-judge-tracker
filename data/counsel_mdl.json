@@ -1,0 +1,162 @@
+{
+"mdls":{
+"oilspill":{
+"changed":"2026-12-17",
+"mdl":"10-md-2179",
+"read":"2026-12-17",
+"tabs":[
+{
+"attorneys":[
+{"client":null,"firm":"Herman, Herman, Katz & Cotlar, LLP","name":"Stephen J. Herman","tag":null},
+{"client":null,"firm":"Domengeaux Wright Roy & Edwards LLC","name":"James Parkerson Roy","tag":null}
+],
+"role":"Plaintiffs Liaison Counsel",
+"tab":"Plaintiffs Liaison Counsel"
+},
+{
+"attorneys":[
+{"client":null,"firm":"Levin Papantonio Thomas Mitchell Rafferty & Proctor, P.A.","name":"Brian H. Barr","tag":null},
+{"client":null,"firm":"Breit, Drescher, Imprevento & Walker, P.C.","name":"Jeffrey A. Breit","tag":null},
+{"client":null,"firm":"Lieff Cabraser Heimann & Bernstein, LLP","name":"Elizabeth J. Cabraser","tag":null},
+{"client":null,"firm":"Cossich, Sumich, Parsiola & Taylor LLC","name":"Philip F. Cossich, Jr.","tag":null},
+{"client":null,"firm":"Cunningham Bounds, LLC","name":"Robert T. Cunningham","tag":null},
+{"client":null,"firm":"Morgan & Morgan, P.A.","name":"Alphonso Michael Espy","tag":null},
+{"client":null,"firm":"Fayard & Honeycutt, APC","name":"Calvin C. Fayard, Jr.","tag":null},
+{"client":null,"firm":"Weitz & Luxenberg, P.C.","name":"Robin L. Greenwald","tag":null},
+{"client":null,"firm":"Colson, Hicks, Eidson, Colson, Matthews, Martínez, Gonzales, Kalbac & Kane","name":"Ervin A. Gonzalez","tag":null},
+{"client":null,"firm":"Herman, Herman, Katz & Cotlar, LLP","name":"Stephen J. Herman","tag":null},
+{"client":null,"firm":"Beasley, Allen, Crow, Methvin, Portis & Miles, P.C.","name":"Rhon E. Jones","tag":null},
+{"client":null,"firm":"Lundy, Lundy, Soileau & South, LLP","name":"Matthew E. Lundy","tag":null},
+{"client":null,"firm":"deGravelles, Palmintier, Holthaus & Fruge, L.L.P.","name":"Michael C. Palmintier","tag":null},
+{"client":null,"firm":"Motley Rice LLC","name":"Joseph D. Rice","tag":null},
+{"client":null,"firm":"Domengeaux Wright Roy & Edwards LLC","name":"James Parkerson Roy","tag":null},
+{"client":null,"firm":"Lewis, Kullman, Sterbcow & Abramson","name":"Paul M. Sterbcow","tag":null},
+{"client":null,"firm":"Baron & Budd, P.C.","name":"Scott Summy","tag":null},
+{"client":null,"firm":"Williams Law Group, LLC","name":"Conrad S. P. \"Duke\" Williams","tag":null}
+],
+"role":"Plaintiffs Steering Committee",
+"tab":"Plaintiffs Steering Committee"
+},
+{
+"attorneys":[
+{"client":null,"firm":"Department of Justice, Torts Branch (Admiralty)","name":"R. Michael Underhill","tag":null}
+],
+"role":"Coordinating Counsel for the Federal Government Interests",
+"tab":"USDOJ Coordinating Counsel"
+},
+{
+"attorneys":[
+{"client":null,"firm":"State of Alabama Attorney General's Office","name":"Luther Strange","tag":"Alabama Attorney General"},
+{"client":null,"firm":null,"name":"James D. \"Buddy\" Caldwell","tag":"Louisiana Attorney General"}
+],
+"role":"Co-Coordinating Counsel for the States Interests",
+"tab":"States Co-Coordinating Counsel"
+},
+{
+"attorneys":[
+{"client":null,"firm":"Beck, Redden & Secrest, L.L.P","name":"David J. Beck","tag":null},
+{"client":null,"firm":"Godwin Ronquillo","name":"Donald E. Godwin","tag":null},
+{"client":null,"firm":"Liskow & Lewis","name":"Don K. Haycraft","tag":null},
+{"client":null,"firm":"Bingham McCutchen LLP","name":"Ky E. Kirby","tag":null},
+{"client":null,"firm":"Kuchler Polk Schell Weiner & Richeson, LLC","name":"Deborah D. Kuchler","tag":null},
+{"client":null,"firm":"Kirkland & Ellis LLP","name":"J. Andrew Langan","tag":null},
+{"client":null,"firm":"Quinn Emanuel Urquhart & Sullivan, LLC","name":"Michael J. Lyle","tag":null},
+{"client":null,"firm":"Baker, Donelson, Bearman, Caldwell & Berkowitz, PC","name":"Kerry Miller","tag":null},
+{"client":null,"firm":"Stone Pigman Walther Wittmann L.L.C.","name":"Phillip A. Wittman","tag":null}
+],
+"role":"Defense Liaison Counsel",
+"tab":"Defense Liaison Counsel"
+},
+{
+"attorneys":[
+{"client":null,"firm":"Latham & Watkins LLP","name":"Mary Rose Alexander","tag":null},
+{"client":null,"firm":"Beck, Redden & Secrest, L.L.P.","name":"David J. Beck","tag":null},
+{"client":null,"firm":"Davis Polk & Wardwell LLP","name":"Frances E. Bivens","tag":null},
+{"client":null,"firm":"Godwin Ronquillo","name":"Donald E. Godwin","tag":null},
+{"client":null,"firm":"Goforth Lewis","name":"Daniel O. Goforth","tag":null},
+{"client":null,"firm":null,"name":"Glenn G. Goodier","tag":null},
+{"client":null,"firm":"Ware Jackson Lee Chambers","name":"Don Jackson","tag":null},
+{"client":null,"firm":"Bingham McCutchen LLP","name":"Ky E. Kirby","tag":null},
+{"client":null,"firm":"Kuchler Polk Schell Weiner & Richeson, LLC","name":"Deborah D. Kuchler","tag":null},
+{"client":null,"firm":"Kirkland & Ellis LLP","name":"J. Andrew Langan","tag":null},
+{"client":null,"firm":"Quinn Emanuel Urquhart & Sullivan, LLP","name":"Michael J. Lyle","tag":null},
+{"client":null,"firm":"Morgan Lewis","name":"Hugh E. Tanner","tag":null},
+{"client":null,"firm":"Blank Rome LLP","name":"Alan M. Weigel","tag":null}
+],
+"role":"Defense Steering Committee",
+"tab":"Defense Steering Committee"
+}
+],
+"title":"Oil Spill by the Oil Rig \"Deepwater Horizon\" in the Gulf of Mexico, on April 20, 2010",
+"url":"https://www.laed.uscourts.gov/case-information/mdl-mass-class-action/oilspill-contacts"
+},
+"taxotere":{
+"changed":"2026-12-17",
+"mdl":"16-md-2740",
+"read":"2026-12-17",
+"tabs":[
+{
+"attorneys":[
+{"client":null,"firm":"Barrios, Kingsdorf & Casteix, LLP","name":"Dawn Barrios","tag":null},
+{"client":null,"firm":"Gainsburgh Benjamin David Meunier & Warshauer, LLC","name":"Palmer Lambert","tag":null}
+],
+"role":"Plaintiffs’ Liaison Counsel",
+"tab":"Plaintiffs’ Liaison Counsel"
+},
+{
+"attorneys":[
+{"client":null,"firm":"Irwin Fritchie Urquhart & Moore LLC","name":"Douglas J. Moore","tag":null},
+{"client":null,"firm":"Chaffe McCall, LLP","name":"John F. Olinde","tag":null}
+],
+"role":"Defendants’ Liaison Counsel",
+"tab":"Defendants’ Liaison Counsel"
+},
+{
+"attorneys":[
+{"client":null,"firm":"Lemmon Law Firm, LLC","name":"Andrew Lemmon","tag":null},
+{"client":null,"firm":"The Lambert Firm, PLC","name":"Emily Jeffcott","tag":null},
+{"client":null,"firm":"Pendley, Baudin & Coffin, LLP","name":"Christopher Coffin","tag":"Co-Lead Counsel"},
+{"client":null,"firm":"Bachus & Schanker, LLC","name":"J. Kyle Bachus","tag":null},
+{"client":null,"firm":"Andrews Thornton Higgins Razmara, LLP","name":"Anne Andrews","tag":null},
+{"client":null,"firm":"Gibbs Law Group LLP","name":"Karen Barth Menzies","tag":"Co-Lead Counsel"},
+{"client":null,"firm":"Napoli Shkolnik PLLC","name":"Hunter J. Shkolnik","tag":null},
+{"client":null,"firm":"Meshbesher & Spence LTD","name":"Genevieve Zimmerman","tag":null},
+{"client":null,"firm":"Stueve Siegel Hanson LLP","name":"Abby E. McClellan","tag":null},
+{"client":null,"firm":"Martzell, Bickford, & Centola","name":"Lawrence J. Centola, III","tag":null},
+{"client":null,"firm":"Kirkendall Dwyer LLP","name":"Alexander G. Dwyer","tag":null},
+{"client":null,"firm":"Simmons Hanly Conroy","name":"David F. Miceli","tag":null},
+{"client":null,"firm":"Fleming, Nolen & Jez, LLP","name":"Rand P. Nolen","tag":null},
+{"client":null,"firm":"Atkins & Markoff Law Firm","name":"Daniel Markoff","tag":null}
+],
+"role":"Plaintiffs’ Steering Committee",
+"tab":"Plaintiffs’ Steering Committee"
+},
+{
+"attorneys":[
+{"client":"sanofi-aventis U.S. LLC; Sanofi US Services Inc.","firm":"SHOOK HARDY & BACON","name":"Harley V. Ratliff","tag":null},
+{"client":"sanofi-aventis U.S. LLC; Sanofi US Services Inc.","firm":"SHOOK HARDY & BACON","name":"Jon Strongman","tag":null},
+{"client":"sanofi-aventis U.S. LLC; Sanofi US Services Inc.","firm":"SHOOK HARDY & BACON","name":"Adrienne Bieri","tag":null},
+{"client":"sanofi-aventis U.S. LLC; Sanofi US Services Inc.","firm":"SHOOK HARDY & BACON","name":"Kelly Bieri","tag":null}
+],
+"role":"Sanofi Defendants' Lead Counsel",
+"tab":"Defendants’ Co-Lead Counsel"
+},
+{
+"attorneys":[
+{"client":"Accord Healthcare Inc.","firm":"TUCKER ELLIS LLP","name":"Julie A. Callsen","tag":null},
+{"client":"Actavis Pharma, Inc. and Actavis LLC","firm":"ULMER & BERNE LLP","name":"Michael J. Suffern","tag":null},
+{"client":"Hospira, Inc., Hospira Worldwide, LLC formerly doing business as Hospira Worldwide, Inc. and Pfizer Inc.","firm":"QUINN EMANUEL URQUHART & SULLIVAN, LLP","name":"Mark S. Cheffo","tag":null},
+{"client":"McKesson Corporation d/b/a McKesson Packaging Service","firm":"MORRISON & FOERSTER LLP","name":"Erin M. Bosman","tag":null},
+{"client":"Sandoz Inc.","firm":"GREENBERG TRAURIG, LLP","name":"R. Cliffton Merrell","tag":null},
+{"client":"Sun Pharmaceutical Industries, Inc. f/k/a Caraco Pharmaceutical Laboratories, Ltd.","firm":"HINSHAW & CULBERTSON LLP","name":"Geoffrey M. Coan","tag":null}
+],
+"role":"505(B)(2) Defendants Lead Counsel",
+"tab":"Defendants’ Co-Lead Counsel"
+}
+],
+"title":"Taxotere (Docetaxel) Products Liability Litigation",
+"url":"https://www.laed.uscourts.gov/case-information/mdl-mass-class-action/taxotere-contacts"
+},
+"taxotere-eye":{"changed":"2026-12-17","mdl":"22-md-3023","read":"2026-12-17","tabs":[],"title":"Taxotere (Docetaxel) Eye Injury Products Liability Litigation","url":"https://www.laed.uscourts.gov/case-information/mdl-mass-class-action/taxotere-eye-contacts"}
+}
+}

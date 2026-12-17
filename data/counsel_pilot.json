@@ -1,0 +1,1577 @@
+{
+ "report": {
+  "cases": 106,
+  "methods": {
+   "civil_cover_sheet": {
+    "cases": 1,
+    "only_cases": 0,
+    "only_relationships": 0,
+    "relationships": 1
+   },
+   "contribution": {
+    "cases": 0,
+    "only_cases": 0,
+    "only_relationships": 0,
+    "relationships": 0
+   },
+   "courtlistener_parties": {
+    "cases": 0,
+    "only_cases": 0,
+    "only_relationships": 0,
+    "relationships": 0
+   },
+   "docket_text": {
+    "cases": 4,
+    "only_cases": 0,
+    "only_relationships": 9,
+    "relationships": 88
+   },
+   "document_signature": {
+    "cases": 28,
+    "only_cases": 24,
+    "only_relationships": 214,
+    "relationships": 269
+   },
+   "ia_docket_json": {
+    "cases": 4,
+    "only_cases": 0,
+    "only_relationships": 101,
+    "relationships": 200
+   },
+   "mdl_page": {
+    "cases": 0,
+    "only_cases": 0,
+    "only_relationships": 0,
+    "relationships": 0
+   },
+   "opinion_text": {
+    "cases": 0,
+    "only_cases": 0,
+    "only_relationships": 0,
+    "relationships": 0
+   }
+  },
+  "overlap": {
+   "docket_text+document_signature": 3,
+   "docket_text+ia_docket_json": 4,
+   "document_signature+civil_cover_sheet": 1,
+   "ia_docket_json+document_signature": 3
+  },
+  "with_counsel": 29
+ },
+ "sample": [
+  {
+   "case": "2:18-cv-05234",
+   "cause": "28:1367 Other Property Damage",
+   "cl_attorneys": 39,
+   "closed": true,
+   "docket_id": 6876810,
+   "ia": "docket_id",
+   "nos": "890 Other Statutory Actions",
+   "strata": [
+    "older_docket_json"
+   ],
+   "year": 2018
+  },
+  {
+   "case": "2:18-cv-05256",
+   "cause": "28:1367 Other Property Damage",
+   "cl_attorneys": 60,
+   "closed": true,
+   "docket_id": 6881975,
+   "ia": "docket_id",
+   "nos": "890 Other Statutory Actions",
+   "strata": [
+    "older_docket_json"
+   ],
+   "year": 2018
+  },
+  {
+   "case": "2:19-cv-11793",
+   "cause": "42:2000e Job Discrimination (Employment)",
+   "cl_attorneys": 19,
+   "closed": true,
+   "docket_id": 15951551,
+   "ia": "docket_id",
+   "nos": "442 Civil Rights: Jobs",
+   "strata": [
+    "older_docket_json"
+   ],
+   "year": 2019
+  },
+  {
+   "case": "2:19-cv-13773",
+   "cause": "28:1331(a) Fed. Question: Real Property",
+   "cl_attorneys": 14,
+   "closed": true,
+   "docket_id": 16506112,
+   "ia": "docket_id",
+   "nos": "Real Property: Other",
+   "strata": [
+    "older_docket_json"
+   ],
+   "year": 2019
+  },
+  {
+   "case": "2:20-cv-01328",
+   "cause": "28:1334(b) Proceeding arising/related to case under title 11",
+   "cl_attorneys": 7,
+   "closed": true,
+   "docket_id": 17121286,
+   "ia": "docket_id",
+   "nos": "360 P.I.: Other",
+   "strata": [
+    "older_docket_json"
+   ],
+   "year": 2020
+  },
+  {
+   "case": "2:21-cv-01027",
+   "cause": "42:4321 Review of Agency Action-Environment",
+   "cl_attorneys": 2,
+   "closed": true,
+   "docket_id": 59942468,
+   "ia": "docket_id",
+   "nos": "Other Statutes: Administrative Procedures Act/Review or Appeal of Agency Decision",
+   "strata": [
+    "older_docket_json"
+   ],
+   "year": 2021
+  },
+  {
+   "case": "2:22-cv-00209",
+   "cause": "42:2000e Job Discrimination (Employment)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_none"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-00309",
+   "cause": "29:0216(b) Fair Labor Standards Act",
+   "cl_attorneys": 20,
+   "closed": false,
+   "docket_id": 62987629,
+   "ia": "docket_id",
+   "nos": "710 Labor: Fair Standards",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-00327",
+   "cause": "28:1332 Diversity-Product Liability",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Personal Injury: Health Care/Pharmaceutical Personal Injury Product Liability",
+   "strata": [
+    "ia_none",
+    "mdl",
+    "open"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-00507",
+   "cause": "28:1331 Fed. Question: Trademark",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Trademark",
+   "strata": [
+    "ia_none",
+    "removal"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-00739",
+   "cause": "28:1332 Diversity-Breach of Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_none"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-01271",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 37,
+   "closed": false,
+   "docket_id": 63296154,
+   "ia": "docket_id",
+   "nos": "446 Civil Rights: Americans with Disabilities - Other",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-01453",
+   "cause": "42:1983 Civil Rights (Death)",
+   "cl_attorneys": 2,
+   "closed": true,
+   "docket_id": 63332695,
+   "ia": "docket_id",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-01550",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "ia_none",
+    "open",
+    "pro_se_likely"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-01903",
+   "cause": "28:1332 Diversity-Insurance Contract",
+   "cl_attorneys": 33,
+   "closed": false,
+   "docket_id": 63405206,
+   "ia": "docket_id",
+   "nos": "Insurance",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-02077",
+   "cause": "28:1332 Diversity-Declaratory Judgment",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Insurance",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-02128",
+   "cause": "28:1332 Diversity-Breach of Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Contract: Marine",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-02570",
+   "cause": "28:1332 Diversity-Breach of Contract",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_title",
+    "open"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-02656",
+   "cause": "28:1332 Diversity-Asbestos Litigation",
+   "cl_attorneys": 22,
+   "closed": false,
+   "docket_id": 64890794,
+   "ia": "docket_id",
+   "nos": "P.I. : Asbestos",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id",
+    "mdl",
+    "open"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-02853",
+   "cause": "28:1332 Diversity-Negotiable Instrument",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Negotiable Instrument",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-03080",
+   "cause": "42:2000e Job Discrimination (Employment)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Civil Rights: Jobs",
+   "strata": [
+    "counsel_motion",
+    "ia_title"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-03503",
+   "cause": "28:1332 Diversity-Insurance Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Insurance",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-04258",
+   "cause": "28:1332 Diversity-Insurance Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Insurance",
+   "strata": [
+    "ia_title",
+    "mdl"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-04450",
+   "cause": "28:1332 Diversity-Breach of Contract",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 65741626,
+   "ia": "docket_id",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-04641",
+   "cause": "17:101 Copyright Infringement",
+   "cl_attorneys": 1,
+   "closed": false,
+   "docket_id": 65883188,
+   "ia": "docket_id",
+   "nos": "Copyright",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:22-cv-05297",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 20,
+   "closed": false,
+   "docket_id": 66641972,
+   "ia": "docket_id",
+   "nos": "440 Civil Rights: Other",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2022
+  },
+  {
+   "case": "2:23-cv-00405",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 66779390,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-00469",
+   "cause": "46:30104 Marine Personal Injury",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 66793237,
+   "ia": "docket_id",
+   "nos": "Marine",
+   "strata": [
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-00495",
+   "cause": "28:1332 Diversity-Insurance Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Insurance",
+   "strata": [
+    "ia_title",
+    "mdl"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-00643",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "ia_none",
+    "pro_se_likely"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-00816",
+   "cause": "28:1332 Diversity-Breach of Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Contract: Marine",
+   "strata": [
+    "closed",
+    "ia_title",
+    "removal"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-01062",
+   "cause": "28:1332 Diversity-Other Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-01130",
+   "cause": "46:30504 Exoneration from or Limitation of Liability",
+   "cl_attorneys": 22,
+   "closed": false,
+   "docket_id": 67117862,
+   "ia": "docket_id",
+   "nos": "890 Other Statutory Actions",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-01305",
+   "cause": "28:2201 Declaratory Judgment",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Anti-Trust",
+   "strata": [
+    "ia_none",
+    "mdl"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-01433",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 11,
+   "closed": false,
+   "docket_id": 67289294,
+   "ia": "docket_id",
+   "nos": "P.I.: Other",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-01773",
+   "cause": "42:1983 Civil Rights (Death)",
+   "cl_attorneys": 11,
+   "closed": true,
+   "docket_id": 67425996,
+   "ia": "docket_id",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-01775",
+   "cause": "28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Motor Vehicle",
+   "strata": [
+    "ia_title",
+    "open"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-02847",
+   "cause": "43:1349 Outer Continental Land Shelf Act",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "P.I.: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-02850",
+   "cause": "28:1441 Petition for Removal- Asbestos Litigation",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 67644279,
+   "ia": "docket_id",
+   "nos": "P.I. : Asbestos",
+   "strata": [
+    "counsel_motion",
+    "ia_docket_id",
+    "mdl",
+    "removal"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-03054",
+   "cause": "42:1983 Prisoner Civil Rights",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Prisoner Petitions (Prison Condition)",
+   "strata": [
+    "ia_none",
+    "open",
+    "pro_se_likely"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-03225",
+   "cause": "42:405 Review of HHS Decision (DIWW)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Social Security: SSID Tit. XVI",
+   "strata": [
+    "ia_title",
+    "removal"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-03663",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "ia_none",
+    "open",
+    "pro_se_likely"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-05384",
+   "cause": "28:1452a Removal of Claims Related to Bankruptcy Cases",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_none",
+    "removal"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-05740",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 9,
+   "closed": false,
+   "docket_id": 67851628,
+   "ia": "docket_id",
+   "nos": "P.I.: Other",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-06585",
+   "cause": "09:0205 - Enforcement of Foreign Arbitral Awards",
+   "cl_attorneys": 9,
+   "closed": true,
+   "docket_id": 67923531,
+   "ia": "docket_id",
+   "nos": "Other Statutes: Arbitration",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:23-cv-07417",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2023
+  },
+  {
+   "case": "2:24-cv-00211",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-00423",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 11,
+   "closed": true,
+   "docket_id": 68262921,
+   "ia": "docket_id",
+   "nos": "440 Civil Rights: Other",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-00868",
+   "cause": "28:1331 Fed. Question",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Miller Act",
+   "strata": [
+    "ia_none"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-00893",
+   "cause": "28:1332 Diversity-Contract Dispute",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-00976",
+   "cause": "42:1981 Civil Rights",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-00994",
+   "cause": "46:30104 Marine Personal Injury",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Marine",
+   "strata": [
+    "ia_title",
+    "mdl"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-01111",
+   "cause": "28:1332 Diversity-Asbestos Litigation",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 68492976,
+   "ia": "docket_id",
+   "nos": "P.I. : Asbestos",
+   "strata": [
+    "ia_docket_id",
+    "mdl",
+    "open"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-01124",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-01347",
+   "cause": "42:2000e Job Discrimination (Employment)",
+   "cl_attorneys": 4,
+   "closed": true,
+   "docket_id": 68557102,
+   "ia": "docket_id",
+   "nos": "442 Civil Rights: Jobs",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-01607",
+   "cause": "42:1983 Civil Rights (Death)",
+   "cl_attorneys": 22,
+   "closed": false,
+   "docket_id": 68877049,
+   "ia": "docket_id",
+   "nos": "440 Civil Rights: Other",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id",
+    "open",
+    "pro_se_likely"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-01637",
+   "cause": "28:1332 Diversity-Insurance Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Insurance",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-01834",
+   "cause": "43:1301 Outer Continental Shelf Lands Act (Definitions)",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "P.I. : Asbestos",
+   "strata": [
+    "ia_title",
+    "mdl",
+    "open"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02139",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": 69114696,
+   "ia": "docket_id",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "counsel_motion",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02278",
+   "cause": "28:1332 Diversity-Other Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_none",
+    "removal"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02409",
+   "cause": "28:1333 Marine Contract",
+   "cl_attorneys": 6,
+   "closed": true,
+   "docket_id": 69227070,
+   "ia": "docket_id",
+   "nos": "120 Contract: Marine",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02439",
+   "cause": "43:1331 Outer Continental Shelf Lands Act (Definitions)",
+   "cl_attorneys": 12,
+   "closed": false,
+   "docket_id": 69241062,
+   "ia": "docket_id",
+   "nos": "340 Marine",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02728",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Motor Vehicle",
+   "strata": [
+    "ia_none",
+    "removal"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02772",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02773",
+   "cause": "28:1332 Diversity-Contract Dispute",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 69421232,
+   "ia": "docket_id",
+   "nos": "Contract: Other",
+   "strata": [
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:24-cv-02777",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "ia_title",
+    "open",
+    "pro_se_likely"
+   ],
+   "year": 2024
+  },
+  {
+   "case": "2:25-cv-00044",
+   "cause": "28:1332 Diversity-Libel,Assault,Slander",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "P.I.: Other",
+   "strata": [
+    "closed",
+    "ia_none"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00466",
+   "cause": "28:1332 Diversity-Other Contract",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Real Property: Foreclosure",
+   "strata": [
+    "closed",
+    "ia_title"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00501",
+   "cause": "28:1332 Diversity-Product Liability",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 69739005,
+   "ia": "docket_id",
+   "nos": "365 Personal Inj. Prod. Liability",
+   "strata": [
+    "counsel_motion",
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00509",
+   "cause": "28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Motor Vehicle",
+   "strata": [
+    "ia_none",
+    "removal"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00764",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "P.I.: Other",
+   "strata": [
+    "closed",
+    "ia_title",
+    "removal"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00812",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "P.I.: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00822",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "P.I.: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-00922",
+   "cause": "28:1441 Petition for Removal- Asbestos Litigation",
+   "cl_attorneys": 60,
+   "closed": false,
+   "docket_id": 70238190,
+   "ia": "docket_id",
+   "nos": "368 P.I. : Asbestos",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id",
+    "mdl",
+    "removal"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01106",
+   "cause": "45:51 Railways: Fed. Employer's Liability Act",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Federal Employer's Liability",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01176",
+   "cause": "42:2000e Job Discrimination (Employment)",
+   "cl_attorneys": 1,
+   "closed": false,
+   "docket_id": 70501929,
+   "ia": "docket_id",
+   "nos": "445 Civil Rights: Americans with Disabilities - Employment",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01360",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01376",
+   "cause": "28:1441 Petition for Removal- Tort/Motor Vehicle (P.I.)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": 70701328,
+   "ia": "docket_id",
+   "nos": "Motor Vehicle",
+   "strata": [
+    "closed",
+    "counsel_motion",
+    "ia_docket_id",
+    "removal"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01394",
+   "cause": "28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 70726424,
+   "ia": "docket_id",
+   "nos": "P.I.: Other",
+   "strata": [
+    "ia_docket_id",
+    "open"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01548",
+   "cause": "29:621 Job Discrimination (Age)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Civil Rights: Jobs",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-01554",
+   "cause": "29:201 Fair Labor Standards Act",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Labor: Fair Standards",
+   "strata": [
+    "closed",
+    "ia_title"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-02205",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 71784248,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-02214",
+   "cause": "42:1983 Civil Rights Act",
+   "cl_attorneys": 6,
+   "closed": false,
+   "docket_id": 71800439,
+   "ia": "docket_id",
+   "nos": "440 Civil Rights: Other",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id",
+    "pro_se_likely"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-02234",
+   "cause": "46:30104 Marine Personal Injury",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 71840346,
+   "ia": "docket_id",
+   "nos": "Marine",
+   "strata": [
+    "counsel_motion",
+    "ia_docket_id"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-02341",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 71927892,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:25-cv-02425",
+   "cause": "28:1331 Fed. Question: Employment Discrimination",
+   "cl_attorneys": 2,
+   "closed": false,
+   "docket_id": 71989408,
+   "ia": "",
+   "nos": "442 Civil Rights: Jobs",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_none"
+   ],
+   "year": 2025
+  },
+  {
+   "case": "2:26-cv-00026",
+   "cause": "42:405 Review of HHS Decision (DIWW)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Social Security: DIWC/DIWW",
+   "strata": [
+    "ia_title",
+    "removal"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-00275",
+   "cause": "07:499 Agricultural Commodities Act",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Agriculture Acts",
+   "strata": [
+    "closed",
+    "ia_title"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-00340",
+   "cause": "42:1983 Prisoner Civil Rights",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Prisoner: Civil Rights",
+   "strata": [
+    "closed",
+    "ia_none",
+    "pro_se_likely"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-00347",
+   "cause": "28:1332 Diversity-Personal Injury",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Motor Vehicle",
+   "strata": [
+    "ia_title",
+    "removal"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-00395",
+   "cause": "46:30504 Exoneration from or Limitation of Liability",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Personal Property: Other",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-00588",
+   "cause": "28:1331 Fed. Question",
+   "cl_attorneys": 1,
+   "closed": false,
+   "docket_id": 72511216,
+   "ia": "docket_id",
+   "nos": "Marine",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-00864",
+   "cause": "46:30504 Exoneration from or Limitation of Liability",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Contract: Marine",
+   "strata": [
+    "closed",
+    "ia_title"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-01071",
+   "cause": "42:1983 Prisoner Civil Rights",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "",
+   "nos": "Prisoner Petitions (Prison Condition)",
+   "strata": [
+    "closed",
+    "ia_none",
+    "pro_se_likely"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-01152",
+   "cause": "28:2201 Constitutionality of State Statute(s)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Rent Lease & Ejectment",
+   "strata": [
+    "ia_title"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-01439",
+   "cause": "42:1983 Civil Rights (Employment Discrimination)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": null,
+   "ia": "title",
+   "nos": "Civil Rights: Other",
+   "strata": [
+    "ia_title",
+    "pro_se_likely",
+    "removal"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-01710",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 73719423,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-01797",
+   "cause": "42:2000e Job Discrimination (Employment)",
+   "cl_attorneys": 0,
+   "closed": true,
+   "docket_id": 74659209,
+   "ia": "",
+   "nos": "890 Other Statutory Actions",
+   "strata": [
+    "closed",
+    "ia_none"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-01932",
+   "cause": "28:1332 Diversity-Breach of Fiduciary Duty",
+   "cl_attorneys": 2,
+   "closed": false,
+   "docket_id": 74742718,
+   "ia": "docket_id",
+   "nos": "190 Contract: Other",
+   "strata": [
+    "cl_attorneys",
+    "ia_docket_id"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02077",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 74801137,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02153",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "open"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02256",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 74925779,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "counsel_motion",
+    "ia_none",
+    "no_nos"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02482",
+   "cause": "07:0006(b) Federal Commodity Exchange Regulation",
+   "cl_attorneys": 60,
+   "closed": false,
+   "docket_id": 75029907,
+   "ia": "docket_id",
+   "nos": "950 Constitutional - State Statute",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02493",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": 75056819,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02505",
+   "cause": "42:3601 Fair Housing Act",
+   "cl_attorneys": 2,
+   "closed": false,
+   "docket_id": 75051054,
+   "ia": "docket_id",
+   "nos": "443 Civil Rights: Accommodations",
+   "strata": [
+    "cl_attorneys",
+    "counsel_motion",
+    "ia_docket_id"
+   ],
+   "year": 2026
+  },
+  {
+   "case": "2:26-cv-02690",
+   "cause": "",
+   "cl_attorneys": 0,
+   "closed": false,
+   "docket_id": null,
+   "ia": "",
+   "nos": "",
+   "strata": [
+    "ia_none",
+    "no_nos",
+    "regression"
+   ],
+   "year": 2026
+  }
+ ],
+ "selected": "2026-12-17"
+}
