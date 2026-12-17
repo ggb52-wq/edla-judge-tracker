@@ -18,12 +18,12 @@ from __future__ import annotations
 
 import glob
 import http.client
-import io
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
@@ -47,6 +47,9 @@ RETRIES = 2                # a 503 or a timeout is tried at most this many more 
 MAX_PDF_PAGES = 60         # a longer PDF is read only for its first 2 and last 4 pages
 IMAGE_ONLY_CHARS = 40      # a page with less text than this, stamp aside, is an image
 OCR_TIMEOUT = 60
+PDF_SECONDS = 60           # a PDF's text is read in a child process killed after this long
+PDF_MIN_SECONDS = 5        # and not started with less time than this before the pass's deadline (NoTime)
+PDF_MEMORY = 1536 * 1024 * 1024    # and limited to this much memory (RLIMIT_AS)
 CL_MAX_PAGES = 5
 
 
@@ -146,13 +149,18 @@ class IA:
         return None
 
     def scrape(self, q: str, fields, count: int = 10000):
-        """Every item the scrape API returns for `q`, page by page with the cursor; q, fields, and count stay the same on
-        every page. A page with an identifier outside this court, a total that rises, an empty page that still offers a
-        cursor, or a cursor seen before ends the scrape (`stopped` says why) before the page's items are given out.
+        """Every item the scrape API returns for `q`, page by page with the cursor (see `scrape_pages`)."""
+        for items, _ in self.scrape_pages(q, fields, count):
+            yield from items
+
+    def scrape_pages(self, q: str, fields, count: int = 10000, cursor: str | None = None):
+        """The scrape API's answer for `q` a page at a time, as (items, the cursor of the next page or None), starting
+        from `cursor` (one an earlier pass saved) or the first page; q, fields, and count stay the same on every page. A
+        page with an identifier outside this court, a total that rises, an empty page that still offers a cursor, or a
+        cursor seen before ends the scrape (`stopped` says why) before the page's items are given out.
         `scrape_complete` is True only when the last page was read."""
         self.scrape_complete = False
         params = {"q": q, "fields": ",".join(fields) if not isinstance(fields, str) else fields, "count": int(count)}
-        cursor = None
         seen: set[str] = set()
         prev_total = None
         while True:
@@ -179,12 +187,13 @@ class IA:
                 self.stopped = "scrape: identifier outside this court"
                 return
             nxt = obj.get("cursor")
-            if nxt and (not items or nxt in seen or nxt == cursor):
+            if nxt and (not isinstance(nxt, str) or not items or nxt in seen or nxt == cursor):
                 self.stopped = "scrape: cursor did not advance"
                 return
-            yield from items
             if not nxt:
                 self.scrape_complete = True
+            yield items, nxt or None
+            if not nxt:
                 return
             seen.add(nxt)
             cursor = nxt
@@ -233,24 +242,100 @@ def image_only(text: str) -> bool:
     return len(_bare(text)) < IMAGE_ONLY_CHARS
 
 
-def pdf_pages(data: bytes, ocr: bool = True, ocr_pages: int = 4, deadline: float | None = None, which=shutil.which,
-              run=subprocess.run) -> tuple[list[str], int]:
-    """(page texts, pages read by OCR). A PDF of more than MAX_PDF_PAGES pages gives its first 2 and last 4 pages.
-    Image-only pages among the first page and the last 3 are read by OCR, at most `ocr_pages` of them, when pdftoppm
-    and tesseract are installed and time remains before `deadline`. A PDF pypdf cannot open gives ([], 0)."""
+# The child process: first its memory and CPU limits (argv 2 and 3), then the reader, which takes the PDF from standard
+# input and writes the text of the pages it reads as JSON. A PDF pypdf cannot open gives no pages.
+_PDF_LIMITS = r"""
+import sys
+try:
+    import resource
+    lim = int(sys.argv[2])
+    resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
+    cpu = int(sys.argv[3])
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu + 5))
+except Exception:
+    pass
+"""
+_PDF_CHILD = r"""
+import io, json, sys
+data = sys.stdin.buffer.read()
+try:
+    import pypdf
+    reader = pypdf.PdfReader(io.BytesIO(data))
+    n = len(reader.pages)
+except Exception:
+    sys.stdout.write(json.dumps({"n": 0, "idx": [], "texts": []}))
+    sys.exit(0)
+most = int(sys.argv[1])
+idx = list(range(n)) if n <= most else [0, 1] + list(range(n - 4, n))
+texts = []
+for i in idx:
     try:
-        import pypdf
-        reader = pypdf.PdfReader(io.BytesIO(data))
-        n = len(reader.pages)
-    except Exception:  # noqa: BLE001 - a broken or encrypted PDF is skipped, never fatal
-        return [], 0
-    idx = list(range(n)) if n <= MAX_PDF_PAGES else [0, 1] + list(range(n - 4, n))
-    texts = []
-    for i in idx:
+        texts.append(reader.pages[i].extract_text() or "")
+    except Exception:
+        texts.append("")
+sys.stdout.write(json.dumps({"n": n, "idx": idx, "texts": texts}))
+"""
+
+
+def pdf_text(data: bytes, seconds: float = PDF_SECONDS, memory: int = PDF_MEMORY, code: str = _PDF_CHILD):
+    """(page count, page numbers read, their text) for a PDF, read by pypdf in a child process (`python -I`, run in an
+    empty folder) that is killed after `seconds` and cannot use more than `memory` bytes, so a PDF built to exhaust time
+    or memory costs this one file, never the updater. None when the child failed, ran out of time or memory, or gave
+    an answer that is not the expected JSON. `code` is the reader (the limits always come first)."""
+    if seconds <= 0:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
         try:
-            texts.append(reader.pages[i].extract_text() or "")
-        except Exception:  # noqa: BLE001
-            texts.append("")
+            out = subprocess.run([sys.executable, "-I", "-c", _PDF_LIMITS + code, str(MAX_PDF_PAGES), str(int(memory)),
+                                  str(max(1, int(seconds)))], input=bytes(data), capture_output=True, timeout=seconds,
+                                 cwd=tmp, check=False)
+        except (subprocess.SubprocessError, OSError):
+            return None
+    if out.returncode != 0:
+        return None
+    try:
+        obj = json.loads(out.stdout.decode("utf-8", "replace"))
+        n, idx, texts = int(obj["n"]), [int(i) for i in obj["idx"]], [str(t) for t in obj["texts"]]
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+    if len(idx) != len(texts) or any(i < 0 or i >= n for i in idx):
+        return None
+    return n, idx, texts
+
+
+def _memory_limit() -> None:
+    """In an OCR child process (pdftoppm, tesseract): no more than PDF_MEMORY bytes of memory."""
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_AS, (PDF_MEMORY, PDF_MEMORY))
+    except (ImportError, ValueError, OSError):
+        pass
+
+
+class NoTime(Exception):
+    """The pass's deadline left no time to read a PDF: the file was not read, which is not the same as unreadable."""
+
+
+def pdf_pages(data: bytes, ocr: bool = True, ocr_pages: int = 4, deadline: float | None = None, which=shutil.which,
+              run=subprocess.run, extract=pdf_text) -> tuple[list[str], int]:
+    """(page texts, pages read by OCR). A PDF of more than MAX_PDF_PAGES pages gives its first 2 and last 4 pages.
+    The text is read in a child process with a time and a memory limit (`pdf_text`); a PDF that cannot be read within
+    them, or that pypdf cannot open, gives ([], 0). Raises NoTime when fewer than PDF_MIN_SECONDS remain before
+    `deadline`, or when the child was cut off by the deadline rather than by PDF_SECONDS, so the caller can try the file
+    again on a later pass. Image-only pages among the first page and the last 3 are read by OCR, at most `ocr_pages` of
+    them, when pdftoppm and tesseract are installed and time remains before `deadline`."""
+    seconds = PDF_SECONDS
+    if deadline is not None:
+        seconds = min(seconds, deadline - time.monotonic() - 2)
+        if seconds < PDF_MIN_SECONDS:
+            raise NoTime()
+    started = time.monotonic()
+    got = extract(data, seconds)
+    if not got:
+        if seconds < PDF_SECONDS and time.monotonic() - started >= seconds - 0.5:
+            raise NoTime()          # the deadline's limit, not the file's own, ended the read
+        return [], 0
+    n, idx, texts = got
     used = 0
     if not ocr or ocr_pages <= 0 or not which("pdftoppm") or not which("tesseract"):
         return texts, used
@@ -268,12 +353,12 @@ def pdf_pages(data: bytes, ocr: bool = True, ocr_pages: int = 4, deadline: float
             prefix = os.path.join(tmp, f"p{page}")
             try:
                 run(["pdftoppm", "-r", "200", "-gray", "-png", "-f", str(page), "-l", str(page), src, prefix],
-                    capture_output=True, timeout=OCR_TIMEOUT, check=False)
+                    capture_output=True, timeout=OCR_TIMEOUT, check=False, preexec_fn=_memory_limit)
                 pngs = sorted(glob.glob(prefix + "*.png"))
                 if not pngs:
                     continue
                 out = run(["tesseract", pngs[0], "stdout", "--psm", "6"], capture_output=True, timeout=OCR_TIMEOUT,
-                          check=False)
+                          check=False, preexec_fn=_memory_limit)
                 for p in pngs:
                     os.unlink(p)
             except (subprocess.SubprocessError, OSError):
@@ -317,13 +402,15 @@ def _cl_all(cl, path: str, params: dict, max_pages: int = CL_MAX_PAGES):
     return out
 
 
-def cl_parties(cl, docket_id: int):
-    """Every party of a docket, with its attorneys and party types for this docket only; None when stopped."""
+def cl_parties(cl, docket_id: int, max_pages: int = CL_MAX_PAGES):
+    """Every party of a docket (the first `max_pages` pages), with its attorneys and party types for this docket only;
+    None when stopped."""
     return _cl_all(cl, "parties/", {"docket": int(docket_id), "filter_nested_results": "True",
-                                    "fields": "id,name,attorneys,party_types"})
+                                    "fields": "id,name,attorneys,party_types"}, max_pages)
 
 
-def cl_attorneys(cl, docket_id: int):
-    """Every attorney of a docket, with the parties represented in this docket only; None when stopped."""
+def cl_attorneys(cl, docket_id: int, max_pages: int = CL_MAX_PAGES):
+    """Every attorney of a docket (the first `max_pages` pages), with the parties represented in this docket only; None
+    when stopped."""
     return _cl_all(cl, "attorneys/", {"docket": int(docket_id), "filter_nested_results": "True",
-                                      "fields": "id,name,contact_raw,parties_represented"})
+                                      "fields": "id,name,contact_raw,parties_represented"}, max_pages)

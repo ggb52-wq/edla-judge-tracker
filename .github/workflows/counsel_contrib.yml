@@ -2,28 +2,34 @@ name: Record counsel contribution
 
 # Records a counsel-of-record submission from a "Counsel:" issue (see .github/ISSUE_TEMPLATE/counsel.yml) into
 # data/counsel_contrib.json, the only file this workflow writes. Anyone may submit. A submission is "pending" until the
-# repository owner checks it: the owner's own issue, or the label "counsel-verified" applied by the owner, makes it
-# "verified". Only verified submissions reach the site as counsel of record (scripts/counsel.py reads the file).
+# repository owner checks it: the owner's own issue, or the label "counsel-verified" applied by the owner after the bot's
+# reply that repeats the issue's answers (the reply's last line, "Answers hash: ...", names them), makes it "verified".
+# The file is published with the site, so a pending submission is kept there as its issue number, author, date, and a
+# hash of its answers only. Closing or deleting the issue, or the owner's removal of the label, withdraws the submission.
+# Only verified submissions reach the site as counsel of record (scripts/counsel.py reads the file).
 # The form asks for no PACER login and no PACER document, and this workflow holds no PACER credential.
 # Every value from the issue reaches the script through an environment variable, never inside a shell command.
+# The workflow's own close, reopen, and label removal use GITHUB_TOKEN, which starts no workflow run, so closing a
+# verified submission here does not withdraw it.
 on:
   issues:
-    types: [opened, edited, labeled]
+    types: [opened, edited, reopened, labeled, unlabeled, closed, deleted]
 
 permissions:
   contents: write
   issues: write
 
-# One run at a time for an issue; a later event on the same issue replaces a run still waiting. Runs for different
-# issues go side by side, and the commit step rebases each onto the others.
-concurrency:
-  group: record-counsel-${{ github.event.issue.number }}
-  cancel-in-progress: false
+# No concurrency group. GitHub keeps one waiting run per group and cancels any other waiting run in it, so a group per
+# issue let a contributor's edit cancel the owner's waiting label run. Runs on one issue go side by side, so the script
+# reads the issue as it is when it runs (READ_LIVE_ISSUE), not as the event saw it: a run for an earlier event that
+# starts after a close or a deletion withdraws, or changes nothing. The commit step rebases onto main and, on a conflict,
+# records afresh from main; after its push it reads the issue once more (--recheck) and records again when an event came
+# in meanwhile. The owner's label verifies only answers that the bot's latest comment before the label showed.
 
 jobs:
   record:
     # Every issue whose title starts with "Counsel", whoever opened it. Of labels, only counsel-verified starts a run.
-    if: startsWith(github.event.issue.title, 'Counsel') && (github.event.action != 'labeled' || github.event.label.name == 'counsel-verified')
+    if: startsWith(github.event.issue.title, 'Counsel') && ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'counsel-verified')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -31,10 +37,14 @@ jobs:
       ISSUE_NUMBER: ${{ github.event.issue.number }}
       ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
       ISSUE_LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+      ISSUE_STATE: ${{ github.event.issue.state }}
       EVENT_ACTION: ${{ github.event.action }}
       EVENT_LABEL: ${{ github.event.label.name }}
       EVENT_SENDER: ${{ github.event.sender.login }}
       REPO_OWNER: ${{ github.repository_owner }}
+      # The script reads the issue, its comments, and its events with the workflow's own token (issues: read).
+      READ_LIVE_ISSUE: "1"
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,49 +60,64 @@ jobs:
 
       - name: Commit and push
         id: commit
-        if: steps.record.outputs.status == 'verified' || steps.record.outputs.status == 'pending'
+        if: steps.record.outputs.status == 'verified' || steps.record.outputs.status == 'pending' || steps.record.outputs.status == 'withdrawn'
         env:
           RESULT_FILE: ${{ runner.temp }}/result.txt
         run: |
           [ -z "$(git status --porcelain -- data/counsel_contrib.json)" ] && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for i in 1 2 3 4; do
+          for i in 1 2 3 4 5; do
             git add data/counsel_contrib.json
             git commit --quiet -m "Record counsel contribution from issue #${ISSUE_NUMBER}"
-            git pull --rebase origin main && git push && exit 0
-            # The updater commits every 15 minutes and another submission may land first; on a conflict, start again
-            # from main and record afresh.
+            if git pull --rebase origin main && git push; then
+              # Read the issue once more: an event that came in while this run read it (a close, a deletion, an edit) is
+              # recorded now. The script writes the reply and this step's outputs only when the file changes.
+              python scripts/record_counsel.py --recheck
+              [ -z "$(git status --porcelain -- data/counsel_contrib.json)" ] && exit 0
+              continue
+            fi
+            # The updater commits every 15 minutes, and another submission or another run on this issue may land
+            # first; on a conflict, start again from main and record afresh. The script then writes this step's
+            # outputs, which the reply prefers to the first step's.
             git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
             git fetch --quiet origin main && git reset --quiet --hard origin/main
             python scripts/record_counsel.py || exit 1
             [ -z "$(git status --porcelain -- data/counsel_contrib.json)" ] && exit 0
           done
-          echo "Not recorded: the change could not be pushed after 4 tries. Edit this issue to try again." > "$RESULT_FILE"
+          echo "Not saved: the change could not be pushed after 5 tries. Edit this issue to try again." > "$RESULT_FILE"
           exit 1
 
       - name: Reply, and close a verified submission
-        if: always() && steps.record.outcome != 'skipped'
+        # A deleted issue has nowhere to reply.
+        if: always() && steps.record.outcome != 'skipped' && github.event.action != 'deleted'
         env:
-          GH_TOKEN: ${{ github.token }}
           RESULT_FILE: ${{ runner.temp }}/result.txt
-          STATUS: ${{ steps.record.outputs.status }}
-          RELABEL: ${{ steps.record.outputs.relabel }}
+          STATUS: ${{ steps.commit.outputs.status || steps.record.outputs.status }}
+          RELABEL: ${{ steps.commit.outputs.relabel || steps.record.outputs.relabel }}
+          REPLY: ${{ steps.commit.outputs.reply || steps.record.outputs.reply }}
+          CLOSE: ${{ steps.commit.outputs.close || steps.record.outputs.close }}
+          REOPEN: ${{ steps.commit.outputs.reopen || steps.record.outputs.reopen }}
           SAVED: ${{ steps.commit.outcome }}
-          ISSUE_STATE: ${{ github.event.issue.state }}
         run: |
-          # An issue titled "Counsel..." that holds none of the form's questions gets no reply.
+          # Nothing recorded and nothing to say: a note titled "Counsel..." without the form's questions, an edit to a
+          # withdrawn submission, an event the issue no longer shows, or a label removed by someone other than the owner.
           [ "$STATUS" = "skipped" ] && exit 0
+          # The issue was deleted while this run read it, or a form was closed before anything was on file.
+          [ "$REPLY" = "false" ] && exit 0
           [ -f "$RESULT_FILE" ] || echo "Not recorded: the workflow failed before reading the form." > "$RESULT_FILE"
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RESULT_FILE"
-          # A label applied by anyone but the owner, or left on after an edit changed the answers, verifies nothing.
+          # A label applied by anyone but the owner, applied before a reply showed the answers, or left on after an edit
+          # changed the answers, verifies nothing. An edit that leaves the answers as they were leaves the label.
           if [ "$RELABEL" = "true" ]; then
             gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label counsel-verified || true
           fi
-          if [ "$SAVED" = "success" ] && [ "$STATUS" = "verified" ]; then
+          # The script decides from the issue as it read it: a newly verified submission on an open issue is closed; a
+          # newly pending one on an issue the workflow had closed (a changed answer after the check, or the owner's label
+          # on a withdrawn submission) is reopened so that the owner sees it waiting.
+          if [ "$SAVED" = "success" ] && [ "$CLOSE" = "true" ]; then
             gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY"
-          elif [ "$SAVED" = "success" ] && [ "$STATUS" = "pending" ] && [ "$ISSUE_STATE" = "closed" ]; then
-            # An edit to a closed submission reopens it, so the owner sees it waiting.
+          elif [ "$SAVED" = "success" ] && [ "$REOPEN" = "true" ]; then
             gh issue reopen "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" || true
           fi

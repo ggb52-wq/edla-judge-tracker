@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        The repository owner checks every submission against its source before the site shows it. Until then the submission is recorded as pending and the site does not show it.
+        The repository owner checks every submission against its source before the site shows it. Until then the submission is recorded as pending and the site does not show it. A reply repeats the answers exactly as they will be recorded; the owner checks those answers. An edit that changes an answer returns the submission to pending. Closing the issue withdraws the submission.
+
+        Answer in plain text under each question. A submission that holds HTML or Markdown link markup, or that asks a question twice, is not recorded. Characters that do not print, such as zero-width spaces, are removed from the answers.
 
         Link a public record that anyone can open without a login: a CourtListener docket or document page, the Internet Archive's copy of a filing, the court's website, the Fifth Circuit's website, uscourts.gov, or GovInfo. This form does not ask for a PACER login or a PACER document; do not log in to PACER or buy a document to fill it in.
 

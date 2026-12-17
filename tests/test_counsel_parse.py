@@ -81,8 +81,8 @@ EXPECTED = {
         ('withdrawn', 'Shannon A Shelton', 'Chevron U.S.A. Holdings, Inc.', 'defendant', 'high', '43'),
     ],
     18: [
+        # CM/ECF's 'added to party' record covers Wheeler; the motion row for her adds nothing.
         ('appearance', 'Elizabeth S. Wheeler', 'Talos Petroleum, L.L.C.', 'defendant', 'high', ''),
-        ('enroll_motion', 'Elizabeth S. Wheeler', 'Talos Petroleum, L.L.C.', '', 'medium', ''),
         ('enroll_motion', 'Jonathan J. Fox', 'Talos Petroleum, L.L.C.', '', 'medium', ''),
         ('withdraw_motion', 'Gerald F. Slattery', 'Talos Petroleum, L.L.C.', '', 'medium', ''),
     ],
@@ -100,9 +100,10 @@ EXPECTED = {
     ],
     22: [
         ('appearance', 'Michele Hale DeShazo', 'Conoco Phillips Company', 'defendant', 'high', ''),
-        ('filed', 'Michele DeShazo', 'Chevron U.S.A. Inc', '', 'low', ''),
-        ('filed', 'Michele DeShazo', 'Chevron USA Holdings, Inc.', '', 'low', ''),
-        ('filed', 'Michele DeShazo', 'Union Oil Company of California', '', 'low', ''),
+        # A notice of removal is filed by the removing defendants' counsel: side defendant, low for a mixed list.
+        ('filed', 'Michele DeShazo', 'Chevron U.S.A. Inc', 'defendant', 'low', ''),
+        ('filed', 'Michele DeShazo', 'Chevron USA Holdings, Inc.', 'defendant', 'low', ''),
+        ('filed', 'Michele DeShazo', 'Union Oil Company of California', 'defendant', 'low', ''),
     ],
     27: [
         ('filed', 'Victor Marcello', 'Thomas F. Harris', '', 'low', ''),
@@ -156,10 +157,10 @@ EXPECTED = {
         ('withdrawn', 'Shannon A Shelton', '', '', 'high', '51'),
     ],
     40: [
-        ('filed', 'Claire Juneau', 'Chevron Pipeline Company', '', 'low', ''),
-        ('filed', 'Claire Juneau', 'Chevron U.S.A. Inc.', '', 'low', ''),
-        ('filed', 'Claire Juneau', 'Chevron USA Holdings, Inc.', '', 'low', ''),
-        ('filed', 'Claire Juneau', 'BP Products North America', '', 'low', ''),
+        ('filed', 'Claire Juneau', 'Chevron Pipeline Company', 'defendant', 'low', ''),
+        ('filed', 'Claire Juneau', 'Chevron U.S.A. Inc.', 'defendant', 'low', ''),
+        ('filed', 'Claire Juneau', 'Chevron USA Holdings, Inc.', 'defendant', 'low', ''),
+        ('filed', 'Claire Juneau', 'BP Products North America', 'defendant', 'low', ''),
     ],
     43: [
         ('filed', 'Darrin Forte', 'Northcoast Oil Company', '', 'medium', ''),
@@ -683,6 +684,255 @@ class Scrub(unittest.TestCase):
         self.assertNotIn("@", r["quote"])
         self.assertNotIn("555", r["quote"])
 
+
+# ------------------------------------------------------------------ fix round 1: regressions from the graded pilot
+CASE = "2:26-cv-09999"
+STAMP1 = "Case 2:26-cv-09999 Document 5 Filed 12/01/26 Page 1 of 2"
+STAMP2 = "Case 2:26-cv-09999 Document 5 Filed 12/01/26 Page 2 of 2"
+CAPTION = ("UNITED STATES DISTRICT COURT\nEASTERN DISTRICT OF LOUISIANA\n{plaintiff}\nPlaintiff{s}\nVERSUS\n"
+           "ACME WIDGETS, INC.\nDefendant\n{title}\n"
+           "NOW INTO COURT comes the party named above, who respectfully moves this Honorable Court for the relief below.\n")
+
+
+def sig(block, plaintiff="PAT EXAMPLE", s="", title="MOTION FOR EXTENSION OF TIME", kind="", parties=None):
+    p1 = CAPTION.format(plaintiff=plaintiff, s=s, title=title) + STAMP1 + "\n"
+    p2 = "WHEREFORE, the party prays for the relief requested above.\n" + block + "\n" + STAMP2 + "\n"
+    return cp.parse_signature_text([p1, p2], CASE, "5", kind=kind, parties=parties)
+
+
+def rows_of(rows):
+    return sorted((r["attorney"], r["party"], r["side"], r["firm"], r["bar"], r["confidence"], r["pro_se"]) for r in rows)
+
+
+class DocketRoundOne(unittest.TestCase):
+    """Docket-text patterns fixed after the graded pilot (made-up names in the court's form)."""
+
+    def run_entry(self, t):
+        return [(r["event"], r["attorney"], r["party"], r["side"], r["confidence"], r["ref"], r["firm"], r["bar"],
+                 r["pro_se"]) for r in cp.parse_docket_text(t, CASE, "9", "2026-12-01")]
+
+    def test_joint_motion_and_stipulation_name_no_counsel(self):
+        for t in ("Joint MOTION to Continue Trial by Acme Widgets, Inc., Pat Example. (Example, Jane)",
+                  "STIPULATION of Dismissal with Prejudice by Acme Widgets, Inc., Pat Example. (Example, Jane)",
+                  "Joint MOTION for Extension of Deadlines by All Plaintiffs and City of New Orleans. (Example, Jane)"):
+            self.assertEqual(self.run_entry(t), [], t)
+
+    def test_role_word_before_and_is_a_list(self):
+        self.assertEqual(cp.role_prefix("All Plaintiffs and City of New Orleans"),
+                         ("", "All Plaintiffs and City of New Orleans"))
+        self.assertEqual(cp.role_prefix("Plaintiff and the Proposed Class"), ("plaintiff", ""))
+
+    def test_complaint_and_removal_filer_side(self):
+        t = ("COMPLAINT against Acme Widgets, Inc. (Filing fee $ 405 receipt number ALAEDC-1234567) filed by Pat Example, "
+             "Sam Sample. (Attachments: # 1 Civil Cover Sheet)(Example, Jane) (Entered: 12/01/2026)")
+        self.assertEqual([(e, a, p, s, c) for e, a, p, s, c, *_ in self.run_entry(t)],
+                         [("filed", "Jane Example", "Pat Example", "plaintiff", "medium"),
+                          ("filed", "Jane Example", "Sam Sample", "plaintiff", "medium")])
+        t = ("NOTICE OF REMOVAL from 24th JDC, case number 123-456, (Filing fee $ 405 receipt number ALAEDC-1234567) "
+             "filed by Acme Widgets, Inc. (Attachments: # 1 Exhibit A)(Example, Jane) (Entered: 12/01/2026)")
+        self.assertEqual([(e, a, p, s) for e, a, p, s, *_ in self.run_entry(t)],
+                         [("filed", "Jane Example", "Acme Widgets, Inc.", "defendant")])
+
+    def test_filer_after_a_link_to_an_order(self):
+        t = ("MOTION for Reconsideration re [198] Order on Motion to Dismiss by Acme Widgets, Inc. Motion(s) will be "
+             "submitted on 1/30/2027. (Attachments: # (1) Memorandum in Support)(Example, Jane)")
+        self.assertEqual([(e, a, p) for e, a, p, *_ in self.run_entry(t)], [("filed", "Jane Example", "Acme Widgets, Inc.")])
+
+    def test_enrolled_order_reads_bar_and_ref(self):
+        t = ("ORDER granting [21] Motion to Enroll as Counsel of Record. Jane Q. Example (La. Bar No. 37917) is hereby "
+             "ENROLLED as co-counsel for defendant Acme Widgets, Inc. Signed by Judge Pat Jurist on 12/1/2026. (abc)")
+        self.assertEqual(self.run_entry(t), [("enroll_granted", "Jane Q. Example", "Acme Widgets, Inc.", "defendant",
+                                              "high", "21", "", "37917", False)])
+
+    def test_admitted_order_with_firm_and_one_ref_per_lawyer(self):
+        t = ("ORDER GRANTING 28 Motion to Appear Pro Hac Vice as to Jane Quinn Example; GRANTING 29 Motion to Appear Pro "
+             "Hac Vice as to John Roe Sample. Jane Q. Example and John R. Sample, of the law firm of Example & Sample, LLC, "
+             "are permitted to appear as visiting attorneys for and on behalf of plaintiffs, Pat Example and Sam Sample. "
+             "Signed by Judge Pat Jurist on 4/9/2026. (Attachments: # 1 PHV Notice) (abc)")
+        got = {(a, p, ref, f) for e, a, p, s, c, ref, f, *_ in self.run_entry(t)}
+        self.assertEqual(got, {("Jane Q. Example", "Pat Example", "28", "Example & Sample, LLC"),
+                               ("Jane Q. Example", "Sam Sample", "28", "Example & Sample, LLC"),
+                               ("John R. Sample", "Pat Example", "29", "Example & Sample, LLC"),
+                               ("John R. Sample", "Sam Sample", "29", "Example & Sample, LLC")})
+
+    def test_withdrawal_granted_by_motion_name(self):
+        t = ("ORDER granting [30] Motion to Withdraw Jane Q. Example as Attorney for Acme Widgets, Inc. Signed by Judge "
+             "Pat Jurist on 12/1/2026. (abc)")
+        self.assertEqual([(e, a, p, ref) for e, a, p, s, c, ref, *_ in self.run_entry(t)],
+                         [("withdrawn", "Jane Q. Example", "Acme Widgets, Inc.", "30")])
+
+    def test_motions_that_name_the_lawyer(self):
+        t = ("MOTION for Leave to Appear Pro Hac Vice John R. Sample (Filing fee $ 100 receipt number ALAEDC-1234567) by "
+             "Acme Widgets, Inc. (Attachments: # 1 Proposed Order)(Example, Jane)")
+        self.assertIn(("phv_motion", "John R. Sample", "Acme Widgets, Inc."), [(e, a, p) for e, a, p, *_ in self.run_entry(t)])
+        t = "MOTION to Enroll Additional Counsel of Record John R. Sample by Acme Widgets, Inc. (Example, Jane)"
+        self.assertIn(("enroll_motion", "John R. Sample", "Acme Widgets, Inc."), [(e, a, p) for e, a, p, *_ in self.run_entry(t)])
+
+    def test_added_to_party_is_not_repeated_as_a_filing(self):
+        t = ("ANSWER to Complaint by Acme Widgets, Inc.(Attorney Jane Q. Example added to party Acme Widgets, "
+             "Inc.(pty:dft))(Example, Jane) (Entered: 12/01/2026)")
+        self.assertEqual([(e, a) for e, a, *_ in self.run_entry(t)], [("appearance", "Jane Q. Example")])
+
+    def test_party_filing_for_itself_is_pro_se(self):
+        t = "MOTION to Compel Discovery by Plaintiff Pat Example. (Attachments: # 1 Memorandum in Support)(Example, Pat)"
+        self.assertEqual(self.run_entry(t), [("pro_se", "", "Pat Example", "plaintiff", "medium", "", "", "", True)])
+
+
+class SignatureRoundOne(unittest.TestCase):
+    """Signature-block layouts fixed after the graded pilot."""
+
+    def test_typed_signature_of_a_pro_se_plaintiff(self):
+        block = "Respectfully submitted,\n/s/ Pat Example\nPat Example\nPlaintiff, pro se"
+        for parties in (None, [{"name": "Pat Example", "side": "plaintiff"}, {"name": "Acme Widgets, Inc.", "side": "defendant"}]):
+            rows = sig(block, kind="complaint", parties=parties)
+            self.assertEqual([(r["event"], r["attorney"], r["party"], r["side"], r["pro_se"]) for r in rows],
+                             [("pro_se", "", "Pat Example", "plaintiff", True)])
+        # No 'pro se' words, but the signer is the plaintiff named in the caption and gives no bar number.
+        rows = sig("Respectfully submitted,\n/s/ Pat Example\nPat Example", kind="complaint")
+        self.assertEqual([(r["attorney"], r["party"], r["pro_se"]) for r in rows], [("", "Pat Example", True)])
+
+    def test_firm_named_above_its_lawyers(self):
+        block = ("Respectfully submitted,\nEXAMPLE & SAMPLE, LLC\n/s/ Jane Q. Example\nJANE Q. EXAMPLE (#12345)\n"
+                 "JOHN R. SAMPLE (#23456)\nAttorneys for Defendant, Acme Widgets, Inc.")
+        self.assertEqual(rows_of(sig(block)), [
+            ("Jane Q. Example", "Acme Widgets, Inc.", "defendant", "Example & Sample, LLC", "12345", "high", False),
+            ("John R. Sample", "Acme Widgets, Inc.", "defendant", "Example & Sample, LLC", "23456", "high", False)])
+
+    def test_two_groups_each_with_its_firm_below(self):
+        block = ("Respectfully submitted,\n/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n\n-and-\n\n"
+                 "Sam T. Sample (#23456)\nSAMPLE & ROE, LLP\nCounsel for Plaintiff, Pat Example")
+        self.assertEqual([(a, f) for a, p, s, f, *_ in rows_of(sig(block))],
+                         [("Jane Q. Example", "Example Law Firm, LLC"), ("Sam T. Sample", "Sample & Roe, LLP")])
+
+    def test_firm_name_on_two_lines(self):
+        block = ("Respectfully submitted,\nEXAMPLE SAMPLE WILLIAMS\nROE & DOE, LLP\nBY: /s/ Jane Q. Example\n"
+                 "JANE Q. EXAMPLE (Bar No. 12345)\nCounsel for Plaintiff, Pat Example")
+        self.assertEqual([f for a, p, s, f, *_ in rows_of(sig(block))], ["Example Sample Williams Roe & Doe, LLP"])
+
+    def test_counsel_line_wrapped_mid_list(self):
+        rows = sig("Respectfully submitted,\n/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n"
+                   "Counsel for Plaintiffs Jared Example and Marc\nSample",
+                   plaintiff="JARED EXAMPLE and MARC SAMPLE", s="s")
+        self.assertEqual(sorted(r["party"] for r in rows), ["Jared Example", "Marc Sample"])
+
+    def test_proposed_class_is_not_a_party(self):
+        rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n"
+                   "Attorneys for Plaintiff and the Proposed Class", plaintiff="PAT EXAMPLE, individually and on behalf "
+                   "of all others similarly situated")
+        self.assertEqual([(r["party"], r["side"]) for r in rows], [("", "plaintiff")])
+
+    def test_sole_plaintiff_fills_a_side_only_block(self):
+        rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\nCounsel for Plaintiff")
+        self.assertEqual([(r["party"], r["side"], r["confidence"]) for r in rows], [("Pat Example", "plaintiff", "high")])
+
+    def test_pro_hac_vice_pending_is_never_high(self):
+        block = ("Respectfully submitted,\nEXAMPLE LAW FIRM, LLC\nBy: /s/ Sam Sample\nJane Q. Example (#12345)\n"
+                 "Sam Sample*\n*Pro hac vice forthcoming\nCounsel for Defendant, Acme Widgets, Inc.")
+        got = {r["attorney"]: r["confidence"] for r in sig(block)}
+        self.assertEqual(got, {"Jane Q. Example": "high", "Sam Sample": "medium"})
+        block = ("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n\n-and-\n\npro hac vice pending\n"
+                 "GEORGE E. SAMPLE, Colorado Bar # 16364\nSAMPLE LAW FIRM, P.C.\nAttorneys for Plaintiff, Pat Example")
+        got = {r["attorney"]: (r["bar"], r["confidence"], r["firm"]) for r in sig(block)}
+        self.assertEqual(got, {"Jane Q. Example": ("12345", "high", "Example Law Firm, LLC"),
+                               "George E. Sample": ("", "medium", "Sample Law Firm, P.C.")})
+
+    def test_lawyers_listed_without_bar_numbers_beside_a_firm(self):
+        block = ("Respectfully submitted,\n/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n\nand\n\n"
+                 "EXAMPLE & SAMPLE, LLC\nJoseph G. Example III\nCharles C. Sample, Jr.\nAttorneys for Plaintiff, Pat Example")
+        got = {r["attorney"]: (r["firm"], r["confidence"]) for r in sig(block)}
+        self.assertEqual(got, {"Jane Q. Example": ("Example Law Firm, LLC", "high"),
+                               "Joseph G. Example III": ("Example & Sample, LLC", "medium"),
+                               "Charles C. Sample, Jr.": ("Example & Sample, LLC", "medium")})
+        # A name with no initial beside a firm line is read as part of the firm's name, not as a lawyer.
+        block = ("Respectfully submitted,\n/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n\nand\n\n"
+                 "Taggart Sample\nSAMPLE & ROE, LLC\nAttorneys for Plaintiff, Pat Example")
+        self.assertEqual([r["attorney"] for r in sig(block)], ["Jane Q. Example"])
+
+    def test_bar_number_on_the_line_below_the_signer(self):
+        rows = sig("Respectfully submitted,\n/s/ Dawn A. Example\nDawn A. Example\nTrial Counsel\nLa. Bar No. 19263\n"
+                   "Counsel for Plaintiff, Pat Example")
+        self.assertEqual([(r["attorney"], r["bar"]) for r in rows], [("Dawn A. Example", "19263")])
+
+    def test_first_letter_split_off_by_the_text_layer(self):
+        rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\nA\nttorneys for Plaintiff")
+        self.assertEqual([(r["side"], r["party"]) for r in rows], [("plaintiff", "Pat Example")])
+
+
+class CoverSheetRoundOne(unittest.TestCase):
+    SHEET = ("JS 44 (Rev. 04/21) CIVIL COVER SHEET\nI. (a) PLAINTIFFS\nPat Example\nDEFENDANTS\nAcme Widgets, Inc.\n"
+             "(c) Attorneys (Firm Name, Address, and Telephone Number)\n{box}\nAttorneys (If Known)\n\n"
+             "II. BASIS OF JURISDICTION\n/s/ {signer}\n")
+
+    def test_plaintiff_in_the_attorneys_box_is_pro_se(self):
+        for box in ("Pat Example", "Pat Example (Pro Se)"):
+            rows = cp.parse_cover_sheet(self.SHEET.format(box=box, signer="Pat Example"), CASE, "1")
+            self.assertEqual([(r["event"], r["attorney"], r["party"], r["side"], r["pro_se"]) for r in rows],
+                             [("pro_se", "", "Pat Example", "plaintiff", True)])
+
+    def test_lawyer_in_the_box_is_listed(self):
+        rows = cp.parse_cover_sheet(self.SHEET.format(box="Jane Q. Example (#12345)\nExample Law Firm, LLC",
+                                                      signer="Jane Q. Example"), CASE, "1")
+        self.assertEqual([(r["event"], r["attorney"], r["firm"], r["bar"], r["confidence"]) for r in rows],
+                         [("listed", "Jane Q. Example", "Example Law Firm, LLC", "12345", "medium")])
+
+
+class FieldsRoundOne(unittest.TestCase):
+    def test_firm_keeps_its_name_only(self):
+        self.assertEqual(cp.firm_clean("Doe Law Firm, P.O. Box 1234"), "Doe Law Firm")
+        self.assertEqual(cp.firm_clean("Example & Sample, LLC 100 Example Street"), "Example & Sample, LLC")
+        for gone in ("1100 Example Street, Suite 2900", "Attorney at Law, LLC", "Suite 200"):
+            self.assertEqual(cp.firm_clean(gone), "", gone)
+        self.assertEqual(cp.evidence(CASE, firm="Example Law Firm, LLC, Suite 200")["firm"], "Example Law Firm, LLC")
+        self.assertEqual(cp.firm_from_contact("Doe Law Firm, P.O. Box 1234, New Orleans, LA 70112"), "Doe Law Firm")
+
+    def test_firm_display(self):
+        self.assertEqual(cp.display_firm("GALLOWAY , JOHNSON, TOMPKINS, BURR & SMITH"),
+                         "Galloway, Johnson, Tompkins, Burr & Smith")
+        self.assertEqual(cp.display_firm("BEARMAN,CALDWELL & BERKOWITZ"), "Bearman, Caldwell & Berkowitz")
+        self.assertEqual(cp.display_firm("VENTURE GLOBAL LNG, INC"), "Venture Global LNG, Inc")
+        self.assertEqual(cp.display_firm("BULK TRADING S.A."), "Bulk Trading S.A.")
+        self.assertEqual(cp._display_party("MAXWELL EXAMPLE, INC d/b/a VISITING HELPERS"),
+                         "Maxwell Example, Inc d/b/a Visiting Helpers")
+
+    def test_bar_numbers(self):
+        self.assertEqual(cp._attorney_on_line("GEORGE E. EXAMPLE, Colorado Bar # 16364")[:2], ("GEORGE E. EXAMPLE", ""))
+        self.assertEqual(cp._attorney_on_line("Jane Q. Example (2226)")[:2], ("Jane Q. Example", "2226"))
+        self.assertEqual(cp._attorney_on_line("John R. Sample, 37070, T.A."), ("John R. Sample", "37070", ["trial attorney"]))
+        self.assertEqual(cp._attorney_on_line("Pat Example - 20351")[:2], ("Pat Example", "20351"))
+        self.assertEqual(cp._attorney_on_line("Jane Q. Example, LA S.B. # 33545")[:2], ("Jane Q. Example", "33545"))
+
+    def test_attorney_names_without_marks(self):
+        self.assertEqual(cp._att_name("/s/ Jane Q. Example, T.A."), "Jane Q. Example")
+        self.assertEqual(cp._att_name("DeVonn Example, Esq."), "DeVonn Example")
+        self.assertEqual(cp._att_name("Jane Example, Trial Attorney"), "Jane Example")
+        self.assertTrue(cp._person_like("Glen M. Pilié"))
+        self.assertFalse(cp._person_like("BULK TRADING S.A."))
+        self.assertEqual(cp._strip_suffix("John H. Example, V"), ("John H. Example", "v"))
+
+    def test_complainants_are_plaintiffs(self):
+        self.assertEqual(cp.norm_party_type("Complainants"), "plaintiff")
+        self.assertEqual(cp.side_of("complainant"), "plaintiff")
+
+    def test_patterns_are_linear_on_200_kb(self):
+        # Long runs of one kind of character are where a search that restarts at every position goes quadratic.
+        import time
+        n = 200_000
+        hostile = ["A" * n, "A" + " " * (n - 1), "1" * n, ("Ab-" * n)[:n], ("Jane Q. Example, " * n)[:n],
+                   (("A" * 40 + " " + "B. " * 3) * n)[:n], ("1 " * n)[:n], ("x(" * n)[:n], ("Abc and " * n)[:n],
+                   ("A. " * n)[:n], ("Counsel for " * n)[:n], ("re [1] " * n)[:n]]
+        rxs = [(k, v) for k, v in vars(cp).items() if k.endswith("_RE") and isinstance(v, re.Pattern)]
+        self.assertGreater(len(rxs), 60)
+        for name, rx in rxs:
+            for h in hostile:
+                start = time.perf_counter()
+                rx.search(h)
+                self.assertLess(time.perf_counter() - start, 2.0, f"{name} on {h[:12]!r}")
+        for h in hostile:
+            start = time.perf_counter()
+            cp.parse_docket_text(h[:20_000], CASE, "1")
+            cp.parse_signature_text([h[:20_000]], CASE, "1")
+            cp.firm_clean(h[:20_000])
+            self.assertLess(time.perf_counter() - start, 5.0)
 
 if __name__ == "__main__":
     unittest.main()
