@@ -977,6 +977,28 @@ class SignatureRoundThree(unittest.TestCase):
                  "which the Court should deny."]
         self.assertEqual(cp._intro(lines, "memorandum")["parties"], [])
 
+    def test_opinion_present_block_aliases_and_wrapped_names(self):
+        text = ("ORDER\nPRESENT:\nCamille E. Example, Dennis O. Sample, Jr. , Harold J.\nFlanagan\n"
+                "Counsel for Plaintiff, MGMTL, LLC (“MGMTL”)\n\nMicah J. Example, Taylor Chapman1\n"
+                "Counsel for Defendant, Strategic Technology Institute, Inc. (“STI”)\n\nDuring the conference, the Court "
+                "discussed with counsel several outstanding matters and the schedule for the remaining deadlines.\n")
+        rows = cp.parse_opinion_counsel(text, CASE, "9")
+        self.assertEqual(sorted((r["attorney"], r["party"], r["side"]) for r in rows), [
+            ("Camille E. Example", "MGMTL, LLC", "plaintiff"), ("Dennis O. Sample, Jr.", "MGMTL, LLC", "plaintiff"),
+            ("Harold J. Flanagan", "MGMTL, LLC", "plaintiff"),
+            ("Micah J. Example", "Strategic Technology Institute, Inc.", "defendant"),
+            ("Taylor Chapman", "Strategic Technology Institute, Inc.", "defendant")])
+
+    def test_class_line_is_not_a_plaintiff_and_one_word_names_need_the_paper(self):
+        lines = ["UNITED STATES DISTRICT COURT", "VALERIE M. ANDERSON AND GREG", "LEWIS, Individually and on Behalf of All",
+                 "Others Similarly Situated,", "Plaintiffs,", "v.", "DRIVESTREAM, INC.", "Defendants."]
+        self.assertEqual(cp._caption_plaintiff(lines), "")
+        # CourtListener lists 'Anderson' for a class action that names two plaintiffs: the block's side stands alone.
+        rows = sig("/s/ Jane Q. Doe\nJane Q. Doe (#12345)\nDOE LAW FIRM, LLC\nAttorneys for Plaintiffs and the Putative Class",
+                   plaintiff="VALERIE ANDERSON and GREG LEWIS, individually and on behalf of all others similarly situated",
+                   s="s", parties=[{"name": "Anderson", "side": ""}, {"name": "Drivestream, Inc.", "side": ""}])
+        self.assertEqual([(r["party"], r["side"], r["confidence"]) for r in rows], [("", "plaintiff", "medium")])
+
     def test_date_on_the_firm_line(self):
         rows = sig("Respectfully submitted,\nDated: June 16, 2026 EXAMPLE LAW FIRM LLC\nBy:\n"
                    "Jane Q. Example (La. Bar No. 12345)\n909 Poydras Street, Suite 3150\nNew Orleans, Louisiana 70112\n"

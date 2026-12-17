@@ -430,7 +430,7 @@ def display_firm(name) -> str:
             core = w.rstrip(",;")
             tail = w[len(core):]
             if core.upper() in (x.upper() for x in FIRM_SUFFIXES) or re.fullmatch(r"(?:[A-Z]\.)+[A-Z]\.?", core) \
-                    or re.fullmatch(r"[B-DF-HJ-NP-TV-XZ]{2,4}", core):   # 'LNG', 'CCS': letters, not a word
+                    or re.fullmatch(r"[B-DF-HJ-NP-TV-XZ]{2,4}|[B-DF-HJ-NP-TV-XZ]{5,7}", core):   # 'LNG', 'MGMTL': letters
                 out.append(core.upper() + tail)
             elif re.fullmatch(r"(?i)[adfn]/[bk]/a", core):
                 out.append(core.lower() + tail)
@@ -1465,6 +1465,8 @@ def _parse_rep(who: str) -> dict:
     if not ptype and not rest:
         return {"ok": False}
     parties = []
+    # A closing alias names the party again: 'MGMTL, LLC ("MGMTL")', 'Strategic Technology Institute, Inc. ("STI")'.
+    rest = re.sub(r"\s*\(\s*(?:the\s+)?[“\"'‘][^()“”\"]{1,60}[”\"'’]\s*\)\s*$", "", rest).strip(" ,:")
     if rest:
         # '..., under Account Policy: 838145' names the policy, not another party.
         rest = re.sub(r"(?i),?\s+under\s+(?:(?:account|master|binder)\s+)?(?:polic(?:y|ies)|account)\b.*$", "", rest)
@@ -1512,6 +1514,9 @@ def _caption_plaintiff(first_lines: list[str]) -> str:
                 if not cand or re.match(r"(?i)^(?:case|civil\s+action|no\b|section|judge|mag|division)", cand):
                     continue
                 cand = re.sub(r",.*$", "", cand) if re.search(r"(?i),\s*(?:individually|et\s+al)", cand) else cand
+                if re.search(r"(?i)\b(?:similarly\s+situated|all\s+others|others\s+similarly|on\s+behalf\s+of|"
+                             r"individually)\b", cand):
+                    return ""                        # 'Others Similarly Situated': the class line, not a party
                 return display_name(cand) if _person_like(cand) or _party_ok(cand) else ""
             return ""
     return ""
@@ -2343,7 +2348,9 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
         # party ('Plaintiff, CHRISTOPHER LUCINEO, by and through ...', or the caption's one plaintiff) replaces it.
         doc_names = [p for p, _ in named] + ([_caption_sole_plaintiff(first_lines)] if side == "plaintiff" else [])
         party = next((n for n in doc_names if n and len(n.split()) > 1
-                      and re.search(r"(?i)(?<![\w-])" + re.escape(party) + r"(?![\w-])", n)), party)
+                      and re.search(r"(?i)(?<![\w-])" + re.escape(party) + r"(?![\w-])", n)), "")
+        # A one-word name the paper does not give in full ('McCain', for 'CHRISTINA McCAIN, JESSICA MARTINEZ MANZO and
+        # MATTHEW THOMAS'): the block's side stands without a party.
     if party and not (len(named) == 1 and same_party(party, named[0][0])):
         named = []                                   # the case's party list fills the party unless the paper agrees
     if named and len(named) == len(said):
@@ -2555,11 +2562,18 @@ def parse_opinion_counsel(text, case, doc, date="", url="") -> list[dict]:
                 break
             block.append(s)
         pending: list[str] = []
+        carry = ""                                   # 'Camille E. Gauthier, ..., Harold J.' / 'Flanagan'
         for line in block:
             s = clean(line)
             if not s:
                 continue
             rm = re.search(r"(?i)\b(?:counsel|attorneys?)\s+for\s+(?P<who>.+)$", s)
+            if not rm and re.search(r"(?:\b[A-Z]\.|,\s*[A-Z][a-z]+|^[A-Z][a-z]+)$", s) and not _person_like(s.split(",")[-1].strip()):
+                carry = (carry + " " + s).strip()
+                continue
+            if carry:
+                s, carry = carry + " " + s, ""
+                rm = re.search(r"(?i)\b(?:counsel|attorneys?)\s+for\s+(?P<who>.+)$", s)
             if rm:
                 pending += _present_names(s[: rm.start()])
                 info = _parse_rep(rm.group("who"))
@@ -2580,6 +2594,7 @@ def _present_names(s: str) -> list[str]:
     out = []
     for p in re.split(r"\s*;\s*|\s*,\s*(?:and\s+)?|\s+and\s+|\s{2,}", s):
         p = re.sub(r"(?i),?\s*esq\.?$", "", p).strip(" ,")
+        p = re.sub(r"(?<=[a-z])\d{1,2}$", "", p)      # 'Taylor Chapman1': a footnote number
         if p and SUFFIX_RE.match(p) and out:
             out[-1] = display_name(out[-1] + ", " + p)
             continue
