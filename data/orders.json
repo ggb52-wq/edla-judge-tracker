@@ -4887,9 +4887,11 @@
 {"date":"2026-12-16","time":"16:32","judge":"","case":"2:26-cv-02767","doc":"5","title":"Smith v. Shields","event":"Order AND ~Util - Set/Reset Hearings","src":"courtlistener"},
 {"date":"2026-12-16","time":"16:33","judge":"BWA","case":"2:25-cv-01327","doc":"48","title":"Young v. Orleans Parish Sheriff's Office et al","event":"Order","src":"rss"},
 {"date":"2026-12-16","time":"16:40","judge":"","case":"2:26-cv-02518","doc":"26","title":"ElementUS Minerals LLC v. Atalco Gramercy LLC","event":"Motion Hearing AND Order on Motion for Leave to File AND Order on Motion to Expedite","src":"courtlistener"},
+{"date":"2026-12-16","time":"16:41","judge":"EEF","case":"2:26-cv-02038","doc":"27","title":"Couvillion v. Smith","event":"Order on Motion to Withdraw","src":"courtlistener"},
 {"date":"2026-12-16","time":"16:48","judge":"EEF","case":"2:26-cv-02048","doc":"11","title":"Sauerwin  v. Toyota Motor Sales, U.S.A, Inc.","event":"Order","src":"rss"},
 {"date":"2026-12-16","time":"16:54","judge":"WBV","case":"2:24-cv-01933","doc":"406","title":"Tran v. Gulf Coast Bank & Trust Company","event":"Order Referring Motion","src":"courtlistener"},
 {"date":"2026-12-16","time":"16:57","judge":"WBV","case":"2:26-cv-01736","doc":"18","title":"Garcia v. United States Department of the Navy","event":"Order on Motion to Enroll as Counsel of Record","src":"courtlistener"},
 {"date":"2026-12-16","time":"17:02","judge":"JVM","case":"2:24-cv-01702","doc":"77","title":"Dyer v. New Orleans City, et al","event":"Set Hearings","src":"rss"},
-{"date":"2026-12-16","time":"17:13","judge":"EEF","case":"2:25-cv-02220","doc":"80","title":"Blackman v. Mamco Harvey LLC et al","event":"Order","src":"rss"}
+{"date":"2026-12-16","time":"17:13","judge":"EEF","case":"2:25-cv-02220","doc":"80","title":"Blackman v. Mamco Harvey LLC et al","event":"Order","src":"rss"},
+{"date":"2026-12-16","time":"17:30","judge":"ILRL","case":"2:18-cv-05224","doc":"94","title":"Jefferson Parish v. Chevron U.S.A. Holdings Inc.","event":"Order of Recusal","src":"courtlistener"}
 ]

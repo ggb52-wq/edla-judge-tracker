@@ -7354,7 +7354,7 @@
 ],
 "docket_id":6873994,
 "judge":"ILRL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:18-cv-05227",
@@ -10739,7 +10739,7 @@
 ],
 "docket_id":17001145,
 "judge":"DJP",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:20-cv-00996",
@@ -23601,7 +23601,7 @@
 ],
 "docket_id":65377300,
 "judge":"LMA",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:22-cv-03491",
@@ -29051,7 +29051,7 @@
 ],
 "docket_id":67289294,
 "judge":"BWA",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:23-cv-01435",
@@ -29949,7 +29949,7 @@
 ],
 "docket_id":67463356,
 "judge":"DJP",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:23-cv-01840",
@@ -39940,7 +39940,7 @@
 ],
 "docket_id":68767193,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:24-cv-01379",
@@ -40743,7 +40743,7 @@
 ],
 "docket_id":68920281,
 "judge":"JVM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:24-cv-01708",
@@ -41409,7 +41409,7 @@
 ],
 "docket_id":69011200,
 "judge":"WBV",
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "flags":[
 "PROTO"
 ]
@@ -45501,7 +45501,7 @@
 ],
 "docket_id":69572059,
 "judge":"DJP",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-00165",
@@ -47071,7 +47071,7 @@
 ],
 "docket_id":69747865,
 "judge":"NJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-00527",
@@ -47641,7 +47641,7 @@
 ],
 "docket_id":69855635,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-00665",
@@ -47866,7 +47866,7 @@
 ],
 "docket_id":69866135,
 "judge":"ILRL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-00691",
@@ -48962,7 +48962,7 @@
 ],
 "docket_id":70253583,
 "judge":"GGG",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-00942",
@@ -49575,7 +49575,7 @@
 "Orleans Parish Communication District"
 ],
 "docket_id":70442556,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01106",
@@ -50358,7 +50358,7 @@
 ],
 "docket_id":70673052,
 "judge":"BWA",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01328",
@@ -51299,7 +51299,7 @@
 ],
 "docket_id":70831526,
 "judge":"SM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01463",
@@ -51462,7 +51462,7 @@
 "Purvis"
 ],
 "docket_id":70883677,
-"seen":"2026-12-04"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01505",
@@ -51577,7 +51577,7 @@
 "Williamson"
 ],
 "docket_id":70919326,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01544",
@@ -51895,7 +51895,7 @@
 ],
 "docket_id":71051272,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01624",
@@ -52580,7 +52580,7 @@
 ],
 "docket_id":71182236,
 "judge":"JCZ",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01742",
@@ -52716,7 +52716,7 @@
 ],
 "docket_id":71221254,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01768",
@@ -53108,7 +53108,7 @@
 ],
 "docket_id":71330466,
 "judge":"CJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-01895",
@@ -53600,12 +53600,49 @@
 },
 {
 "case":"2:25-cv-02001",
-"nos":"Personal Property: Other",
+"nos":"380 Personal Property: Other",
 "cause":"28:1331 Fed. Question",
 "flags":[
 "PROTO"
 ],
-"referred":"Donna Phillips Currault"
+"referred":"Donna Phillips Currault",
+"jury":"Defendant",
+"jurisdiction":"Federal Question",
+"filed":"2025-09-25",
+"parties":[
+"Amberjack Pipeline Company LLC",
+"Chevron U.S.A. Inc.",
+"Exxon Mobil Corporation",
+"ExxonMobil Oil Corporation",
+"John Wood Group PLC",
+"LOCAP LLC",
+"LOOP LLC",
+"Mars Oil Pipeline Company, LLC",
+"SLB OneSubsea",
+"Shell Pipeline Company LP",
+"TotalEnergies E&P USA, Inc.",
+"Transocean Ltd."
+],
+"attorneys":[
+"David Mark Bienvenu , Jr.",
+"F. Charles Marionneaux",
+"Henry Steven Rauschenberger",
+"John Allain Viator",
+"Michael A Cancienne",
+"Rachel Wendt Wisdom",
+"Sydney C. Rupe",
+"Walter G. Lynch"
+],
+"firms":[
+"Bienvenu, Bonnecaze, Foco & Viator, LLC",
+"Bienvenu, Foco & Viator, LLC",
+"Jordan Lynch & Cancienne PLLC",
+"Jordan, Lynch & Cancienne PLLC",
+"Stone, Pigman, Walther, Wittmann, LLC (New Orleans)"
+],
+"docket_id":71454108,
+"judge":"NJB",
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-02003",
@@ -54634,7 +54671,7 @@
 ],
 "docket_id":71802933,
 "judge":"EEF",
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "nos":"Contract: Other",
 "cause":"15:1681 Fair Credit Reporting Act"
 },
@@ -55105,7 +55142,7 @@
 "Warfel"
 ],
 "docket_id":71897171,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-02297",
@@ -55547,7 +55584,7 @@
 "USAA General Indemnity Company"
 ],
 "docket_id":71961653,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-02398",
@@ -55802,7 +55839,7 @@
 ],
 "docket_id":72004924,
 "judge":"DJP",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:25-cv-02446",
@@ -57126,7 +57163,7 @@
 "Ward"
 ],
 "docket_id":72199108,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00199",
@@ -58176,7 +58213,7 @@
 ],
 "docket_id":72352076,
 "judge":"BSL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00447",
@@ -58352,7 +58389,7 @@
 ],
 "docket_id":72367846,
 "judge":"SM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00479",
@@ -58749,7 +58786,7 @@
 ],
 "docket_id":72808543,
 "judge":"GGG",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00643",
@@ -58842,7 +58879,7 @@
 ],
 "docket_id":73103628,
 "judge":"SSV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00664",
@@ -59157,7 +59194,7 @@
 "Eaton"
 ],
 "docket_id":73158997,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00729",
@@ -59301,7 +59338,7 @@
 ],
 "docket_id":73200951,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00772",
@@ -59333,7 +59370,7 @@
 ],
 "docket_id":73188093,
 "judge":"WBV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00783",
@@ -59981,7 +60018,7 @@
 ],
 "docket_id":73306505,
 "judge":"JCZ",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00961",
@@ -60017,7 +60054,7 @@
 ],
 "docket_id":73305803,
 "judge":"ASJ",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-00984",
@@ -60250,7 +60287,7 @@
 ],
 "docket_id":73337232,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01025",
@@ -60262,7 +60299,7 @@
 ],
 "docket_id":73339325,
 "judge":"LMA",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01031",
@@ -60308,7 +60345,7 @@
 "Verret"
 ],
 "docket_id":73343869,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01037",
@@ -60652,7 +60689,7 @@
 ],
 "docket_id":73364971,
 "judge":"SSV",
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "nos":"Insurance",
 "cause":"28:2201 Declaratory Judgment"
 },
@@ -60896,7 +60933,7 @@
 ],
 "docket_id":73400791,
 "judge":"WBV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01134",
@@ -61096,7 +61133,7 @@
 "Singleton"
 ],
 "docket_id":73424411,
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "nos":"Civil Rights: Voting",
 "cause":"42:1983 Civil Rights Act"
 },
@@ -61520,7 +61557,7 @@
 ],
 "docket_id":73480127,
 "judge":"SM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01270",
@@ -61544,7 +61581,7 @@
 ],
 "docket_id":73482268,
 "judge":"SM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01273",
@@ -61570,7 +61607,7 @@
 ],
 "docket_id":73484203,
 "judge":"ILRL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01278",
@@ -62192,7 +62229,7 @@
 ],
 "docket_id":73558093,
 "judge":"ILRL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01413",
@@ -62657,7 +62694,7 @@
 ],
 "docket_id":73595930,
 "judge":"SSV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01496",
@@ -62900,7 +62937,7 @@
 "Fortunato"
 ],
 "docket_id":73605635,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01534",
@@ -63922,7 +63959,7 @@
 ],
 "docket_id":73728106,
 "judge":"WBV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01726",
@@ -64187,7 +64224,7 @@
 ],
 "docket_id":74641376,
 "judge":"CJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01779",
@@ -64661,7 +64698,7 @@
 ],
 "docket_id":74683964,
 "judge":"CJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01848",
@@ -64834,7 +64871,7 @@
 ],
 "docket_id":74699592,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01880",
@@ -64867,7 +64904,7 @@
 ],
 "docket_id":74705234,
 "judge":"WBV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01889",
@@ -65358,7 +65395,7 @@
 ],
 "docket_id":74750000,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01945",
@@ -65402,7 +65439,7 @@
 ],
 "docket_id":74751006,
 "judge":"JCZ",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01949",
@@ -65445,7 +65482,7 @@
 "Smith"
 ],
 "docket_id":74752457,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01953",
@@ -65696,7 +65733,7 @@
 ],
 "docket_id":74766750,
 "judge":"JTM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-01985",
@@ -65956,7 +65993,7 @@
 "Most & Associates"
 ],
 "docket_id":74782830,
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "referred":"Janis Van Meerveld",
 "judge":"EEF"
 },
@@ -65982,7 +66019,7 @@
 ],
 "docket_id":74785419,
 "judge":"BSL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02042",
@@ -66014,7 +66051,7 @@
 ],
 "docket_id":74786188,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02051",
@@ -66926,7 +66963,7 @@
 ],
 "docket_id":74884210,
 "judge":"SM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02215",
@@ -67069,7 +67106,7 @@
 ],
 "docket_id":74917800,
 "judge":"CJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02255",
@@ -67175,7 +67212,7 @@
 ],
 "docket_id":74935952,
 "judge":"BSL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02331",
@@ -67427,7 +67464,7 @@
 ],
 "docket_id":74963500,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02380",
@@ -67505,7 +67542,7 @@
 ],
 "docket_id":74974552,
 "judge":"CJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02389",
@@ -67768,7 +67805,7 @@
 ],
 "docket_id":74998823,
 "judge":"LMA",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02429",
@@ -68346,7 +68383,7 @@
 "ElementUS Minerals LLC"
 ],
 "docket_id":75060158,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02519",
@@ -68667,7 +68704,7 @@
 "Vance"
 ],
 "docket_id":75101868,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02595",
@@ -68717,7 +68754,7 @@
 ],
 "docket_id":75118743,
 "judge":"WBV",
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "nos":"340 Marine",
 "cause":"28:1333 Property Damage",
 "jury":"None",
@@ -68802,7 +68839,7 @@
 "Wilson"
 ],
 "docket_id":75119402,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02614",
@@ -69241,7 +69278,7 @@
 "filed":"2026-11-20",
 "docket_id":75152389,
 "judge":"WBV",
-"seen":"2026-12-16",
+"seen":"2026-12-17",
 "reassigned":[
 {
 "date":"2026-11-24",
@@ -69270,7 +69307,7 @@
 "Murphy Oil USA, Inc."
 ],
 "docket_id":75153413,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02683",
@@ -69463,7 +69500,7 @@
 ],
 "docket_id":75169571,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02705",
@@ -69673,7 +69710,7 @@
 "Smith"
 ],
 "docket_id":75331947,
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02776",
@@ -69695,7 +69732,7 @@
 ],
 "docket_id":75390528,
 "judge":"CJB",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02784",
@@ -69720,7 +69757,7 @@
 ],
 "docket_id":75392621,
 "judge":"SM",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02786",
@@ -69732,7 +69769,7 @@
 ],
 "docket_id":75397340,
 "judge":"LMA",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02793",
@@ -69776,7 +69813,7 @@
 ],
 "docket_id":75495156,
 "judge":"SSV",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02816",
@@ -69830,7 +69867,7 @@
 ],
 "docket_id":75509886,
 "judge":"BSL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:26-cv-02848",
@@ -69854,7 +69891,7 @@
 ],
 "docket_id":75519735,
 "judge":"BSL",
-"seen":"2026-12-16"
+"seen":"2026-12-17"
 },
 {
 "case":"2:65-cv-15556",
