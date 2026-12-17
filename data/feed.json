@@ -1736,20 +1736,5 @@
 {"at":"2026-12-03T15:57-06:00","case":"2:26-cv-01869","doc":"14","event":"Status Conference","title":"Furgason v. Lam, et al","judge":"WBV"},
 {"at":"2026-12-03T15:56-06:00","case":"2:26-cv-02761","doc":"1","event":"Notice of Removal","title":"Bowman et al v. State Farm Fire and Casualty Company","judge":""},
 {"at":"2026-12-03T15:56-06:00","case":"2:26-cv-02404","doc":"23","event":"Status Conference","title":"Hills et al v. PAC Housing Group, LLC et al","judge":""},
-{"at":"2026-12-03T15:56-06:00","case":"2:25-cv-00526","doc":"371","event":"Leave to File Document","title":"Bourgeois et al v. Huntington Ingalls Incorporated et al","judge":"NJB"},
-{"at":"2026-12-03T15:55-06:00","case":"2:26-cv-02399","doc":"30","event":"Status Conference","title":"Hills et al v. PAC Housing Group, LLC et al","judge":""},
-{"at":"2026-12-03T15:55-06:00","case":"2:25-cv-02101","doc":"29","event":"Terminate Scheduling Order Deadlines","title":"Jackson v. Administrative Strategies, LLC","judge":"JCZ"},
-{"at":"2026-12-03T15:55-06:00","case":"2:25-cv-02101","doc":"29","event":"~Util - Set Deadlines/Hearings","title":"Jackson v. Administrative Strategies, LLC","judge":"JCZ"},
-{"at":"2026-12-03T15:55-06:00","case":"2:25-cv-02101","doc":"29","event":"~Util - Terminate Motions","title":"Jackson v. Administrative Strategies, LLC","judge":"JCZ"},
-{"at":"2026-12-03T15:55-06:00","case":"2:25-cv-02101","doc":"29","event":"Order","title":"Jackson v. Administrative Strategies, LLC","judge":"JCZ"},
-{"at":"2026-12-03T15:53-06:00","case":"2:26-cv-01442","doc":"11","event":"Scheduling Order","title":"Fultz v. 900 Terry Parkway LLC","judge":"DJP"},
-{"at":"2026-12-03T15:52-06:00","case":"2:26-cv-02748","doc":"2","event":"1 - Notice of Deficient Filing","title":"Ricks v. Federal Bureau of Investigation et al","judge":"ASJ"},
-{"at":"2026-12-03T15:52-06:00","case":"2:24-cv-00228","doc":"363","event":"Notice (Other)","title":"Moller v. Martian Sales, Inc., et al","judge":"WBV"},
-{"at":"2026-12-03T15:51-06:00","case":"2:25-cv-01826","doc":"36","event":"Order Dismissing Case","title":"Silverii v. DBMC Restaurants, LLC et al","judge":"JCZ"},
-{"at":"2026-12-03T15:49-06:00","case":"2:26-cv-02748","doc":"1","event":"Complaint","title":"Ricks v. Federal Bureau of Investigation et al","judge":"ASJ"},
-{"at":"2026-12-03T15:48-06:00","case":"2:26-cv-02694","doc":"9","event":"Order of Recusal","title":"S.W. v. Defendant 1 et al","judge":"GGG"},
-{"at":"2026-12-03T15:48-06:00","case":"2:25-cv-02286","doc":"106","event":"Third Party Complaint","title":"Ferrier v. CP Marine Services, LLC et al","judge":"JCZ"},
-{"at":"2026-12-03T15:42-06:00","case":"2:26-cv-01368","doc":"31","event":"Statement of Corporate Disclosure","title":"Karl Senner, LLC v. Steerprop, Ltd.","judge":"NJB"},
-{"at":"2026-12-03T15:42-06:00","case":"2:23-cv-00987","doc":"184","event":"Set Hearings","title":"Inclusive Louisiana et al v. St. James Parish et al","judge":"CJB"},
-{"at":"2026-12-03T15:42-06:00","case":"2:23-cv-00987","doc":"184","event":"Order","title":"Inclusive Louisiana et al v. St. James Parish et al","judge":"CJB"}
+{"at":"2026-12-03T15:56-06:00","case":"2:25-cv-00526","doc":"371","event":"Leave to File Document","title":"Bourgeois et al v. Huntington Ingalls Incorporated et al","judge":"NJB"}
 ]
