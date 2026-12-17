@@ -184,10 +184,10 @@ def firm_clean(name) -> str:
     """A firm name with any address, telephone, or email part cut off, or '' when only an address is left:
     'Doe Law Firm, P.O. Box 1234' -> 'Doe Law Firm'; '1100 Poydras Street, Suite 2900' -> ''."""
     s = clean(name)
-    s = re.sub(r"^(?:and|AND|&)\s+(?=[A-Z])", "", s)
-    s = re.sub(r",(?:\s*,)+", ",", s)
-    if not s:
-        return ""
+    s = re.sub(r"^(?:and|AND)\s+(?=(?:THE|The)\s)", "", s)     # 'and THE KNOLL LAW FIRM, LLC': co-counsel's firm
+    s = re.sub(r",(?:\s*,)+", ",", s)                           # 'THE CALUDA GROUP,, LLC'
+    if not s or re.match(r"(?:&|and\s|AND\s)", s):
+        return ""                                       # '& DUNBAR, L.L.C.': the tail of a name cut by the line break
     cuts = [m.start() for rx in (FIRM_ADDR_RE, EMAIL_RE, PHONE_RE, CITY_RE) for m in [rx.search(s)] if m]
     if cuts:
         s = s[: min(cuts)]
@@ -435,7 +435,7 @@ def display_firm(name) -> str:
     """'GORDON REES SCULLY MANSUKHANI, LLP' -> 'Gordon Rees Scully Mansukhani, LLP'; a firm's own mixed case is kept;
     a trailing office in parentheses ('Kean Miller LLP (New Orleans)') is dropped."""
     s = clean(name).strip(" ,;:")
-    s = re.sub(r"^(?:and|AND|&)\s+(?=[A-Z])", "", s)            # 'and THE KNOLL LAW FIRM, LLC'
+    s = re.sub(r"^(?:and|AND)\s+(?=(?:THE|The)\s)", "", s)     # 'and THE KNOLL LAW FIRM, LLC'
     s = re.sub(r",(?:\s*,)+", ",", s)                           # 'THE CALUDA GROUP,, LLC'
     s = re.sub(r"\s*\([^()]*\)\s*$", "", s).strip(" ,;:")
     s = re.sub(r",(?=[A-Za-z]{2})", ", ", s)                    # 'BEARMAN,CALDWELL'
@@ -1566,7 +1566,8 @@ def _caption_side(first_lines: list[str], party: str) -> str:
         for nxt in first_lines[i: i + 5]:
             if nxt is not line and re.match(r"(?i)^\W*(?:v\.?|vs\.?|versus)\W*$", nxt):
                 break
-            m = re.search(r"(?i)(?:^|[\s,)*:])(plaintiffs?|petitioners?|defendants?|respondents?)\b[\s,.;:)*§}]*", nxt)
+            # A label, not a possessive in the opening sentence ('Opposition to Plaintiff’s Motion to Compel').
+            m = re.search(r"(?i)(?:^|[\s,)*:])(plaintiffs?|petitioners?|defendants?|respondents?)\b(?![’'`]s?\b)[\s,.;:)*§}]*", nxt)
             if m and (nxt is not line or m.start() > 0):
                 return side_of(m.group(1))
         return ""
@@ -1754,6 +1755,9 @@ def _intro_side_type(ptype: str, kind: str) -> str:
     return ptype
 
 
+# The verb after a list that opens a sentence: '..., LLC (together “Marquette”), file this Opposition'.
+FILERS_RE = re.compile(r"[\s,]{0,4}(?:\([^()]{0,80}\)[\s,]{0,4})?(?:(?:hereby|respectfully|jointly)\s+){0,2}"
+                       r"(?:files?|submits?|moves?|opposes?|responds?|replies?|answers?)\s+(?:this|these|the|its|their|a|an)\b", re.I)
 MOVERS_RE = re.compile(r"\W{0,4}(?:by\s+and\s+)?through\s+(?:(?:its|his|her|their)\s+)?(?:undersigned\s+)?(?:counsel|attorneys?)"
                        r"(?:\s+of\s+record)?\W{0,4}(?:(?:hereby|respectfully|jointly)\s+){0,2}(?:moves?|submits?|files?|opposes?)\b", re.I)
 
@@ -1787,7 +1791,8 @@ def _intro(lines: list[str], kind: str) -> dict:
     for m in INTRO_ROLE_RE.finditer(text):
         mid = bool(m.start()) and not re.search(r"(?:[.:;]\s*|\bthat\s)$", text[max(0, m.start() - 6): m.start()]) \
             and not re.search(r"\b(?:COMPLAINT|PETITION|ANSWER|DAMAGES|RELIEF|DEMAND(?:ED)?|INJUNCTION|REMOVAL)\s*$",
-                              text[max(0, m.start() - 16): m.start()])
+                              text[max(0, m.start() - 16): m.start()]) \
+            and not re.fullmatch(r"[^a-z]*[A-Z]{3,}[^a-z]*", text[max(0, m.start() - 30): m.start()])  # a title in capitals
         if mid and not re.search(r",\s*$", text[max(0, m.start() - 4): m.start()]):
             continue                                 # a role word that opens a sentence: 'Plaintiff, JOSEPH HENRY, by ...'
         got = _intro_list(text[m.start(): m.start() + 1500])
@@ -1795,6 +1800,9 @@ def _intro(lines: list[str], kind: str) -> dict:
             continue                                 # '..., Defendants A, B, and C, by and through their attorneys, move'
         if got and INTRO_COUNSEL_RE.search(got[2][:220]):
             cands.append((m.start(), got[0], got[1], True, got[2]))
+        elif got and not mid and FILERS_RE.match(got[2]):
+            # 'Defendants, Marquette Transportation Company, LLC, ... (together “Marquette”), file this Opposition'
+            cands.append((m.start(), got[0], got[1], False, got[2]))
     if cands:
         pos, ptype, parties, counsel, after = min(cands, key=lambda c: c[0])
         am = re.match(r"\s*(?:\([^()]{0,80}\)\s*)?,?\s*appearing\s+(?:herein\s+)?as\s+(?:an?\s+)?(?P<r>intervenors?|"
@@ -2164,8 +2172,8 @@ def _firm_at(lines: list[str], k: int, a: int, b: int) -> str:
             and not is_address_line(lines[k + 1]) and not is_contact_line(lines[k + 1]) and not _attorney_on_line(lines[k + 1]) \
             and not REP_RE.match(lines[k + 1]) and len(lines[k + 1]) < 70:
         s = s + " " + lines[k + 1]
-    elif k - 1 >= a and _firm_wrap_head(lines[k - 1], s):
-        s = lines[k - 1] + " " + s
+    elif k - 1 >= 0 and (k - 1 >= a or s.lstrip().startswith("&")) and _firm_wrap_head(lines[k - 1], s):
+        s = lines[k - 1] + " " + s                   # '& DUNBAR, L.L.C.' finishes the line above, in the block or not
     return s
 
 

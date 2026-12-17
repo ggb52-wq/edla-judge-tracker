@@ -1185,6 +1185,27 @@ class SignatureRoundThree(unittest.TestCase):
         self.assertFalse(cp._initials_of("SBP", "The St. Bernard Parish School Board"))
 
 
+    def test_possessive_in_the_opening_sentence_is_not_a_caption_label(self):
+        # 'MARQUETTE TRANSP. CO., LLC et al.' / title / 'Defendants, Marquette Transportation Company, LLC, ...' / '... file
+        # this Opposition to Plaintiff’s Motion to Compel Cure' (2:22-cv-00237 doc 55): no side from 'Plaintiff’s'.
+        first = ["UNITED STATES DISTRICT COURT", "EASTERN DISTRICT OF LOUISIANA", "WILLIAM TISDALE CIVIL ACTION NO:",
+                 "Plaintiff 2:22-cv-00237-GGG-MBN", "VERSUS DISTRICT COURT JUDGE:", "MARQUETTE TRANSP. CO., MAGISTRATE JUDGE:",
+                 "LLC et al. MICHAEL B. NORTH", "MARQUETTE’S OPPOSITION TO", "PLAINTIFF’S MOTION TO COMPEL CURE",
+                 "Defendants, Marquette Transportation Company, LLC, Marquette Transportation",
+                 "Company Gulf-Inland, LLC, and Marquette Transportation Company Offshore, LLC (together",
+                 "“Marquette”), file this Opposition to Plaintiff’s Motion to Compel Cure, R. Doc. 40. Marquette"]
+        self.assertEqual(cp._caption_side(first, "Marquette Transportation Company Offshore, LLC"), "")
+        self.assertEqual(cp._caption_side(["ACME WIDGETS, INC.", "Defendant"], "Acme Widgets, Inc."), "defendant")
+        # The opening sentence gives the side: a block naming those three companies puts them on the defense side.
+        p1 = "\n".join(first) + "\n" + STAMP1 + "\n"
+        p2 = ("Respectfully submitted,\n/s/ Todd G. Example\nTodd G. Example, T.A. (La Bar No. 20150)\nEXAMPLE LAW FIRM, LLC\n"
+              "Attorneys for Marquette Transportation Company, LLC, Marquette Transportation Company Gulf-Inland, LLC and\n"
+              "Marquette Transportation Company Offshore, LLC\n" + STAMP2)
+        rows = cp.parse_signature_text([p1, p2], CASE, "55")
+        self.assertEqual({r["side"] for r in rows}, {"defendant"})
+        self.assertEqual(len(rows), 3)
+
+
 class CoverSheetRoundOne(unittest.TestCase):
     SHEET = ("JS 44 (Rev. 04/21) CIVIL COVER SHEET\nI. (a) PLAINTIFFS\nPat Example\nDEFENDANTS\nAcme Widgets, Inc.\n"
              "(c) Attorneys (Firm Name, Address, and Telephone Number)\n{box}\nAttorneys (If Known)\n\n"
