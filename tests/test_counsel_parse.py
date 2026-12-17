@@ -686,6 +686,41 @@ class Scrub(unittest.TestCase):
         self.assertNotIn("555", r["quote"])
 
 
+class PrivacyRoundTwo(unittest.TestCase):
+    """Review of Dec. 17, 2026: telephone and email forms the first scrub missed, a party's address carried into the
+    party's name, and a building's name read as a firm."""
+
+    def test_scrub_takes_every_telephone_and_email_form(self):
+        for t in ("504.555.0100", "504 555 0100", "(504)555-0100", "+1 504 555 0100", "504-555-0100 ext. 12",
+                  "(504) 555 - 0100", "jane @ example . com", "jane\u00a9example.com", "jane@example,com",
+                  "jane.doe@example.co.uk"):
+            self.assertEqual(cp.scrub(f"Call {t} now"), "Call now", t)
+
+    def test_scrub_keeps_a_one_line_name_before_its_address(self):
+        self.assertEqual(cp.scrub("Jane Q. Example, 100 Example Street, New Orleans, LA 70112"), "Jane Q. Example")
+        self.assertEqual(cp.scrub("Jane Q. Example\n100 Example Street\nCounsel for Acme"), "Jane Q. Example Counsel for Acme")
+
+    def test_cut_address_leaves_the_party(self):
+        for name, want in (("Acme Marine, Inc., 100 Example Street, New Orleans, LA 70112", "Acme Marine, Inc."),
+                           ("John Doe residing at 12 Elm Street", "John Doe"), ("John Doe, 12 Elm Street", "John Doe"),
+                           ("Acme Corp, Suite 200", "Acme Corp"), ("Jane Roe 504-555-0100", "Jane Roe"),
+                           ("3 Way Trucking, LLC", "3 Way Trucking, LLC"),
+                           ("1201 Canal Street Holdings, L.L.C.", "1201 Canal Street Holdings, L.L.C."),
+                           ("900 Terry Parkway LLC", "900 Terry Parkway LLC")):
+            self.assertEqual(cp.cut_address(name), want, name)
+
+    def test_evidence_party_is_cut_at_its_address(self):
+        ev = cp.evidence(CASE, attorney="Jane Q. Example", party="Acme Marine, Inc., 100 Example Street, New Orleans, LA 70112")
+        self.assertEqual(ev["party"], "Acme Marine, Inc.")
+
+    def test_a_building_is_not_a_firm(self):
+        for f in ("One Shell Square", "Place St. Charles", "Energy Centre", "Pan-American Life Center", "Canal Place",
+                  "201 St. Charles Building"):
+            self.assertEqual(cp.firm_from_contact(f), "", f)
+        for f in ("Kean Miller LLP", "Plaza Law Group", "Smith Law Firm", "Baker Donelson"):
+            self.assertEqual(cp.firm_from_contact(f), f, f)
+
+
 # ------------------------------------------------------------------ fix round 1: regressions from the graded pilot
 CASE = "2:26-cv-09999"
 STAMP1 = "Case 2:26-cv-09999 Document 5 Filed 12/01/26 Page 1 of 2"

@@ -542,6 +542,32 @@ class UpdateTest(unittest.TestCase):
         self.assertIn(f"Keeping {update.SEARCH_KEEP} CourtListener calls for the next search (0 of 22 free)", run["note"])
         self.assertEqual(asked, [])
 
+    def test_counsel_stands_aside_while_a_feed_gap_has_days_to_read(self):
+        # The account has calls to spare and the next search is hours off, but the third page of the gap day's orders
+        # times out: the day is still to read, so the counsel pass gets no CourtListener call, as the lookups get none.
+        # Once the gap is read, the counsel pass gets its share again.
+        now = update.dt.datetime.now(update.CENTRAL)
+        day = (now - update.dt.timedelta(hours=30)).date().isoformat()
+
+        def pass_with(state):
+            asked, seen = [], []
+
+            def counsel_pass(ctx):
+                seen.append(ctx.cl.budget - ctx.cl.calls)
+                return {}
+            with mock.patch.object(update, "account_usage", lambda token, note: {"hour": 50, "day": 125}), \
+                    mock.patch.object(update.counsel, "run_pass", counsel_pass):
+                run, gap, read = self.gap_run(self.gap_pages(day, state, asked), hours=30)
+            return seen, gap
+        seen, gap = pass_with({"timeout": 3})
+        self.assertNotIn("orders", gap)
+        self.assertEqual(seen, [0])
+        seen, gap = pass_with({})
+        self.assertEqual(gap["orders"], day)
+        self.assertIsNotNone(gap.get("filled"))
+        self.assertEqual(len(seen), 1)
+        self.assertGreater(seen[0], 0)
+
     def test_feed_gap_row_from_the_first_reader_starts_over(self):
         # The reader of Dec. 14 to 16, 2026 asked for every document of a day and marked the day read, but CourtListener's
         # document results name no case, so no entry was recovered. A row that reader wrote is read again from its first day.

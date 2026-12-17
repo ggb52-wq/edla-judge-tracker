@@ -128,15 +128,28 @@ jobs:
             git fetch --quiet origin main && git reset --quiet --hard origin/main
             return 1
           }
+          # A failed pass is reset to main below. The counsel store and state that the pass wrote before each PDF it read
+          # (scripts/counsel.py, checkpoint()) are kept and put back after the next pull, so a PDF that stopped a pass is
+          # not read again and the evidence read before it is kept; only this workflow writes those files.
+          keep="${RUNNER_TEMP:-/tmp}/counsel_keep"
+          save_counsel() {
+            rm -rf "$keep"; mkdir -p "$keep"
+            cp -r data/counsel data/counsel_state.json data/counsel_ia.json "$keep"/ 2>/dev/null || true
+          }
+          restore_counsel() {
+            if [ -d "$keep" ]; then cp -r "$keep"/. data/ && rm -rf "$keep"; fi
+            return 0
+          }
           failed=0; pass=0; t0=$(date +%s)
           while :; do
             pass=$((pass + 1)); started=$(date +%s)
             echo "::group::Pass $pass, $(date -u +%H:%M) UTC"
             # One failed pass does not stop the others; the run is marked failed at the end.
-            if ! { git pull --quiet --rebase origin main && python -u scripts/update.py && commit; }; then
+            if ! { git pull --quiet --rebase origin main && restore_counsel && python -u scripts/update.py && commit; }; then
               echo "::error::Pass $pass failed"
               failed=1
               git rebase --abort 2>/dev/null || true
+              save_counsel
               git fetch --quiet origin main && git reset --quiet --hard origin/main
             fi
             echo "::endgroup::"

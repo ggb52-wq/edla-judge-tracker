@@ -112,6 +112,10 @@ LONG_STREET_WORDS = r"street|avenue|boulevard|road|drive|lane|parkway|highway|ex
 ADDRESS_RES = (
     re.compile(r"[,;]\s*\d{1,6}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:[\w.'’-]+\s+){0,4}?(?:" + STREET_WORDS + r")\b\.?.*$", re.I),
     re.compile(r"[,;]?\s*\b\d{1,6}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:[\w.'’-]+\s+){0,4}?(?:" + LONG_STREET_WORDS + r")\b\.?.*$", re.I),
+    # "Acme Marine LLC 1100 Poydras St.", "Doe Firm 909 Poydras St Ste 2300": a short street word with no comma before
+    # the number counts when a period, a suite, or the field's end follows it.
+    re.compile(r"[,;]?\s*\b\d{1,6}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:[\w.'’-]+\s+){0,4}?(?:st|ave|blvd|rd|dr|ln|pkwy|hwy|pl|ct|"
+               r"sq|cir)\b(?:\.|(?=\s*(?:$|ste\b|suite\b|#|,|;)))\s*.*$", re.I),
     re.compile(r"[,;]?\s*\b(?:P\.?\s?O\.?\s*Box|Post\s+Office\s+Box)\b.*$", re.I),
     re.compile(r"[,;]?\s*\bSuite\s*#?\s*\d+\w*\b.*$", re.I),
     re.compile(r"[,;]\s*(?:Ste\.?|Room|Rm\.?|Unit)\s*#?\s*\d+\w*\b.*$", re.I),
@@ -159,8 +163,16 @@ def scrub(text: str) -> str:
     t = PHONE_RE.sub(" ", t)
     t = LONG_DIGITS_RE.sub(lambda m: " " if len(re.sub(r"\D", "", m.group(0))) >= 10 else m.group(0), t)
     t = CONTACT_LABEL_RE.sub(" ", t)
-    for rx in ADDRESS_RES:
-        t = rx.sub("", t)
+    for _ in range(3):                  # 'Doe Law Firm 1100 Poydras St New Orleans LA 70163': the city goes, then the street
+        was = t
+        for rx in ADDRESS_RES:
+            t = rx.sub("", t)
+        if t == was:
+            break
+    if t != before:
+        # A house number and street name left at the end once the city went with the street word: 'Doe Law Firm 1100 Poydras'.
+        t = re.sub(r"[,;]?\s*\b\d{1,6}[A-Za-z]?(?:\s+(?!(?i:l\.?l\.?[cp]|inc|corp|co|l\.?p|ltd|company|group|holdings)\b)"
+                   r"[A-Z][\w.'’-]*){1,3}\s*$", "", t)
     if t != before:
         t = BARE_LABEL_RE.sub(" ", t)
     t = t.replace("@", " ")
@@ -365,7 +377,7 @@ ECHO_WIDTH, ECHO_LABEL_WIDTH = 60, 19
 # The workflow's own comments. Its replies end with this line; nothing else in a reply starts a line with it.
 BOT_LOGIN = "github-actions[bot]"
 HASH_LINE = "Answers hash: {}"
-HASH_LINE_RE = re.compile(r"Answers hash: ([0-9a-f]{16})")
+HASH_LINE_RE = re.compile(r"Answers hash: ([0-9a-f]{64})")
 
 
 def _login(x) -> str:
@@ -398,7 +410,7 @@ def owner_verifies(ev: dict) -> bool:
 def answers_sha(issue: int, fields: dict) -> str:
     """A hash of the issue's answers, so the file can tell whether the answers changed without holding them."""
     raw = json.dumps([issue] + [fields.get(k, "") for k in FIELDS], ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def item_sha(item: dict | None) -> str:
@@ -406,7 +418,7 @@ def item_sha(item: dict | None) -> str:
     if not item or item.get("status") not in ("pending", "verified"):
         return ""
     if item.get("sha"):
-        return str(item["sha"])
+        return str(item["sha"]) if len(str(item["sha"])) == 64 else ""   # a shorter hash is checked afresh
     if all(isinstance(item.get(k), str) for k in FIELDS):  # an item written before items carried the hash
         return answers_sha(_issue(item), item)
     return ""
@@ -670,7 +682,7 @@ def record(body: str, ev: dict, today: dt.date, path: Path = CONTRIB) -> dict:
         # The label verifies the answers of the workflow's latest comment before it, if those are the answers now.
         unseen = shown_sha(ev.get("replies"), ev.get("label_at")) != sha
         status = "pending" if unseen else "verified"
-    elif prior_status == "verified" and same:
+    elif prior_status == "verified" and same and all(prior.get(k) == fields.get(k) for k in FIELDS):
         status = "verified"  # an edit that changed none of the answers keeps the owner's check
     else:
         status = "pending"

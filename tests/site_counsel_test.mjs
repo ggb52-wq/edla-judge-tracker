@@ -30,7 +30,7 @@ function lift(name) {
 }
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
-  'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf'];
+  'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -39,6 +39,12 @@ const H = new Function('d3', 'fmt', 'let CNS = null;\n' + body)(d3, fmt);
 
 let n = 0;
 const test = (name, f) => { f(); n += 1; console.log('ok -', name); };
+
+test('a side word is read only from the side table itself, never from an inherited key', () => {
+  assert.equal(H.cnSideOf('Plaintiff'), 'p'); assert.equal(H.cnSideOf(' defendant '), 'd'); assert.equal(H.cnSideOf('other'), 'o');
+  for (const w of ['constructor', 'toString', '__proto__', 'hasOwnProperty', '', null, undefined]) assert.equal(H.cnSideOf(w), 'u', String(w));
+  assert.equal(Object.hasOwn(H.CN_SIDE_CODE, 'constructor'), false);
+});
 
 // ---- the source note beside a name in the Counsel page's list of cases
 const people = [{ name: 'Jane Roman Doe', norm: 'jane r doe' }, { name: 'John Q. Roe', norm: 'john q roe' }];

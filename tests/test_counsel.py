@@ -560,7 +560,8 @@ class Sweeps(Base):
               "cases": {"2:26-cv-09102": {"docket_id": 4243, "cl": {"more_docs": True}}},
               "ia_refresh": {"full": TODAY, "recent": TODAY}}
         (self.data / "counsel_state.json").write_text(json.dumps(st))
-        deep = {"next": None, "results": [{"docketNumber": "2:26-cv-09102", "docket_id": 4243, "document_number": 9,
+        # A document result as CourtListener gives it: no case number (CLAUDE.md), the docket id only.
+        deep = {"next": None, "results": [{"docket_id": 4243, "document_number": 9,
                                            "entry_date_filed": "2026-05-01", "absolute_url": "/docket/4243/9/x/",
                                            "description": "NOTICE of Appearance by Robert T. Sample on behalf of Gamma Corp. "
                                                           "(Sample, Robert) (Entered: 05/01/2026)"}]}
@@ -1456,7 +1457,7 @@ class RecordRules(Base):
 
     def rec(self, **kw):
         base = dict(attorney="Jane Q. Example", party="", side="", party_type="", event="signed", source_type="document_signature",
-                    confidence="medium", doc="44", date="2026-10-05", url="https://example.com/44", quote="")
+                    confidence="medium", doc="44", date="2026-10-05", url="https://example.com/44", quote="/s/ Jane Q. Example")
         base.update(kw)
         return counsel.record_from_evidence(cp.evidence(CASE, **base), [])
 
@@ -1594,9 +1595,11 @@ class RecordRules(Base):
 
     def test_unknown_side_and_person_key(self):
         evs = [cp.evidence(CASE, attorney="Ryan Michael Seidemann", party="Acme Corp", event="appearance", source_type="docket_text",
-                           confidence="high", doc="3", date="2026-10-01", url="https://example.com/3"),
+                           confidence="high", doc="3", date="2026-10-01", url="https://example.com/3",
+                           quote="NOTICE of Appearance by Ryan Michael Seidemann on behalf of Acme Corp"),
                cp.evidence("2:26-cv-09102", attorney="Ryan Seidemann", party="Beta LLC", side="defendant", event="appearance",
-                           source_type="docket_text", confidence="high", doc="4", date="2026-10-02", url="https://example.com/4")]
+                           source_type="docket_text", confidence="high", doc="4", date="2026-10-02", url="https://example.com/4",
+                           quote="NOTICE of Appearance by Ryan Seidemann on behalf of Beta LLC")]
         p = counsel.Pass(self.ctx())
         p.add(evs)
         p.merge()
@@ -1959,7 +1962,7 @@ class StoreRepairs(Base):
 
     def deep_routes(self, page2):
         def entry(n, text, date):
-            return {"docketNumber": self.D, "docket_id": self.DID, "document_number": n, "entry_number": n,
+            return {"docket_id": self.DID, "document_number": n, "entry_number": n,
                     "entry_date_filed": date, "description": text}
         p1 = {"count": 2, "next": self.CURSOR, "results": [entry(5, T_APPEAR[2], "2026-03-01")]}
         p2 = {"count": 2, "next": None, "results": [entry(20, T_WITHDRAWN[2], "2026-06-01")]}
@@ -2105,11 +2108,28 @@ class StoreRepairs(Base):
         (self.data / "counsel_state.json").write_text(json.dumps(raw))
 
         def fetch(url, headers=None, timeout=45, max_bytes=None):
-            raise urllib.error.HTTPError(url, 503, "Unavailable", {}, None)
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
         self.run_pass(fetch=fetch, pdf_pages=reader, ia_max=20, orders=orders)
         c = self.state()["cases"][case]["cl"]
         self.assertEqual((c["read"], c.get("files"), c.get("store_fails")), (["1.0"], None, None))
         self.assertEqual(json.loads((self.data / "counsel_coverage.json").read_text())["ia"]["storage_pdfs"], 0)
+
+    def test_store_throttle_stops_the_store_for_the_pass(self):
+        # HTTP 429 or a server error: no further store request this pass, and the answer is not a failure of the file.
+        case, path, orders, reader = self.store_setup()
+        asked = []
+
+        def fetch(url, headers=None, timeout=45, max_bytes=None):
+            if "storage.courtlistener.com" in url:
+                asked.append(url)
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        note = []
+        self.run_pass(fetch=fetch, pdf_pages=reader, ia_max=20, orders=orders, note=note)
+        c = self.state()["cases"][case]["cl"]
+        self.assertEqual((c.get("read"), c.get("store_fails"), c["files"][0][:2]), (None, None, ["1", "0"]))
+        self.assertEqual(len(asked), 1)
+        self.assertTrue([n for n in note if "file store stopped for the pass (HTTP 429)" in n])
 
     def test_store_pdf_with_no_time_stays_noted(self):
         case, path, orders, _ = self.store_setup()
@@ -2200,6 +2220,121 @@ class StoreRepairs(Base):
         p = counsel.Pass(self.ctx(orders=on))
         p.learn([res], query="added")
         self.assertEqual([f[0] for f in p.st["cases"][off]["cl"]["files"]], ["1", "2", "3"])
+
+
+
+class ReviewRepairs(Base):
+    """Review of Dec. 17, 2026: what a published record needs, the sources a capped record keeps, a side only a
+    withdrawn contribution gave, the first date seen after a source goes, an entry read before and after its slug, a
+    case number written short in a shard, and a shard that cannot be read."""
+
+    def rec(self, **kw):
+        base = dict(attorney="Jane Q. Example", party="Acme Marine, Inc.", side="defendant", event="signed",
+                    source_type="document_signature", confidence="medium", doc="44", date="2026-10-05",
+                    url="https://example.com/44", quote="/s/ Jane Q. Example")
+        base.update(kw)
+        r = counsel.record_from_evidence(cp.evidence(CASE, **base), [])
+        counsel.recompute(r, TODAY, False)
+        return r
+
+    def test_published_needs_a_link_and_the_words(self):
+        self.assertTrue(self.rec()["published"])
+        self.assertFalse(self.rec(url="")["published"])
+        self.assertFalse(self.rec(quote="")["published"])
+        self.assertFalse(self.rec(confidence="low")["published"])
+
+    def src(self, date, event="signed", doc="1", conf="medium", **more):
+        return dict({"source_type": "document_signature", "url": f"https://example.com/{doc}", "document_number": doc,
+                     "date": date, "event": event, "confidence": conf, "quote": "/s/ Jane Q. Example"}, **more)
+
+    def test_capped_sources_keep_the_ones_the_record_rests_on(self):
+        first = self.src("2022-01-03", doc="2", conf="high")
+        gone = dict(self.src("2023-02-01", event="withdrawn", doc="30"), source_type="docket_text")
+        asked = dict(self.src("2023-01-20", event="phv_motion", doc="28"), source_type="docket_text")
+        later = [self.src(f"2024-{m:02d}-01", doc=str(100 + m)) for m in range(1, 13)]
+        kept = counsel.cap_sources([first, gone, asked] + later)
+        self.assertEqual(len(kept), counsel.MAX_SOURCES)
+        for s in (first, gone, asked, later[-1]):
+            self.assertIn(s, kept)
+
+    def test_first_date_follows_the_sources_on_file(self):
+        r = self.rec(date="2026-03-01")
+        r["first_observed_date"] = "2020-01-01"             # a date a source no longer on the record gave
+        counsel.recompute(r, TODAY, False)
+        self.assertEqual(r["first_observed_date"], "2026-03-01")
+
+    def test_a_side_only_a_withdrawn_contribution_gave_goes_with_it(self):
+        ev = cp.evidence(CASE, attorney="Jane Q. Example", party="Acme Marine, Inc.", side="", event="signed",
+                         source_type="document_signature", confidence="high", doc="12", date="2026-03-01",
+                         url="https://archive.org/download/x/12.pdf", quote="Counsel for Acme Marine, Inc.")
+        p = counsel.Pass(self.ctx())
+        p.add([ev])
+        p.merge()
+        p.finish()
+        (r,) = self.records(CASE)
+        self.assertEqual(r["side"], "")
+        item = {"issue": 7, "case": CASE, "attorney": "Jane Q. Example", "firm": "", "party": "Acme Marine, Inc.",
+                "side": "defendant", "url": "", "effective": "2026-01-15", "status": "verified", "by": "owner", "recorded": "2026-12-02"}
+        (self.data / "counsel_contrib.json").write_text(json.dumps({"items": [item]}))
+        self.run_pass()
+        (r,) = self.records(CASE)
+        self.assertEqual(r["side"], "defendant")
+        self.assertEqual([c.split(":")[0] for c in r["given_by"]["side"]], ["7"])      # issue 7, by the hash of its answers
+        self.assertEqual(r["first_observed_date"], "2026-01-15")
+        (self.data / "counsel_contrib.json").write_text(json.dumps({"items": [{"issue": 7, "status": "withdrawn", "recorded": TODAY}]}))
+        self.run_pass()
+        (r,) = self.records(CASE)
+        self.assertEqual((r["side"], r["party_type"]), ("", ""))
+        self.assertNotIn("given_by", r)
+        self.assertEqual(r["first_observed_date"], "2026-03-01")
+        self.assertEqual([s["source_type"] for s in r["sources"]], ["document_signature"])
+
+    def test_a_side_another_source_states_stays_after_the_withdrawal(self):
+        self.run_pass(docket_texts=texts(CASE, T_APPEAR))                  # names the party as a defendant (pty:dft)
+        item = {"issue": 7, "case": CASE, "attorney": "Jane Q. Example", "firm": "", "party": "Acme Marine, Inc.",
+                "side": "defendant", "url": "", "effective": "2026-01-15", "status": "verified", "by": "owner", "recorded": "2026-12-02"}
+        (self.data / "counsel_contrib.json").write_text(json.dumps({"items": [item]}))
+        self.run_pass()
+        (self.data / "counsel_contrib.json").write_text(json.dumps({"items": [{"issue": 7, "status": "withdrawn", "recorded": TODAY}]}))
+        self.run_pass()
+        (r,) = self.records(CASE)
+        self.assertEqual(r["side"], "defendant")
+        self.assertNotIn("given_by", r)
+
+    def test_an_entry_read_before_and_after_its_slug_is_one_source(self):
+        r = counsel.new_record(CASE)
+        a = self.src("2026-03-01", doc="5", url="https://www.courtlistener.com/docket/70000001/5/docket/")
+        b = self.src("2026-03-01", doc="5", url="https://www.courtlistener.com/docket/70000001/5/acme-v-roe/")
+        counsel.add_source(r, a)
+        counsel.add_source(r, b)
+        self.assertEqual(len(r["sources"]), 1)
+        c = self.src("2026-03-01", doc="5", url="https://www.courtlistener.com/docket/70000001/6/acme-v-roe/")
+        counsel.add_source(r, c)
+        self.assertEqual(len(r["sources"]), 2)
+
+    def test_a_short_case_number_in_a_shard_joins_its_case(self):
+        full = "2:26-cv-02690"
+        r = counsel.new_record(full)
+        r.update({"attorney_name": "Jane Q. Example", "represented_party": "Acme Marine, Inc.", "side": "defendant",
+                  "case_number": "2:26-cv-2690", "sources": [self.src("2026-03-01")]})
+        (self.data / "counsel").mkdir()
+        (self.data / "counsel" / f"{counsel.shard_of(full)}.json").write_text(json.dumps([r]))
+        store = counsel.Store(self.data)
+        self.assertEqual(list(store.records), [full])
+        self.assertEqual(store.records[full][0]["case_number"], full)
+
+    def test_a_shard_that_cannot_be_read_stops_the_pass(self):
+        (self.data / "counsel").mkdir()
+        bad = self.data / "counsel" / f"{counsel.shard_of(CASE)}.json"
+        bad.write_text('[\n{"case_number": "2:26-cv-09101", "attor')
+        item = {"issue": 7, "case": CASE, "attorney": "Jane Q. Example", "firm": "", "party": "Acme Marine, Inc.",
+                "side": "defendant", "url": "", "effective": "2026-01-15", "status": "verified", "by": "owner", "recorded": "2026-12-02"}
+        (self.data / "counsel_contrib.json").write_text(json.dumps({"items": [item]}))
+        res, ctx = self.run_pass()
+        self.assertTrue(any("Counsel pass skipped" in n for n in ctx.note), ctx.note)
+        self.assertEqual(bad.read_text(), '[\n{"case_number": "2:26-cv-09101", "attor')
+        self.assertFalse((self.data / "counsel_index.json").exists())
+        self.assertFalse((self.data / "counsel_state.json").exists())
 
 
 if __name__ == "__main__":

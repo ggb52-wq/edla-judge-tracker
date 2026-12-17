@@ -233,10 +233,25 @@ def http_get(url: str, headers: dict | None = None, timeout: int = 45, max_bytes
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         if max_bytes is None:
             return resp.read()
-        body = resp.read(max_bytes + 1)
+        body = read_capped(resp, max_bytes, timeout)
         if len(body) > max_bytes:
             raise ValueError(f"response over {max_bytes} bytes")
         return body
+
+
+def read_capped(resp, max_bytes: int, seconds: float) -> bytes:
+    """At most max_bytes + 1 bytes of a response, in pieces, given up (TimeoutError) once the whole transfer has taken
+    `seconds`: urlopen's timeout bounds each read, not a slow download of many reads."""
+    start, parts, size = time.monotonic(), [], 0
+    while size <= max_bytes:
+        if time.monotonic() - start > seconds:
+            raise TimeoutError(f"transfer over {seconds} seconds")
+        chunk = resp.read(min(1 << 16, max_bytes + 1 - size))
+        if not chunk:
+            break
+        parts.append(chunk)
+        size += len(chunk)
+    return b"".join(parts)
 
 
 def err_name(e: BaseException) -> str:
@@ -1557,6 +1572,9 @@ def main() -> int:
                           lim["day"] - day_used - cl.calls - LIMIT_MARGIN - SEARCH_RESERVE - OPINION_RESERVE))
         if lookup_cap is not None:   # the calls kept for the search went to the feed gap's reads alone
             left = max(0, min(left, lookup_cap - cl.calls))
+        # While a gap found within GAP_HOLD_DAYS has days left to read, counsel stands aside as the lookups do below.
+        if g and not g.get("filled") and not g.get("gave_up") and gap_reads(g) and g.get("found", today) >= hold_from:
+            left = 0
         cl.budget = cl.calls + (counsel.pass_cap(runs, now, dict(os.environ), left) if cl.token else 0)
         seen_texts: set[tuple[str, str]] = set()
         counsel_texts: list[dict] = []

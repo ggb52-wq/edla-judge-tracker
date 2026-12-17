@@ -59,7 +59,16 @@ def real_fetch(url: str, headers: dict | None = None, timeout: int = 45, max_byt
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         if max_bytes:
-            data = resp.read(max_bytes + 1)
+            start, parts, size = time.monotonic(), [], 0
+            while size <= max_bytes:        # urlopen's timeout bounds each read; this bounds the whole download
+                if time.monotonic() - start > timeout:
+                    raise TimeoutError(f"transfer over {timeout} seconds")
+                chunk = resp.read(min(1 << 16, max_bytes + 1 - size))
+                if not chunk:
+                    break
+                parts.append(chunk)
+                size += len(chunk)
+            data = b"".join(parts)
             if len(data) > max_bytes:
                 raise ValueError("file larger than allowed")
             return data
@@ -115,10 +124,14 @@ class IA:
                 return None
             if self._last is not None and not self._wait(self.pace - (self.clock() - self._last)):
                 return None
+            left = int(self.deadline - self.clock()) - 5
+            if left < 5:
+                self.stopped = "time"
+                return None
             self.requests += 1
             self._last = self.clock()
             try:
-                return self.fetch(url, {"User-Agent": UA}, timeout, max_bytes)
+                return self.fetch(url, {"User-Agent": UA}, min(timeout, left), max_bytes)
             except urllib.error.HTTPError as e:
                 if e.code == 429:
                     asked = _retry_after(e)

@@ -28,8 +28,11 @@ permissions:
 
 jobs:
   record:
-    # Every issue whose title starts with "Counsel", whoever opened it. Of labels, only counsel-verified starts a run.
-    if: startsWith(github.event.issue.title, 'Counsel') && ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'counsel-verified')
+    # Opening or reopening starts a run for an issue whose title starts with "Counsel", whoever opened it. Every other
+    # event starts a run whatever the title, so a submission whose title was changed after the owner's check is still
+    # withdrawn by a close, a deletion, or the label's removal; the script skips an issue that holds no counsel form and
+    # has nothing on file. Of labels, only counsel-verified starts a run.
+    if: (startsWith(github.event.issue.title, 'Counsel') || (github.event.action != 'opened' && github.event.action != 'reopened')) && ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'counsel-verified')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

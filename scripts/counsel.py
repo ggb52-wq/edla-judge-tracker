@@ -482,7 +482,7 @@ def record_from_evidence(ev: dict, known: list[dict]) -> dict | None:
         if k:
             party = k["name"]
             side = side or k.get("side") or ""
-        party = cp.party_case(party)
+        party = cp.party_case(cp.cut_address(party))
     r = new_record(case)
     r.update({"attorney_name": attorney, "attorney_normalized": cp.norm_person(attorney) if attorney else "",
               "represented_party": party, "party_normalized": _npart(party) if party else "", "party_type": ptype,
@@ -497,6 +497,10 @@ def record_from_evidence(ev: dict, known: list[dict]) -> dict | None:
         r["firms"] = [{"name": firm, "date": src["date"], "source_type": ev.get("source_type") or "",
                        "support": {_firm_key(ev.get("source_type") or "", ev.get("cid")): src["date"]}}]
     r["sources"] = [src]
+    if src["source_type"] == "contribution" and src.get("cid"):
+        given = {k: [str(src["cid"])] for k in ("side", "party_type") if r.get(k)}
+        if given:
+            r["given_by"] = given           # taken back if the contribution is withdrawn (prune_contributions)
     return r
 
 
@@ -543,8 +547,18 @@ def _skey(s: dict) -> tuple:
     """What makes two sources the same source. A party list's entry is the same source when read again with the same
     supported date; a new date (the docket has newer entries) is a new observation."""
     if s["source_type"] in STRUCTURED and s["event"] in ("listed", "pro_se"):
-        return (s["source_type"], s["event"], s["url"], s["date"])
-    return (s["source_type"], s["document_number"], s["event"], s["date"], s.get("archive_url") or s["url"])
+        return (s["source_type"], s["event"], _url_key(s["url"]), s["date"])
+    return (s["source_type"], s["document_number"], s["event"], s["date"], _url_key(s.get("archive_url") or s["url"]))
+
+
+def _url_key(url: str) -> str:
+    """A CourtListener entry's address without the case's slug: '/docket/70000001/5/docket/' (read before the slug was
+    known) and '/docket/70000001/5/acme-v-roe/' are one entry."""
+    m = CL_ENTRY_RE.match(str(url or ""))
+    return f"{m.group(1)}/" if m else str(url or "")
+
+
+CL_ENTRY_RE = re.compile(r"(https://www\.courtlistener\.com/docket/\d+/(?:\d+/(?:\d+/)?)?)[a-z0-9-]{1,200}/?$")
 
 
 def own(s: dict) -> bool:
@@ -584,24 +598,37 @@ def _src_order(s: dict) -> tuple:
 
 
 def cap_sources(srcs: list[dict]) -> list[dict]:
+    """At most MAX_SOURCES sources. The sources the record's fields rest on stay first: the earliest dated (first
+    observed), the newest of the attorney's own appearances (status and its date), the newest withdrawal, substitution,
+    or termination, the newest pending motion, the newest motion an order refers to, and the most confident of the
+    record's own (its confidence). Then the newest of each kind of source, then the rest, newest first."""
     srcs = sorted(srcs, key=_src_order)
     if len(srcs) <= MAX_SOURCES:
         return srcs
-    groups: dict[tuple, list] = {}
-    for s in srcs:
-        groups.setdefault((s["source_type"], s["event"], own(s)), []).append(s)
-    keep = []
-    for g in groups.values():
-        keep += g if len(g) <= 3 else [g[0]] + g[-2:]
+    keep: list[dict] = []
 
-    def pri(s):
-        return (0 if s["event"] in NEGATIVE or s["event"] in PENDING or s.get("ref") or s["event"] == "withdraw_motion" else 1,
-                0 if own(s) else 1, -CONF_RANK.get(s["confidence"], 0), _desc(s["date"]))
-    if len(keep) > MAX_SOURCES:
-        best = max((s for s in keep if own(s)), key=lambda s: (CONF_RANK.get(s["confidence"], 0), s["date"] or ""), default=None)
-        keep = sorted(keep, key=pri)[:MAX_SOURCES]
-        if best is not None and best not in keep:     # the record's confidence rests on it
-            keep = keep[:-1] + [best]
+    def add(s):
+        if s is not None and len(keep) < MAX_SOURCES and all(s is not k for k in keep):
+            keep.append(s)
+
+    def newest(pred):
+        return max((s for s in srcs if pred(s)), key=lambda s: (s["date"] or "", CONF_RANK.get(s["confidence"], 0)), default=None)
+    dated = [s for s in srcs if s["date"]]
+    add(min(dated, key=lambda s: s["date"]) if dated else None)
+    add(newest(lambda s: own(s) and not _weak(s) and s["event"] not in NEGATIVE and s["event"] not in PENDING))
+    add(newest(lambda s: s["event"] in NEGATIVE))
+    add(newest(lambda s: s["event"] in PENDING))
+    add(newest(lambda s: bool(s.get("ref")) or s["event"] == "withdraw_motion"))
+    add(max((s for s in srcs if own(s)), key=lambda s: (CONF_RANK.get(s["confidence"], 0), s["date"] or ""), default=None))
+    by_date = sorted(srcs, key=lambda s: (0 if own(s) else 1, _desc(s["date"]), -CONF_RANK.get(s["confidence"], 0)))
+    kinds = set()
+    for s in by_date:                       # the newest of each kind of source
+        k = (s["source_type"], s["event"], own(s))
+        if k not in kinds:
+            kinds.add(k)
+            add(s)
+    for s in by_date:
+        add(s)
     return sorted(keep, key=_src_order)
 
 
@@ -677,10 +704,24 @@ def absorb(base: dict, other: dict, folded: bool = False) -> None:
         base["party_normalized"] = other["party_normalized"]
         if other["party_type"]:
             base["party_type"] = other["party_type"]
+    took = []
     if not base["party_type"] and other["party_type"]:
         base["party_type"] = other["party_type"]
+        took.append("party_type")
     if not base["side"] and other["side"]:
         base["side"] = other["side"]
+        took.append("side")
+    # A side or party type that only a contribution gave is remembered (`given_by`), so withdrawing the contribution
+    # takes it back (prune_contributions).
+    for k in ("side", "party_type"):        # another source states the same: the field no longer rests on a contribution
+        if (base.get("given_by") or {}).get(k) and other.get(k) == base[k] and not other.get("given_by", {}).get(k) \
+                and any(x["source_type"] != "contribution" for x in other["sources"]):
+            base["given_by"].pop(k)
+    if "given_by" in base and not base["given_by"]:
+        base.pop("given_by")
+    cids = sorted({str(x.get("cid")) for x in other["sources"] if x["source_type"] == "contribution" and x.get("cid")})
+    if took and cids and all(x["source_type"] == "contribution" for x in other["sources"]):
+        base["given_by"] = {**(base.get("given_by") or {}), **{k: cids for k in took}}
     for k, pick in (("first_observed_date", min), ("last_checked_date", max)):
         vals = [v for v in (base.get(k), other.get(k)) if v]
         base[k] = pick(vals) if vals else None
@@ -893,8 +934,7 @@ def _weak(s: dict) -> bool:
 def recompute(rec: dict, today: str, closed: bool, checked: str | None = None) -> None:
     rec["sources"] = cap_sources(rec["sources"])
     dates = sorted(s["date"] for s in rec["sources"] if s["date"])
-    firsts = [d for d in [rec.get("first_observed_date")] + dates[:1] if d]
-    rec["first_observed_date"] = min(firsts) if firsts else None
+    rec["first_observed_date"] = dates[0] if dates else None   # from the sources on file (cap_sources keeps the earliest)
     rec["last_observed_date"] = dates[-1] if dates else None
     if checked and (not rec.get("last_checked_date") or checked > rec["last_checked_date"]):
         rec["last_checked_date"] = checked
@@ -904,7 +944,9 @@ def recompute(rec: dict, today: str, closed: bool, checked: str | None = None) -
     if not rec["attorney_name"] and not rec["represented_party"]:
         conf = "low"
     rec["confidence"] = conf if conf in ("high", "medium", "low") else "low"
-    rec["published"] = rec["confidence"] in ("high", "medium")
+    # Published only with a source a reader can open and the words it rests on.
+    rec["published"] = rec["confidence"] in ("high", "medium") and any(
+        (s.get("url") or s.get("archive_url")) and s.get("quote") for s in rec["sources"])
     rec["status"], rec["status_date"] = status_of(rec["sources"], today, closed)
     rec["firm_name"] = rec["firms"][0]["name"] if rec["firms"] else None
     rec["attorney_normalized"] = cp.norm_person(rec["attorney_name"]) if rec["attorney_name"] else ""
@@ -944,6 +986,7 @@ class Store:
                     if isinstance(r, dict) and norm_cv(r.get("case_number")):
                         base = new_record(r["case_number"])
                         base.update(r)
+                        base["case_number"] = norm_cv(r["case_number"])   # '2:26-cv-2690' joins its case and its shard
                         base["sources"] = [dict({"source_type": "", "url": "", "document_number": "", "date": "",
                                                  "event": "", "confidence": "low", "quote": ""}, **s)
                                            for s in r.get("sources") or [] if isinstance(s, dict)]
@@ -1290,6 +1333,16 @@ def prune_contributions(store: "Store", valid: set[str]) -> set[str]:
                     g = dict(f, support=sup)
                     _firm_best(g)
                     firms.append(g)
+            given = r.get("given_by") or {}
+            for k, cids in list(given.items()):
+                if not any(c in valid for c in cids):      # the contribution that gave this field is withdrawn
+                    r[k] = ""
+                    del given[k]
+                    hit = True
+            if given:
+                r["given_by"] = given
+            else:
+                r.pop("given_by", None)
             if not hit:
                 continue
             r["sources"] = keep
@@ -1847,7 +1900,11 @@ class Pass:
                 break
             pages += 1
             read += 1
-            self.learn(data.get("results") or [], query="deep")
+            # A document result (type rd) does not carry the case number (CLAUDE.md); the query's docket_id filter names
+            # the docket, so each row is the case's own, and a row that names another docket is left out.
+            did = int(c["docket_id"])
+            self.learn([dict(r, docketNumber=case) for r in data.get("results") or []
+                        if isinstance(r, dict) and r.get("docket_id") in (None, did)], query="deep")
             n = data.get("next")
             if not n or not str(n).startswith(CL_API) or pages >= DEEP_PAGES:
                 url = None
@@ -2307,7 +2364,12 @@ class Pass:
             iast["done"] = done
             before = iast.get("pdf")
             iast["pdf"] = self.today
-            self.checkpoint()                # the attempt is on file before the PDF is parsed
+            # The attempt is on file before the PDF is parsed. The listing is written as not yet done, so a pass stopped
+            # while parsing (killed for time or memory) leaves the item due and the next pass reads its other filings.
+            was = iast.get("listed")
+            cut()
+            self.checkpoint()
+            iast["listed"] = was
             pages = self.parse_pdf(data, name)
             if pages is None:                # no time left to read it: the file waits for the next pass
                 done.remove(name[len(prefix):])
@@ -2338,10 +2400,15 @@ class Pass:
     def fetch_pdf(self, ia: cs.IA, ident: str, name: str) -> bytes | None:
         """CourtListener's public copy first (the same file, no archive request), then the archive's."""
         data = None
-        try:
-            data = self.ctx.fetch(f"{cs.CL_STORAGE}recap/{ident}/{name}", {"User-Agent": cs.UA}, 120, PDF_MAX_BYTES)
-        except Exception:  # noqa: BLE001 - any failure falls back to the archive
-            data = None
+        left = int(self.time_left()) - 5
+        if left >= 5 and not getattr(self, "_storage_stopped", ""):
+            try:
+                data = self.ctx.fetch(f"{cs.CL_STORAGE}recap/{ident}/{name}", {"User-Agent": cs.UA}, min(120, left), PDF_MAX_BYTES)
+            except Exception as e:  # noqa: BLE001 - any failure falls back to the archive
+                self._store_refused(e)
+                data = None
+        if isinstance(data, (bytes, bytearray)):
+            self._store_misses = 0
         if not isinstance(data, (bytes, bytearray)) or not bytes(data[:5]) == b"%PDF-" or len(data) > PDF_MAX_BYTES:
             data = ia.download(ident, name, PDF_MAX_BYTES)
             if data is not None and bytes(data[:5]) != b"%PDF-":
@@ -2389,7 +2456,7 @@ class Pass:
         the pass's PDF cap, at most PDFS_PER_CASE a case, and only while the case is missing counsel. A file is used
         only when its CM/ECF stamp names the case."""
         for case in self.storage_queue():
-            if self.summary["pdfs"] >= pdf_cap or self.time_left() <= PDF_TIME_MIN:
+            if self.summary["pdfs"] >= pdf_cap or self.time_left() <= PDF_TIME_MIN or getattr(self, "_storage_stopped", ""):
                 break
             self.storage_case(case, pdf_cap)
             self.merge()
@@ -2450,7 +2517,7 @@ class Pass:
                 continue
             data, why = self.fetch_storage(path)
             if data is None:
-                if why == "time":
+                if why in ("time", "stopped"):
                     break
                 n = int((fails.get(key) or [0, ""])[0]) + 1
                 if why == "failed" and n < STORE_FAILS:
@@ -2500,6 +2567,8 @@ class Pass:
         on a later day), or "bad" (not a PDF, or too large)."""
         if not STORAGE_PATH_RE.match(str(path or "")):
             return None, "bad"
+        if getattr(self, "_storage_stopped", ""):
+            return None, "stopped"
         last = getattr(self, "_storage_last", None)
         if last is not None:
             wait = STORAGE_PACE - (self.ctx.clock() - last)
@@ -2508,15 +2577,33 @@ class Pass:
                     return None, "time"
                 self.ctx.sleep(wait)
         self._storage_last = self.ctx.clock()
+        left = int(self.time_left()) - 5
+        if left < 5:
+            return None, "time"
         try:
-            data = self.ctx.fetch(cs.CL_STORAGE + path, {"User-Agent": cs.UA}, 120, PDF_MAX_BYTES)
+            data = self.ctx.fetch(cs.CL_STORAGE + path, {"User-Agent": cs.UA}, min(120, left), PDF_MAX_BYTES)
         except ValueError:                  # larger than allowed
             return None, "bad"
-        except Exception:  # noqa: BLE001 - a file not fetched is tried again on a later day
+        except Exception as e:  # noqa: BLE001 - a file not fetched is tried again on a later day
+            if self._store_refused(e):
+                return None, "stopped"
             return None, "failed"
+        self._store_misses = 0
         if not isinstance(data, (bytes, bytearray)) or bytes(data[:5]) != b"%PDF-" or len(data) > PDF_MAX_BYTES:
             return None, "bad"
         return bytes(data), ""
+
+    def _store_refused(self, e: BaseException) -> bool:
+        """Whether the store's answer stops it for the rest of the pass: HTTP 429 or a server error, or a third request
+        in a row that did not come back (a timeout, a dropped connection). Noted once for the run."""
+        code = getattr(e, "code", None)
+        self._store_misses = getattr(self, "_store_misses", 0) + (0 if isinstance(code, int) and code < 500 else 1)
+        why = f"HTTP {code}" if code == 429 or (isinstance(code, int) and code >= 500) else \
+            ("three requests in a row failed" if self._store_misses >= 3 else "")
+        if why:
+            self._storage_stopped = why
+            self.notes.append(f"CourtListener's file store stopped for the pass ({why})")
+        return bool(why)
 
     def read_filing(self, case, pages, doc, att, ident, name, did, slug, arch: str | None = None) -> None:
         if not pages:
@@ -2925,6 +3012,13 @@ def run_pass(ctx: Context) -> dict:
     failure does not stop the rest. Returns {"cl_calls", "ia_requests", "pdfs", "ocr_pages", "evidence", "records",
     "new_records", "notes"}."""
     p = Pass(ctx)
+    if p.store.broken:
+        # A shard that could not be read is left as it is, and so is everything else: a pass on part of the store would
+        # publish an index without that shard's records and move the state past evidence it could not write.
+        msg = f"Counsel pass skipped: {', '.join(sorted(p.store.broken))}.json in data/counsel could not be read"
+        ctx.note.append(msg)
+        ctx.log(msg)
+        return p.summary
     try:
         note_new_cases(p.st, p.inv, p.today)
     except Exception as e:  # noqa: BLE001

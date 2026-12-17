@@ -383,7 +383,7 @@
     // #counsel?q=&side=p|d|o|u&judge=&year=<YYYY>|tracked&nos=&view=attorneys|firms|cases&atty=<person key>&firm=<norm>
     if (page === 'counsel') {
       const side = p.get('side') || ''; const year = p.get('year') || ''; const nos = p.get('nos') || '';
-      state.cn = { q: (p.get('q') || '').slice(0, 120), side: CN_SIDE_CODE[side] || (['p', 'd', 'o', 'u'].includes(side) ? side : ''), judge: judgeCode(p.get('judge')),
+      state.cn = { q: (p.get('q') || '').slice(0, 120), side: (Object.hasOwn(CN_SIDE_CODE, side) ? CN_SIDE_CODE[side] : '') || (['p', 'd', 'o', 'u'].includes(side) ? side : ''), judge: judgeCode(p.get('judge')),
         year: /^\d{4}$/.test(year) || year === 'tracked' ? year : '', nos: CASE_GROUPS.some(([k]) => k === nos) ? nos : '', view: ['firms', 'cases'].includes(p.get('view')) ? p.get('view') : '',
         atty: (p.get('atty') || '').slice(0, 160), firm: p.get('atty') ? '' : (p.get('firm') || '').slice(0, 200), limit: 100, dlimit: 100 };
     }
@@ -4754,7 +4754,7 @@
   // third party); "u" is a party whose side the sources do not state (side "" in the records). "u" is never counted as "o".
   const CN_SIDES = [['p', 'plaintiff', 'Plaintiff side'], ['d', 'defendant', 'Defense side'], ['o', 'other', 'Other parties'], ['u', '', 'Side not stated']];
   const CN_SIDE_KEYS = CN_SIDES.map(([k]) => k);
-  const CN_SIDE_CODE = { plaintiff: 'p', defendant: 'd', other: 'o' };
+  const CN_SIDE_CODE = Object.assign(Object.create(null), { plaintiff: 'p', defendant: 'd', other: 'o' });  // no inherited keys ('constructor')
   const cnSideOf = (side) => CN_SIDE_CODE[cnStr(side).trim().toLowerCase()] || 'u';  // a record's side, as a code
   const cnSideLabel = Object.fromEntries(CN_SIDES.map(([k, , l]) => [k, l]));
   const cnSideSets = () => Object.fromEntries(CN_SIDE_KEYS.map((k) => [k, new Set()]));
@@ -5408,7 +5408,9 @@
     const jt = tallyBy((r) => r.judge || '');
     const jrows = [...jt].filter(([k]) => k).map(([k, v]) => ({ label: 'Judge ' + S.names[k], n: v, href: dHref({ judge: k }) })).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
     if (jt.get('')) jrows.push({ label: 'Judge not on file', n: jt.get('') });
-    if (jrows.length && jrows[0].href && n) setHead('cn-h-dj', (jrows.length > 1 && jrows[1].n === jrows[0].n ? `${jrows.filter((r) => r.href && r.n === jrows[0].n).length} judges each have ${fmt.int(jrows[0].n)} of these cases` : `${jrows[0].label} has the most of these cases: ${fmt.int(jrows[0].n)} of ${fmt.int(n)}`) + '.');
+    const named = jrows.filter((r) => r.href);         // the judges, without the row for cases whose judge is not on file
+    const tied = named.length ? named.filter((r) => r.n === named[0].n).length : 0;
+    if (named.length && n) setHead('cn-h-dj', (tied > 1 ? `${tied} judges each have ${fmt.int(named[0].n)} of these cases` : `${named[0].label} has the most of these cases: ${fmt.int(named[0].n)} of ${fmt.int(n)}`) + '.');
     else setPlain('cn-h-dj', 'Cases by judge');
     $('cn-d-judges').replaceChildren(jrows.length ? countBars(jrows) : el('p', { className: 'empty', textContent: 'None.' }));
     const gt = tallyBy((r) => r.grp || '');
@@ -5425,7 +5427,8 @@
     $('cn-d-atts-w').hidden = isA;
     if (!isA) {
       const ag = cnAgg(rows, 'pn').map((x) => ({ label: x.name, n: x.cases.size, href: cnAttyHref(x.key) })).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
-      if (ag.length && n) setHead('cn-h-da', ag.length > 1 && ag[1].n === ag[0].n ? `${plural(ag.length, 'attorney')} at the firm appear in these cases.` : `${ag[0].label} appears in more of these cases than anyone else at the firm: ${fmt.int(ag[0].n)} of ${fmt.int(n)}.`);
+      if (ag.length === 1 && n) setHead('cn-h-da', `${ag[0].label} is the only attorney at the firm in these cases.`);
+      else if (ag.length && n) setHead('cn-h-da', ag[1].n === ag[0].n ? `${plural(ag.length, 'attorney')} at the firm appear in these cases.` : `${ag[0].label} appears in more of these cases than anyone else at the firm: ${fmt.int(ag[0].n)} of ${fmt.int(n)}.`);
       else setPlain('cn-h-da', 'Attorneys at the firm');
       $('cn-d-atts').replaceChildren(ag.length ? countBars(ag.slice(0, 15)) : el('p', { className: 'empty', textContent: 'None.' }),
         ag.length > 15 ? el('p', { className: 'foot-note', textContent: plural(ag.length - 15, 'more attorney') + ' in the case list below.' }) : '');

@@ -117,8 +117,11 @@ def _ascii(s: str) -> str:
 
 
 # ---------------------------------------------------------------- privacy: emails, phones, street addresses
-EMAIL_RE = re.compile(r"(?<![\w.+'’-])[\w.+'’-]+\s?@\s?[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\d#])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]+\d{4}(?:\s*(?:x|ext\.?)\s*\d{1,5})?(?!\d)")
+# 'jdoe@doelaw.com', 'jdoe @ doelaw . com', 'jdoe@doelaw,com', OCR's 'jdoe©doelaw.com'.
+EMAIL_RE = re.compile(r"(?<![\w.+'’-])[\w.+'’-]+\s?[@©]\s?[\w-]+(?:\s?\.\s?[\w-]+|,(?:com|net|org|gov|edu|us|law)\b)+")
+# '(504) 555-1212', '504.555.1212', '504/555-1212', '5045551212', '(504)5551212', '504-555-1212 ext. 3'.
+PHONE_RE = re.compile(r"(?<![\d#])(?:\+?1[\s./-]?)?\(?\d{3}\)?(?:\s*+[./-]\s*+|\s++)?\d{3}(?:\s*+[.-]\s*+|\s++)?\d{4}"
+                      r"(?:\s*+(?:x|ext\.?)\s*+\d{1,5})?(?!\d)")
 PHONE_LABEL_RE = re.compile(r"(?i)\b(?:telephone|tel|phone|ph|facsimile|fax|e-?mail|direct(?:\s+dial)?|cell|mobile)\b\s*(?:no\.?|number)?\s*[:.]?\s*"
                             r"(?:\(?\d[\d\s().-]{6,}\d)?|(?<![A-Za-z.])[TFPCDE]\s*:\s*(?:\(?\d[\d\s().-]{6,}\d)?")
 PHONE_PAREN_RE = re.compile(r"(?i)\((?:office|facsimile|fax|direct|cell|mobile|tel(?:ephone)?|phone)\)")
@@ -157,8 +160,10 @@ def is_contact_line(line: str) -> bool:
 def scrub(text) -> str:
     """Drop emails, telephone and fax numbers, and street-address lines from a quote."""
     kept = []
-    for line in str(text or "").splitlines() or [""]:
-        if is_address_line(line) and not re.search(r"(?i)counsel|attorney|added to party|\bfor\b", line):
+    lines = str(text or "").splitlines() or [""]
+    for line in lines:
+        # A line of an address block goes whole; a one-line quote keeps its words and loses only the address's span.
+        if len(lines) > 1 and is_address_line(line) and not re.search(r"(?i)counsel|attorney|added to party|\bfor\b", line):
             continue
         kept.append(line)
     t = "\n".join(kept)
@@ -169,8 +174,33 @@ def scrub(text) -> str:
     t = STREET_RE.sub("", t)
     t = UNIT_RE.sub("", t)
     t = CITY_RE.sub("", t)
+    t = re.sub(r"\S*[@©]\S*", " ", t)                # whatever is left of an email address
     t = re.sub(r"\s*([,;:|/])(?:\s*[,;:|/])+", r"\1", t)
     return " ".join(t.split()).strip(" ,;:|/")
+
+
+def cut_address(name) -> str:
+    """A party's name with an address read along with it cut off: 'Jane Roe of 12 Elm Street, Hammond, Louisiana' ->
+    'Jane Roe'; 'Acme Marine LLC 1100 Poydras St.' -> 'Acme Marine LLC'. A company named for its address ('1201 Canal
+    Street Holdings, L.L.C.') and a name with a number and a street word inside it ('3 Way Trucking') stay whole."""
+    s = clean(name)
+    if not s or not re.search(r"\d|@|©", s):
+        return s
+    cuts = [m.start() for rx in (UNIT_RE, CITY_RE, EMAIL_RE, PHONE_RE) for m in [rx.search(s)] if m]
+    for m in STREET_RE.finditer(s):
+        rest = s[m.end():]
+        if not rest.strip(" .") or re.match(r"\s*[,;]", rest) or CITY_RE.match(rest.strip(" ,")):
+            cuts.append(m.start())
+            break
+    if not cuts:
+        return s
+    s = s[: min(cuts)].rstrip(" ,;:-–")
+    while True:
+        t = re.sub(r"(?i)[\s,]+(?:of|at|in|residing(?:\s+at)?|located\s+at|domiciled\s+(?:at|in)|whose\s+address\s+is)$", "", s)
+        if t == s:
+            break
+        s = t.rstrip(" ,;:-–")
+    return s
 
 
 # Where an address starts inside a firm line: 'SMITH LAW FIRM, LLC, 1100 Poydras Street, Suite 2900'.
@@ -211,7 +241,7 @@ def evidence(case, **kw) -> dict:
           "party_terminated": None}
     ev.update({k: v for k, v in kw.items() if k in ev})
     ev["attorney"] = clean(ev["attorney"], NAME_MAX)
-    ev["party"] = party_case(clean(ev["party"], PARTY_MAX))
+    ev["party"] = party_case(cut_address(clean(ev["party"], PARTY_MAX)))
     # A courtesy title before a person's name ('Ms. Johaire Walker', 'Fr. Kenneth Hamilton') is not part of the
     # party's name; 'Dr. Pepper Bottling Co.' keeps its title because the rest is not a person's name.
     bare = HONORIFIC_RE.sub("", ev["party"])
@@ -512,8 +542,17 @@ def firm_from_contact(contact_raw) -> str:
                 or re.match(r"(?i)^(?:attorneys?\s+at\s+law|esq)", s)):
             return ""
         f = firm_clean(s)                            # 'Doe Law Firm, P.O. Box 1234' -> 'Doe Law Firm'; an address -> ''
-        return display_firm(f) if f and not is_address_line(f) else ""
+        if not f or is_address_line(f):
+            return ""
+        # 'One Shell Square', 'Pan-American Life Center', 'Canal Place': a building opens a solo lawyer's block.
+        if BUILDING_RE.search(f) and not FIRM_MARK_RE.search(f) and not re.search(r"(?i)\b(?:firm|law|legal|attorneys?)\b", f):
+            return ""
+        return display_firm(f)
     return ""
+
+
+BUILDING_RE = re.compile(r"(?i)\b(?:Square|Center|Centre|Place|Plaza|Tower|Building|Bldg|Complex)\.?$|^(?:One|Two|Three|\d+)\s+\w+\s+"
+                         r"(?:Square|Center|Centre|Place|Plaza|Tower|Building)\b|^Place\s+St\.?\s")
 
 
 # ---------------------------------------------------------------- party lists in docket text and filings

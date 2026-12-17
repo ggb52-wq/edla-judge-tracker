@@ -287,7 +287,7 @@ class Verification(Base):
         self.assertEqual((res["status"], res["relabel"], res["changed"]), ("pending", False, True))
         # The file is published: a pending item holds no answers, only the hash of the answers the reply showed.
         sha = rc.answers_sha(7, ANSWERS)
-        self.assertRegex(sha, r"^[0-9a-f]{16}$")
+        self.assertRegex(sha, r"^[0-9a-f]{64}$")
         self.assertEqual(self.items()[0], {"issue": 7, "status": "pending", "by": "contributor1", "recorded": "2026-12-17",
                                            "sha": sha})
         for answer in ("Jane", "Doe & Roe", "Acme", "01933", "courtlistener", "2026-11-23"):
@@ -654,6 +654,37 @@ class HashBinding(Base):
         res = self.run_form(body(), event(action="edited", labels=[rc.VERIFIED_LABEL]))
         self.assertEqual((res["status"], res["relabel"]), ("verified", False))
         self.assertEqual((self.items()[0]["recorded"], self.items()[0]["sha"]), ("2026-12-01", rc.answers_sha(7, ANSWERS)))
+
+
+class ReviewRepairs(Base):
+    """Review of Dec. 17, 2026: the whole hash binds the owner's label, a verified item keeps its check only for the
+    answers on file, a short street word and its number come off a firm, and the workflow runs on the owner's label only."""
+
+    def test_the_hash_is_whole(self):
+        sha = rc.answers_sha(7, ANSWERS)
+        self.assertRegex(sha, r"^[0-9a-f]{64}$")
+        self.assertIsNone(rc.HASH_LINE_RE.search(f"Answers hash: {sha[:12]}"))
+        self.assertIsNotNone(rc.HASH_LINE_RE.search(f"Answers hash: {sha}"))
+        self.assertEqual(rc.item_sha({"issue": 7, "status": "verified", "sha": sha[:12]}), "")
+
+    def test_a_matching_hash_over_other_answers_does_not_keep_the_check(self):
+        changed = dict(ANSWERS, firm="Other Firm LLP")
+        self.path.parent.mkdir(parents=True)
+        self.path.write_text(json.dumps({"items": [{"issue": 7, **ANSWERS, "status": "verified", "by": "contributor1",
+                                                    "recorded": "2026-12-01", "sha": rc.answers_sha(7, changed)}]}))
+        res = self.run_form(body(firm="Other Firm LLP"), event(action="edited", labels=[rc.VERIFIED_LABEL]))
+        self.assertEqual(res["status"], "pending")
+
+    def test_scrub_takes_a_short_street_and_its_number(self):
+        for raw, want in (("Doe Law Firm 1100 Poydras St New Orleans LA 70163", "Doe Law Firm"),
+                          ("Doe Law Firm, 12 Example Rd.", "Doe Law Firm"),
+                          ("Team 22 LLC", "Team 22 LLC"), ("Studio 54 Inc", "Studio 54 Inc")):
+            self.assertEqual(rc.scrub(raw), want, raw)
+
+    def test_workflow_runs_on_counsel_issues_and_the_owners_label(self):
+        text = (ROOT / ".github" / "workflows" / "counsel_contrib.yml").read_text()
+        self.assertIn("startsWith(github.event.issue.title, 'Counsel')", text)
+        self.assertIn("github.event.label.name == 'counsel-verified'", text)
 
 
 class OwnerRunNotUndone(Base):
