@@ -906,6 +906,35 @@ class ArchivePass(Base):
         self.run_pass(fetch=net, pdf_pages=reader, ia_max=20, orders=orders)
         self.assertFalse([u for u in net.urls if "279710" in u])
 
+    def test_exhibit_from_an_earlier_removal_does_not_reject_a_title_match(self):
+        # Plaquemines Parish v. Great Southern Oil & Gas (2:18-cv-05227) was removed in 2013 and again in 2018; exhibit
+        # 1-8 copies the 2013 filing, so each page carries the 2013 header first and the 2018 header after it. A later
+        # exhibit whose text layer lost the 2018 header leaves the match alone; only a main document rejects it.
+        case = "2:18-cv-05227"
+        st = {"cases": {case: {"ia": {"id": "gov.uscourts.laed.217767", "how": "title", "verified": None}}},
+              "ia_refresh": {"full": TODAY, "recent": TODAY}}
+        (self.data / "counsel_state.json").write_text(json.dumps(st))
+        both = ["Case 2:13-cv-06733-SRD-ALC Document 1-1 Filed 12/19/13 Page 21 of 62\n"
+                "Case 2:18-cv-05227-EEF-MBN Document 1-8 Filed 05/23/18 Page 2 of 43\nRespectfully submitted,\n"
+                "/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\nCounsel for Plaquemines Parish"]
+        old = ["Case 2:13-cv-06736-ILRL-KWR Document 1-2 Filed 12/19/13 Page 45 of 48\nExhibit text."]
+        reader = fake_pages({b"%PDF-both": both, b"%PDF-old": old})
+        net = FakeNet([
+            (lambda u: u.endswith("/metadata/gov.uscourts.laed.217767"),
+             {"files": [{"name": "gov.uscourts.laed.217767.1.7.pdf", "size": "900"},
+                        {"name": "gov.uscourts.laed.217767.1.8.pdf", "size": "900"}], "metadata": {}}),
+            (lambda u: u.endswith("217767.1.7.pdf"), b"%PDF-old"),
+            (lambda u: u.endswith("217767.1.8.pdf"), b"%PDF-both")])
+        orders = [{"case": case, "doc": "9", "date": "2018-06-05", "title": "Plaquemines Parish v. Great Southern Oil",
+                   "event": "Order"}]
+        self.run_pass(fetch=net, pdf_pages=reader, ia_max=20, orders=orders)
+        iast = self.state()["cases"][case]["ia"]
+        self.assertEqual((iast["verified"], iast.get("rejected") or []), (True, []))
+        # The copied 2013 filing names 2013 counsel: it is never read as a filing of this case.
+        self.assertEqual(self.records(case), [])
+        self.assertEqual([s["case"] for s in cp.cmecf_stamps(both[0])], ["2:13-cv-06733", "2:18-cv-05227"])
+        self.assertEqual(cp.cmecf_stamp(both[0])["case"], "2:13-cv-06733")
+
     def test_docket_json(self):
         case, did, pid = "2:18-cv-05213", 6874241, 217753
         ident = f"gov.uscourts.laed.{pid}"

@@ -24,6 +24,7 @@ QUOTE_MAX = 240           # characters of source text kept with each piece of ev
 PARTY_MAX = 200           # a party name longer than this is cut
 NAME_MAX = 80
 MAX_FILER_PARTIES = 12    # "filed by" lists longer than this are cut
+MAX_BLOCK_PARTIES = 40    # a signature block's 'Counsel for' list names each client; longer lists are cut
 
 CONF_RANK = {"": 0, "low": 1, "medium": 2, "high": 3}
 
@@ -634,6 +635,12 @@ def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
             p = p.replace(tok, k)
         p = re.sub(r"(?i),?\s+ex\s+rel\.?$", "", _strip_period(p))
         p = _strip_period(p)
+        # 'Chevron U.S.A. Inc. and U.S.A. Holdings Inc.': the clerk dropped the shared name before an abbreviation.
+        head = re.match(r"([A-Z](?:\.[A-Z])+\.?)\s", p or "")
+        if head and out:
+            at = out[-1].find(" " + head.group(1) + " ")
+            if at > 0 and not p.startswith(out[-1][:at]):
+                p = out[-1][:at] + " " + p
         if p:
             out.append(p)
     return out
@@ -1151,10 +1158,20 @@ STAMP_LINE_RE = re.compile(r"Docu?ment\s*\d{1,5}(?:\s*-\s*\d{1,4})?\s+F\w{3,4}\s
 def cmecf_stamp(text):
     """The header CM/ECF puts on every page: 'Case 2:26-cv-02690-SM-DPC Document 1 Filed 11/23/26 Page 12 of 13'
     -> {'case': '2:26-cv-02690', 'doc': '1', 'att': '0', 'filed': '2026-11-23', 'page': 12, 'pages': 13}.
-    OCR's 'Document1' and an attachment's 'Document 1-2' (att '2') are read."""
+    OCR's 'Document1' and an attachment's 'Document 1-2' (att '2') are read. The first header in the page's text; see
+    cmecf_stamps for a page that carries more than one."""
     m = STAMP_RE.search(str(text or ""))
-    if not m:
-        return None
+    return _stamp_of(m) if m else None
+
+
+def cmecf_stamps(text) -> list[dict]:
+    """Every CM/ECF header in a page's text, in the order read. An exhibit that copies a filing from another case
+    carries that case's header as well as its own ('Case 2:13-cv-06733 ... Document 1-1' above 'Case 2:18-cv-05227 ...
+    Document 1-8'), and the text layer can give either one first."""
+    return [_stamp_of(m) for m in STAMP_RE.finditer(str(text or ""))]
+
+
+def _stamp_of(m) -> dict:
     y = int(m.group(10))
     y = y + 2000 if y < 100 else y
     try:
@@ -1354,6 +1371,9 @@ def _firm_like(s: str) -> bool:
 BARE_BAR_RE = re.compile(r"^(?P<name>[A-Z][^()\d@]{3,70}?)\s*(?:\(\s*#?\s*(?P<a>\d{3,6})\s*\)|[,–-]\s*#?\s*(?P<b>\d{4,6}))"
                          r"\s*(?:,?\s*\(?\s*T\.?\s?A\.?\s*\)?)?\s*[,;]?\s*(?:[\w.+'’-]+@[\w-]+(?:\.[\w-]+)+)?\s*$")
 LA_BAR_STATES = {"la", "la.", "louisiana", "state"}
+# A lowercase word after a bare '#1234' that no signature line carries (an email address aside): the number is in prose.
+BARE_TAIL_PROSE_RE = re.compile(r"(?<![\w@.'’-])(?!(?:esq|esquire|trial|attorney|lead|counsel|pro|hac|vice|admitted|pending|"
+                                r"admission|forthcoming|and|for|the|of|application|motion)\b)[a-z]{3,}\b(?![\w.-]*@)")
 
 
 def bar_of(m) -> str:
@@ -1384,6 +1404,8 @@ def _attorney_on_line(s: str):
     if TA_RE.search(s):
         roles.append("trial attorney")
     m = BAR_RE.search(s)
+    if m and (m.group("n3") or m.group("n4")) and BARE_TAIL_PROSE_RE.search(s[m.end():]):
+        return None                                  # 'Costco Wholesale #1147, located at ...': a store number in prose
     bare = None if m else BARE_BAR_RE.match(re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", s))
     if m:
         name = s[: m.start()]
@@ -1649,7 +1671,9 @@ def _intro(lines: list[str], kind: str) -> dict:
         if got:
             cands.append((m.start(), got[0], got[1], counsel or bool(INTRO_COUNSEL_RE.search(got[2][:220])), got[2]))
     for m in INTRO_ROLE_RE.finditer(text):
-        if m.start() and not re.search(r"(?:[.:;]\s*|\bthat\s)$", text[max(0, m.start() - 6): m.start()]):
+        if m.start() and not re.search(r"(?:[.:;]\s*|\bthat\s)$", text[max(0, m.start() - 6): m.start()]) \
+                and not re.search(r"\b(?:COMPLAINT|PETITION|ANSWER|DAMAGES|RELIEF|DEMAND(?:ED)?|INJUNCTION|REMOVAL)\s*$",
+                                  text[max(0, m.start() - 16): m.start()]):
             continue                                 # a role word that opens a sentence: 'Plaintiff, JOSEPH HENRY, by ...'
         got = _intro_list(text[m.start(): m.start() + 900])
         if got and INTRO_COUNSEL_RE.search(got[2][:220]):
@@ -1774,7 +1798,18 @@ def _rep_wraps(who: str, nxt: str, head: str) -> bool:
     """Whether the next line continues a 'Counsel for' line: the line ends mid-name ('Department of', 'Joseph P.'), or
     the two lines together give a name the first page also gives ('Torrent Gulf' + 'Coast III, LLC')."""
     if not nxt or is_address_line(nxt) or is_contact_line(nxt) or SLASH_RE.search(nxt) or REP_RE.match(nxt) \
-            or _attorney_on_line(nxt) or len(nxt.split()) > 10 or CERT_RE.search(nxt) or STOP_RE.search(nxt):
+            or _attorney_on_line(nxt) or len(nxt.split()) > 16 or CERT_RE.search(nxt) or STOP_RE.search(nxt):
+        return False
+    # A list of names that runs on over several lines ('Counsel for Defendants Jeffrey Martin Landry,' / 'Elizabeth Murrill,
+    # Cade Brumley, Conrad Appel, Judy' / 'Armstrong, Kevin Berken, ...' / 'Hollis, ..., and Ronnie' / 'Morris'): the text
+    # so far lists three or more names, does not end with a period or a finished 'and' clause, and the next line goes on
+    # with capitalized words. A firm's line, or a line in capitals under a list that is not, ends the list.
+    if who.count(",") >= 2 and not re.search(r"[.;:]\s*$", who) \
+            and not re.search(r"\b(?:and|AND|&)\s+(?:the\s+)?[A-Z][\w.'’-]*(?:\s+[A-Z][\w.'’-]*)+,?\s*$", who) \
+            and re.fullmatch(r"(?:and\s+)?[A-Z][\w.'’-]*(?:,?\s+(?:and\s+|&\s+)?[A-Z][\w.'’-]*)*,?", nxt) \
+            and not _firm_like(nxt) and not (nxt.isupper() and not who.isupper()):
+        return True
+    if len(nxt.split()) > 10:
         return False
     if not who or DANGLING_RE.search(who) or (re.match(r"^(?:and|AND|&)\s+[A-Z][^,;:\d]*$", nxt) and len(nxt.split()) <= 8):
         return True                                  # 'Chevron Pipeline Company' / 'and The Texas Company'
@@ -1805,16 +1840,17 @@ def _block_entries(lines: list[str], a: int, b: int, head: str = "") -> tuple[li
             if rm:
                 k += 1
         if rm:
-            who = rm.group("who")
-            for _ in range(3):
+            who, full = rm.group("who"), s
+            for _ in range(8):
                 if k + 1 < len(lines) and _rep_wraps(who.strip(), lines[k + 1], head):
                     who = (who + " " + lines[k + 1]).strip()
+                    full = full + " " + lines[k + 1]
                     k += 1
                 else:
                     break
             info = _parse_rep(who)
             if info.get("ok"):
-                reps.append((k, dict(info, line=clean(s))))
+                reps.append((k, dict(info, line=clean(full))))
             k += 1
             continue
         if is_contact_line(s) or is_address_line(s):
@@ -2143,9 +2179,9 @@ def parse_signature_text(pages, case, doc, date="", url="", kind="", attachment=
     if not pages:
         return []
     c = norm_case(case)
-    stamps = [s for s in (cmecf_stamp(p) for p in pages) if s]
+    stamps = [s for p in pages for s in cmecf_stamps(p)]
     if c and any(s["case"] != c for s in stamps):
-        return []
+        return []                                    # another case's header anywhere: a filing copied from that case
     stamp_ok = bool(c) and any(s["case"] == c for s in stamps)
     info = classify_document(pages[0])
     if info["kind"] == "other" and len(pages) > 1:
@@ -2190,6 +2226,7 @@ def parse_signature_text(pages, case, doc, date="", url="", kind="", attachment=
         firm_first = _firm_first_groups(lines, a, sorted(att_idx))
         for x, rep in zip(atts, governing):
             firm = _firm_for(lines, x["idx"], a, b, att_idx, firm_first.get(x["idx"], False), x["name"])
+            firm = DATED_PREFIX_RE.sub("", firm)     # 'Dated: June 16, 2026 STONE PIGMAN WALTHER WITTMANN LLC'
             near = " ".join(lines[max(a, x["idx"] - 3): x["idx"] + 4])
             out += _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parties, near, intro)
     if not out:
@@ -2231,7 +2268,7 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
     rows = []
     intro = intro or {}
     if info and info["parties"]:
-        for party in info["parties"][:MAX_FILER_PARTIES]:
+        for party in info["parties"][:MAX_BLOCK_PARTIES]:
             side = side_of(info["party_type"]) if info["party_type"] else ""
             ptype = info["party_type"]
             if not side:
@@ -2261,6 +2298,12 @@ def _signature_rows(case, x, rep, firm, base, cap, kind_side, first_lines, parti
     party = _fill_party(side, parties, first_lines)
     conf = "medium"
     named = [(p, pt) for p, pt in said if side_of(pt) == side or (not pt and side == kind_side)]
+    if party and len(party.split()) == 1:
+        # CourtListener's list often holds the case name's short party ('Connoly'): the paper's own fuller name for that
+        # party ('Plaintiff, CHRISTOPHER LUCINEO, by and through ...', or the caption's one plaintiff) replaces it.
+        doc_names = [p for p, _ in named] + ([_caption_sole_plaintiff(first_lines)] if side == "plaintiff" else [])
+        party = next((n for n in doc_names if n and len(n.split()) > 1
+                      and re.search(r"(?i)(?<![\w-])" + re.escape(party) + r"(?![\w-])", n)), party)
     if party and not (len(named) == 1 and same_party(party, named[0][0])):
         named = []                                   # the case's party list fills the party unless the paper agrees
     if named and len(named) == len(said):
@@ -2308,6 +2351,17 @@ def _cap(conf: str, cap: str) -> str:
     return conf if CONF_RANK[conf] <= CONF_RANK[cap] else cap
 
 
+DATED_PREFIX_RE = re.compile(r"^(?i:dated)\s*:?\s*(?:(?:this\s+)?\d{1,2}(?:st|nd|rd|th)?\s+(?:day\s+)?(?:of\s+)?)?"
+                             r"[A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4}\s+|^(?i:dated)\s*:?\s*\d{1,2}/\d{1,2}/\d{2,4}\s+")
+
+
+# The court's pro se forms carry their name in each page's footer ('Pro Se 7 (Rev. 12/16) Complaint for Employment
+# Discrimination') and number their parts ('VI. Certification and Closing'): neither is a signature.
+PRO_SE_FORM_RE = re.compile(r"(?i)\bpro\s*se\s*\d{1,2}\s*\(\s*rev\b")
+FORM_HEAD_RE = re.compile(r"(?i)^\s*(?:[IVX]{1,5}|[A-H])\s*\.\s|\b(?:certification|closing|complaint|petition|section|"
+                          r"rev\.?|form|page|instructions?|exhibit|relief|jurisdiction|parties)\b")
+
+
 def _pro_se_rows(case, pages, lines, first_lines, kind, base, cap) -> list[dict]:
     """A party who signs for itself. Medium when the paper says 'pro se' beside the signature; low when a complaint
     has a signature, no bar number, and no word of counsel anywhere (an image-only signature page)."""
@@ -2317,10 +2371,10 @@ def _pro_se_rows(case, pages, lines, first_lines, kind, base, cap) -> list[dict]
     tail = lines[-160:]
     plaintiff = _caption_plaintiff(first_lines)
     for i, s in enumerate(tail):
-        if PRO_SE_RE.search(s) and not re.search(r"(?i)attorney|counsel", s):
+        if PRO_SE_RE.search(s) and not re.search(r"(?i)attorney|counsel", s) and not PRO_SE_FORM_RE.search(s):
             near = [re.sub(r"^(?:/[sS]/|[sS]/)\s*", "", x) for x in tail[max(0, i - 2): i + 3]]
             near = [re.sub(r"(?i)[,\s(]*\bpro\s*se\b.*$", "", x).strip(" ,") for x in near]
-            who = next((display_name(x) for x in near if _person_like(x)), plaintiff)
+            who = next((display_name(x) for x in near if _person_like(x) and not FORM_HEAD_RE.search(x)), plaintiff)
             if who:
                 return [evidence(case, party=who, party_type="plaintiff" if who == plaintiff else "", event="pro_se",
                                  pro_se=True, confidence=_cap("medium", cap), quote=s, **base)]

@@ -86,7 +86,8 @@ jobs:
           COURTLISTENER_PER_DAY: ${{ vars.COURTLISTENER_PER_DAY }}
           COURTLISTENER_SEARCH_MINUTES: ${{ vars.COURTLISTENER_SEARCH_MINUTES }}
           # Counsel of record (scripts/counsel.py): CourtListener calls a day and a pass, seconds a pass, Internet Archive
-          # requests, PDFs, and OCR pages a pass, and OCR on (1) or off (0). Leave unset for the defaults in scripts/counsel.py.
+          # requests, PDFs, and OCR pages a pass, OCR on (1) or off (0), seconds between archive requests, and opinion
+          # texts read a pass. Leave unset for the defaults in scripts/counsel.py.
           COUNSEL_DAILY_CALLS: ${{ vars.COUNSEL_DAILY_CALLS }}
           COUNSEL_PASS_CALLS: ${{ vars.COUNSEL_PASS_CALLS }}
           COUNSEL_SECONDS: ${{ vars.COUNSEL_SECONDS }}
@@ -94,6 +95,8 @@ jobs:
           COUNSEL_PDFS: ${{ vars.COUNSEL_PDFS }}
           COUNSEL_OCR_PAGES: ${{ vars.COUNSEL_OCR_PAGES }}
           COUNSEL_OCR: ${{ vars.COUNSEL_OCR }}
+          COUNSEL_IA_PACE: ${{ vars.COUNSEL_IA_PACE }}
+          COUNSEL_OPINION_FILES: ${{ vars.COUNSEL_OPINION_FILES }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

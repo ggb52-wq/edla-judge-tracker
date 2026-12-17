@@ -2322,7 +2322,9 @@ class Pass:
                 return
             ok = stamp_check(pages, case)
             if ok is False:
-                if iast.get("how") == "title":
+                # Only a main document rejects a title match: an exhibit often copies a filing from another case (an
+                # earlier removal of the same suit), and its text layer can lose the header naming this one.
+                if iast.get("how") == "title" and att == "0":
                     self.reject(case, f"{name} is stamped for another case")
                     return
                 continue
@@ -2518,7 +2520,7 @@ class Pass:
     def read_filing(self, case, pages, doc, att, ident, name, did, slug, arch: str | None = None) -> None:
         if not pages:
             return
-        stamp = next((s for s in (cp.cmecf_stamp(p) for p in pages) if s and s["case"] == case), None)
+        stamp = next((s for p in pages for s in cp.cmecf_stamps(p) if s["case"] == case), None)
         date = stamp["filed"] if stamp else ""
         info = cp.classify_document(pages[0])
         if info["court_paper"]:
@@ -2576,7 +2578,7 @@ def _int(v):
 def stamp_check(pages, case: str):
     """True when a CM/ECF stamp on the pages names the case; False when stamps were read and none names it; None when
     no stamp was read (an image-only PDF without OCR)."""
-    stamps = [s for s in (cp.cmecf_stamp(p) for p in pages or []) if s]
+    stamps = [s for p in pages or [] for s in cp.cmecf_stamps(p)]
     if not stamps:
         return None
     return any(s["case"] == case for s in stamps)

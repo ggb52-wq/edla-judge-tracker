@@ -816,6 +816,15 @@ class SignatureRoundOne(unittest.TestCase):
                    plaintiff="JARED EXAMPLE and MARC SAMPLE", s="s")
         self.assertEqual(sorted(r["party"] for r in rows), ["Jared Example", "Marc Sample"])
 
+    def test_clerk_shortened_name_before_an_abbreviation(self):
+        rows = cp.parse_docket_text("ORDER granting 61 Motion for Attorney Shannon A Shelton to Withdraw as Attorney for "
+                                    "Defendants Chevron U.S.A. Inc. and U.S.A. Holdings Inc. Signed by Judge Eldon E. Fallon "
+                                    "on 9/13/18. (dno)", CASE, "62")
+        self.assertEqual(sorted(r["party"] for r in rows), ["Chevron U.S.A. Holdings Inc.", "Chevron U.S.A. Inc."])
+        self.assertEqual(cp._split_parties("John Smith and Smith Trucking LLC"), ["John Smith and Smith Trucking LLC"])
+        self.assertEqual(cp._split_parties("Chevron U.S.A. Inc., U.S. Bank, N.A., and Acme Corp."),
+                         ["Chevron U.S.A. Inc.", "U.S. Bank, N.A.", "Acme Corp."])
+
     def test_proposed_class_is_not_a_party(self):
         # The one named plaintiff of a putative class action is a party; the proposed class is not.
         rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\n"
@@ -862,6 +871,67 @@ class SignatureRoundOne(unittest.TestCase):
     def test_first_letter_split_off_by_the_text_layer(self):
         rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nEXAMPLE LAW FIRM, LLC\nA\nttorneys for Plaintiff")
         self.assertEqual([(r["side"], r["party"]) for r in rows], [("plaintiff", "Pat Example")])
+
+
+class SignatureRoundThree(unittest.TestCase):
+    """Defects found in the full build's records (Dec. 17, 2026)."""
+
+    def test_client_list_wraps_over_several_lines(self):
+        # 'Counsel for Defendants A,' / 'B, C, D, Judy' / 'Armstrong, ...' / '..., and Ronnie' / 'Morris' (2:24-cv-02306):
+        # every name on the list is a client, the name cut by the line break included.
+        rows = sig("Respectfully submitted,\n/s/ Sam Sample\nSAM SAMPLE (La #39875)\nDeputy Solicitor General\n"
+                   "OFFICE OF THE EXAMPLE ATTORNEY GENERAL\n1885 North Third Street\nBaton Rouge, LA 70804\n"
+                   "Counsel for Defendants Alan Bertrand Carter,\nDiane Evans, Frank Gomez, Helen Irving, Judy\n"
+                   "Armstrong, Kevin Lowe, Maria Nunez, Oscar\nPerez, Rita Stone, Tom Upton, Vera Walsh, Xavier Young,"
+                   " and Ronnie\nMorris")
+        self.assertEqual(len(rows), 13)
+        names = {r["party"] for r in rows}
+        self.assertIn("Judy Armstrong", names)
+        self.assertIn("Oscar Perez", names)
+        self.assertIn("Ronnie Morris", names)
+        self.assertNotIn("Judy", names)
+        self.assertEqual({r["side"] for r in rows}, {"defendant"})
+        self.assertIn("Ronnie Morris", rows[0]["quote"].replace("Ronnie\n", "Ronnie "))
+        # A firm's line under a list ends the list.
+        rows = sig("/s/ Jane Q. Example\nJane Q. Example (#12345)\nCounsel for Defendants Alan Carter, Diane Evans,\n"
+                   "Frank Gomez\nEXAMPLE LAW FIRM, LLC\n100 Main Street\nNew Orleans, LA 70112")
+        self.assertEqual(sorted(r["party"] for r in rows), ["Alan Carter", "Diane Evans", "Frank Gomez"])
+
+    def test_one_word_list_name_gives_way_to_the_papers_name(self):
+        # CourtListener's list holds the case name's short party ('Example'); the caption names 'PAT EXAMPLE'.
+        parties = [{"name": "Example", "side": ""}, {"name": "Acme Widgets, Inc.", "side": ""}]
+        rows = sig("/s/ Jane Q. Doe\nJane Q. Doe (#12345)\nDOE LAW FIRM, LLC\nCounsel for Plaintiff",
+                   parties=parties)
+        self.assertEqual([(r["party"], r["side"], r["confidence"]) for r in rows], [("Pat Example", "plaintiff", "high")])
+        # The opening paragraph after the title: 'COMPLAINT / Plaintiff, PAT EXAMPLE, by and through his undersigned
+        # counsel, ...'.
+        rows = sig("/s/ Jane Q. Doe\nJane Q. Doe (#12345)\nDOE LAW FIRM, LLC\nAttorney for Plaintiff",
+                   plaintiff="PAT EXAMPLE, an individual,", parties=parties,
+                   title="COMPLAINT\nPlaintiff, PAT EXAMPLE, by and through his undersigned counsel, files this Complaint.")
+        self.assertEqual([(r["party"], r["confidence"]) for r in rows], [("Pat Example", "high")])
+
+    def test_store_number_in_prose_is_not_a_bar_number(self):
+        self.assertIsNone(cp._attorney_on_line("Costco Wholesale #1147, located at , New Orleans, Louisiana"))
+        self.assertIsNone(cp._attorney_on_line("Store #1234 near the parking lot"))
+        for line, bar in (("John Smith #12345", "12345"), ("JOHN SMITH, #12345, T.A.", "12345"),
+                          ("John Smith #12345 jsmith@example.com", "12345"), ("John Smith (No. 12345)", "12345"),
+                          ("Jane Doe #1234 (pro hac vice pending)", "1234")):
+            with self.subTest(line=line):
+                self.assertEqual(cp._attorney_on_line(line)[1], bar)
+
+    def test_pro_se_form_footer_and_headings_are_not_parties(self):
+        p1 = (CAPTION.format(plaintiff="PAT EXAMPLE", s="", title="COMPLAINT FOR EMPLOYMENT DISCRIMINATION") + STAMP1 + "\n")
+        p2 = ("The employer terminated the plaintiff.\nVI. Certification and Closing\n"
+              "Pro Se 7 (Rev. 12/16) Complaint for Employment Discrimination\nUnder Federal Rule of Civil Procedure 11, "
+              "I certify that this complaint is not presented for an improper purpose.\n" + STAMP2 + "\n")
+        rows = cp.parse_signature_text([p1, p2], CASE, "5", kind="complaint")
+        self.assertFalse(any(re.search(r"(?i)certification|closing|rev", r["party"]) for r in rows))
+
+    def test_date_on_the_firm_line(self):
+        rows = sig("Respectfully submitted,\nDated: June 16, 2026 EXAMPLE LAW FIRM LLC\nBy:\n"
+                   "Jane Q. Example (La. Bar No. 12345)\n909 Poydras Street, Suite 3150\nNew Orleans, Louisiana 70112\n"
+                   "Counsel for Plaintiff")
+        self.assertEqual([(r["attorney"], r["firm"]) for r in rows], [("Jane Q. Example", "Example Law Firm LLC")])
 
 
 class CoverSheetRoundOne(unittest.TestCase):
