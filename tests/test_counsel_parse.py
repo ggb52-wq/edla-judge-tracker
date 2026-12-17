@@ -1079,6 +1079,22 @@ class SignatureRoundThree(unittest.TestCase):
                      "Plaintiffs and Collective Action Members"):
             self.assertEqual(cp._parse_rep(line), {"ok": True, "party_type": "plaintiff", "parties": []}, line)
 
+    def test_official_capacity_is_not_part_of_the_party(self):
+        # 'Counsel for the City of New Orleans, New Orleans City Council, and Freddie King, III, in his official capacity
+        # as a member of the New Orleans City Council' (2:23-cv-05733): the party is the person.
+        self.assertEqual(cp._parse_rep("the City of New Orleans, New Orleans City Council, and Freddie Example, III, in his "
+                                       "official capacity as a member of the New Orleans City Council")["parties"],
+                         ["City of New Orleans", "New Orleans City Council", "Freddie Example, III"])
+        self.assertEqual(cp._parse_rep("Defendants John Doe, in his official capacity as Mayor, and Jane Roe, in her "
+                                       "official capacity as Sheriff")["parties"], ["John Doe", "Jane Roe"])
+        self.assertEqual(cp._parse_rep("Defendant Acme Capacity Partners, LLC")["parties"], ["Acme Capacity Partners, LLC"])
+
+    def test_company_named_for_its_address_stays_in_the_quote(self):
+        # 'Attorney for 900 Terry Parkway LLC' (2:26-cv-01442 doc 7) was quoted as 'Attorney for LLC'.
+        self.assertEqual(cp.scrub("Attorney for 900 Example Parkway LLC"), "Attorney for 900 Example Parkway LLC")
+        self.assertEqual(cp.scrub("Smith Law | 1100 Poydras Street, Suite 2900 | Counsel for Plaintiff"),
+                         "Smith Law| Counsel for Plaintiff")
+
     def test_courtesy_title_before_a_person(self):
         self.assertEqual([cp.evidence(CASE, party=n)["party"] for n in
                           ("Ms. Johaire Example", "Fr. Kenneth Example", "Mr. Pat Example, Jr.", "Dr. Pepper Bottling Co.")],

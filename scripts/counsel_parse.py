@@ -125,8 +125,12 @@ PHONE_PAREN_RE = re.compile(r"(?i)\((?:office|facsimile|fax|direct|cell|mobile|t
 STREET_WORDS = (r"Street|St|Avenue|Ave|Boulevard|Blvd|Road|Rd|Drive|Dr|Highway|Hwy|Lane|Ln|Parkway|Pkwy|Place|Pl|Court|Ct|"
                 r"Way|Plaza|Circle|Cir|Square|Sq|Terrace|Ter|Trail|Trl|Row|Expressway|Expy|Loop|Pike|Center|Centre|"
                 r"Building|Bldg|Tower|Suite|Ste|Floor")
+# A company named for its address ('900 Terry Parkway LLC', '1201 Canal Street Holdings, L.L.C.') is a party, not an
+# address: an entity word right after the street word keeps it in the quote.
+ENTITY_AFTER = (r"(?!,?\s*(?i:LLC|L\.\s?L\.\s?C|Inc|Corp|Co\b|L\.?P\b|L\.?L\.?P\b|Ltd|Partners|Partnership|Properties|"
+                r"Holdings|Investments|Apartments|Condominiums?|Associates|Association|Owners|Trust|Company|Realty|Ventures)\b)")
 STREET_RE = re.compile(rf"(?<![\w#])\d{{1,6}}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:[A-Za-z0-9.'’-]+\s+){{0,5}}?(?:{STREET_WORDS})\b\.?"
-                       r"(?:,?\s*(?:Suite|Ste\.?|Floor|Fl\.?|Room|Rm\.?|Unit|#)\s*[\w-]+)?")
+                       + ENTITY_AFTER + r"(?:,?\s*(?:Suite|Ste\.?|Floor|Fl\.?|Room|Rm\.?|Unit|#)\s*[\w-]+)?")
 UNIT_RE = re.compile(r"(?i)\b(?:Suite|Ste\.)\s*[\w-]+|\bP\.?\s*O\.?\s*Box\s+\d+|\bPost\s+Office\s+Box\s+\d+|\b\d+(?:st|nd|rd|th)\s+Floor\b")
 STATES = (r"A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|"
           r"Louisiana|Texas|Mississippi|Alabama|Florida|Georgia|California|New\s+York|Illinois|Tennessee|Oklahoma|Arkansas")
@@ -607,6 +611,11 @@ DEGREE_RE = re.compile(r",\s*+(?:D\.\s?D\.\s?S|M\.\s?D|D\.\s?O|D\.\s?M\.\s?D|Ph\
 HONORIFIC_RE = re.compile(r"^(?:Mr|Ms|Mrs|Miss|Dr|Fr|Rev|Hon)\.?\s+(?=[A-Z])")
 
 
+OFFICIAL_CAPACITY_RE = re.compile(r"(?i)(?<![\s,]),?\s*+(?:both\s+)?(?:individually\s+and\s+)?in\s+(?:his|her|their|its)\s+"
+                                  r"(?:(?:official|individual|personal)\s+(?:and\s+(?:official|individual|personal)\s+)?)?"
+                                  r"capacit(?:y|ies)\b.*$")
+
+
 def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
     """Split a list of party names on commas and on 'and' where it joins two names (`_and_splits`; `on_and` is kept
     for callers and no longer changes the reading), joining back 'Inc.', 'LLC Maryland', 'ex rel. ...', 'Attorney
@@ -656,6 +665,9 @@ def _split_parties(s: str, on_and: bool = True, known=()) -> list[str]:
             p = p.replace(tok, k)
         p = re.sub(r"(?i),?\s+ex\s+rel\.?$", "", _strip_period(p))
         p = _strip_period(p)
+        # 'Freddie King, III, in his official capacity as a member of the New Orleans City Council': the capacity is the
+        # quote's to show; the party is the person.
+        p = OFFICIAL_CAPACITY_RE.sub("", p).strip(" ,")
         # 'Chevron U.S.A. Inc. and U.S.A. Holdings Inc.': the clerk dropped the shared name before an abbreviation.
         head = re.match(r"([A-Z](?:\.[A-Z])+\.?)\s", p or "")
         if head and out:
