@@ -1206,6 +1206,24 @@ class SignatureRoundThree(unittest.TestCase):
         self.assertEqual(len(rows), 3)
 
 
+    def test_caption_label_of_the_next_party_is_not_this_partys(self):
+        # 'AMERICAN HEALTH COMPANIES, LLC' / 'and' / 'TRUHEALTH, LLC' / rule / 'COMPLAINT' / 'TAYLOR BAUDIER, Plaintiff,
+        # through undersigned counsel' (2:26-cv-00801 doc 1): TruHealth takes no side from Baudier's label, so 'Attorney
+        # for Plaintiff' does not name TruHealth.
+        first = ["UNITED STATES DISTRICT COURT", "EASTERN DISTRICT OF LOUISIANA", "TAYLOR BAUDIER CASE NO:", "VERSUS",
+                 "AMERICAN HEALTH COMPANIES, JURY DEMANDED", "LLC", "and", "TRUHEALTH, LLC", "_" * 40, "COMPLAINT",
+                 "TAYLOR BAUDIER, Plaintiff, through undersigned counsel, upon information and"]
+        self.assertEqual(cp._caption_side(first, "TruHealth, LLC"), "")
+        self.assertEqual(cp._fill_party("plaintiff", ["American Health Companies, LLC", "Taylor Baudier", "TruHealth, LLC"],
+                                        first), "")
+        # 'NEXION HEALTH MANAGEMENT, INC.’S MOTION FOR' / ... / 'come s the plaintiff Kathy Sherrod' (2:25-cv-01248 doc 118).
+        first = ["KATHY SHERROD, ET AL.", "VERSUS", "NEXION HEALTH AT MARRERO, INC.,", "ET AL.", "CIVIL ACTION",
+                 "NEXION HEALTH MANAGEMENT, INC.’S MOTION FOR", "PARTIAL SUMMARY JUDGMENT (R. DOC. 113)",
+                 "NOW INTO COURT , through undersigned counsel, come s the plaintiff Kathy Sherrod"]
+        self.assertEqual(cp._caption_side(first, "Nexion Health Management, Inc."), "")
+        self.assertEqual(cp._caption_side(["ACME WIDGETS, INC.", "SECTION “F” Defendants"], "Acme Widgets, Inc."), "defendant")
+
+
 class CoverSheetRoundOne(unittest.TestCase):
     SHEET = ("JS 44 (Rev. 04/21) CIVIL COVER SHEET\nI. (a) PLAINTIFFS\nPat Example\nDEFENDANTS\nAcme Widgets, Inc.\n"
              "(c) Attorneys (Firm Name, Address, and Telephone Number)\n{box}\nAttorneys (If Known)\n\n"

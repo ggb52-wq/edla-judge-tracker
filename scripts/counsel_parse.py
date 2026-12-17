@@ -1564,10 +1564,17 @@ def _caption_side(first_lines: list[str], party: str) -> str:
         if not have or not any(have[k:k + len(want)] == want for k in range(len(have) - len(want) + 1)):
             continue
         for nxt in first_lines[i: i + 5]:
-            if nxt is not line and re.match(r"(?i)^\W*(?:v\.?|vs\.?|versus)\W*$", nxt):
-                break
+            if nxt is not line and (re.match(r"(?i)^\W*(?:v\.?|vs\.?|versus)\W*$", nxt) or re.fullmatch(r"[\s_=*-]{5,}", nxt)):
+                break                                # the other side, or the rule under the caption
             # A label, not a possessive in the opening sentence ('Opposition to Plaintiff’s Motion to Compel').
             m = re.search(r"(?i)(?:^|[\s,)*:])(plaintiffs?|petitioners?|defendants?|respondents?)\b(?![’'`]s?\b)[\s,.;:)*§}]*", nxt)
+            if m and nxt is not line:
+                after = norm_party(nxt[m.end():]).split()
+                if len(after) >= min(2, len(want)) and after[: len(want)] == want[: len(after)]:
+                    return side_of(m.group(1))       # 'comes Defendant Exxon Mobil Corporation': the label, then the name
+            if m and nxt is not line and (re.search(r",\s*$", nxt[: m.start() + 1])
+                                          or len(re.findall(r"\b[a-z]{2,}\b", nxt[: m.start()])) >= 2):
+                break                                # another party's label ('TAYLOR BAUDIER, Plaintiff, through ...')
             if m and (nxt is not line or m.start() > 0):
                 return side_of(m.group(1))
         return ""
