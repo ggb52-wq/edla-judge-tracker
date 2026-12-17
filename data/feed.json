@@ -1753,13 +1753,5 @@
 {"at":"2026-12-03T15:02-06:00","case":"2:26-cv-01850","doc":"26","event":"Order","title":"Kavanaugh v. Pool Warehouse, LLC","judge":"LMA"},
 {"at":"2026-12-03T15:00-06:00","case":"2:26-cv-02165","doc":"11","event":"Scheduling Order","title":"Espinoza-Zelaya v. Lowe's Home Centers, LLC","judge":"DJP"},
 {"at":"2026-12-03T14:57-06:00","case":"2:26-cv-00738","doc":"10","event":"Dismiss Case","title":"McGuin v. Ruan Transport Corporation et al","judge":""},
-{"at":"2026-12-03T14:57-06:00","case":"2:26-cv-00738","doc":"10","event":"Dismiss/Lack of Prosecution","title":"McGuin v. Ruan Transport Corporation et al","judge":""},
-{"at":"2026-12-03T14:54-06:00","case":"2:25-cv-00480","doc":"89","event":"Set Hearings","title":"D'Aquin v. Guste Homes et al","judge":"DJP"},
-{"at":"2026-12-03T14:54-06:00","case":"2:25-cv-00480","doc":"89","event":"Order","title":"D'Aquin v. Guste Homes et al","judge":"DJP"},
-{"at":"2026-12-03T14:51-06:00","case":"2:24-cv-02554","doc":"171","event":"Dismiss","title":"Anthony et al v. Agco Corporation et al","judge":"EEF"},
-{"at":"2026-12-03T14:51-06:00","case":"2:24-cv-02554","doc":"171","event":"Dismiss Party","title":"Anthony et al v. Agco Corporation et al","judge":"EEF"},
-{"at":"2026-12-03T14:46-06:00","case":"2:24-cv-00571","doc":"37","event":"Writ Issued","title":"Fojtasek v. Loupe Group International et al","judge":"CJB"},
-{"at":"2026-12-03T14:44-06:00","case":"2:14-cv-01598","doc":"","event":"Correction of Docket Entry by Clerk","title":"Norris et al v. Causey et al","judge":""},
-{"at":"2026-12-03T14:41-06:00","case":"2:25-cv-01462","doc":"65","event":"Enroll as Counsel of Record","title":"Agee v. Hilton New Orleans, LLC  et al","judge":"SM"},
-{"at":"2026-12-03T14:41-06:00","case":"2:14-cv-01598","doc":"250","event":"Writ Issued","title":"Norris et al v. Causey et al","judge":""}
+{"at":"2026-12-03T14:57-06:00","case":"2:26-cv-00738","doc":"10","event":"Dismiss/Lack of Prosecution","title":"McGuin v. Ruan Transport Corporation et al","judge":""}
 ]
