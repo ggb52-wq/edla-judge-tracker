@@ -1,4 +1,11 @@
 [
+{"at":"2026-12-16T18:10-06:00","case":"2:26-cv-00973","doc":"18","event":"Dismiss/Lack of Jurisdiction","title":"Shelton v. United States of America","judge":"ASJ"},
+{"at":"2026-12-16T17:44-06:00","case":"2:25-cv-01504","doc":"","event":"Text Order","title":"Purvis, et al v. Nationstar Mortgage LLC","judge":""},
+{"at":"2026-12-16T17:35-06:00","case":"2:25-cv-02001","doc":"179","event":"Notice of Hearing","title":"ExxonMobil Oil Corporation et al v. Mars Oil Pipeline Company, LLC et al","judge":"NJB"},
+{"at":"2026-12-16T17:34-06:00","case":"2:25-cv-00922","doc":"566","event":"Notice (Other)","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
+{"at":"2026-12-16T17:30-06:00","case":"2:26-cv-02082","doc":"14","event":"Amendment/Supplement to Document","title":"Healtheon, Inc. v. SureTec Insurance Company","judge":""},
+{"at":"2026-12-16T17:30-06:00","case":"2:18-cv-05224","doc":"94","event":"Order of Recusal","title":"Jefferson Parish et al v. Chevron U.S.A. Holdings Inc. et al","judge":"ILRL"},
+{"at":"2026-12-16T17:20-06:00","case":"2:26-cv-02082","doc":"13","event":"Compel","title":"Healtheon, Inc. v. SureTec Insurance Company","judge":""},
 {"at":"2026-12-16T17:18-06:00","case":"2:25-cv-02354","doc":"213","event":"Answer to Amended Complaint","title":"Arceneaux v. Huntington Ingalls Incorporated et al","judge":"ASJ"},
 {"at":"2026-12-16T17:18-06:00","case":"2:25-cv-02354","doc":"213","event":"Answer to Complaint","title":"Arceneaux v. Huntington Ingalls Incorporated et al","judge":"ASJ"},
 {"at":"2026-12-16T17:13-06:00","case":"2:25-cv-02220","doc":"80","event":"~Util - Set/Clear Flags","title":"Blackman v. Mamco Harvey LLC et al","judge":"EEF"},
@@ -1477,6 +1484,5 @@
 {"at":"2026-12-02T21:20-06:00","case":"2:22-cv-05303","doc":"197","event":"Objections","title":"Rogers et al v. Orleans Parish Sheriff Office et al","judge":"DJP"},
 {"at":"2026-12-02T19:56-06:00","case":"2:26-cv-02672","doc":"65","event":"Response to Motion","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
 {"at":"2026-12-02T19:37-06:00","case":"2:26-cv-02672","doc":"64","event":"Response/Memorandum in Opposition to Motion","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
-{"at":"2026-12-02T18:38-06:00","case":"2:25-cv-02101","doc":"28","event":"Continue","title":"Jackson v. Administrative Strategies, LLC","judge":"JCZ"},
-{"at":"2026-12-02T18:13-06:00","case":"2:26-cv-01916","doc":"7","event":"Brief","title":"Triche Jr.  v. Social Security Administration","judge":""}
+{"at":"2026-12-02T18:38-06:00","case":"2:25-cv-02101","doc":"28","event":"Continue","title":"Jackson v. Administrative Strategies, LLC","judge":"JCZ"}
 ]
