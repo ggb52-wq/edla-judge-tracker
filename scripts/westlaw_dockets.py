@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import datetime as dt
 import json
 import re
 import sys
@@ -53,9 +54,12 @@ def keep(d: dict) -> bool:
 def load(path: Path = OUT) -> dict:
     try:
         obj = json.loads(Path(path).read_text(encoding="utf-8"))
-        return obj if isinstance(obj, dict) and isinstance(obj.get("dockets"), dict) else {"v": 1, "dockets": {}}
+        if isinstance(obj, dict) and isinstance(obj.get("dockets"), dict):
+            obj.setdefault("lists", {})
+            return obj
     except (OSError, ValueError):
-        return {"v": 1, "dockets": {}}
+        pass
+    return {"v": 1, "dockets": {}, "lists": {}}
 
 
 def merge(obj: dict, dockets: list[dict]) -> tuple[int, int]:
@@ -75,16 +79,37 @@ def merge(obj: dict, dockets: list[dict]) -> tuple[int, int]:
     return added, replaced
 
 
+def merge_list(obj: dict, entries: list[dict], seen: str) -> tuple[int, int]:
+    """Result-list entries (attorneys by side, no firms), kept under `lists`; a later import replaces an entry."""
+    added = replaced = 0
+    for e in entries:
+        if not (e["court"].startswith("LA U.S. Dist. Ct., East") and "-cv-" in e["case"]):
+            continue
+        row = {"seen": seen, "filed": e["filed"], **{k: e[k] for k in ("pp", "dp", "p", "d")}}
+        if e["case"] in obj["lists"]:
+            replaced += 1
+        else:
+            added += 1
+        obj["lists"][e["case"]] = row
+    return added, replaced
+
+
+def _rows(d: dict) -> str:
+    return ",\n".join(f"{json.dumps(k)}:{json.dumps(d[k], ensure_ascii=False, separators=(',', ':'))}"
+                      for k in sorted(d, key=lambda k: (k[2:4], k)))
+
+
 def dump(obj: dict) -> str:
-    rows = [f"{json.dumps(k)}:{json.dumps(obj['dockets'][k], ensure_ascii=False, separators=(',', ':'))}"
-            for k in sorted(obj["dockets"], key=lambda k: (k[2:4], k))]
-    return '{"v": 1, "dockets": {\n' + ",\n".join(rows) + "\n}}\n"
+    return ('{"v": 1, "dockets": {\n' + _rows(obj["dockets"]) + '\n}, "lists": {\n' + _rows(obj.get("lists") or {})
+            + "\n}}\n")
 
 
 def stats(obj: dict) -> dict:
     ds = obj["dockets"].values()
+    ls = (obj.get("lists") or {}).values()
     return {"dockets": len(obj["dockets"]), "parties": sum(len(d["parties"]) for d in ds),
-            "attorneys": sum(len(p.get("attorneys") or []) for d in ds for p in d["parties"])}
+            "attorneys": sum(len(p.get("attorneys") or []) for d in ds for p in d["parties"]),
+            "list_cases": len(obj.get("lists") or {}), "list_attorneys": sum(len(e["p"]) + len(e["d"]) for e in ls)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -92,15 +117,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=("import", "stats"))
     ap.add_argument("paths", nargs="*")
     ap.add_argument("-o", "--out", default=str(OUT))
+    ap.add_argument("--seen", default="", help="date a result list was downloaded (default today)")
     a = ap.parse_args(argv)
     obj = load(Path(a.out))
     if a.command == "import":
-        found = []
+        found, listed = [], []
         for p in a.paths:
-            found += cp.parse_westlaw_dockets(text_of(p))
+            t = text_of(p)
+            found += cp.parse_westlaw_dockets(t)
+            listed += cp.parse_westlaw_list(t)
         added, replaced = merge(obj, found)
+        ladded, lreplaced = merge_list(obj, listed, a.seen or dt.date.today().isoformat())
         Path(a.out).write_text(dump(obj), encoding="utf-8")
-        print(f"{len(found)} dockets read; {added} added, {replaced} replaced; {stats(obj)}")
+        print(f"{len(found)} dockets read; {added} added, {replaced} replaced; {len(listed)} list entries read; "
+              f"{ladded} added, {lreplaced} replaced; {stats(obj)}")
     else:
         print(json.dumps(stats(obj)))
     return 0

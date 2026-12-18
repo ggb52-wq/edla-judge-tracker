@@ -1282,6 +1282,18 @@ def westlaw_dockets(data_dir: Path) -> dict[str, dict]:
     return out
 
 
+def westlaw_lists(data_dir: Path) -> dict[str, dict]:
+    """data/counsel_westlaw.json `lists`: each case's attorneys by side from a Westlaw Dockets result list."""
+    obj = _load_json(Path(data_dir) / WESTLAW_FILE, {})
+    out = {}
+    for case, e in ((obj.get("lists") if isinstance(obj, dict) else None) or {}).items():
+        c = norm_cv(case)
+        if c and isinstance(e, dict) and _iso(e.get("seen")):
+            out[c] = {"seen": _iso(e["seen"]), **{k: [str(x) for x in (e.get(k) or []) if isinstance(x, str)]
+                                                    for k in ("pp", "dp", "p", "d")}}
+    return out
+
+
 def report_quote(row: dict) -> str:
     d = dt.date.fromisoformat(row["date"])
     paper = "complaint" if row["side"] == "plaintiff" else "notice of removal"
@@ -1572,6 +1584,12 @@ class Pass:
         confidence, dated the day the docket was current through; an attorney's end date as a termination."""
         for case, d in westlaw_dockets(self.ctx.data_dir).items():
             self.add(cp.structured_from_westlaw(d.get("parties") or [], case, case_search_url(case), d.get("as_of") or ""))
+        # Result lists name each side's attorneys without firms; a full docket of the same case supersedes its entry.
+        full = westlaw_dockets(self.ctx.data_dir)
+        for case, e in westlaw_lists(self.ctx.data_dir).items():
+            if case not in full:
+                self.add(cp.westlaw_list_evidence({k: [_private(x) for x in e[k]] for k in ("pp", "dp", "p", "d")},
+                                                  case, case_search_url(case), e["seen"]))
 
     # -- 4. CourtListener
     def cl_work(self) -> None:

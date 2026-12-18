@@ -3608,3 +3608,65 @@ def structured_from_westlaw(rows: list[dict], case: str, url: str = "", as_of: s
         ev["cl_attorney_id"] = None
         ev["quote"] = clip(ev["quote"] + when + " (Westlaw Dockets)")
     return out
+
+
+# -- Westlaw Dockets result lists ("List of N results"): attorneys by side, without firms ----------------------------
+WL_LIST_NUM_RE = re.compile(r"^\d{1,4}\.$")
+WL_LIST_DATE_RE = re.compile(r"^([A-Z][a-z]{2,8}) (\d{1,2}), (\d{4})$")
+WL_LIST_SECTIONS = {"Plaintiff(s):": "pp", "Defendant(s):": "dp", "Other(s):": "op",
+                    "Plaintiff Attorney(s):": "p", "Defendant Attorney(s):": "d", "Other Attorney(s):": "o"}
+WL_LIST_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+                  "November", "December")
+
+
+def _wl_list_key(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower()).strip()
+
+
+def parse_westlaw_list(text) -> list[dict]:
+    """Each entry of a Westlaw Dockets result list: `case`, `court`, `filed`, the parties on each side (`pp`, `dp`,
+    `op`), and the attorneys the list names for each side (`p`, `d`); a list gives no firm and does not tie an
+    attorney to one party. A name on an attorney line that is a party's own name on that side (pro se) is left out."""
+    lines = [clean(x) for x in str(text or "").replace("\r", "\n").split("\n")]
+    lines = [x for x in lines if x]
+    starts = [i for i, x in enumerate(lines) if WL_LIST_NUM_RE.match(x) and i + 4 < len(lines)
+              and "Dist. Ct." in lines[i + 3]]
+    out = []
+    for k, s in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(lines)
+        e = {"case": norm_case(lines[s + 4]), "court": lines[s + 3], "filed": "",
+             "pp": [], "dp": [], "op": [], "p": [], "d": [], "o": []}
+        m = WL_LIST_DATE_RE.match(lines[s + 2])
+        if m and m.group(1) in WL_LIST_MONTHS:
+            e["filed"] = f"{m.group(3)}-{WL_LIST_MONTHS.index(m.group(1)) + 1:02d}-{int(m.group(2)):02d}"
+        sec = None
+        for x in lines[s + 5:end]:
+            if x in WL_LIST_SECTIONS:
+                sec = WL_LIST_SECTIONS[x]
+            elif sec and x != "None":
+                e[sec].append(clean(x, PARTY_MAX if sec.endswith("p") else NAME_MAX))
+        for side in ("p", "d", "o"):
+            own = {_wl_list_key(n) for n in e[side + "p"]}
+            e[side] = list(dict.fromkeys(a for a in e[side] if _wl_list_key(a) not in own))
+        if e["case"]:
+            out.append(e)
+    return out
+
+
+def westlaw_list_evidence(entry: dict, case: str, url: str = "", seen: str = "") -> list[dict]:
+    """Evidence from one result-list entry: each attorney on the side the list names, high confidence for the side;
+    the party only when the list names one party on that side. No firm. Dated the day the list was imported."""
+    out = []
+    when = ""
+    if seen:
+        y, m, d = seen.split("-")
+        months = ("Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.")
+        when = f" as of {months[int(m) - 1]} {int(d)}, {y}"
+    for side, word in (("p", "plaintiff"), ("d", "defendant")):
+        parties = entry.get(side + "p") or []
+        party = parties[0] if len(parties) == 1 else ""
+        for a in entry.get(side) or []:
+            out.append(evidence(case, attorney=display_name(a), party=party, party_type=word, side=word,
+                                event="listed", date=seen, source_type="westlaw_docket", confidence="high", url=url,
+                                quote=f"Listed as {word}'s attorney in the Westlaw Dockets case list{when}"))
+    return out

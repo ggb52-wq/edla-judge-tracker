@@ -183,5 +183,90 @@ class Import(unittest.TestCase):
             self.assertTrue(all(r[10] & cn.METHOD_BITS["westlaw_docket"] for r in idx["rows"]))
 
 
+LIST = """1.
+Pelican Widgets, LLC v. Gulf Example Insurance Company et al
+June 24, 2026
+LA U.S. Dist. Ct., East
+2:26-CV-01354
+Contracts, Insurance
+Judge(s): Judge Lance M Africk
+None
+Plaintiff(s):
+Pelican Widgets, LLC
+
+
+Defendant(s):
+Gulf Example Insurance Company
+Second Example Company
+Plaintiff Attorney(s):
+Ann B. Counsel
+
+
+Mark Second
+Defendant Attorney(s):
+Lee R. Roe
+2.
+Doe v. Warden
+June 23, 2026
+LA U.S. Dist. Ct., East
+2:26-CV-01349
+Prisoner Rights, Prison Condition
+Judge(s): Judge William J. Crain
+Plaintiff
+Plaintiff(s):
+John Q. Doe
+Defendant(s):
+Pat Warden
+Plaintiff Attorney(s):
+John Q. Doe
+Defendant Attorney(s):
+Rene B. Lawyer
+3.
+In re Something
+January 16, 2026
+LA U.S. Dist. Ct., East
+2:26-MC-00106
+Contracts, Insurance
+None
+Plaintiff(s):
+Someone
+Plaintiff Attorney(s):
+Ignored Person
+"""
+
+
+class ResultList(unittest.TestCase):
+    docx = Import.docx
+
+    def test_list_reads_attorneys_by_side_and_drops_pro_se(self):
+        es = cp.parse_westlaw_list(LIST)
+        self.assertEqual([e["case"] for e in es], ["2:26-cv-01354", "2:26-cv-01349", "2:26-mc-00106"])
+        self.assertEqual(es[0]["filed"], "2026-06-24")
+        self.assertEqual((es[0]["p"], es[0]["d"]), (["Ann B. Counsel", "Mark Second"], ["Lee R. Roe"]))
+        self.assertEqual(es[0]["dp"], ["Gulf Example Insurance Company", "Second Example Company"])
+        self.assertEqual((es[1]["p"], es[1]["d"]), ([], ["Rene B. Lawyer"]))
+
+    def test_list_evidence_names_party_only_when_one_on_the_side(self):
+        e = cp.parse_westlaw_list(LIST)[0]
+        evs = {x["attorney"]: x for x in cp.westlaw_list_evidence(e, e["case"], "https://x", "2026-12-18")}
+        self.assertEqual((evs["Ann B. Counsel"]["party"], evs["Ann B. Counsel"]["side"]), ("Pelican Widgets, LLC", "plaintiff"))
+        self.assertEqual((evs["Lee R. Roe"]["party"], evs["Lee R. Roe"]["side"]), ("", "defendant"))
+        self.assertEqual(evs["Lee R. Roe"]["firm"], "")
+        self.assertIn("Westlaw Dockets case list as of Dec. 18, 2026", evs["Lee R. Roe"]["quote"])
+
+    def test_list_import_and_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / cn.WESTLAW_FILE
+            wd.main(["import", str(self.docx(d, LIST)), "-o", str(out), "--seen", "2026-12-18"])
+            obj = json.loads(out.read_text())
+            self.assertEqual(sorted(obj["lists"]), ["2:26-cv-01349", "2:26-cv-01354"])
+            now = dt.datetime(2026, 12, 18, 12, 0, tzinfo=cn.CENTRAL)
+            cn.run_pass(cn.offline_context(Path(d), None, now=now, today="2026-12-18"))
+            recs = {r["attorney_name"]: r for r in cn.Store(Path(d)).all()}
+            self.assertEqual(set(recs), {"Ann B. Counsel", "Mark Second", "Lee R. Roe", "Rene B. Lawyer"})
+            self.assertTrue(recs["Lee R. Roe"]["published"])
+            self.assertEqual(recs["Lee R. Roe"]["side"], "defendant")
+
+
 if __name__ == "__main__":
     unittest.main()
