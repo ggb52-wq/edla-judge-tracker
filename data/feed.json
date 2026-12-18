@@ -2187,18 +2187,5 @@
 {"at":"2026-12-04T17:02-06:00","case":"2:21-cv-00457","doc":"117","event":"Order","title":"Strickland v. Slidell et al","judge":"ASJ"},
 {"at":"2026-12-04T17:00-06:00","case":"2:26-cv-02575","doc":"7","event":"~Util - Add and Terminate Parties","title":"Lacour v. Equifax Information Services LLC et al","judge":"SM"},
 {"at":"2026-12-04T17:00-06:00","case":"2:26-cv-02575","doc":"7","event":"Order","title":"Lacour v. Equifax Information Services LLC et al","judge":"SM"},
-{"at":"2026-12-04T17:00-06:00","case":"2:22-cv-05297","doc":"139","event":"Witness and Exhibit List","title":"Gordon v. New Orleans City et al","judge":"DJP"},
-{"at":"2026-12-04T16:59-06:00","case":"2:26-cv-02196","doc":"9","event":"Miscellaneous Relief","title":"Fowler v. Sewerage and Water Board of New Orleans","judge":"SM"},
-{"at":"2026-12-04T16:59-06:00","case":"2:25-cv-02137","doc":"22","event":"Witness and Exhibit List","title":"Dennis v. Tregre et al","judge":"JTM"},
-{"at":"2026-12-04T16:57-06:00","case":"2:26-cv-01380","doc":"27","event":"Summons Issued","title":"McGrath v. Smith et al","judge":"WBV"},
-{"at":"2026-12-04T16:57-06:00","case":"2:25-cv-00866","doc":"71","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"3601 Coliseum, LLC et al v. Great American Risk Solutions Surplus Lines Insurance Company et al","judge":"JCZ"},
-{"at":"2026-12-04T16:57-06:00","case":"2:22-cv-03015","doc":"120","event":"Order on Motion to Seal Document","title":"In Re: Whitney Oil & Gas LLC","judge":"JTM"},
-{"at":"2026-12-04T16:56-06:00","case":"2:26-cv-02366","doc":"17","event":"Answer to Complaint","title":"Desselle et al v. MTD, LLC et al","judge":"ASJ"},
-{"at":"2026-12-04T16:50-06:00","case":"2:26-cv-02546","doc":"4","event":"Proceed In Forma Pauperis","title":"Green v. Ferriday Market et al","judge":"BSL"},
-{"at":"2026-12-04T16:50-06:00","case":"2:12-cv-00859","doc":"1850","event":"Set Hearings","title":"Jones et al v. Gusman et al","judge":"LMA"},
-{"at":"2026-12-04T16:50-06:00","case":"2:12-cv-00859","doc":"1850","event":"Order","title":"Jones et al v. Gusman et al","judge":"LMA"},
-{"at":"2026-12-04T16:49-06:00","case":"2:26-cv-02775","doc":"1","event":"Complaint","title":"Sullivan v. Ochsner Clinic Foundation Employee Welfare Benefit Plan et al","judge":""},
-{"at":"2026-12-04T16:48-06:00","case":"2:25-cv-02539","doc":"16","event":"Protective Order","title":"Gregoire v. Shell USA, Inc.","judge":"WBV"},
-{"at":"2026-12-04T16:47-06:00","case":"2:26-cv-02546","doc":"3","event":"Complaint","title":"Green v. Ferriday Market et al","judge":"BSL"},
-{"at":"2026-12-04T16:47-06:00","case":"2:25-cv-02211","doc":"102","event":"Order Referring Motion","title":"Chronicles v. Loyola University New Orleans","judge":"WJC"}
+{"at":"2026-12-04T17:00-06:00","case":"2:22-cv-05297","doc":"139","event":"Witness and Exhibit List","title":"Gordon v. New Orleans City et al","judge":"DJP"}
 ]
