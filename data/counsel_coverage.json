@@ -1,19 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-18T10:32-06:00",
+ "updated": "2026-12-18T11:46-06:00",
  "tracked": {
-  "total": 4887,
-  "with_attorney": 626,
-  "with_plaintiff_counsel": 447,
+  "total": 4889,
+  "with_attorney": 628,
+  "with_plaintiff_counsel": 448,
   "with_defense_counsel": 248,
   "with_both": 87,
-  "with_firm": 554,
+  "with_firm": 556,
   "pro_se_cases": 27,
   "by_method": {
    "docket_text": 8,
    "courtlistener_parties": 0,
    "ia_docket_json": 0,
-   "document_signature": 623,
+   "document_signature": 625,
    "civil_cover_sheet": 4,
    "opinion_text": 0,
    "contribution": 0,
@@ -33,8 +33,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2892,
-    "cases": 614
+    "relationships": 2913,
+    "cases": 616
    },
    "civil_cover_sheet": {
     "relationships": 0,
@@ -55,27 +55,27 @@
   },
   "structured_cases": 0,
   "docket_text_cases": 8,
-  "signature_cases": 623,
+  "signature_cases": 625,
   "supplemental_cases": 4,
   "pro_se_only": 20,
   "no_information": 0,
   "awaiting": 4241,
-  "relationships": 2932,
+  "relationships": 2953,
   "relationships_low": 246
  },
  "all": {
-  "total": 6272,
-  "with_attorney": 888,
-  "with_plaintiff_counsel": 666,
+  "total": 6274,
+  "with_attorney": 890,
+  "with_plaintiff_counsel": 667,
   "with_defense_counsel": 400,
   "with_both": 197,
-  "with_firm": 794,
+  "with_firm": 796,
   "pro_se_cases": 40,
   "by_method": {
    "docket_text": 111,
    "courtlistener_parties": 0,
    "ia_docket_json": 101,
-   "document_signature": 840,
+   "document_signature": 842,
    "civil_cover_sheet": 5,
    "opinion_text": 1,
    "contribution": 0,
@@ -95,8 +95,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 4123,
-    "cases": 772
+    "relationships": 4144,
+    "cases": 774
    },
    "civil_cover_sheet": {
     "relationships": 0,
@@ -117,12 +117,12 @@
   },
   "structured_cases": 101,
   "docket_text_cases": 111,
-  "signature_cases": 840,
+  "signature_cases": 842,
   "supplemental_cases": 6,
   "pro_se_only": 25,
   "no_information": 1106,
   "awaiting": 4253,
-  "relationships": 7670,
+  "relationships": 7691,
   "relationships_low": 701
  },
  "sweeps": {
@@ -164,9 +164,9 @@
   "rejected": 0,
   "listed": 4234,
   "docket_json": 513,
-  "pdfs_read": 2486,
+  "pdfs_read": 2492,
   "storage_pdfs": 0,
-  "ocr_pages": 783,
+  "ocr_pages": 786,
   "full_list": "2026-12-17",
   "new_items": "2026-12-18"
  },
