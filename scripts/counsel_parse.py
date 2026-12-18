@@ -3472,3 +3472,133 @@ def _report_parties(s: str) -> list[str]:
 
 def report_is_edla(court: str) -> bool:
     return " ".join(str(court or "").lower().split()) == REPORT_EDLA
+
+
+# ---------------------------------------------------------------- Westlaw Dockets downloads (Word, full text)
+# The owner downloads dockets from Westlaw by hand and the importer reads the Word file's text, one line per
+# paragraph. Each docket opens with "Source: U.S. District Court, Eastern District of Louisiana ..." and holds a
+# header ("Case:", "Date Filed:", "This docket is current through MM/DD/YYYY"), PARTICIPANT INFORMATION (each party's
+# name on its own line, then "Type:", optional "Party Description:" and "Party Terminated:", then for each attorney
+# "Attorney:", "Status:" or "Attorney Terminated:", "Firm Name:", and contact lines), and DOCKET PROCEEDINGS. Only
+# the case, the party, its type and end date, the attorney, the status, the attorney's end date, and the firm are
+# kept: addresses, telephone numbers, email addresses, and the docket proceedings are never read.
+WL_LABEL_RE = re.compile(r"^[A-Z][A-Za-z/#& ]{0,40}:$")
+WL_CURRENT_RE = re.compile(r"^This docket is current through (\d{2})/(\d{2})/(\d{4})$")
+WL_DATE_RE = re.compile(r"^(\d{2})/(\d{2})/(\d{4})$")
+WL_PARTY_LABELS = ("Type:", "Party Description:")
+
+
+def _wl_date(s: str) -> str:
+    m = WL_DATE_RE.match(clean(s))
+    return f"{m.group(3)}-{m.group(1)}-{m.group(2)}" if m else ""
+
+
+def parse_westlaw_dockets(text) -> list[dict]:
+    """Each docket in a Westlaw download: `case`, `court`, `filed`, `as_of` (the "current through" date), and
+    `parties` [{`name`, `type`, `terminated`, `attorneys` [{`name`, `status`, `terminated`, `firm`}]}]."""
+    lines = [clean(x) for x in str(text or "").replace("\r", "\n").split("\n")]
+    n = len(lines)
+    starts = [i for i, x in enumerate(lines) if x.startswith("Source: U.S. District Court")]
+    out = []
+    for k, s in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else n
+        d = {"case": "", "court": lines[s][len("Source: "):], "filed": "", "as_of": "", "parties": []}
+        j = s - 1
+        while j >= 0 and j > s - 6 and not d["as_of"]:
+            m = WL_CURRENT_RE.match(lines[j])
+            if m:
+                d["as_of"] = f"{m.group(3)}-{m.group(1)}-{m.group(2)}"
+            j -= 1
+        i = s + 1
+        part = None
+        while i < end:
+            x = lines[i]
+            if x == "Case:" and not d["case"] and i + 1 < end:
+                d["case"] = norm_case(lines[i + 1])
+            elif x == "Date Filed:" and not d["filed"] and i + 1 < end:
+                d["filed"] = _wl_date(lines[i + 1])
+            elif x == "PARTICIPANT INFORMATION":
+                part = i + 1
+            elif x.startswith("DOCKET PROCEEDINGS"):
+                if part is not None:
+                    d["parties"] = _wl_parties(lines[part:i])
+                break
+            i += 1
+        if d["case"]:
+            out.append(d)
+    return out
+
+
+def _wl_parties(lines: list[str]) -> list[dict]:
+    parties: list[dict] = []
+    party = att = None
+    label = ""
+    n = len(lines)
+    for i, x in enumerate(lines):
+        if not x:
+            continue
+        nxt = next((lines[j] for j in range(i + 1, min(n, i + 4)) if lines[j]), "")
+        if not WL_LABEL_RE.match(x) and nxt in WL_PARTY_LABELS and label not in ("Party Description:",):
+            party = {"name": clean(x, PARTY_MAX), "type": "", "terminated": "", "attorneys": []}
+            parties.append(party)
+            att, label = None, ""
+            continue
+        if WL_LABEL_RE.match(x):
+            label = x
+            if x == "Attorney:" and party is not None:
+                att = {"name": "", "status": "", "terminated": "", "firm": ""}
+                party["attorneys"].append(att)
+            continue
+        if party is None:
+            continue
+        if label == "Type:" and not party["type"]:
+            party["type"] = clean(x, 60)
+        elif label == "Party Terminated:" and not party["terminated"]:
+            party["terminated"] = _wl_date(x)
+        elif att is not None and label == "Attorney:" and not att["name"]:
+            att["name"] = clean(x, NAME_MAX)
+        elif att is not None and label == "Status:" and not att["status"]:
+            att["status"] = clean(x, 120)
+        elif att is not None and label == "Attorney Terminated:" and not att["terminated"]:
+            att["terminated"] = _wl_date(x)
+        elif att is not None and label == "Firm Name:" and not att["firm"]:
+            att["firm"] = clean(x, 120)
+    return parties
+
+
+def structured_from_westlaw(rows: list[dict], case: str, url: str = "", as_of: str = "") -> list[dict]:
+    """Evidence from one docket's parties as `parse_westlaw_dockets` reads them (or as data/counsel_westlaw.json keeps
+    them): 'listed' as of the docket's date, 'terminated' on the attorney's end date, high confidence, as for the
+    other party lists. The quote names Westlaw and the date the docket was current through."""
+    rel: dict = {}
+    pmap: dict = {}
+    amap: dict = {}
+    for pi, p in enumerate(rows or []):
+        if not isinstance(p, dict) or not clean(p.get("name")):
+            continue
+        pmap[pi] = {"name": clean(p["name"], PARTY_MAX), "ptype": norm_party_type(p.get("type")) if p.get("type") else "",
+                    "terminated": p.get("terminated") or None}
+        for ai, a in enumerate(p.get("attorneys") or []):
+            if not isinstance(a, dict) or not clean(a.get("name")):
+                continue
+            aid = pi * 1000 + ai
+            status = clean(a.get("status"))
+            amap[aid] = {"name": display_name(a["name"]), "firm": clean(a.get("firm"), 120),
+                         "pro_se": bool(re.search(r"(?i)\bpro\s*se\b", status + " " + clean(a.get("firm"))))}
+            rel.setdefault((aid, pi), {"codes": set(), "term_dates": []})
+            for role in (r.strip().lower() for r in status.split(";")):
+                if role:
+                    _add_role(rel, aid, pi, role, None)
+            if a.get("terminated"):
+                _add_role(rel, aid, pi, "terminated", a["terminated"])
+    base = {"doc": "", "url": url, "source_type": "westlaw_docket", "docket_id": None}
+    out = _structured_rows(norm_case(case), rel, pmap, amap, base, as_of)
+    when = ""
+    if as_of:
+        y, m, d = as_of.split("-")
+        months = ("Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.")
+        when = f", on the docket as of {months[int(m) - 1]} {int(d)}, {y}"
+    for ev in out:
+        ev["cl_attorney_id"] = None
+        ev["quote"] = clip(ev["quote"] + when + " (Westlaw Dockets)")
+    return out

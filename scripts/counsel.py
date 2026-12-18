@@ -60,6 +60,7 @@ COURT = "laed"
 CL_SITE = "https://www.courtlistener.com"
 CL_API = cs.CL_API
 
+WESTLAW_FILE = "counsel_westlaw.json"   # party lists from Westlaw Dockets downloads (scripts/westlaw_dockets.py)
 REPORTS_FILE = "counsel_reports.json"   # filing attorneys named in emailed case reports (scripts/case_report.py)
 TRACK_YEAR = 2022             # "tracked" cases: case-number year from 2022 through the current year (never 2:86-cv-...)
 ACTIVE_DAYS = 365             # positive evidence this recent, in an open case: counsel of record as of that date
@@ -116,12 +117,12 @@ STATUS_CODES = {"active_as_of_source_date": "A", "historically_observed": "H", "
 CONF_CODES = {"high": "H", "medium": "M"}
 METHOD_BITS = {"docket_text": 1, "courtlistener_parties": 2, "ia_docket_json": 4, "document_signature": 8,
                "civil_cover_sheet": 16, "opinion_text": 32, "contribution": 64, "mdl_page": 128,
-                "case_report": 256}
+                "case_report": 256, "westlaw_docket": 512}
 CODES = {"side": {v: k for k, v in SIDE_CODES.items()},
          "status": {v: k for k, v in STATUS_CODES.items()},
          "conf": {v: k for k, v in CONF_CODES.items()},
          "methods": {str(v): k for k, v in METHOD_BITS.items()}}
-STRUCTURED = ("courtlistener_parties", "ia_docket_json")
+STRUCTURED = ("courtlistener_parties", "ia_docket_json", "westlaw_docket")
 SIGNATURE = ("document_signature",)
 SUPPLEMENTAL = ("opinion_text", "civil_cover_sheet", "contribution", "mdl_page", "case_report")
 CONF_RANK = cp.CONF_RANK
@@ -133,11 +134,11 @@ NEG_ORDER = {"terminated": 1, "withdrawn": 2, "substituted_out": 3}
 PENDING = {"enroll_motion", "phv_motion", "deficient"}
 GRANTS = {"phv_granted": {"phv_motion"}, "enroll_granted": {"enroll_motion"}, "substituted_in": {"enroll_motion"},
           "withdrawn": {"withdraw_motion"}, "substituted_out": {"withdraw_motion"}, "terminated": {"withdraw_motion"}}
-FIRM_PRI = {"courtlistener_parties": 5, "ia_docket_json": 4, "contribution": 6, "document_signature": 3,
+FIRM_PRI = {"courtlistener_parties": 5, "westlaw_docket": 5, "ia_docket_json": 4, "contribution": 6, "document_signature": 3,
             "civil_cover_sheet": 2, "case_report": 2, "docket_text": 1}
 # CourtListener's /attorneys/ contact is the attorney's current one (and is cached across dockets): its firm is used only
 # when the case's own dated papers (signature blocks, cover sheets, the docket file of the time) name none.
-CURRENT_CONTACT = ("courtlistener_parties",)
+CURRENT_CONTACT = ("courtlistener_parties", "westlaw_docket")
 FOLD_SIDE, FOLD_ANY = "side", "any"   # a source folded in from a side-only or a party-less record (see normalize_case)
 
 CASE_RE = re.compile(r"^(\d):(\d{2})-cv-(\d{5})$")
@@ -1270,6 +1271,17 @@ def report_rows(data_dir: Path) -> list[dict]:
     return out
 
 
+def westlaw_dockets(data_dir: Path) -> dict[str, dict]:
+    """data/counsel_westlaw.json: each case's docket as the latest Westlaw download read it."""
+    obj = _load_json(Path(data_dir) / WESTLAW_FILE, {})
+    out = {}
+    for case, d in ((obj.get("dockets") if isinstance(obj, dict) else None) or {}).items():
+        c = norm_cv(case)
+        if c and isinstance(d, dict) and isinstance(d.get("parties"), list):
+            out[c] = {"as_of": _iso(d.get("as_of")), "parties": d["parties"]}
+    return out
+
+
 def report_quote(row: dict) -> str:
     d = dt.date.fromisoformat(row["date"])
     paper = "complaint" if row["side"] == "plaintiff" else "notice of removal"
@@ -1553,6 +1565,13 @@ class Pass:
                                   party=_private(row["party"]), party_type=row["side"], side=row["side"], event="filed",
                                   date=row["date"], source_type="case_report", confidence="medium",
                                   url=case_search_url(row["case"]), quote=report_quote(row))])
+
+    # -- 3c. Westlaw Dockets downloads
+    def westlaw(self) -> None:
+        """Each docket of data/counsel_westlaw.json as a party list: every attorney tied to the party listed, high
+        confidence, dated the day the docket was current through; an attorney's end date as a termination."""
+        for case, d in westlaw_dockets(self.ctx.data_dir).items():
+            self.add(cp.structured_from_westlaw(d.get("parties") or [], case, case_search_url(case), d.get("as_of") or ""))
 
     # -- 4. CourtListener
     def cl_work(self) -> None:
@@ -2805,7 +2824,7 @@ def methods_of(rec: dict) -> int:
 
 def best_url(rec: dict) -> str:
     order = ["docket_text", "courtlistener_parties", "ia_docket_json", "document_signature", "civil_cover_sheet",
-             "opinion_text", "contribution", "mdl_page", "case_report"]
+             "opinion_text", "contribution", "mdl_page", "case_report", "westlaw_docket"]
     srcs = sorted((s for s in rec["sources"] if s.get("url") or s.get("archive_url")),
                   key=lambda s: (-CONF_RANK.get(s["confidence"], 0),
                                  order.index(s["source_type"]) if s["source_type"] in order else 99,
@@ -3063,7 +3082,7 @@ def run_pass(ctx: Context) -> dict:
         p.notes.append(f"Counsel inventory failed ({type(e).__name__})")
     p.summ = case_summaries(p.store)
     steps = [("docket text", p.docket_texts), ("opinion text", p.opinion_text), ("contributions", p.contributions),
-             ("case reports", p.case_reports),
+             ("case reports", p.case_reports), ("Westlaw dockets", p.westlaw),
              ("CourtListener", p.cl_work), ("Internet Archive", p.ia_work)]
     try:
         for name, fn in steps:

@@ -4783,12 +4783,13 @@
     [4, 'ia_docket_json', 'Archived docket files', 'Archived docket files name'], [8, 'document_signature', 'Signature blocks in filings', 'Signature blocks in filings name'],
     [16, 'civil_cover_sheet', 'Civil cover sheets', 'Civil cover sheets name'], [32, 'opinion_text', 'Appearances listed in opinions', 'Appearances listed in opinions name'],
     [64, 'contribution', 'Contributions checked by the site\u2019s owner', 'Contributions checked by the site\u2019s owner name'], [128, 'mdl_page', 'Multidistrict litigation pages', 'Multidistrict litigation pages name'],
-    [256, 'case_report', 'Courthouse News Service new-filing reports', 'Courthouse News Service new-filing reports name']];
+    [256, 'case_report', 'Courthouse News Service new-filing reports', 'Courthouse News Service new-filing reports name'],
+    [512, 'westlaw_docket', 'Westlaw docket party lists', 'Westlaw docket party lists name']];
   const cnMethodOf = (k) => CN_METHODS.find(([b, name]) => name === k || String(b) === String(k)) || null;
   const cnMethodLabel = (k) => { const m = cnMethodOf(k); return m ? m[2] : cnStr(k).replace(/_/g, ' '); };
   const cnMethods = (bits) => CN_METHODS.filter(([b]) => bits & b).map(([, , l]) => l);
   const CN_SRC = { docket_text: 'Docket entry', courtlistener_parties: 'CourtListener party list', ia_docket_json: 'Archived docket', document_signature: 'Filing',
-    civil_cover_sheet: 'Civil cover sheet', opinion_text: 'Opinion', contribution: 'Contribution', mdl_page: 'MDL page', case_report: 'Courthouse News report' };
+    civil_cover_sheet: 'Civil cover sheet', opinion_text: 'Opinion', contribution: 'Contribution', mdl_page: 'MDL page', case_report: 'Courthouse News report', westlaw_docket: 'Westlaw docket' };
   const CN_SWEEPS = { recent: 'Attorneys added to a party in new entries, searched daily', added: 'Attorneys added to a party', withdraw: 'Withdrawals, substitutions, and terminations', phv: 'Pro hac vice', enroll: 'Motions to enroll' };
   // Links go only to the public copies the updater records: CourtListener and its file storage, the Internet Archive,
   // GovInfo, the court's website, the Fifth Circuit's website (argument recordings), and the repository.
@@ -4813,10 +4814,10 @@
   // The note a relationship of medium confidence carries on the Counsel page, from the sources recorded on its index row.
   const CN_MED_FROM = { 1: 'the docket text', 2: 'CourtListener\u2019s party list', 4: 'an archived docket file', 8: 'a signature block in a filing',
     16: 'the civil cover sheet', 32: 'the appearances listed in an opinion', 64: 'a contribution', 128: 'a multidistrict litigation page',
-    256: 'a Courthouse News Service new-filing report' };
+    256: 'a Courthouse News Service new-filing report', 512: 'a Westlaw docket party list' };
   const cnMedNote = (bits) => { const f = CN_METHODS.filter(([b]) => bits & b).map(([b]) => CN_MED_FROM[b]); return 'From ' + (f.length ? joinAnd(f) : 'a source that names the attorney and the side') + '.'; };
   // "signature block" beside a name in a list of counsel, for a relationship of medium confidence.
-  const CN_MED_SHORT = { 1: 'docket text', 2: 'party list', 4: 'archived docket', 8: 'signature block', 16: 'cover sheet', 32: 'opinion', 64: 'contribution', 128: 'MDL page', 256: 'news report' };
+  const CN_MED_SHORT = { 1: 'docket text', 2: 'party list', 4: 'archived docket', 8: 'signature block', 16: 'cover sheet', 32: 'opinion', 64: 'contribution', 128: 'MDL page', 256: 'news report', 512: 'Westlaw docket' };
   const cnMedShort = (bits) => CN_METHODS.filter(([b]) => bits & b).map(([b]) => CN_MED_SHORT[b]).join(', ') || 'medium confidence';
   // A status with its date, for the Counsel page's tables (the index carries the latest date a source shows).
   function cnStatusShort(status, d) {
