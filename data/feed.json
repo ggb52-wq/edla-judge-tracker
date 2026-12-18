@@ -2205,11 +2205,5 @@
 {"at":"2026-12-04T10:52-06:00","case":"2:26-cv-02695","doc":"7","event":"Summons Issued","title":"Reyes v. Lewis et al","judge":""},
 {"at":"2026-12-04T10:51-06:00","case":"2:22-cv-02171","doc":"51","event":"Vacate","title":"Edwards v. Louisiana State et al","judge":"GGG"},
 {"at":"2026-12-04T10:47-06:00","case":"2:26-cv-00434","doc":"","event":"Correction of Docket Entry by Clerk","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","judge":"NJB"},
-{"at":"2026-12-04T10:36-06:00","case":"2:26-cv-01168","doc":"39","event":"Notice of Appeal","title":"Singleton et al v. Jefferson Parish Board of Election Supervisors et al","judge":"SM"},
-{"at":"2026-12-04T10:28-06:00","case":"2:26-cv-00344","doc":"41","event":"Summons Issued","title":"McElroy v. Cox Operating, LLC et al","judge":"NJB"},
-{"at":"2026-12-04T10:24-06:00","case":"2:26-cv-01847","doc":"11","event":"Order on Motion to Dismiss Party","title":"Giambrone v. United States","judge":"CJB"},
-{"at":"2026-12-04T10:20-06:00","case":"2:25-cv-01376","doc":"57","event":"Dismiss","title":"Connick et al v. Western Concrete Pumping, Inc. et al","judge":"CJB"},
-{"at":"2026-12-04T10:17-06:00","case":"2:26-cv-01175","doc":"27","event":"Order Dismissing Case","title":"Johnson v. Delaware North Companies Inc. et al","judge":"CJB"},
-{"at":"2026-12-04T10:17-06:00","case":"2:25-cv-01355","doc":"316","event":"Dismiss","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-04T10:17-06:00","case":"2:25-cv-01355","doc":"316","event":"Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"}
+{"at":"2026-12-04T10:36-06:00","case":"2:26-cv-01168","doc":"39","event":"Notice of Appeal","title":"Singleton et al v. Jefferson Parish Board of Election Supervisors et al","judge":"SM"}
 ]
