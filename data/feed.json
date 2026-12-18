@@ -1,4 +1,20 @@
 [
+{"at":"2026-12-18T13:16-06:00","case":"2:25-cv-00759","doc":"50","event":"Order on Motion to Compel","title":"Arcoz v. Aymond,  et al","judge":"BSL"},
+{"at":"2026-12-18T13:13-06:00","case":"2:26-cv-00643","doc":"35","event":"Order on Motion to Compel","title":"Johnson et al v. Fidelity & Guaranty Life Insurance Company","judge":"GGG"},
+{"at":"2026-12-18T13:12-06:00","case":"2:26-cv-02443","doc":"5","event":"Counterclaim","title":"Fleur De Lis Marine, LLC v. Reliabull Shipping, LLC, et al","judge":""},
+{"at":"2026-12-18T13:12-06:00","case":"2:26-cv-02443","doc":"5","event":"Answer to Complaint","title":"Fleur De Lis Marine, LLC v. Reliabull Shipping, LLC, et al","judge":""},
+{"at":"2026-12-18T13:07-06:00","case":"2:26-cv-02154","doc":"7","event":"Statement of Corporate Disclosure","title":"Coats v. Folger Coffee Company","judge":""},
+{"at":"2026-12-18T13:04-06:00","case":"2:26-cv-02154","doc":"6","event":"Answer to Complaint","title":"Coats v. Folger Coffee Company","judge":""},
+{"at":"2026-12-18T13:02-06:00","case":"2:24-cv-02746","doc":"192","event":"Reply to Response to Motion","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
+{"at":"2026-12-18T12:48-06:00","case":"2:25-cv-00922","doc":"568","event":"~Util - Add and Terminate Parties","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
+{"at":"2026-12-18T12:48-06:00","case":"2:25-cv-00922","doc":"568","event":"Order","title":"Hotard v. Taylor-Seidenbach, Inc. et al","judge":"GGG"},
+{"at":"2026-12-18T12:47-06:00","case":"2:26-cv-02881","doc":"1","event":"Complaint","title":"Naquin v. Fairfield Severn Properties, L.L.C.","judge":""},
+{"at":"2026-12-18T12:46-06:00","case":"2:25-cv-02205","doc":"106","event":"Order on Motion to Withdraw as Attorney","title":"Fitch v. Anco Insulations, Inc. et al","judge":"WBV"},
+{"at":"2026-12-18T12:45-06:00","case":"2:25-cv-02450","doc":"10","event":"Continue","title":"McClure v. State Farm Fire & Casualty Company","judge":""},
+{"at":"2026-12-18T12:30-06:00","case":"2:26-cv-02863","doc":"1","event":"Complaint","title":"Nelson v. Nelson","judge":""},
+{"at":"2026-12-18T12:27-06:00","case":"2:26-cv-02534","doc":"31","event":"Continue","title":"KD Services LLC v. Rivet et al","judge":""},
+{"at":"2026-12-18T12:22-06:00","case":"2:26-cv-02403","doc":"5","event":"Extension of Time to Answer","title":"Granier v. Bayhi's Green Acres, Inc.","judge":""},
+{"at":"2026-12-18T12:20-06:00","case":"2:26-cv-02553","doc":"5","event":"Answer to Complaint","title":"Grundy v. Ion Insurance Company, Inc.","judge":""},
 {"at":"2026-12-18T12:16-06:00","case":"2:26-cv-02879","doc":"1","event":"Complaint","title":"Crum & Forster Specialty Insurance Company v. Pinnacle Development Group, LLC et al","judge":""},
 {"at":"2026-12-18T12:12-06:00","case":"2:26-cv-02873","doc":"6","event":"Certificate of Service","title":"Doe v. Hartford Life and Accident Insurance Company","judge":""},
 {"at":"2026-12-18T11:59-06:00","case":"2:26-cv-01043","doc":"15","event":"Witness and Exhibit List","title":"Lucineo v. C.","judge":"WBV"},
@@ -2217,9 +2233,5 @@
 {"at":"2026-12-04T13:40-06:00","case":"2:18-cv-05265","doc":"91","event":"USCA Order","title":"Plaquemines Parish et al v. LLOG Exploration & Production Company, L.L.C. et al","judge":"JCZ"},
 {"at":"2026-12-04T13:35-06:00","case":"2:26-cv-01480","doc":"14","event":"Dismiss","title":"Lucineo v. Terry Parkway Limited Partnership","judge":"LMA"},
 {"at":"2026-12-04T13:35-06:00","case":"2:25-cv-01355","doc":"318","event":"Answer to Amended Complaint","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-04T13:31-06:00","case":"2:25-cv-00969","doc":"17","event":"Dismiss Case","title":"D.R. Horton, Inc. - Gulf Coast v. North Shore Apartments Slidell LLC","judge":"JCZ"},
-{"at":"2026-12-04T13:28-06:00","case":"2:26-cv-01836","doc":"50","event":"Appear Pro Hac Vice","title":"Miller et al v. Smitty's Supply, Inc. et al","judge":"WBV"},
-{"at":"2026-12-04T13:28-06:00","case":"2:24-cv-01422","doc":"54","event":"Appear Pro Hac Vice","title":"Woodfork v. Lopinto et al","judge":"NJB"},
-{"at":"2026-12-04T13:27-06:00","case":"2:26-cv-01726","doc":"24","event":"Status Report","title":"Coleman v. American Sugar Refining, Inc.","judge":"LMA"},
-{"at":"2026-12-04T13:21-06:00","case":"2:26-cv-02553","doc":"4","event":"Summons Returned Executed","title":"Grundy v. Ion Insurance Company, Inc.","judge":""}
+{"at":"2026-12-04T13:31-06:00","case":"2:25-cv-00969","doc":"17","event":"Dismiss Case","title":"D.R. Horton, Inc. - Gulf Coast v. North Shore Apartments Slidell LLC","judge":"JCZ"}
 ]
