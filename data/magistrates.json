@@ -54,7 +54,8 @@
 {"case":"2:25-cv-01524","doc":"34","date":"2026-12-15","title":"Walker v. L&G Towing, LLC et al","judge":"SSV","mj":"EJD","reset":false},
 {"case":"2:25-cv-02445","doc":"25","date":"2026-12-15","title":"Paul v. Atlantic Specialty Insurance Company, et al","judge":"DJP","mj":"KWR","reset":false},
 {"case":"2:26-cv-00390","doc":"22","date":"2026-12-15","title":"Cox v. Belle Chasse Marine Transportation, LLC et al","judge":"EEF","mj":"JVM","reset":false},
-{"case":"2:25-cv-00838","doc":"31","date":"2026-12-16","title":"Hills v. Treasure Chest Casino, L.L.C.","judge":"BWA","mj":"JVM","reset":false}
+{"case":"2:25-cv-00838","doc":"31","date":"2026-12-16","title":"Hills v. Treasure Chest Casino, L.L.C.","judge":"BWA","mj":"JVM","reset":false},
+{"case":"2:25-cv-01524","doc":"35","date":"2026-12-18","title":"Walker v. L&G Towing, LLC et al","judge":"SSV","mj":"EJD","reset":false}
 ],
 "signs":[
 {"case":"2:25-cv-01755","doc":"34","date":"2026-10-19","event":"Order Dismissing Case","sign":"dismissal"},
@@ -1948,5 +1949,6 @@
 {"date":"2026-12-09","mj":"EJD","case":"2:26-cv-01227","doc":"13","title":"Hamed v. Emergency Staffing Solutions, Inc. et al","event":"Order on Motion to Modify Scheduling Order and for Leave","rr":0,"judge":"BSL","consent":0,"src":"opinion_text"},
 {"date":"2026-12-14","mj":"MBN","case":"2:25-cv-00792","doc":"75","title":"Harold v. Joshlin et al","event":"Order on Motion to Compel, Order on Motion for Leave to File Amended Complaint, Order on Motion for Production of Documents","rr":0,"judge":"BWA","consent":0,"src":"opinion_text"},
 {"date":"2026-12-15","mj":"DPC","case":"2:26-cv-02748","doc":"8","title":"Ricks v. Federal Bureau of Investigation et al","event":"Order","rr":0,"judge":"ASJ","consent":0,"src":"opinion_text"},
-{"date":"2026-12-16","mj":"DPC","case":"2:25-cv-00941","doc":"33","title":"Sampay v. Terrebonne Parish Consolidated Government et al","event":"Order","rr":0,"judge":"GGG","consent":0,"src":"opinion_text"}
+{"date":"2026-12-16","mj":"DPC","case":"2:25-cv-00941","doc":"33","title":"Sampay v. Terrebonne Parish Consolidated Government et al","event":"Order","rr":0,"judge":"GGG","consent":0,"src":"opinion_text"},
+{"date":"2026-12-17","mj":"EJD","case":"2:25-cv-00526","doc":"377","title":"Bourgeois et al v. Huntington Ingalls Incorporated et al","event":"Order on Motion for Leave to File Supplemental Third-Party Complaint","rr":0,"judge":"NJB","consent":0,"src":"opinion_text"}
 ]}
