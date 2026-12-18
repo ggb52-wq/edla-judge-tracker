@@ -3330,3 +3330,145 @@ def structured_from_ia_docket(obj, case) -> tuple[list[dict], list[dict]]:
                       "text": clean(e.get("description"))[:8000],
                       "url": f"{CL_SITE}/docket/{did}/{doc}/{slug}/" if did else "", "docket_id": did})
     return rows, texts
+
+
+# ---------------------------------------------------------------- case reports (emailed new-filing and ruling reports)
+# A daily report lists cases under a court heading ("USDC Eastern District of Louisiana"); each entry is the parties
+# around a "v." line, the filing or ruling date, the case number ("2:26cv2563"), an optional judge line, a summary, the
+# nature of suit, links, and then the filing attorneys: "p. Name" or "d. Name" (several names on one line split by
+# commas), each followed by an optional firm line ("Firm Name (New Orleans)"). Only facts are kept: the summary, the
+# links, and every other line of the report are dropped. The reader is line-based: no pattern runs over more than one
+# line, and each line pattern is anchored.
+REPORT_EDLA = "usdc eastern district of louisiana"
+REPORT_HEAD_RE = re.compile(r"^(?:USDC\s.{3,80}|All Other Cases|\d{1,2}(?:st|nd|rd|th) Circuit"
+                            r"|[A-Z][^\n]{0,80}?\b(?:Court|Courts|Clerk|Circuit)\b[^\n]{0,40})$")
+REPORT_DATE_RE = re.compile(r"^(\d{2})/(\d{2})/(\d{4})$")
+REPORT_CASE_RE = re.compile(r"^(\d):(\d{2})\s?(cv|mc|md|cr|mj|bk)\s?(\d{1,5})(?:-[A-Z]{1,4}){0,3}$", re.I)
+REPORT_COUNSEL_RE = re.compile(r"^([pd])\.\s+(\S[^\n]{0,400})$")
+REPORT_NOS_RE = re.compile(r"^(\d{3})\s+-\s+(\S[^\n]{0,120})$")
+REPORT_CITY_RE = re.compile(r"\(([A-Z][A-Za-z .']{1,30})\)$")
+REPORT_JUDGE_RE = re.compile(r"^(?:J\.\s+)?((?:[A-Z][A-Za-z'’-]*\.?|[a-z]{2,3})(?:\s+(?:[A-Z][A-Za-z'’-]*\.?|[a-z]{2,3})){0,4}"
+                             r"(?:,?\s+(?:Jr|Sr|II|III|IV)\.?)?)$")
+REPORT_SUFFIX_RE = re.compile(r"^(?:Jr|Sr|II|III|IV|V|Esq)\.?$", re.I)
+REPORT_SKIP = ("View Case Details", "Download Complaint", "--")
+REPORT_MAX_COUNSEL = 12
+
+
+def _report_lines(text) -> list[str]:
+    return [" ".join(x.split()) for x in str(text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+
+
+def _report_sep(line: str) -> bool:
+    return len(line) >= 10 and set(line) == {"_"}
+
+
+def report_counsel_names(s: str) -> list[str]:
+    """'Cory S. Reed, Andrew Michael Schwartz' -> both; 'John Smith, Jr.' stays one name."""
+    out: list[str] = []
+    for piece in (x.strip() for x in s.split(",")):
+        if not piece:
+            continue
+        if out and REPORT_SUFFIX_RE.match(piece):
+            out[-1] = f"{out[-1]}, {piece}"
+        else:
+            out.append(piece)
+    return [clean(n, NAME_MAX) for n in out if len(n.split()) >= 2 or (len(n.split()) == 1 and "," in n)][:REPORT_MAX_COUNSEL]
+
+
+def _report_firm(line: str) -> tuple[str, str]:
+    m = REPORT_CITY_RE.search(line)
+    city = m.group(1).strip() if m else ""
+    firm = line[: m.start()].rstrip() if m else line
+    return clean(firm, 120), city
+
+
+def _report_judge(line: str) -> str:
+    """The judge line under a ruling's case number ('Sarah Vance', 'Thomas W. Thrash, Jr.'); '' for a summary."""
+    if not line or len(line) > 60 or line.endswith(".") and not re.search(r"\b(?:Jr|Sr)\.$", line):
+        return ""
+    m = REPORT_JUDGE_RE.match(line)
+    if not m or not m.group(1)[:1].isupper():
+        return ""
+    return m.group(1)
+
+
+def parse_case_report(text) -> list[dict]:
+    """Each case entry of a report: `court` (the heading, as printed), `case` (norm_case; '' when the line does not
+    parse), `kind` ('cv', 'mc', ...), `date` (ISO), `plaintiffs` and `defendants` (the lines around 'v.', split on
+    ';'), `judge` (the judge line, ''), `nos` (the nature-of-suit code, ''), and `counsel`: [{`side` plaintiff or
+    defendant, `name`, `firm`, `city`}]. Entries keep their order in the report; nothing else of the report is kept."""
+    lines = _report_lines(text)
+    n = len(lines)
+    vs = [i for i, x in enumerate(lines) if x == "v."]
+    out: list[dict] = []
+    court = ""
+    # The parties above each 'v.' run up to the blank line or separator before them (one pass over the lines).
+    group = [0] * n
+    for k in range(1, n):
+        group[k] = group[k - 1] if lines[k - 1] and lines[k - 1] != "v." and not _report_sep(lines[k - 1]) else k
+    starts = [group[i] for i in vs]
+    for idx, i in enumerate(vs):
+        start = starts[idx]
+        # The court heading: the nonblank line above the parties, set apart by a blank line.
+        k = start - 1
+        while k >= 0 and not lines[k]:
+            k -= 1
+        if k >= 0 and k < start - 1 and REPORT_HEAD_RE.match(lines[k]) and not REPORT_COUNSEL_RE.match(lines[k]) \
+                and not (k > 0 and REPORT_COUNSEL_RE.match(lines[k - 1])):
+            court = lines[k]
+        end = starts[idx + 1] if idx + 1 < len(starts) else n
+        # The next entry's heading, if any, belongs to it: stop at the last blank run before the next parties.
+        plaintiffs = " ".join(lines[start:i])
+        d = i + 1
+        defendants = []
+        while d < end and lines[d]:
+            defendants.append(lines[d])
+            d += 1
+        e = {"court": court, "case": "", "kind": "", "date": "", "plaintiffs": _report_parties(plaintiffs),
+             "defendants": _report_parties(" ".join(defendants)), "judge": "", "nos": "", "counsel": []}
+        p = d
+        while p < end and not lines[p]:
+            p += 1
+        m = REPORT_DATE_RE.match(lines[p]) if p < end else None
+        if m:
+            e["date"] = f"{m.group(3)}-{m.group(1)}-{m.group(2)}"
+            p += 1
+            while p < end and not lines[p]:
+                p += 1
+        m = REPORT_CASE_RE.match(lines[p]) if p < end else None
+        if m:
+            e["kind"] = m.group(3).lower()
+            e["case"] = f"{m.group(1)}:{m.group(2)}-{e['kind']}-{int(m.group(4)):05d}"
+            if p + 1 < end and lines[p + 1]:
+                e["judge"] = _report_judge(lines[p + 1])
+            p += 1
+        q = p
+        while q < end:
+            x = lines[q]
+            if _report_sep(x):
+                break
+            mn = REPORT_NOS_RE.match(x)
+            if mn and not e["nos"]:
+                e["nos"] = mn.group(1)
+            mc = REPORT_COUNSEL_RE.match(x)
+            if mc:
+                side = "plaintiff" if mc.group(1) == "p" else "defendant"
+                firm, city = "", ""
+                nxt = lines[q + 1] if q + 1 < end else ""
+                if nxt and not REPORT_COUNSEL_RE.match(nxt) and not _report_sep(nxt) and nxt != "v." \
+                        and not nxt.startswith(REPORT_SKIP) and not REPORT_HEAD_RE.match(nxt):
+                    firm, city = _report_firm(nxt)
+                    q += 1
+                for name in report_counsel_names(mc.group(2)):
+                    e["counsel"].append({"side": side, "name": name, "firm": firm, "city": city})
+            q += 1
+        out.append(e)
+    return out
+
+
+def _report_parties(s: str) -> list[str]:
+    return [clean(p, PARTY_MAX) for p in str(s or "").split(";") if clean(p)][:MAX_BLOCK_PARTIES]
+
+
+def report_is_edla(court: str) -> bool:
+    return " ".join(str(court or "").lower().split()) == REPORT_EDLA

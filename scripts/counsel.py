@@ -60,6 +60,7 @@ COURT = "laed"
 CL_SITE = "https://www.courtlistener.com"
 CL_API = cs.CL_API
 
+REPORTS_FILE = "counsel_reports.json"   # filing attorneys named in emailed case reports (scripts/case_report.py)
 TRACK_YEAR = 2022             # "tracked" cases: case-number year from 2022 through the current year (never 2:86-cv-...)
 ACTIVE_DAYS = 365             # positive evidence this recent, in an open case: counsel of record as of that date
 MAX_SOURCES = 12              # sources kept per record (the earliest and latest of each kind first)
@@ -114,14 +115,15 @@ STATUS_CODES = {"active_as_of_source_date": "A", "historically_observed": "H", "
                 "withdrawn": "W", "substituted": "S", "terminated": "T", "unknown_current_status": "U"}
 CONF_CODES = {"high": "H", "medium": "M"}
 METHOD_BITS = {"docket_text": 1, "courtlistener_parties": 2, "ia_docket_json": 4, "document_signature": 8,
-               "civil_cover_sheet": 16, "opinion_text": 32, "contribution": 64, "mdl_page": 128}
+               "civil_cover_sheet": 16, "opinion_text": 32, "contribution": 64, "mdl_page": 128,
+                "case_report": 256}
 CODES = {"side": {v: k for k, v in SIDE_CODES.items()},
          "status": {v: k for k, v in STATUS_CODES.items()},
          "conf": {v: k for k, v in CONF_CODES.items()},
          "methods": {str(v): k for k, v in METHOD_BITS.items()}}
 STRUCTURED = ("courtlistener_parties", "ia_docket_json")
 SIGNATURE = ("document_signature",)
-SUPPLEMENTAL = ("opinion_text", "civil_cover_sheet", "contribution", "mdl_page")
+SUPPLEMENTAL = ("opinion_text", "civil_cover_sheet", "contribution", "mdl_page", "case_report")
 CONF_RANK = cp.CONF_RANK
 
 POSITIVE = {"appearance", "enroll_granted", "phv_granted", "substituted_in", "filed", "signed", "listed", "pro_se",
@@ -132,7 +134,7 @@ PENDING = {"enroll_motion", "phv_motion", "deficient"}
 GRANTS = {"phv_granted": {"phv_motion"}, "enroll_granted": {"enroll_motion"}, "substituted_in": {"enroll_motion"},
           "withdrawn": {"withdraw_motion"}, "substituted_out": {"withdraw_motion"}, "terminated": {"withdraw_motion"}}
 FIRM_PRI = {"courtlistener_parties": 5, "ia_docket_json": 4, "contribution": 6, "document_signature": 3,
-            "civil_cover_sheet": 2, "docket_text": 1}
+            "civil_cover_sheet": 2, "case_report": 2, "docket_text": 1}
 # CourtListener's /attorneys/ contact is the attorney's current one (and is cached across dockets): its firm is used only
 # when the case's own dated papers (signature blocks, cover sheets, the docket file of the time) name none.
 CURRENT_CONTACT = ("courtlistener_parties",)
@@ -1254,6 +1256,30 @@ def pilot_cases(data_dir: Path) -> set[str]:
     return {r.get("case") for r in (obj.get("sample") or []) if isinstance(r, dict) and r.get("case")} if isinstance(obj, dict) else set()
 
 
+def report_rows(data_dir: Path) -> list[dict]:
+    """The rows of data/counsel_reports.json: [case, side ('p' or 'd'), attorney, firm, date, party], checked."""
+    obj = _load_json(Path(data_dir) / REPORTS_FILE, {})
+    out = []
+    for r in (obj.get("rows") if isinstance(obj, dict) else None) or []:
+        if not isinstance(r, list) or len(r) < 6 or not all(isinstance(x, str) for x in r[:6]):
+            continue
+        case, side = norm_cv(r[0]), {"p": "plaintiff", "d": "defendant"}.get(r[1], "")
+        if case and side and r[2].strip() and _iso(r[4]):
+            out.append({"case": case, "side": side, "attorney": r[2].strip(), "firm": r[3].strip(), "date": _iso(r[4]),
+                        "party": r[5].strip()})
+    return out
+
+
+def report_quote(row: dict) -> str:
+    d = dt.date.fromisoformat(row["date"])
+    paper = "complaint" if row["side"] == "plaintiff" else "notice of removal"
+    return (f"Named as {row['side']}'s counsel on the {paper} filed {SITE_MONTHS[d.month - 1]} {d.day}, {d.year}, in a "
+            f"Courthouse News Service new-filing report")
+
+
+SITE_MONTHS = ("Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.")
+
+
 def tier(case: str, info: dict, summ: dict | None, checked: str, pilot: set, st: dict, today: str) -> int:
     """0 pilot cases a method has not tried; 1 new filings; 2 a docket event about counsel since the method last looked;
     3 open cases with no attorney known; 4 open cases with one side known; 5 attorneys without a firm; 6 closed within
@@ -1515,6 +1541,18 @@ class Pass:
                              "Recorded by the site's owner")
             ev["cid"] = it["cid"]
             self.add([ev])
+
+    # -- 3b. emailed case reports
+    def case_reports(self) -> None:
+        """Each row of data/counsel_reports.json as evidence: the attorney a news service's new-filing report names as
+        filing the complaint (plaintiff side) or the notice of removal (defendant side), medium confidence. The party
+        is named only when the report lists one party on that side; else the record states the side alone. The source
+        links CourtListener's public search for the case, and its quote names the report and its date."""
+        for row in report_rows(self.ctx.data_dir):
+            self.add([cp.evidence(row["case"], attorney=cp.display_name(_private(row["attorney"])), firm=_private(row["firm"]),
+                                  party=_private(row["party"]), party_type=row["side"], side=row["side"], event="filed",
+                                  date=row["date"], source_type="case_report", confidence="medium",
+                                  url=case_search_url(row["case"]), quote=report_quote(row))])
 
     # -- 4. CourtListener
     def cl_work(self) -> None:
@@ -2767,7 +2805,7 @@ def methods_of(rec: dict) -> int:
 
 def best_url(rec: dict) -> str:
     order = ["docket_text", "courtlistener_parties", "ia_docket_json", "document_signature", "civil_cover_sheet",
-             "opinion_text", "contribution", "mdl_page"]
+             "opinion_text", "contribution", "mdl_page", "case_report"]
     srcs = sorted((s for s in rec["sources"] if s.get("url") or s.get("archive_url")),
                   key=lambda s: (-CONF_RANK.get(s["confidence"], 0),
                                  order.index(s["source_type"]) if s["source_type"] in order else 99,
@@ -3025,6 +3063,7 @@ def run_pass(ctx: Context) -> dict:
         p.notes.append(f"Counsel inventory failed ({type(e).__name__})")
     p.summ = case_summaries(p.store)
     steps = [("docket text", p.docket_texts), ("opinion text", p.opinion_text), ("contributions", p.contributions),
+             ("case reports", p.case_reports),
              ("CourtListener", p.cl_work), ("Internet Archive", p.ia_work)]
     try:
         for name, fn in steps:

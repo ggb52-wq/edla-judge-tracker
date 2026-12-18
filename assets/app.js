@@ -4782,12 +4782,13 @@
   const CN_METHODS = [[1, 'docket_text', 'Docket text', 'Docket text names'], [2, 'courtlistener_parties', 'CourtListener party lists', 'CourtListener\u2019s party lists name'],
     [4, 'ia_docket_json', 'Archived docket files', 'Archived docket files name'], [8, 'document_signature', 'Signature blocks in filings', 'Signature blocks in filings name'],
     [16, 'civil_cover_sheet', 'Civil cover sheets', 'Civil cover sheets name'], [32, 'opinion_text', 'Appearances listed in opinions', 'Appearances listed in opinions name'],
-    [64, 'contribution', 'Contributions checked by the site\u2019s owner', 'Contributions checked by the site\u2019s owner name'], [128, 'mdl_page', 'Multidistrict litigation pages', 'Multidistrict litigation pages name']];
+    [64, 'contribution', 'Contributions checked by the site\u2019s owner', 'Contributions checked by the site\u2019s owner name'], [128, 'mdl_page', 'Multidistrict litigation pages', 'Multidistrict litigation pages name'],
+    [256, 'case_report', 'Courthouse News Service new-filing reports', 'Courthouse News Service new-filing reports name']];
   const cnMethodOf = (k) => CN_METHODS.find(([b, name]) => name === k || String(b) === String(k)) || null;
   const cnMethodLabel = (k) => { const m = cnMethodOf(k); return m ? m[2] : cnStr(k).replace(/_/g, ' '); };
   const cnMethods = (bits) => CN_METHODS.filter(([b]) => bits & b).map(([, , l]) => l);
   const CN_SRC = { docket_text: 'Docket entry', courtlistener_parties: 'CourtListener party list', ia_docket_json: 'Archived docket', document_signature: 'Filing',
-    civil_cover_sheet: 'Civil cover sheet', opinion_text: 'Opinion', contribution: 'Contribution', mdl_page: 'MDL page' };
+    civil_cover_sheet: 'Civil cover sheet', opinion_text: 'Opinion', contribution: 'Contribution', mdl_page: 'MDL page', case_report: 'Courthouse News report' };
   const CN_SWEEPS = { recent: 'Attorneys added to a party in new entries, searched daily', added: 'Attorneys added to a party', withdraw: 'Withdrawals, substitutions, and terminations', phv: 'Pro hac vice', enroll: 'Motions to enroll' };
   // Links go only to the public copies the updater records: CourtListener and its file storage, the Internet Archive,
   // GovInfo, the court's website, the Fifth Circuit's website (argument recordings), and the repository.
@@ -4811,10 +4812,11 @@
   const cnPersonKey = (r) => cnStr(r.person_key).trim() || cnStr(r.attorney_normalized).trim() || cnStr(r.attorney_name).trim().toLowerCase();
   // The note a relationship of medium confidence carries on the Counsel page, from the sources recorded on its index row.
   const CN_MED_FROM = { 1: 'the docket text', 2: 'CourtListener\u2019s party list', 4: 'an archived docket file', 8: 'a signature block in a filing',
-    16: 'the civil cover sheet', 32: 'the appearances listed in an opinion', 64: 'a contribution', 128: 'a multidistrict litigation page' };
+    16: 'the civil cover sheet', 32: 'the appearances listed in an opinion', 64: 'a contribution', 128: 'a multidistrict litigation page',
+    256: 'a Courthouse News Service new-filing report' };
   const cnMedNote = (bits) => { const f = CN_METHODS.filter(([b]) => bits & b).map(([b]) => CN_MED_FROM[b]); return 'From ' + (f.length ? joinAnd(f) : 'a source that names the attorney and the side') + '.'; };
   // "signature block" beside a name in a list of counsel, for a relationship of medium confidence.
-  const CN_MED_SHORT = { 1: 'docket text', 2: 'party list', 4: 'archived docket', 8: 'signature block', 16: 'cover sheet', 32: 'opinion', 64: 'contribution', 128: 'MDL page' };
+  const CN_MED_SHORT = { 1: 'docket text', 2: 'party list', 4: 'archived docket', 8: 'signature block', 16: 'cover sheet', 32: 'opinion', 64: 'contribution', 128: 'MDL page', 256: 'news report' };
   const cnMedShort = (bits) => CN_METHODS.filter(([b]) => bits & b).map(([b]) => CN_MED_SHORT[b]).join(', ') || 'medium confidence';
   // A status with its date, for the Counsel page's tables (the index carries the latest date a source shows).
   function cnStatusShort(status, d) {
@@ -5027,6 +5029,7 @@
     const src = recs.flatMap((r) => (Array.isArray(r.sources) ? r.sources : []));
     const type = new Set(src.map((s) => s.source_type)); const ev = new Set(src.map((s) => s.event));
     if (type.has('document_signature')) return recs.some((r) => !r.represented_party) ? 'From a signature block that names the side only.' : 'From a signature block in a filing.';
+    if (type.has('case_report') && !src.some((s) => s.source_type !== 'case_report' && s.event === 'filed')) return 'From a Courthouse News Service new-filing report.';
     if (ev.has('filed')) return 'From the filer named on a docket entry.';
     if (type.has('civil_cover_sheet')) return 'From the civil cover sheet.';
     if (type.has('opinion_text')) return 'From the appearances listed in an opinion.';
