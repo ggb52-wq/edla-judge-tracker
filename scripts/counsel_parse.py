@@ -3493,6 +3493,11 @@ def _wl_date(s: str) -> str:
     return f"{m.group(3)}-{m.group(1)}-{m.group(2)}" if m else ""
 
 
+def _wl_next(lines: list[str], i: int, end: int) -> str:
+    """The next nonblank line after i (a download can set blank paragraphs between a label and its value)."""
+    return next((lines[j] for j in range(i + 1, min(end, i + 40)) if lines[j]), "")
+
+
 def parse_westlaw_dockets(text) -> list[dict]:
     """Each docket in a Westlaw download: `case`, `court`, `filed`, `as_of` (the "current through" date), and
     `parties` [{`name`, `type`, `terminated`, `attorneys` [{`name`, `status`, `terminated`, `firm`}]}]."""
@@ -3504,7 +3509,7 @@ def parse_westlaw_dockets(text) -> list[dict]:
         end = starts[k + 1] if k + 1 < len(starts) else n
         d = {"case": "", "court": lines[s][len("Source: "):], "filed": "", "as_of": "", "parties": []}
         j = s - 1
-        while j >= 0 and j > s - 6 and not d["as_of"]:
+        while j >= 0 and j > s - 60 and not d["as_of"]:
             m = WL_CURRENT_RE.match(lines[j])
             if m:
                 d["as_of"] = f"{m.group(3)}-{m.group(1)}-{m.group(2)}"
@@ -3513,10 +3518,10 @@ def parse_westlaw_dockets(text) -> list[dict]:
         part = None
         while i < end:
             x = lines[i]
-            if x == "Case:" and not d["case"] and i + 1 < end:
-                d["case"] = norm_case(lines[i + 1])
-            elif x == "Date Filed:" and not d["filed"] and i + 1 < end:
-                d["filed"] = _wl_date(lines[i + 1])
+            if x == "Case:" and not d["case"]:
+                d["case"] = norm_case(_wl_next(lines, i, end))
+            elif x == "Date Filed:" and not d["filed"]:
+                d["filed"] = _wl_date(_wl_next(lines, i, end))
             elif x == "PARTICIPANT INFORMATION":
                 part = i + 1
             elif x.startswith("DOCKET PROCEEDINGS"):
@@ -3537,7 +3542,7 @@ def _wl_parties(lines: list[str]) -> list[dict]:
     for i, x in enumerate(lines):
         if not x:
             continue
-        nxt = next((lines[j] for j in range(i + 1, min(n, i + 4)) if lines[j]), "")
+        nxt = next((lines[j] for j in range(i + 1, min(n, i + 40)) if lines[j]), "")
         if not WL_LABEL_RE.match(x) and nxt in WL_PARTY_LABELS and label not in ("Party Description:",):
             party = {"name": clean(x, PARTY_MAX), "type": "", "terminated": "", "attorneys": []}
             parties.append(party)
@@ -3576,7 +3581,8 @@ def structured_from_westlaw(rows: list[dict], case: str, url: str = "", as_of: s
     for pi, p in enumerate(rows or []):
         if not isinstance(p, dict) or not clean(p.get("name")):
             continue
-        pmap[pi] = {"name": clean(p["name"], PARTY_MAX), "ptype": norm_party_type(p.get("type")) if p.get("type") else "",
+        ptype = re.sub(r"(?i)^consol(?:idated)?\s+", "", clean(p.get("type")))      # "Consol Plaintiff": a plaintiff
+        pmap[pi] = {"name": clean(p["name"], PARTY_MAX), "ptype": norm_party_type(ptype) if ptype else "",
                     "terminated": p.get("terminated") or None}
         for ai, a in enumerate(p.get("attorneys") or []):
             if not isinstance(a, dict) or not clean(a.get("name")):
