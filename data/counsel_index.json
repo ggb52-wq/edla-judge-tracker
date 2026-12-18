@@ -1,4 +1,4 @@
-{"v":1,"updated":"2026-12-17T21:53-06:00",
+{"v":1,"updated":"2026-12-18T00:07-06:00",
 "people":[
 ["A. Elyce Ieyoub","a elyce ieyoub","39918"],
 ["A. Gregory Grimsal","a gregory grimsal","06332"],
@@ -580,7 +580,7 @@
 ["Dennis E. Rinck, Jr.","dennis e rinck","32653"],
 ["Dennis J. Phayer","dennis j phayer","10408"],
 ["Dennis O. Durocher, Jr.","dennis o durocher","36441"],
-["Derek A. Walker","derek a walker",null],
+["Derek A. Walker","derek a walker","13175"],
 ["Derek M. Graves","derek m graves","39196"],
 ["Derrick A. Jusczak","derrick a jusczak","36523"],
 ["Derrick G. Earles","derrick g earles","29570"],
@@ -10550,7 +10550,9 @@
 ["2:26-cv-02644",1667,347,"Waffle House, Inc.","defendant","d","A","H","2026-11-18","2026-11-18",8,"https://www.courtlistener.com/docket/75137073/1/myers-v-waffle-house-inc/"],
 ["2:26-cv-02656",2074,-1,"General Maritime Transportation Services, Inc.","plaintiff","p","A","H","2026-11-19","2026-11-19",8,"https://www.courtlistener.com/docket/75144197/1/general-maritime-transportation-services-inc-v-swissmarine-pte-ltd/"],
 ["2:26-cv-02683",82,173,"CAG Consultants LLC","plaintiff","p","A","H","2026-11-20","2026-11-20",8,"https://www.courtlistener.com/docket/75155189/1/cag-consultants-llc-v-doe/"],
-["2:26-cv-02683",648,173,"CAG Consultants LLC","plaintiff","p","A","H","2026-11-20","2026-11-20",8,"https://www.courtlistener.com/docket/75155189/1/cag-consultants-llc-v-doe/"]
+["2:26-cv-02683",648,173,"CAG Consultants LLC","plaintiff","p","A","H","2026-11-20","2026-11-20",8,"https://www.courtlistener.com/docket/75155189/1/cag-consultants-llc-v-doe/"],
+["2:26-cv-02808",39,94,"Milaha Explorer PTE LTD","plaintiff","p","A","H","2026-12-09","2026-12-09",8,"https://archive.org/download/gov.uscourts.laed.279890/gov.uscourts.laed.279890.1.0.pdf"],
+["2:26-cv-02808",580,94,"Milaha Explorer PTE LTD","plaintiff","p","A","H","2026-12-09","2026-12-09",8,"https://archive.org/download/gov.uscourts.laed.279890/gov.uscourts.laed.279890.1.0.pdf"]
 ],
 "pro_se":["2:16-cv-12563","2:16-cv-12567","2:16-cv-13793","2:18-cv-10250","2:18-cv-12270","2:19-cv-01810","2:19-cv-02235","2:19-cv-10766","2:19-cv-11326","2:19-cv-11803","2:20-cv-01615","2:20-cv-02232","2:21-cv-00929","2:22-cv-00046","2:22-cv-01191","2:22-cv-01263","2:22-cv-01539","2:22-cv-02436","2:22-cv-04007","2:22-cv-04463","2:22-cv-04757","2:23-cv-02497","2:23-cv-04352","2:24-cv-00947","2:24-cv-01865","2:24-cv-01976","2:24-cv-02748","2:25-cv-00353","2:25-cv-01335","2:25-cv-01494","2:25-cv-01718","2:25-cv-02211","2:25-cv-02405","2:25-cv-02469","2:25-cv-02520","2:26-cv-00163","2:26-cv-00286","2:26-cv-00815","2:26-cv-01661","2:26-cv-02129"],
 "codes":{"side":{"p":"plaintiff","d":"defendant","o":"other","u":""},"status":{"A":"active_as_of_source_date","H":"historically_observed","P":"appearance_pending","W":"withdrawn","S":"substituted","T":"terminated","U":"unknown_current_status"},"conf":{"H":"high","M":"medium"},"methods":{"1":"docket_text","2":"courtlistener_parties","4":"ia_docket_json","8":"document_signature","16":"civil_cover_sheet","32":"opinion_text","64":"contribution","128":"mdl_page"}}}
