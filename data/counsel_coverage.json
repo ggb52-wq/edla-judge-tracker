@@ -1,8 +1,8 @@
 {
  "v": 1,
- "updated": "2026-12-18T09:02-06:00",
+ "updated": "2026-12-18T09:17-06:00",
  "tracked": {
-  "total": 4882,
+  "total": 4883,
   "with_attorney": 624,
   "with_plaintiff_counsel": 447,
   "with_defense_counsel": 246,
@@ -59,12 +59,12 @@
   "supplemental_cases": 4,
   "pro_se_only": 20,
   "no_information": 0,
-  "awaiting": 4238,
+  "awaiting": 4239,
   "relationships": 2913,
   "relationships_low": 246
  },
  "all": {
-  "total": 6267,
+  "total": 6268,
   "with_attorney": 886,
   "with_plaintiff_counsel": 666,
   "with_defense_counsel": 398,
@@ -121,7 +121,7 @@
   "supplemental_cases": 6,
   "pro_se_only": 25,
   "no_information": 1106,
-  "awaiting": 4250,
+  "awaiting": 4251,
   "relationships": 7651,
   "relationships_low": 701
  },
