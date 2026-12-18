@@ -141,6 +141,11 @@
     // Written opinions arrive a day or more after orders, so they are counted only through their own date (never past the orders').
     const opThrough = [through, pick('opinions_through')].filter(Boolean).sort()[0];
     const floor = period ? addDays(through, 1 - Number(period)) : '';
+    // The morning order search moves `through` to today before the day's orders are entered, so the day of the latest
+    // check is left out of orders per working day (numerator and working days) until a check runs on a later day.
+    // Totals and lists keep the day's orders. Until Dec. 18, 2026 the day counted at once and each rate dipped each morning.
+    const checkDay = String((D.status || {}).checked || '').slice(0, 10);
+    const rateThrough = /^\d{4}-\d\d-\d\d$/.test(checkDay) && through >= checkDay ? addDays(checkDay, -1) : through;
     const opFloor = period ? addDays(opThrough, 1 - Number(period)) : '';
     const workdays = (a, b) => { const out = []; for (let d = utc(a); d <= utc(b); d.setUTCDate(d.getUTCDate() + 1)) { const w = d.getUTCDay(); if (w > 0 && w < 6 && !H.has(iso(d))) out.push(iso(d)); } return out; };
     const OC = new Map((D.outcomes || []).map((r) => [r.case + '|' + r.doc, r]));
@@ -224,7 +229,7 @@
       row.all[o.cat] += 1; (row.by[o.judge] = row.by[o.judge] || zeroCats())[o.cat] += 1;
     });
 
-    const allDays = workdays(orStart, through).filter((d) => !feedGap.has(d));
+    const allDays = workdays(orStart, rateThrough).filter((d) => !feedGap.has(d));
     const last10 = allDays.slice(-10)[0] || orStart;
     const hours = { all: new Array(24).fill(0), by: {} };
     const dowAll = [0, 0, 0, 0, 0, 0, 0];
@@ -235,7 +240,8 @@
       const hj = new Array(24).fill(0);
       timed.forEach((o) => { const h = +o.time.slice(0, 2); if (h < 24) { hj[h] += 1; hours.all[h] += 1; } });
       hours.by[j.code] = hj;
-      const wd = workdays(s, through).filter((d) => !feedGap.has(d)).length;
+      const Rr = rateThrough < through ? R.filter((o) => o.date <= rateThrough) : R;   // the orders of complete days
+      const wd = workdays(s, rateThrough).filter((d) => !feedGap.has(d)).length;
       const cases = new Set(R.map((o) => o.case)).size;
       const dow = [0, 0, 0, 0, 0, 0, 0];
       R.forEach((o) => { const w = utc(o.date).getUTCDay(); dow[w] += 1; dowAll[w] += 1; });
@@ -243,9 +249,9 @@
       const textOrders = R.filter((o) => /\btext order\b/i.test(o.event || '')).length;
       const motionOrders = R.filter((o) => /\bmotion\s+(to|for|in)\b/i.test(o.event || '')).length;
       const op = opinions[i];
-      return { name: j.name, code: j.code, start: s, working_days: wd, orders: R.length, per_day: wd ? R.length / wd : 0, cases,
+      return { name: j.name, code: j.code, start: s, working_days: wd, orders: R.length, rate_orders: Rr.length, per_day: wd ? Rr.length / wd : 0, cases,
         per_case: cases ? R.length / cases : 0,
-        last10: R.filter((o) => o.date >= last10).length, mon: share(1), tue: share(2), wed: share(3), thu: share(4), fri: share(5),
+        last10: Rr.filter((o) => o.date >= last10).length, mon: share(1), tue: share(2), wed: share(3), thu: share(4), fri: share(5),
         text_orders: textOrders, motion_orders: motionOrders,
         written_share: R.length ? op.written_window / R.length : 0, written_motion_share: motionOrders ? Math.min(1, op.written_motions / motionOrders) : 0 };
     });
@@ -256,7 +262,7 @@
     const wdays = {};
     allDays.forEach((d) => { const m = monday(d); wdays[m] = (wdays[m] || 0) + 1; });
     const counts = {};
-    D.orders.forEach((o) => { if (o.date >= orStart && o.date <= through && !feedGap.has(o.date) && names[o.judge] && o.date >= bench[o.judge]) { const k = monday(o.date) + '|' + o.judge; counts[k] = (counts[k] || 0) + 1; } });
+    D.orders.forEach((o) => { if (o.date >= orStart && o.date <= rateThrough && !feedGap.has(o.date) && names[o.judge] && o.date >= bench[o.judge]) { const k = monday(o.date) + '|' + o.judge; counts[k] = (counts[k] || 0) + 1; } });
     const weekly = Object.keys(wdays).sort().map((week) => {
       const row = { week, dt: utc(week) };
       D.judges.forEach((j) => { row[j.code] = (counts[week + '|' + j.code] || 0) / wdays[week]; });
@@ -311,10 +317,10 @@
     const sum = (rows, k) => d3.sum(rows, (r) => r[k]);
     const medOf = (vals, min = 1) => { const v = vals.filter((x) => x != null); return v.length >= min ? median(v) : null; };
     return {
-      through, opThrough, names, tally, opinions, orders, weekly, recent, allOpinions, monthly, gapDays, feedGap, feedGaps, hours, pooled, dowCourt, since: { orders: orStart, opinions: opStart }, workingDays: allDays.length,
+      through, rateThrough, opThrough, names, tally, opinions, orders, weekly, recent, allOpinions, monthly, gapDays, feedGap, feedGaps, hours, pooled, dowCourt, since: { orders: orStart, opinions: opStart }, workingDays: allDays.length,
       motions, allMotions, motionsSince, motionsByJudge: byJudge,
       totals: {
-        orders: sum(orders, 'orders'), perDay: allDays.length ? sum(orders, 'orders') / allDays.length : 0,
+        orders: sum(orders, 'orders'), perDay: allDays.length ? sum(orders, 'rate_orders') / allDays.length : 0,
         opinions: sum(opinions, 'total'), merits: sum(opinions, 'merits'), motions: sum(opinions, 'all_n'), known: sum(opinions, 'all_known'),
         pdf: sum(opinions, 'pdf'),
         medPerDay: median(orders.map((r) => r.per_day)), medMerits: median(opinions.map((r) => r.merits_month)),
@@ -776,11 +782,17 @@
       return head + ` Orders and motions entered on those days are being read from ${src}${g.orders ? ' (orders read through ' + fmtDate(g.orders) + ')' : ''}. The site leaves each day out of orders per working day until the day\u2019s orders have been read.`;
     }).join(' ');
   }
+  // Orders per working day stop at the last complete day (compute(), rateThrough); these say so while a later day's orders are in the totals.
+  function rateText() {
+    const S = state.stats;
+    return S.rateThrough < S.through ? ` Orders per working day run through ${fmtDate(S.rateThrough)}. Orders entered since that day are in the totals.` : '';
+  }
+  const rateNote = (S) => (S.rateThrough < S.through ? '; orders per working day through ' + fmtDate(S.rateThrough) : '');
   // The chart at the top of Home: civil orders per working day, a trailing five-working-day average. The bold line is
   // the average judge; behind it, faintly, one line per judge. The judge nearest the pointer lights up and opens on click.
   function drawHero() {
     const S = state.stats; const D = state.data; const H = holidays(); const judges = judgesAlpha();
-    const days = []; for (let d = S.since.orders; d <= S.through; d = addDays(d, 1)) if (isWorkday(d, H) && !S.feedGap.has(d)) days.push(d);
+    const days = []; for (let d = S.since.orders; d <= S.rateThrough; d = addDays(d, 1)) if (isWorkday(d, H) && !S.feedGap.has(d)) days.push(d);
     const win = Math.max(1, Math.min(5, Math.floor(days.length / 4)));
     const bench = Object.fromEntries(D.judges.map((j) => [j.code, j.bench_start || '']));
     const at = new Map(days.map((d, i) => [d, i])); const counts = Object.fromEntries(judges.map((j) => [j.code, new Array(days.length).fill(0)]));
@@ -791,7 +803,7 @@
     const mean = d3.mean(S.orders, (r) => r.per_day) || 0;
     $('hero-num').textContent = fmt.d1(mean); $('hero-num-l').textContent = 'per working day, average judge';
     setHead('h-hero', cap(sinceWhen(S.since.orders)) + ', the average district judge has issued ' + fmt.d1(mean) + ' civil orders per working day.');
-    $('hero-sub').textContent = `The ${judges.length} judges issued ${fmt.int(S.totals.orders)} civil orders in all. Each gray line is one judge's ${win > 1 ? win + '-working-day average' : 'daily count'}.` + (gapText() ? ' ' + gapText() : '');
+    $('hero-sub').textContent = `The ${judges.length} judges issued ${fmt.int(S.totals.orders)} civil orders in all. Each gray line is one judge's ${win > 1 ? win + '-working-day average' : 'daily count'}.` + rateText() + (gapText() ? ' ' + gapText() : '');
     $('hero-legend').replaceChildren(legendItem('var(--judge)', 'Average judge', 'line'), legendItem('var(--ink-3)', 'Each judge', 'line'));
     const box = $('hero-chart'); const first = win - 1;
     if (days.length - first < 3) { emptyChart(box, 200, 'Not enough working days in this period'); return; }
@@ -950,7 +962,7 @@
     $('live').classList.toggle('stale', !!(c && (c.stale || c.refused)));
     $('live-text').textContent = c ? (c.stale ? 'Last check ' : c.refused ? 'No answer ' : 'Checked ') + c.stamp : 'Through ' + fmtShort(S.through);
     $('live').title = (c ? (c.refused && !c.stale ? `The court's feed did not answer the check at ${c.stamp} CT. `
-      : `Feed ${c.stale ? 'last ' : ''}checked ${c.stamp} CT` + (c.stale ? '; next check overdue. ' : '. ')) : '') + 'Counts through ' + fmtDate(S.through) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
+      : `Feed ${c.stale ? 'last ' : ''}checked ${c.stamp} CT` + (c.stale ? '; next check overdue. ' : '. ')) : '') + 'Counts through ' + fmtDate(S.through) + rateNote(S) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
     fitNav();  // the header's text changed width
   }
 
@@ -965,7 +977,7 @@
     const P = state.pages[code]; const sec = P && P.contact && P.contact.section;
     $('j-section').hidden = !sec; $('j-section').textContent = sec ? 'Section ' + sec : '';
     $('j-full').textContent = P && P.title ? P.title : '';
-    $('j-meta').textContent = (state.period ? 'Last ' + state.period + ' days. ' : '') + 'Written opinions counted from ' + fmtDate(op.start) + '; civil orders from ' + fmtDate(or.start) + '. Data through ' + fmtDate(S.through) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
+    $('j-meta').textContent = (state.period ? 'Last ' + state.period + ' days. ' : '') + 'Written opinions counted from ' + fmtDate(op.start) + '; civil orders from ' + fmtDate(or.start) + '. Data through ' + fmtDate(S.through) + rateNote(S) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
     const list = judgesAlpha(); const i = list.findIndex((j) => j.code === code);
     $('j-prev').href = judgeHref(list[(i - 1 + list.length) % list.length].code); $('j-next').href = judgeHref(list[(i + 1) % list.length].code);
     const pick = $('j-pick'); if (!pick.options.length) pick.append(...list.map((j) => new Option('Judge ' + j.name, j.code))); pick.value = code;
@@ -1423,7 +1435,10 @@
     if (ords.length) {
       const [d, n] = topOf(d3.rollup(ords, (v) => v.length, (o) => o.date));
       out.push({ k: 'Most civil orders in a day', v: fmt.int(n), sub: d3.utcFormat('%a, %b %-d, %Y')(utc(d)) });
-      const timed = ords.filter((o) => /^\d\d:\d\d/.test(o.time || ''));
+      // The orders of days the checks did not run, and of the day the checks came back, carry the time of CourtListener's
+      // reading of the court's feed, which came about once an hour that week (Dec. 7 to 14, 2026): not an entry time.
+      const batch = (d) => (S.feedGaps || []).some((g) => d >= g.date && d <= (g.found > g.to ? g.found : g.to));
+      const timed = ords.filter((o) => /^\d\d:\d\d/.test(o.time || '') && !batch(o.date));
       if (timed.length) {
         const first = timed.reduce((a, b) => (b.time < a.time ? b : a)); const last = timed.reduce((a, b) => (b.time > a.time ? b : a));
         out.push({ k: 'Earliest order entry time', v: fmtTime(first.time), sub: fmtShort(first.date) + ' · ' + first.case + ' · ' + cleanEvent(first.event), href: caseHref(first.case) });
@@ -3304,7 +3319,7 @@
     const c = lastCheck();
     $('log-status').textContent = (c ? (c.stale ? `Last feed check ${c.stamp} CT (overdue). ` : c.refused ? `The court's feed did not answer the check at ${c.stamp} CT. ` : `Feed checked ${c.stamp} CT`
       + (c.rss ? ` (${plural(c.rss, 'item', 'items')})` : '') + '. ') : '')
-      + `Counts through ${fmtDate(state.stats.through)}` + (state.stats.opThrough < state.stats.through ? `; written opinions through ${fmtDate(state.stats.opThrough)}` : '')
+      + `Counts through ${fmtDate(state.stats.through)}` + rateNote(state.stats) + (state.stats.opThrough < state.stats.through ? `; written opinions through ${fmtDate(state.stats.opThrough)}` : '')
       + (c && c.paused && c.paused > c.at ? `; CourtListener lookups paused until ${ctStamp(c.paused)} CT.` : '.') + (gapText() ? ' ' + gapText() : '');
     $('t-log').replaceChildren(el('thead', {}, el('tr', {}, ...['Run (Central)', 'Orders added', 'Opinions added', 'Note'].map((c, i) => el('th', { textContent: c, className: i === 1 || i === 2 ? 'r' : '' })))),
       el('tbody', {}, ...runs.map((r) => el('tr', {}, el('td', { className: 'mono', textContent: String(r.at).slice(0, 16).replace('T', ' ') }), el('td', { className: 'num', textContent: fmt.int(+r.orders_added || 0) }),
