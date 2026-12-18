@@ -1,4 +1,5 @@
 [
+{"at":"2026-12-17T19:12-06:00","case":"2:26-cv-02500","doc":"16","event":"Leave to File Document","title":"In the Matter of STK Line S.A., as Owner, and Eagle Ship Management Co., Ltd., as Operator and Manager, of the M/V TSUNOMINE BULKER","judge":"JCZ"},
 {"at":"2026-12-17T17:37-06:00","case":"2:26-cv-01736","doc":"21","event":"Extension of Time to Answer","title":"Garcia v. United States Department of the Navy","judge":"WBV"},
 {"at":"2026-12-17T17:31-06:00","case":"2:26-cv-00272","doc":"23","event":"Miscellaneous Relief","title":"In the Matter of REC Boats, LLC et al","judge":"WJC"},
 {"at":"2026-12-17T17:29-06:00","case":"2:26-cv-00272","doc":"22","event":"Stipulation","title":"In the Matter of REC Boats, LLC et al","judge":"WJC"},
@@ -1733,12 +1734,5 @@
 {"at":"2026-12-04T07:51-06:00","case":"2:26-cv-02081","doc":"7","event":"Extension of Time to Answer","title":"Fultz v. Gretna Bingo Palace, Inc.","judge":"JTM"},
 {"at":"2026-12-03T19:49-06:00","case":"2:26-cv-02493","doc":"3","event":"Order Setting/Resetting Hearing on Motion","title":"Szablya v. Social Security Administration","judge":"NJB"},
 {"at":"2026-12-03T19:44-06:00","case":"2:25-cv-02225","doc":"23","event":"Order Setting/Resetting Hearing on Motion","title":"Sporl  v. Harrell et al","judge":"ILRL"},
-{"at":"2026-12-03T19:25-06:00","case":"2:26-cv-02750","doc":"5","event":"Order","title":"Archer v. Patel et al","judge":"EEF"},
-{"at":"2026-12-03T19:22-06:00","case":"2:26-cv-02750","doc":"4","event":"~Util - Set/Clear Flags","title":"Archer v. Patel et al","judge":"EEF"},
-{"at":"2026-12-03T19:22-06:00","case":"2:26-cv-02750","doc":"4","event":"Order","title":"Archer v. Patel et al","judge":"EEF"},
-{"at":"2026-12-03T19:20-06:00","case":"2:26-cv-02750","doc":"3","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Archer v. Patel et al","judge":"EEF"},
-{"at":"2026-12-03T19:18-06:00","case":"2:26-cv-00724","doc":"17","event":"Settlement Conference","title":"Gibson v. Walmart Inc.","judge":"SM"},
-{"at":"2026-12-03T19:15-06:00","case":"2:25-cv-00899","doc":"33","event":"Set Hearings","title":"Conaler, et al v Louisiana Department of Public Safety and Corrections Office of Juvenile Justice","judge":"WBV"},
-{"at":"2026-12-03T19:15-06:00","case":"2:25-cv-00899","doc":"33","event":"Order","title":"Conaler, et al v Louisiana Department of Public Safety and Corrections Office of Juvenile Justice","judge":"WBV"},
-{"at":"2026-12-03T19:11-06:00","case":"2:25-cv-01187","doc":"19","event":"Answer to Application for Writ of Garnishment","title":"United States of America v. Knockum","judge":"JCZ"}
+{"at":"2026-12-03T19:25-06:00","case":"2:26-cv-02750","doc":"5","event":"Order","title":"Archer v. Patel et al","judge":"EEF"}
 ]
