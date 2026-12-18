@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-17T17:55-06:00",
+ "updated": "2026-12-17T18:09-06:00",
  "tracked": {
   "total": 4871,
   "with_attorney": 621,
@@ -61,7 +61,7 @@
   "no_information": 0,
   "awaiting": 4230,
   "relationships": 2897,
-  "relationships_low": 220
+  "relationships_low": 229
  },
  "all": {
   "total": 6256,
@@ -123,7 +123,7 @@
   "no_information": 1106,
   "awaiting": 4242,
   "relationships": 7635,
-  "relationships_low": 675
+  "relationships_low": 684
  },
  "sweeps": {
   "recent": {
@@ -160,7 +160,7 @@
  },
  "ia": {
   "mapped": 4233,
-  "verified": 1919,
+  "verified": 1923,
   "rejected": 0,
   "listed": 4233,
   "docket_json": 513,
