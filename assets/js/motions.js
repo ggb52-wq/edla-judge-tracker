@@ -1,5 +1,5 @@
-import { $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, caseLink, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
-import { caseIndex, factCard } from './judge.js';
+import { $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
+import { caseIndex } from './judge.js';
 import { binCount, stackCols } from './trials.js';
 import { REQ_TERMS, caseHref, caseNumLink, dayWord, reqPassages } from './cases.js';
 import { nextSubDates } from './notices.js';
@@ -111,27 +111,6 @@ function moClean(M = state.mo) {
 }
 
 
-// The filter row: who decided, the motion, the type of case, and the period. Every figure below follows it.
-function drawMoFilters() {
-  const S = state.stats; const M = state.mo; const typeRows = moBase().filter((o) => o.mcat === M.type);
-  const mjN = d3.rollup(typeRows.filter((o) => o.mj), (v) => v.length, (o) => o.mj);
-  const who = $('mo-who');
-  who.replaceChildren(new Option('All judges', ''), ...(mjN.size ? [new Option('All district judges', 'dj'), new Option('All magistrate judges', 'mj')] : []),
-    el('optgroup', { label: 'District judges' }, ...judgesAlpha().map((j) => new Option(j.name, j.code))),
-    ...(mjN.size || magOf(M.who) ? [el('optgroup', { label: 'Magistrate judges' }, ...magJudges().filter((j) => mjN.get(j.code) || j.code === M.who).map((j) => new Option(j.short + (j.former ? ' (former)' : ''), j.code)))] : []));
-  who.value = M.who; if (who.value !== M.who) { who.append(new Option(M.who === 'dj' ? 'All district judges' : 'All magistrate judges', M.who)); who.value = M.who; }
-  const subs = MO_SUBS[M.type] || []; const sub = $('mo-sub');
-  sub.closest('label').hidden = !subs.length;
-  sub.replaceChildren(new Option('All ' + MO_NOUN[M.type], ''), ...subs.map(([k, l]) => new Option(l, k))); sub.value = M.sub;
-  const have = new Set(typeRows.map((o) => o.grp)); const grp = $('mo-grp');
-  grp.replaceChildren(new Option('All types of case', ''), ...(have.has('dwh') ? [new Option('All except Deepwater Horizon', '!dwh')] : []), ...CASE_GROUPS.filter(([k]) => have.has(k) || k === M.grp).map(([k, l]) => new Option(l, k)));
-  grp.value = M.grp;
-  const span = $('mo-span'); span.closest('label').hidden = !!state.period;
-  const y0 = +S.since.opinions.slice(0, 4); const y1 = +S.opThrough.slice(0, 4);
-  span.replaceChildren(new Option('Since ' + fmtDate(S.since.opinions), ''), new Option('Last 12 months', '12m'), ...d3.range(y1, y0 - 1, -1).map((y) => new Option(String(y), String(y)))); span.value = M.span;
-  $('mo-clear').hidden = !(M.who || M.sub || M.grp || M.span);
-  $('mo-clear').href = hashFor('motions', { mo: { type: M.type, rank: M.rank, by: M.by } });
-}
 
 // Rows of rulings, one whole each: a label, the number of rulings, the outcome bar, and the share granted in full.
 // A row marked countsOnly (one magistrate judge) draws its count as a plain bar.
@@ -472,36 +451,6 @@ function moReadRows(rows) {
   const s = M.sort || 'new'; const by = (f, dir) => (a, b) => { const x = f(a); const y = f(b); return (x == null) - (y == null) || (x - y) * dir || b.date.localeCompare(a.date); };
   return s === 'long' ? L.slice().sort(by((o) => o.pages, -1)) : s === 'slow' ? L.slice().sort(by((o) => (o.days != null && o.days >= 0 ? o.days : null), -1)) : s === 'fast' ? L.slice().sort(by((o) => (o.days != null && o.days >= 0 ? o.days : null), 1)) : L;
 }
-function drawMoRead(rows, sel) {
-  const S = state.stats; const M = state.mo; const noun = moNoun(M);
-  const oc = $('mo-oc'); if (!oc.options.length) oc.append(...MO_OCS.map(([k, l]) => new Option(l, k))); oc.value = M.oc;
-  const so = $('mo-sort'); if (!so.options.length) so.append(...MO_SORTS.map(([k, l]) => new Option(l, k))); so.value = M.sort || 'new';
-  setPlain('h-mo-read', cap(`written rulings on ${noun}${moCases(M)}${sel.by}`));
-  const pickOf = (label, o, sub) => (o ? factCard({ k: label, v: o.title || o.case, sub: [fmtDate(o.date), sel.code ? '' : signerName(o.signer), sub(o)].filter(Boolean).join(' · '), href: opinionLink(o, linkKind(o)), ext: true }) : null);
-  const paged = rows.filter((o) => o.pages); const longest = paged.length ? paged.reduce((a, o) => (o.pages > a.pages ? o : a)) : null;
-  const picks = [pickOf('Latest ruling granting the motion in full', rows.find((o) => family(o.oc) === 'granted'), (o) => (o.pages ? plural(o.pages, 'page') : '')),
-    pickOf('Latest ruling granting the motion in part', rows.find((o) => o.oc === 'partial'), (o) => (o.pages ? plural(o.pages, 'page') : '')),
-    pickOf('Latest ruling denying the motion', rows.find((o) => family(o.oc) === 'denied'), (o) => (o.pages ? plural(o.pages, 'page') : '')),
-    pickOf('Longest ruling', longest, (o) => plural(o.pages, 'page') + (KNOWN.includes(o.oc) ? ' · ' + OUTCOMES[o.oc].toLowerCase() : ''))].filter(Boolean);
-  $('mo-picks').hidden = !picks.length; $('mo-picks').replaceChildren(...picks);
-  const L = moReadRows(rows); const shown = L.slice(0, M.limit);
-  const hasDays = L.some((o) => o.days != null); const who = !sel.code;
-  const cols = ['Decided'].concat(who ? ['Signed by'] : [], ['Case · doc', 'Ruling', 'Outcome'], hasDays ? ['Days from filing'] : [], ['Pages', 'Case name']);
-  const head = el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { textContent: c, className: /^(Days|Pages)/.test(c) ? 'r' : '' }))));
-  const body = el('tbody', {}, ...(shown.length ? shown.map((o) => el('tr', {}, el('td', { className: 'mono', textContent: fmtMDY(o.date) }),
-    who ? el('td', { className: 'txt' }, signerHref(o.signer) ? el('a', { className: 'judge', href: signerHref(o.signer), textContent: (o.mj ? 'MJ ' : '') + (S.names[o.signer] || magOf(o.signer).short) }) : o.signer) : null,
-    el('td', { className: 'txt' }, ...caseLink(o)), el('td', { className: 'ev', textContent: o.event }), el('td', { className: 'txt' }, outcomePill(o)),
-    hasDays ? el('td', { className: 'num' + (o.days == null ? ' dim' : ''), textContent: o.days == null ? '—' : fmt.int(o.days), title: o.filed ? 'Motion filed ' + fmtDate(o.filed) : 'Motion filing date not on file' }) : null,
-    el('td', { className: 'num' + (o.pages == null ? ' dim' : ''), textContent: o.pages == null ? '—' : fmt.int(o.pages) }), el('td', { className: 'wrap' }, el('a', { href: caseHref(o.case), textContent: o.title || o.case, title: 'Open the case page' }))))
-    : [el('tr', {}, el('td', { className: 'txt dim', colSpan: cols.length, textContent: 'No rulings match.' }))]));
-  $('mo-table').replaceChildren(head, body);
-  $('mo-count').textContent = L.length ? (shown.length < L.length ? fmt.int(shown.length) + ' of ' : '') + plural(L.length, 'ruling') : '';
-  $('mo-read-more').hidden = shown.length >= L.length;
-  // Full text and the full search: district judges' rulings carry over the judge; the opinion search lists by the case's judge.
-  const preset = { type: M.type, judge: sel.kind === 'dj' ? sel.code : '', by: sel.kind === 'dj' || sel.kind === 'djs' ? 'dj' : sel.kind === 'mjs' ? 'mj' : '', oc: M.oc === 'none' ? '' : M.oc };
-  $('mo-search-all').href = findHref(preset); $('mo-text').dataset.preset = JSON.stringify(preset);
-  $('mo-text').closest('label').hidden = sel.kind === 'mj';
-}
 // Authorities the rulings cite (data/citations.json, built by scripts/citations.py from the opinion texts). Loaded
 // the first time a page needs it. For any set of rulings, each authority's count is the number of those rulings
 // that cite it at least once.
@@ -623,7 +572,6 @@ function moShell() {
   const cites = $('mo-p-cites'); cites.classList.add('mo-cites');
   type.prepend(hero, read, cites, det);
   type.querySelectorAll(':scope > .mo-grid').forEach((g) => { g.hidden = true; });
-  ['mo-bar', 'mo-p-read'].forEach((id) => { $(id).hidden = true; });
   const ex = type.querySelector(':scope > details.explain'); if (ex) ex.hidden = true;
   page.classList.add('mo-x');
   shell = { hero, read, det, tb, explain: ex ? ex.querySelector('p').cloneNode(true) : null };
@@ -835,9 +783,6 @@ function pendShell() {
   const list = el('section', { className: 'mo-sec', id: 'mo-pend-list' });
   const det = el('header', { className: 'fd mo-pend-det' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Detail' })), el('h2', { className: 'fd-finding', textContent: 'Every motion on the docket feed, by day, kind, and time to ruling' }));
   box.prepend(hero, list, det);
-  const head = box.querySelector(':scope > .jhead'); if (head) head.hidden = true;
-  const f = box.querySelector(':scope > .filters'); if (f) f.hidden = true;
-  $('mt-table').closest('.panel').hidden = true;
   pend = { hero, list };
   return pend;
 }
@@ -937,13 +882,10 @@ function renderMotions() {
   if (!pending) moClean();
   const sh = moShell();
   $('mo-type').hidden = pending; $('mo-pending').hidden = !pending;
-  const jhead = $('page-motions').querySelector(':scope > .jhead'); jhead.hidden = true;
-  $('mo-cards').hidden = true; $('mo-more').hidden = true;
-  if (pending) { document.title = 'Motions awaiting a ruling · EDLA Analyzer'; $('mo-cards').hidden = true; $('mo-more').hidden = true; jhead.hidden = true; drawPendingX(); return; }
+  if (pending) { document.title = 'Motions awaiting a ruling · EDLA Analyzer'; drawPendingX(); return; }
   state.moLastType = M.type;
   const sel = moSel();
   document.title = cap(MO_NOUN[M.type]) + (sel.code ? ' · ' + sel.Who : '') + ' · EDLA Analyzer';
-  drawMoFilters();
   drawMoSentence(sel);
   const all = moFilter(moBase(), M); const rows = all.filter(sel.test); const base = sel.base ? all.filter(sel.base[1]) : null;
   $('mo-ans').replaceChildren(ansOdds(rows, base, sel), ansWait(rows, base, sel), ansPlace(all, sel));
@@ -957,7 +899,6 @@ function renderMotions() {
   drawMoBreak(sel);
   drawMoNow(sel);
   drawMoCites(rows, sel);
-  drawMoRead(rows, sel);
 }
 
 // ------------------------------------------------------------ motions awaiting a ruling (the Motions page's last tab)
@@ -1015,9 +956,6 @@ function drawMotionCharts(all) {
 }
 function drawPending() {
   const S = state.stats; const M = state.mt; const all = S.motions.filter((m) => !M.judge || m.judge === M.judge);
-  $('mt-since').textContent = S.motionsSince ? fmtDate(S.motionsSince) : 'the site began reading the feed';
-  const js = $('mt-judge'); if (js.options.length < 2) js.append(new Option('All judges', ''), ...judgesAlpha().map((j) => new Option(j.name, j.code)));
-  js.value = M.judge; $('mt-view').value = M.view; if ($('mt-q').value !== M.q) $('mt-q').value = M.q;
   const past = all.filter((m) => m.past);
   $('mt-kpis').replaceChildren(
     kpi({ label: 'Motions recorded', value: fmt.int(all.length), sub: S.motionsSince ? 'since ' + fmtShort(S.motionsSince) : 'none yet' }),
@@ -1027,11 +965,6 @@ function drawPending() {
     kpi({ label: 'Under submission', value: fmt.int(past.length), sub: past.length ? (() => { const v = median(past.map((m) => m.daysPast)); return 'no ruling found · median ' + fmt.med(v) + (v === 1 ? ' day' : ' days') + ' past'; })() : 'none right now' }),
   );
   drawMotionCharts(all);
-  const rows = motionRows(); const shown = rows.slice(0, M.limit);
-  const table = shown.length ? motionTable(shown, true) : el('table', { className: 't' }, el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: S.motions.length ? 'No matches.' : 'None yet.' }))));
-  table.id = 'mt-table'; $('mt-table').replaceWith(table);
-  $('mt-count').textContent = rows.length ? (shown.length < rows.length ? fmt.int(shown.length) + ' of ' : '') + plural(rows.length, 'motion') : '';
-  $('mt-more').hidden = shown.length >= rows.length;
   $('mj-table').closest('.panel').hidden = !S.motions.length;
   if (S.motions.length) drawTable('mj-table');
 }

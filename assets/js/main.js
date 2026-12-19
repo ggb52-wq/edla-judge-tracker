@@ -1,6 +1,6 @@
 import { cmdOpen, fitShell, initShell, renderKit, renderLibrary } from './shell.js';
 import { renderToday } from './today.js';
-import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, findHref, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, wireTable, writeHash } from './shared.js';
+import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, wireTable, writeHash } from './shared.js';
 import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, renderJudges, spotlight } from './home.js';
 import { renderNotices } from './notices.js';
 import { renderLog } from './log.js';
@@ -97,21 +97,6 @@ $('j-copy').addEventListener('click', (e) => {
 $('j-op-q').addEventListener('input', (e) => { state.jf.q = e.target.value; drawFeed(); });
 $('j-op-type').addEventListener('change', (e) => { state.jf.type = e.target.value; drawFeed(); });
 $('cmp-add').addEventListener('change', (e) => { if (e.target.value) location.hash = hashFor('compare', { cmp: [...state.cmp, e.target.value] }); });
-const refind = (patch) => { Object.assign(state.f, patch); state.limit = 100; if (state.stats) { renderOpinions(); writeHash(); } };
-$('op-q').addEventListener('input', (e) => refind({ q: e.target.value }));
-// The text box searches on a pause in typing, on Enter, and on its button; the line under it answers at once.
-let ftTimer; const ftGo = () => { clearTimeout(ftTimer); refind({ text: $('op-text').value.trim() }); };
-
-$('op-text').addEventListener('input', (e) => { clearTimeout(ftTimer); const v = e.target.value.trim();
-  if (v && v !== state.f.text) { $('op-ft-status').hidden = false; $('op-ft-status').textContent = 'Searching the text of the opinions…'; }
-  ftTimer = setTimeout(ftGo, 350); });
-$('op-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') ftGo(); });
-$('op-text-go').addEventListener('click', ftGo);
-$('op-judge').addEventListener('change', (e) => refind({ judge: e.target.value }));
-$('op-type').addEventListener('change', (e) => refind({ type: e.target.value }));
-$('op-outcome').addEventListener('change', (e) => refind({ oc: e.target.value }));
-$('op-pdf').addEventListener('change', (e) => refind({ pdf: e.target.checked }));
-$('op-more').addEventListener('click', () => { state.limit += 200; renderOpinions(); });
 const retrials = (patch) => { Object.assign(state.tr, patch); if (state.stats) { if ('judge' in patch) renderTrials(); else drawTrialLists(); writeHash(); } };
 $('tr-csv').addEventListener('click', () => downloadCsv(state.tr.view === 'closed' ? 'trh' : 'tr'));
 $('tr-judge').addEventListener('change', (e) => retrials({ judge: e.target.value }));
@@ -133,22 +118,7 @@ $('cn-judge').addEventListener('change', (e) => recn({ judge: e.target.value }))
 $('cn-year').addEventListener('change', (e) => recn({ year: e.target.value }));
 $('cn-more').addEventListener('click', () => { state.cn.limit += 200; drawCnList(); });
 $('cn-d-more').addEventListener('click', () => { state.cn.dlimit += 200; drawCnDetail(); });
-const remotion = (patch) => { Object.assign(state.mt, patch, { limit: 100 }); if (state.stats) { renderMotions(); writeHash(); } };
-$('mo-who').addEventListener('change', (e) => remo({ who: e.target.value }));
-$('mo-sub').addEventListener('change', (e) => remo({ sub: e.target.value }));
-$('mo-grp').addEventListener('change', (e) => remo({ grp: e.target.value }));
-$('mo-span').addEventListener('change', (e) => remo({ span: e.target.value }));
 $('mo-rank').addEventListener('change', (e) => remo({ rank: e.target.value === 'granted' ? '' : e.target.value }));
-$('mo-oc').addEventListener('change', (e) => remo({ oc: e.target.value }));
-$('mo-sort').addEventListener('change', (e) => remo({ sort: e.target.value === 'new' ? '' : e.target.value }));
-$('mo-read-more').addEventListener('click', () => remo({ limit: state.mo.limit + 50 }));
-const moText = () => { const q = $('mo-text').value.trim(); if (q) location.hash = findHref({ ...JSON.parse($('mo-text').dataset.preset || '{}'), text: q }); };
-$('mo-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') moText(); });
-$('mo-text-go').addEventListener('click', moText);
-$('mt-view').addEventListener('change', (e) => remotion({ view: e.target.value }));
-$('mt-judge').addEventListener('change', (e) => remotion({ judge: e.target.value }));
-$('mt-q').addEventListener('input', (e) => remotion({ q: e.target.value }));
-$('mt-more').addEventListener('click', () => { state.mt.limit += 200; renderMotions(); });
 document.querySelectorAll('#oc-seg button').forEach((b) => b.addEventListener('click', () => { state.ocGroup = b.dataset.g; drawCourt(); }));
 const recal = (patch) => { Object.assign(state.cal, patch); if (state.stats) { renderCalendar(); writeHash(); } };
 $('cal-judge').addEventListener('change', (e) => recal({ judge: e.target.value }));

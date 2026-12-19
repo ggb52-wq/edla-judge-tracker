@@ -93,7 +93,6 @@ const linkKind = (o) => (typeof o.pdf === 'string' && (o.pdf.startsWith(CL_PDF) 
   : typeof o.url === 'string' && o.url.startsWith(CL + 'docket/') ? 'page' : 'search');
 const opinionLink = (o, kind) => (kind === 'pdf' ? o.pdf : kind === 'page' ? o.url
   : CL + '?type=r&court=laed&docket_number=' + encodeURIComponent(o.case));
-const linkTitle = { pdf: 'Open the opinion (PDF)', page: 'Open the docket entry on CourtListener', search: 'Search CourtListener for this case' };
 const recordLink = (o) => REPO + '/issues/new?template=outcome.yml&title=' + encodeURIComponent('Outcome: ' + o.case + ' doc ' + o.doc)
   + '&case=' + encodeURIComponent(o.case) + '&doc=' + encodeURIComponent(o.doc);
 
@@ -525,11 +524,6 @@ function kpi({ label, value, unit, sub, na, stripEl, href, tip, place }) {
   return node;
 }
 const fact = (k, v, sub) => el('div', { className: 'fact' }, el('span', { textContent: k }), el('b', { textContent: v }), el('small', { textContent: sub }));
-function caseLink(o) {
-  const kind = linkKind(o);
-  const a = el('a', { className: 'case', href: opinionLink(o, kind), target: '_blank', rel: 'noopener noreferrer', textContent: o.case + ' · ' + o.doc, title: linkTitle[kind] });
-  return kind === 'pdf' ? [a, el('span', { className: 'tag', textContent: 'PDF' })] : [a];
-}
 function outcomePill(o) {
   if (!o.oc) return isMotion(o) ? el('span', { className: 'pill none', textContent: 'Outcome not read', title: 'The site has not read an outcome for this ruling yet' }) : null;
   const i = el('i'); i.style.background = o.oc === 'unclear' ? 'transparent' : ocColor(o.oc);
@@ -925,4 +919,4 @@ const CN_SIDE_CODE = Object.assign(Object.create(null), { plaintiff: 'p', defend
 // fails, the site's own copy is used.
 const RAW = /\.github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/ggb52-wq/edla-judge-tracker/main/data/' : '';
 
-export { $, ACTIVE_DAYS, ACT_KINDS, CASE_GROUPS, CATS, CL, CL_PDF, CN_SIDE_CODE, DAYS_LONG, FEW, GOV_PDF, GROUPS, JRANKS, JUDGE_LIST, KNOWN, LEGACY, LOCAL_RULES, MCATS, MCAT_LONG, MON, MO_SUBS, NAV, OC_SEGS, OUTCOMES, PAGES, PAGE_BINS, RAW, RELIEF_RE, SAFE_URL, SUBMIT_LEAD_DAYS, TABLES, VIEWS, activeByJudge, addDays, axisStyle, blockEl, buildCases, cap, caseLink, catLabel, category, compute, css, ctToday, dayColumns, daysBetween, docKind, drawRules, drawTable, el, emptyChart, emptyFinder, fact, family, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, inkOn, isDate, isFresh, isMotion, isWorkday, iso, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, medFoot, median, meritsOf, monthColumns, motionCategory, normCase, nowStamp, numLink, ocBar, ocColor, ocMatch, ocVar, opinionLink, ord, outcomePill, pageCount, pctOf, placeText, plural, readHash, readJson, recordLink, saveWatch, sectionOf, segBars, segText, setHead, sinceWhen, slug, sparkline, splitEvents, state, store, strip, sumFoot, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, watchList, wireTable, wordPattern, words, writeHash, zeroCats };
+export { $, ACTIVE_DAYS, ACT_KINDS, CASE_GROUPS, CATS, CL, CL_PDF, CN_SIDE_CODE, DAYS_LONG, FEW, GOV_PDF, GROUPS, JRANKS, JUDGE_LIST, KNOWN, LEGACY, LOCAL_RULES, MCATS, MCAT_LONG, MON, MO_SUBS, NAV, OC_SEGS, OUTCOMES, PAGES, PAGE_BINS, RAW, RELIEF_RE, SAFE_URL, SUBMIT_LEAD_DAYS, TABLES, VIEWS, activeByJudge, addDays, axisStyle, blockEl, buildCases, cap, catLabel, category, compute, css, ctToday, dayColumns, daysBetween, docKind, drawRules, drawTable, el, emptyChart, emptyFinder, fact, family, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, inkOn, isDate, isFresh, isMotion, isWorkday, iso, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, medFoot, median, meritsOf, monthColumns, motionCategory, normCase, nowStamp, numLink, ocBar, ocColor, ocMatch, ocVar, opinionLink, ord, outcomePill, pageCount, pctOf, placeText, plural, readHash, readJson, recordLink, saveWatch, sectionOf, segBars, segText, setHead, sinceWhen, slug, sparkline, splitEvents, state, store, strip, sumFoot, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, watchList, wireTable, wordPattern, words, writeHash, zeroCats };

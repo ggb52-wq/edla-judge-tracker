@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T1644">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19T1644">
-  <link rel="stylesheet" href="assets/library.css?v=2026-12-19T1644">
-  <link rel="stylesheet" href="assets/judges.css?v=2026-12-19T1644">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T1651">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19T1651">
+  <link rel="stylesheet" href="assets/library.css?v=2026-12-19T1651">
+  <link rel="stylesheet" href="assets/judges.css?v=2026-12-19T1651">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -394,40 +394,9 @@
   </section>
 
   <!-- ============================================================ Opinions -->
-  <section class="page" id="page-opinions" aria-labelledby="h-opinions" hidden>
-    <div class="jhead">
-      <div>
-        <h1 id="h-opinions">Written opinions</h1>
-        <p class="sub" id="op-sub"></p>
-      </div>
-      <div class="actions"><button type="button" class="btn" data-csv="op">Export CSV</button></div>
-    </div>
-    <div class="filters">
-      <label class="grow">Opinion text<input id="op-text" type="search" placeholder='Words in the opinion, or "a phrase"' autocomplete="off" spellcheck="false"></label>
-      <button type="button" class="btn" id="op-text-go" title="Search the text of the opinions (or press Enter)">Search text</button>
-      <label class="grow">Case or motion<input id="op-q" type="search" placeholder="Party, case number, or motion" autocomplete="off"></label>
-      <label>Judge<select id="op-judge"></select></label>
-      <label>Ruling<select id="op-type"></select></label>
-      <label>Outcome<select id="op-outcome"><option value="">Any</option><option value="granted">Granted</option><option value="granted_leave">Granted, leave to amend</option><option value="partial">Granted in part</option><option value="denied">Denied</option><option value="denied_wop">Denied without prejudice</option><option value="mixed">Mixed</option><option value="moot">Moot</option><option value="other">Other</option><option value="known">Any known outcome</option><option value="none">Outcome not yet read</option></select></label>
-      <label class="check"><input type="checkbox" id="op-pdf"> PDF on file</label>
-      <span class="chip-row" id="op-chips"></span>
-    </div>
+  <section class="page" id="page-opinions" aria-label="Written opinions" hidden>
     <p class="foot-note ft-status" id="op-ft-status" role="status" aria-live="polite" hidden></p>
-    <section class="panel" id="op-glance" aria-labelledby="h-op-glance" hidden>
-      <div class="ph"><h2 id="h-op-glance">Written opinions matching these filters</h2><div class="legend" data-legend="types"></div></div>
-      <div class="duo flush lead">
-        <div>
-          <div class="facts two" id="op-facts"></div>
-          <h3 class="mt" id="op-h-month">Opinions by month <span class="n" id="op-month-n"></span></h3><div class="chart" id="c-op-months"></div>
-        </div>
-        <div><h3 id="op-h-by">Opinions by judge</h3><div id="op-by"></div></div>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="ph"><h2>Results</h2><span class="count" id="op-count"></span></div>
-      <div class="scroll tall"><table class="t" id="op-table"></table></div>
-      <button type="button" class="btn more" id="op-more" hidden>Show more</button>
-    </section>
+  </section>
   </section>
 
   <!-- ============================================================ Motions -->
@@ -751,25 +720,9 @@
     </div>
   </section>
 
-  <section class="page" id="page-motions" aria-labelledby="h-motions" hidden>
-    <div class="jhead">
-      <div>
-        <h1 id="h-motions">Motions</h1>
-        <p class="sub">How the court has ruled on each kind of motion, how long the rulings took, how the district judges compare, and the rulings to read. The figures count rulings the court marked as written opinions. <a href="methodology.html#motion-practice">How we count</a></p>
-      </div>
-    </div>
-    <div class="mtcards" id="mo-cards" aria-label="Kinds of motion"></div>
-    <nav class="mo-more" id="mo-more" aria-label="Other kinds of motion"></nav>
+  <section class="page" id="page-motions" aria-label="Motions" hidden>
 
     <div class="stack" id="mo-type">
-      <div class="filters mo-bar" id="mo-bar">
-        <label>Decided by<select id="mo-who"></select></label>
-        <label>Motion<select id="mo-sub"></select></label>
-        <label>Type of case<select id="mo-grp"></select></label>
-        <label>Decided<select id="mo-span"></select></label>
-        <a class="btn ghost" id="mo-clear" hidden>Clear filters</a>
-        <span class="mo-bar-end"><button type="button" class="btn" data-csv="mo">Export CSV</button></span>
-      </div>
 
       <section class="panel" id="mo-p-oc" aria-labelledby="h-mo-oc">
         <div class="ph"><h2 id="h-mo-oc">Outcomes of written rulings</h2><span class="count" id="mo-oc-n"></span></div>
@@ -808,17 +761,6 @@
         <div class="pb" id="mo-cites"></div>
       </section>
 
-      <section class="panel" id="mo-p-read" aria-labelledby="h-mo-read">
-        <div class="ph"><h2 id="h-mo-read">Written rulings</h2><span class="count" id="mo-count"></span><a class="more-link" id="mo-search-all" href="#opinions">Open in the opinion search →</a></div>
-        <div class="facts mo-picks" id="mo-picks" hidden></div>
-        <div class="filters pad">
-          <label>Outcome<select id="mo-oc"></select></label>
-          <label>Order<select id="mo-sort"></select></label>
-          <label class="grow">Search the text of these rulings<span class="mo-textrow"><input id="mo-text" type="search" placeholder="Words or a &quot;quoted phrase&quot;" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="mo-text-go">Search</button></span></label>
-        </div>
-        <div class="scroll tall"><table class="t" id="mo-table"></table></div>
-        <button type="button" class="btn more" id="mo-read-more" hidden>Show more</button>
-      </section>
       <details class="explain">
         <summary>What these figures count</summary>
         <p>The figures count rulings the court marked as written opinions since Jan. 1, 2022. A ruling by short order without that mark is not counted, and chambers differ in how often they use the mark. A ruling belongs to the judge who signed it. "Granted in full" includes a grant with leave to amend, and "denied" includes a denial without prejudice. Outcomes are read automatically from the docket text and the order; each ruling's PDF controls. A filing date is on file only for rulings since 2025, so times to ruling rest on fewer rulings than the outcomes do. <a href="methodology.html#motion-practice">How we count</a></p>
@@ -826,13 +768,6 @@
     </div>
 
     <div class="stack" id="mo-pending" hidden>
-      <div class="jhead">
-        <div>
-          <h2 class="h1like" id="h-mt">Motions awaiting a ruling</h2>
-          <p class="sub">Civil motions recorded from the docket feed since <span id="mt-since">the site began reading the feed</span>, with the ruling matched to each. A date marked "est." is estimated (<a href="methodology.html#motions">how</a>).</p>
-        </div>
-        <div class="actions"><button type="button" class="btn" data-csv="mt">Export CSV</button></div>
-      </div>
       <div class="kpis four" id="mt-kpis"></div>
       <section class="panel" id="mt-charts" hidden>
         <div class="ph"><h2 id="h-mt-charts">Motions recorded from the docket feed</h2><div class="legend" id="mt-legend"></div></div>
@@ -841,16 +776,6 @@
           <div><h3 id="mt-h-kinds">Motions by kind</h3><div id="mt-kinds"></div></div>
           <div><h3 id="mt-h-wait">Days from filing to ruling <span class="n" id="mt-wait-n"></span></h3><div class="chart" id="c-mt-wait"></div></div>
         </div>
-      </section>
-      <div class="filters">
-        <label>Show<select id="mt-view"><option value="past">Under submission, no ruling found</option><option value="pending">All awaiting a ruling</option><option value="all">All motions on file</option></select></label>
-        <label>Judge<select id="mt-judge"></select></label>
-        <label class="grow">Search<input id="mt-q" type="search" placeholder="Party, case number, or motion" autocomplete="off"></label>
-      </div>
-      <section class="panel">
-        <div class="ph"><h2>Motions</h2><span class="count" id="mt-count"></span></div>
-        <div class="scroll tall"><table class="t" id="mt-table"></table></div>
-        <button type="button" class="btn more" id="mt-more" hidden>Show more</button>
       </section>
       <section class="panel">
         <div class="ph"><h2>Motions by judge</h2><button type="button" class="btn ghost" data-csv="mj">Export CSV</button></div>
@@ -905,7 +830,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/account.js":"./assets/js/account.js?v=2026-12-19T1644","./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T1644","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T1644","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T1644","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T1644","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T1644","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19T1644","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T1644","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T1644","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19T1644","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T1644","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T1644","./assets/js/log.js":"./assets/js/log.js?v=2026-12-19T1644","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T1644","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T1644","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T1644","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T1644","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T1644","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T1644","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19T1644","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19T1644","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T1644"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19T1644"></script>
+<script type="importmap">{"imports":{"./assets/js/account.js":"./assets/js/account.js?v=2026-12-19T1651","./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T1651","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T1651","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T1651","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T1651","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T1651","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19T1651","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T1651","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T1651","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19T1651","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T1651","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T1651","./assets/js/log.js":"./assets/js/log.js?v=2026-12-19T1651","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T1651","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T1651","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T1651","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T1651","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T1651","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T1651","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19T1651","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19T1651","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T1651"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19T1651"></script>
 </body>
 </html>

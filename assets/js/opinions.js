@@ -186,7 +186,6 @@ function opBuild() {
   const find = el('section', { className: 'op-sec', id: 'op-find' });
   const res = el('section', { className: 'op-sec', id: 'op-res' }); res.setAttribute('aria-label', 'Results');
   page.prepend(hero, find, res);
-  [page.querySelector(':scope > .jhead'), page.querySelector(':scope > .filters'), $('op-glance'), $('op-table').closest('.panel')].forEach((n) => { if (n) n.hidden = true; });
   page.classList.add('op-x');
   opShell = { hero, input, sent, foot, find, res };
   return opShell;
