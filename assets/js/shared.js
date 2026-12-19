@@ -104,7 +104,7 @@ const LEGACY = { overview: ['judges'], rules: ['judges'], tradesecrets: ['judges
 const emptyFinder = () => ({ q: '', judge: '', type: '', oc: '', pdf: false, month: '', text: '', by: '' });
 const state = { page: 'today', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
   mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
-  rtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', vs: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
+  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
 const editorParam = new URLSearchParams(location.search).get('editor');
 if (editorParam === '1' || editorParam === '0') store.set('edla-editor', editorParam);
 state.editor = store.get('edla-editor') === '1';
@@ -364,7 +364,7 @@ function readHash() {
   if (p.has('vs')) state.vs = p.get('vs').split(',').map(judgeCode).filter(Boolean).slice(0, 3);
   if (p.has('period')) state.period = ['30', '90'].includes(p.get('period')) ? p.get('period') : '';
   state.page = page;
-  if (page === 'judge') { state.judge = judgeCode(parts[1] || p.get('judge')); if (p.has('tab')) state.rtab = p.get('tab'); }
+  if (page === 'judge') { state.judge = judgeCode(parts[1] || p.get('judge')); if (p.has('tab')) state.rtab = p.get('tab'); state.jtab = p.get('view') || (p.has('tab') ? 'requirements' : ''); }
   if (page === 'case') { const id = normCase(parts[1]); if (id) state.caseId = id; else page = state.page = 'cases'; }
   if (page === 'cases' && p.get('w') && state.data) {
     const n = importWatch(p.get('w').split(','));
@@ -405,7 +405,7 @@ function readHash() {
 const whoCode = (v) => (v === 'dj' || v === 'mj' ? v : judgeCode(v) || (state.data ? magCode(v) : ''));
 function hashFor(page, o = {}) {
   const p = new URLSearchParams(); let path = page;
-  if (page === 'judge') { path += '/' + o.judge; if (o.tab) p.set('tab', o.tab); }
+  if (page === 'judge') { path += '/' + o.judge; if (o.jtab) p.set('view', o.jtab); if (o.tab) p.set('tab', o.tab); }
   if (page === 'case') path += '/' + o.caseId;
   if (page === 'magistrate') path += '/' + o.mag;
   if (page === 'calendar' && o.cal) { const c = o.cal; if (c.date) p.set('date', c.date); if (c.judge) p.set('judge', c.judge); if (c.view) p.set('view', c.view);
@@ -427,7 +427,7 @@ function hashFor(page, o = {}) {
   return '#' + path + (p.toString() ? '?' + p : '');
 }
 const currentHash = () => hashFor(state.page, { caseId: state.caseId, mag: state.mag, judge: state.judge, cmp: state.cmp, view: state.view === 'orders' ? '' : state.view, rankBy: state.rankBy, f: state.f, mt: state.mt, mo: state.mo, act: state.act, cal: state.cal, tr: state.tr, cn: state.cn,
-  tab: state.page === 'judge' && (state.pages[state.judge] || { sections: [] }).sections.some((x) => slug(x.title) === state.rtab) ? state.rtab : '' });
+  jtab: state.page === 'judge' ? state.jtab : '', tab: state.page === 'judge' && state.jtab === 'requirements' && (state.pages[state.judge] || { sections: [] }).sections.some((x) => slug(x.title) === state.rtab) ? state.rtab : '' });
 const slug = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const judgeHref = (code) => hashFor('judge', { judge: code });
 const findHref = (preset) => hashFor('opinions', { f: { ...emptyFinder(), ...preset } });

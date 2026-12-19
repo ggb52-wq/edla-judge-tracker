@@ -1,0 +1,143 @@
+/* Judge pages (redesign, Dec. 19, 2026): the judge dossier, the judges index grid, and Compare. Loaded after
+   style.css. Uses the foundation's tokens where they exist (assets/foundation.css) with fallbacks until it lands. */
+
+/* ---------- Compare's lettered strip rows (the judge page uses components.js's strip chart) */
+.jk-stack { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) minmax(140px, 190px); column-gap: 20px; }
+.jk-srow { display: contents; }
+.jk-srow > * { padding: 9px 0; border-top: 1px solid var(--line); }
+.jk-srow:first-child > * { border-top: 0; }
+.jk-sl { display: flex; align-items: center; gap: 6px; font: 500 13px/1.3 var(--font); color: var(--ink-2); }
+.jk-sl a { color: inherit; text-decoration: none; }
+.jk-sl a:hover { color: var(--ink); text-decoration: underline; }
+.jk-sv { display: flex; flex-direction: column; justify-content: center; text-align: right; }
+.jk-sv b { font: 600 15px/1.2 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.jk-sv b.few { color: var(--ink-3); font-weight: 500; }
+.jk-sv small { font: 12px/1.3 var(--font); color: var(--ink-3); }
+.jk-track { position: relative; height: 30px; margin: 0 7px; }
+.jk-base { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line-2); }
+.jk-med { position: absolute; top: 6px; bottom: 6px; width: 2px; margin-left: -1px; background: var(--ink-3); border-radius: 1px; }
+.jk-dot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--court); opacity: .85;
+  transition: transform var(--ease), opacity var(--ease); }
+.jk-dot.few { background: transparent; box-shadow: inset 0 0 0 1.5px var(--court); }
+.jk-dot:hover { transform: scale(1.5); opacity: 1; z-index: 2; }
+.jk-dot.me { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; background: var(--judge); opacity: 1; z-index: 3; box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px color-mix(in srgb, var(--judge) 55%, transparent); }
+.jk-dot.me.few { background: var(--panel); box-shadow: inset 0 0 0 2px var(--judge); }
+@media (prefers-reduced-motion: no-preference) {
+  .jk-dot { animation: jk-in .5s var(--ease-out, cubic-bezier(.2, .7, .2, 1)) both; }
+  @keyframes jk-in { from { opacity: 0; transform: translateX(-6px); } }
+}
+
+/* ---------- judge dossier */
+.jd .jd-top { margin-bottom: 4px; }
+.jd .jtitle { align-items: center; }
+.jd-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 18px 0 8px; }
+.jd-lede { max-width: 62ch; margin: 0; font: 400 clamp(20px, 2.1vw, 27px)/1.35 var(--font); color: var(--ink); letter-spacing: -.005em; text-wrap: pretty; }
+.jd-fpwrap { padding: 16px 20px 10px; border-radius: var(--r-lg, 8px); background: var(--panel); border: 1px solid var(--line); }
+.jd-fphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.jd-fphead h2 { margin: 0; font: 600 15px/1.3 var(--font); color: var(--ink); }
+.jd-fphead .legend { margin-left: auto; }
+.jd-stand { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.jd-tabbar { position: sticky; top: var(--header-h, 52px); z-index: 20; margin: 16px 0 16px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); }
+.jd-pane { display: flex; flex-direction: column; gap: 16px; }
+.jd-pane[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .jd-pane:not([hidden]) { animation: jd-fade .18s ease-out both; } @keyframes jd-fade { from { opacity: 0; transform: translateY(4px); } } }
+.jd-duo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.jd-duo > .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.jd .ph h2 .info { margin-left: 2px; }
+.jd .ph h2.finding { text-transform: none; }
+.jd .jfacts .facts.many { border: 0; }
+
+/* Counsel tab */
+.jd-cfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.jd-cfacts .tile { padding: 12px 14px; }
+.jd-cfacts .tile-v { font-size: 24px; }
+.jd-cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+.jd-ccol h3 { margin: 0 0 6px; font: 600 13px var(--font); color: var(--ink-2); }
+.jd-ccol .drawer-list > li { border-top: 0; }
+.jd .drawer-more { margin: 10px 0 4px; }
+#j-feed-box .drawer-more, #j-act-box .drawer-more { margin: 10px 14px 12px; }
+ul.drawer-list.facts > li { display: contents; }
+.jd-crow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 34px; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font: 13px/1.3 var(--font); }
+.jd-crow:hover .jd-cn { text-decoration: underline; }
+.jd-cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jd-cbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.jd-cbar i { display: block; height: 100%; border-radius: 3px; }
+.jd-crow b { font: 600 13px var(--mono); text-align: right; }
+
+/* ---------- judges index: compact grid */
+.jx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.jx-tools label { font: 13px var(--font); color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.jx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px; margin-top: 14px; }
+.jx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 14px 16px 12px; border-radius: var(--r-lg, 8px);
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color var(--ease), background var(--ease), opacity var(--ease); }
+.jx:hover, .jx:focus-visible { border-color: color-mix(in srgb, var(--judge) 60%, var(--line)); background: var(--raise); }
+.jx.miss { opacity: .25; }
+.jx-name { font: 600 19px/1.15 var(--font); letter-spacing: -.01em; }
+.jx-full { grid-column: 1; font: 12px/1.3 var(--font); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jx-sec { grid-row: 1 / span 2; grid-column: 2; align-self: start; font: 600 12px var(--mono); color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 3px 7px; }
+.jx-rank { grid-row: 1 / span 2; grid-column: 2; align-self: start; text-align: right; }
+.jx-rank b { display: block; font: 600 20px/1 var(--font); font-variant-numeric: tabular-nums; }
+.jx-rank small { font: 11.5px var(--font); color: var(--ink-3); }
+.jx-spark { grid-column: 1 / -1; display: block; width: 100%; height: 34px; margin: 10px 0 6px; }
+.jx-spark rect { fill: var(--judge-2); }
+.jx-spark rect.m { fill: var(--judge); }
+.jx-figs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.jx-fig { display: flex; flex-direction: column; min-width: 0; }
+.jx-fig b { font: 600 15px/1.2 var(--font); font-variant-numeric: tabular-nums; }
+.jx-fig b.few { color: var(--ink-3); font-weight: 500; font-size: 13px; }
+.jx-fig span { font: 11.5px/1.3 var(--font); color: var(--ink-3); }
+.jx-fig.on b { color: var(--judge); filter: brightness(1.25); }
+
+/* ---------- phone */
+@media (max-width: 900px) {
+  .jd-duo { grid-template-columns: minmax(0, 1fr); }
+  .jd-cfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jd-cgrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .jd-lede { font-size: 19px; }
+  .jd-fpwrap { padding: 12px 12px 6px; }
+  .jd-fphead .legend { margin-left: 0; }
+  .jd-fp.sc-stack { grid-template-columns: minmax(0, 1fr); }
+  .jd-stand { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .jx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .jx { padding: 12px; }
+  .jx-name { font-size: 16px; }
+  .jx-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jx-figs .jx-fig:nth-child(3) { display: none; }
+  .jx-sec { display: none; }
+}
+@media print { .jd-tabbar { display: none; } .jd-pane[hidden] { display: flex !important; } .jd .info { display: none; } }
+.jd [hidden] { display: none !important; }
+/* The judges index takes the page: Today carries the court chart, the motion strip, and the side panels. */
+#page-judges > .hero, #page-judges > #home-mo, #page-judges .home-side { display: none; }
+#page-judges .home { grid-template-columns: minmax(0, 1fr); }
+.jx-head h1 { margin: 0; font: 600 clamp(26px, 3vw, 36px)/1.1 var(--font); letter-spacing: -.015em; }
+.jx-lede { max-width: 70ch; margin: 8px 0 14px; font: 400 17px/1.45 var(--font); color: var(--ink-2); }
+.jx-tools .jfind { width: 220px; }
+.jx-tools .jlegend { margin-left: auto; }
+.jx-grid .jcard.jx { display: grid; padding: 14px 16px 12px; border-radius: var(--r-lg, 10px); box-shadow: none; }
+.jx-grid .jcard.jx:hover, .jx-grid .jcard.jx:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--judge) 60%, transparent), 0 10px 28px rgba(0, 0, 0, .35); }
+.jx-grid .jcard.jx.miss { opacity: .2; }
+@media (min-width: 1100px) { .jx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Compare: lettered markers */
+.cmp-fp { margin-bottom: 16px; }
+.cmp-pin { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--judge); color: #fff; font: 700 10.5px/1 var(--font); text-decoration: none; }
+.cmp-pin.on { position: absolute; top: 50%; margin: -9px 0 0 -9px; z-index: 3; box-shadow: 0 0 0 2px var(--panel); }
+.cmp-pin.on.few { background: var(--panel); color: var(--judge); box-shadow: inset 0 0 0 2px var(--judge), 0 0 0 2px var(--panel); }
+.cmp-key { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font: 13px var(--font); color: var(--ink-2); }
+.cmp-stack { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) minmax(200px, auto); }
+.cmp-vals { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 12px; }
+.cmp-vals > span { display: inline-flex; align-items: center; gap: 5px; font: 600 13px var(--font); font-variant-numeric: tabular-nums; }
+.cmp-vals .cmp-pin { width: 15px; height: 15px; font-size: 9px; }
+@media (max-width: 640px) { .cmp-stack { grid-template-columns: minmax(0, 1fr); } .cmp-stack .jk-srow > * { grid-column: 1 !important; grid-row: auto !important; border-top: 0; padding: 2px 0; } .cmp-stack .jk-sl { padding-top: 10px; border-top: 1px solid var(--line); } .cmp-vals { justify-content: flex-start; } }
+
+/* The fingerprint: the foundation's strip charts in two columns, each with the judge's place beside the figure. */
+.jd-fp.sc-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 44px; padding: 6px 0 8px; }
+.jd-fp .sc-h { flex-wrap: wrap; row-gap: 2px; }
+.jd-fp .sc-l { font-weight: 500; color: var(--ink); }
+.sc-place { order: 9; margin-left: 10px; font-size: 12px; color: var(--ink-3); text-decoration: none; }
+.sc-place:hover { color: var(--link); text-decoration: underline; }
+.jd-stand .tile-v { font-family: var(--font); font-weight: 600; }
