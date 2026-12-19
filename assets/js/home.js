@@ -1,23 +1,16 @@
 import { $, ACTIVE_DAYS, DAYS_LONG, FEW, GROUPS, JRANKS, TABLES, VIEWS, activeByJudge, addDays, axisStyle, cap, category, css, ctToday, drawTable, el, emptyChart, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, inkOn, isWorkday, iso, joinAnd, judgeHref, judgesAlpha, kpi, legendItem, medFoot, median, meritsOf, monthColumns, ocBar, ord, plural, sectionOf, setHead, sinceWhen, sparkline, state, sumFoot, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
 import { caseIndex, holidays } from './judge.js';
-import { drawHomeMotions } from './motions.js';
 import { TR_KIND, TR_RANK, cjraData, cjraJudge, fmtDays, idbAll, stackCols, trData, trialStatus } from './trials.js';
 import { actItems, activity } from './activity.js';
-import { caseHref, caseNumLink, drawHomeCases } from './cases.js';
+import { caseHref, caseNumLink } from './cases.js';
 import { noticeItem, noticeRows, yearTag } from './notices.js';
 import { magOf } from './magistrates.js';
+import { followStar } from './follow.js';
 function renderJudges() {
   const S = state.stats; const T = S.totals;
   document.title = 'EDLA Analyzer · Judges of the Eastern District of Louisiana';
-  $('court-kpis').replaceChildren(
-    kpi({ label: 'Written opinions', value: fmt.int(T.opinions), sub: 'since ' + fmtDate(S.since.opinions), href: findHref({}) }),
-    kpi({ label: 'Dispositive rulings', value: fmt.int(T.merits), sub: 'Rule 12, Rule 56, and trial rulings', href: findHref({ type: 'merits' }) }),
-    kpi({ label: 'Civil orders', value: fmt.int(T.orders), sub: 'since ' + fmtDate(S.since.orders), href: hashFor('judges', { view: 'orders' }) }),
-    kpi({ label: 'Current through', value: fmtShort(S.through), sub: (S.opThrough < S.through ? 'opinions ' + fmtShort(S.opThrough) + ' · ' : '') + lastRunText(), href: '#log' }),
-  );
   // The court chart, the motion strip, and the side panels move to Today (today.js); the index draws the grid and
   // the tables for all judges.
-  drawHomeCases();
   drawJudgeCards();
   drawCourt();
 }
@@ -42,65 +35,6 @@ function rateText() {
   return S.rateThrough < S.through ? ` Orders per working day run through ${fmtDate(S.rateThrough)}. Orders entered since that day are in the totals.` : '';
 }
 const rateNote = (S) => (S.rateThrough < S.through ? '; orders per working day through ' + fmtDate(S.rateThrough) : '');
-// The chart at the top of Home: civil orders per working day, a trailing five-working-day average. The bold line is
-// the average judge; behind it, faintly, one line per judge. The judge nearest the pointer lights up and opens on click.
-function drawHero() {
-  const S = state.stats; const D = state.data; const H = holidays(); const judges = judgesAlpha();
-  const days = []; for (let d = S.since.orders; d <= S.rateThrough; d = addDays(d, 1)) if (isWorkday(d, H) && !S.feedGap.has(d)) days.push(d);
-  const win = Math.max(1, Math.min(5, Math.floor(days.length / 4)));
-  const bench = Object.fromEntries(D.judges.map((j) => [j.code, j.bench_start || '']));
-  const at = new Map(days.map((d, i) => [d, i])); const counts = Object.fromEntries(judges.map((j) => [j.code, new Array(days.length).fill(0)]));
-  D.orders.forEach((o) => { const i = at.get(o.date); if (i != null && counts[o.judge] && o.date >= bench[o.judge]) counts[o.judge][i] += 1; });
-  const roll = (a, code) => a.map((_, i) => { if (i < win - 1 || days[i - win + 1] < bench[code]) return null; let t = 0; for (let k = i - win + 1; k <= i; k += 1) t += a[k]; return t / win; });
-  const series = judges.map((j) => ({ code: j.code, name: j.name, v: roll(counts[j.code], j.code) }));
-  const avg = days.map((_, i) => { const v = series.map((q) => q.v[i]).filter((x) => x != null); return v.length ? d3.mean(v) : null; });
-  const mean = d3.mean(S.orders, (r) => r.per_day) || 0;
-  $('hero-num').textContent = fmt.d1(mean); $('hero-num-l').textContent = 'per working day, average judge';
-  setHead('h-hero', cap(sinceWhen(S.since.orders)) + ', the average district judge has issued ' + fmt.d1(mean) + ' civil orders per working day.');
-  $('hero-sub').textContent = `The ${judges.length} judges issued ${fmt.int(S.totals.orders)} civil orders in all. Each gray line is one judge's ${win > 1 ? win + '-working-day average' : 'daily count'}.` + rateText() + (gapText() ? ' ' + gapText() : '');
-  $('hero-legend').replaceChildren(legendItem('var(--judge)', 'Average judge', 'line'), legendItem('var(--ink-3)', 'Each judge', 'line'));
-  const box = $('hero-chart'); const first = win - 1;
-  if (days.length - first < 3) { emptyChart(box, 200, 'Not enough working days in this period'); return; }
-  const W0 = Math.max(300, Math.floor(box.clientWidth || 900)); const Hh = W0 < 620 ? 220 : 320; const m = { t: 18, r: W0 < 620 ? 14 : 118, b: 28, l: 34 };
-  const { svg, W } = frame(box, Hh, 'Civil orders per working day since ' + fmtDate(S.since.orders) + ': the average judge and each of ' + judges.length + ' judges');
-  const x = d3.scaleLinear([first, days.length - 1], [m.l, W - m.r]);
-  const y = d3.scaleLinear([0, (d3.max(series, (q) => d3.max(q.v)) || 1) * 1.04], [Hh - m.b, m.t]).nice(5);
-  const grad = svg.append('defs').append('linearGradient').attr('id', 'hero-grad').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
-  grad.append('stop').attr('offset', '0%').style('stop-color', 'var(--judge)').attr('stop-opacity', 0.32);
-  grad.append('stop').attr('offset', '100%').style('stop-color', 'var(--judge)').attr('stop-opacity', 0);
-  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickPadding(8).tickFormat(d3.format('~g'))).call(axisStyle);
-  const mondays = days.map((d, i) => ({ d, i })).filter((q) => q.i >= first && (q.i === 0 || utc(q.d).getUTCDay() < utc(days[q.i - 1]).getUTCDay()));
-  const every = Math.max(1, Math.ceil(mondays.length / Math.max(2, Math.floor((W - m.l - m.r) / 84))));
-  mondays.filter((_, k) => k % every === 0).forEach((q) => { svg.append('text').attr('x', x(q.i)).attr('y', Hh - 8).attr('text-anchor', 'middle').text(fmtShort(q.d)); });
-  const line = d3.line().defined((v) => v != null).x((_, i) => x(i)).y((v) => y(v)).curve(d3.curveMonotoneX);
-  const area = d3.area().defined((v) => v != null).x((_, i) => x(i)).y0(y(0)).y1((v) => y(v)).curve(d3.curveMonotoneX);
-  svg.append('path').attr('class', 'hero-area').attr('d', area(avg)).attr('fill', 'url(#hero-grad)');
-  const jg = svg.append('g').attr('class', 'hero-judges');
-  const paths = new Map(series.map((q) => [q.code, jg.append('path').attr('class', 'hero-j').attr('d', line(q.v))]));
-  svg.append('path').attr('class', 'hero-avg').attr('d', line(avg));
-  const lastI = days.length - 1; const endY = y(avg[lastI]);
-  svg.append('circle').attr('class', 'hero-end').attr('cx', x(lastI)).attr('cy', endY).attr('r', 4.5);
-  const wide = m.r > 60;
-  if (wide) { svg.append('text').attr('class', 'hero-lbl').attr('x', x(lastI) + 12).attr('y', endY - 2).text('Average judge'); svg.append('text').attr('class', 'hero-val').attr('x', x(lastI) + 12).attr('y', endY + 13).text(fmt.d1(avg[lastI]) + ' a day'); }
-  const rule = svg.append('line').attr('class', 'hero-rule').attr('y1', m.t).attr('y2', Hh - m.b).attr('opacity', 0);
-  const dot = svg.append('circle').attr('class', 'hero-dot').attr('r', 4).attr('opacity', 0);
-  const tag = svg.append('text').attr('class', 'hero-tag').attr('opacity', 0);
-  let cur = '';
-  const clear = () => { cur = ''; jg.classed('has-on', false); paths.forEach((pth) => pth.classed('on', false)); rule.attr('opacity', 0); dot.attr('opacity', 0); tag.attr('opacity', 0); tipHide(); };
-  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', Hh - m.t - m.b).attr('fill', 'transparent').style('cursor', 'pointer')
-    .on('pointermove', (e) => {
-      const [px, py] = d3.pointer(e); const i = Math.max(first, Math.min(lastI, Math.round(x.invert(px))));
-      const near = series.filter((q) => q.v[i] != null).reduce((b, q) => (!b || Math.abs(y(q.v[i]) - py) < Math.abs(y(b.v[i]) - py) ? q : b), null);
-      if (!near) return;
-      if (near.code !== cur) { cur = near.code; jg.classed('has-on', true); paths.forEach((pth, code) => pth.classed('on', code === cur)); paths.get(cur).raise(); }
-      rule.attr('x1', x(i)).attr('x2', x(i)).attr('opacity', 1); dot.attr('cx', x(i)).attr('cy', y(near.v[i])).attr('opacity', 1);
-      const right = x(i) < W - m.r - 110;
-      tag.attr('x', x(i) + (right ? 9 : -9)).attr('y', y(near.v[i]) - 9).attr('text-anchor', right ? 'start' : 'end').attr('opacity', 1).text('Judge ' + near.name);
-      tipShow([(win > 1 ? win + ' working days to ' : '') + fmtDate(days[i]), { color: 'var(--judge)', value: fmt.d1(avg[i]), label: 'average judge' }, { color: 'var(--ink)', value: fmt.d1(near.v[i]), label: 'Judge ' + near.name }, 'Click to open Judge ' + near.name], e.clientX, e.clientY);
-    })
-    .on('pointerleave', clear)
-    .on('click', () => { if (cur) location.hash = judgeHref(cur); });
-}
 // One card per judge: name and section, written opinions by month for the last 12 months (merits rulings and the
 // rest), three figures, and the latest opinion. Every chart shares one scale, so a bar's height means the same count
 // on every card.
@@ -136,12 +70,15 @@ function drawJudgeCards() {
   const tiles = order.map((j) => {
     const sec = sectionOf(j.code); const n12 = d3.sum([...(byMonth.get(j.code) || new Map()).values()], (x) => x.n);
     const lead = jxBy ? figOf(jxBy, j.code) : null;
-    const corner = lead ? el('div', { className: 'jx-rank' }, el('b', { textContent: lead.text == null ? '—' : lead.text }), el('small', { textContent: lead.r.rank ? ord(lead.r.rank) + ' of ' + lead.R.ranked.length : 'Too few' }))
+    const corner = lead ? el('div', { className: 'jx-rank' }, el('b', { textContent: lead.text == null ? '—' : lead.text }))
       : sec ? el('span', { className: 'jx-sec', title: 'Section ' + sec, textContent: sec }) : null;
+    const badge = lead ? el('span', { className: 'jx-badge' + (lead.r.rank ? '' : ' few'), textContent: lead.r.rank ? ord(lead.r.rank) : '—', title: lead.r.rank ? ord(lead.r.rank) + ' of ' + lead.R.ranked.length + ' judges' : 'Fewer than ' + FEW + ' rulings' }) : null;
     const figs = JX_FIGS.map((k) => { const f = figOf(k, j.code); return el('div', { className: 'jx-fig' + (k === jxBy ? ' on' : '') }, el('b', { className: f.text == null ? 'few' : '', textContent: f.text == null ? 'Too few' : f.text.replace(/ days$/, '') }), el('span', { textContent: JX_LABEL[k] })); });
-    const card = el('a', { className: 'jcard jx', href: judgeHref(j.code), id: 'card-' + j.code },
-      el('span', { className: 'jx-name', textContent: j.name }), corner, el('span', { className: 'jx-full', textContent: fullName(j.code) || 'Judge ' + j.name }),
-      spark(j.code), el('div', { className: 'jx-figs' }, ...figs));
+    // The tile is a box with one link stretched over it, so the follow star can sit inside as its own button.
+    const card = el('div', { className: 'jcard jx', id: 'card-' + j.code },
+      el('a', { className: 'jx-name', href: judgeHref(j.code) }, badge, j.name), corner, el('span', { className: 'jx-full', textContent: fullName(j.code) || 'Judge ' + j.name }),
+      spark(j.code), el('div', { className: 'jx-figs' }, ...figs), followStar('judge', j.code, { label: 'Judge ' + j.name }));
+    card.setAttribute('href', judgeHref(j.code));  // "Find a judge" opens the first match on Enter
     card.dataset.tip = 'Judge ' + j.name + '\n' + plural(n12, 'written opinion') + ' in the last 12 months';
     card.dataset.code = j.code; card.dataset.find = (j.name + ' ' + fullName(j.code)).toLowerCase();
     return card;
@@ -492,22 +429,6 @@ function renderLog() {
   $('t-log').replaceChildren(el('thead', {}, el('tr', {}, ...['Run (Central)', 'Orders added', 'Opinions added', 'Note'].map((c, i) => el('th', { textContent: c, className: i === 1 || i === 2 ? 'r' : '' })))),
     el('tbody', {}, ...runs.map((r) => el('tr', {}, el('td', { className: 'mono', textContent: String(r.at).slice(0, 16).replace('T', ' ') }), el('td', { className: 'num', textContent: fmt.int(+r.orders_added || 0) }),
       el('td', { className: 'num', textContent: fmt.int(+r.opinions_added || 0) }), el('td', { className: 'wrap', textContent: r.note || '' })))));
-}
-// Home: civil trials under way or set, from the court's calendar and the feed. The Trials page has every trial.
-function drawHomeTrials() {
-  const S = state.stats; const today = todayIso();
-  const live = trData().trials.map((t) => ({ t, st: trialStatus(t, today), first: (t.days || [])[0] || ((t.set_for || [])[0] || {}).date || '' }))
-    .filter((x) => x.first && (x.st === 'underway' || x.st === 'set')).sort((a, b) => TR_RANK[a.st] - TR_RANK[b.st] || a.first.localeCompare(b.first)).slice(0, 5);
-  $('home-trials').closest('.panel').hidden = !live.length;
-  $('home-trials').replaceChildren(...live.map(({ t, st, first }) => el('li', {},
-    el('span', { className: 'd', textContent: st === 'underway' ? 'Now' : fmtShort(first) }, st === 'underway' ? null : yearTag(first)),
-    el('span', { className: 'h' }, el('span', { className: 'kind k-notice', textContent: (TR_KIND[t.kind] ? TR_KIND[t.kind] + ' trial' : 'Trial') }), el('a', { className: 'nt', href: caseHref(t.case), textContent: t.title || t.case })),
-    el('span', { className: 'c', textContent: [(t.days || []).length ? fmtDays(t.days) : 'Set for ' + fmtDate(t.set_for[0].date), S.names[t.judge] ? 'Judge ' + S.names[t.judge] : '', t.room ? 'Courtroom ' + t.room : ''].filter(Boolean).join(' · ') }))));
-}
-function drawHomeNotices() {
-  const rows = noticeRows().filter((r) => r.date >= addDays(ctToday(), -90)).slice(0, 5);
-  $('home-notices').closest('.panel').hidden = !rows.length;
-  $('home-notices').replaceChildren(...rows.map(noticeItem));
 }
 function renderNotices() {
   document.title = 'Court notices · EDLA Analyzer';
