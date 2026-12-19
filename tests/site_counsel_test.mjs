@@ -127,4 +127,35 @@ test('shares of cases', () => {
   assert.equal(H.cnPct(25, 4846), '1%'); assert.equal(H.cnPct(0, 0), '\u2014');
 });
 
+// ---- the coverage figures: the coverage file, or counts from the index when the file is missing or counts fewer cases
+const COV_NAMES = ['cnNum', 'CN_TRACKED_FROM', 'cnYear', 'cnTracked', 'cnCoverage', 'cnIdxCases', 'cnCount'];
+const C = new Function('state', 'todayIso', 'let CNS = null; let cnIdxMemo = null;\n' + COV_NAMES.map(lift).join('\n') + `\nreturn { ${COV_NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`)(
+  { data: { orders: [{ case: '2:25-cv-00001' }, { case: '2:25-cv-00002' }, { case: '2:21-cv-00009' }], opinions: [], motions: [], feed: [], dockets: [], case_activity: { cases: [['2:26-cv-00003', '', '2026-12-01']] } } },
+  () => '2026-12-19');
+const crow = (id, side, f = -1) => ({ case: id, side, f });
+const cnsRows = [crow('2:25-cv-00001', 'p', 0), crow('2:25-cv-00001', 'd'), crow('2:25-cv-00002', 'p'), crow('2:26-cv-00099', 'd'), crow('2:26-cv-00099', 'p'), crow('2:21-cv-00009', 'p')];
+
+test('counted from the index, a case with counsel on both sides counts under both sides', () => {
+  C.setCNS({ rows: cnsRows, proSe: new Set(['2:26-cv-00003']), cov: null });
+  const { t, a, derived } = C.cnCoverage();
+  assert.equal(derived, true);
+  assert.deepEqual(t, { total: 4, with_attorney: 3, with_plaintiff_counsel: 3, with_defense_counsel: 2, with_both: 2, with_firm: 1, pro_se_cases: 1, relationships: 5 });
+  assert.equal(a.total, 5); assert.equal(a.with_attorney, 4); assert.equal(a.with_both, 2);
+});
+
+test('a coverage file that counts fewer cases with counsel than the index gives way to the index, keeping its counts of cases with no record', () => {
+  const tracked = { total: 3, with_attorney: 2, with_plaintiff_counsel: 2, with_defense_counsel: 1, with_both: 1, with_firm: 1, pro_se_cases: 1, no_information: 0, awaiting: 1 };
+  C.setCNS({ rows: cnsRows, proSe: new Set(['2:26-cv-00003']), cov: { tracked, all: { ...tracked, total: 4, with_attorney: 3 } } });
+  const r = C.cnCoverage();
+  assert.equal(r.derived, true); assert.equal(r.short, true);
+  assert.equal(r.t.with_attorney, 3); assert.equal(r.t.with_both, 2); assert.equal(r.t.awaiting, 1); assert.equal(r.t.no_information, 0);
+});
+
+test('a coverage file that agrees with the index is used as written', () => {
+  const tracked = { total: 9, with_attorney: 3, with_plaintiff_counsel: 3, with_defense_counsel: 2, with_both: 2, with_firm: 1, pro_se_cases: 1 };
+  C.setCNS({ rows: cnsRows, proSe: new Set(), cov: { tracked, all: { ...tracked, total: 10, with_attorney: 4 } } });
+  const r = C.cnCoverage();
+  assert.equal(r.derived, false); assert.equal(r.t, tracked);
+});
+
 console.log(`${n} tests passed`);

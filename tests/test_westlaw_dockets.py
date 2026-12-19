@@ -244,6 +244,7 @@ class ResultList(unittest.TestCase):
         self.assertEqual(es[0]["filed"], "2026-06-24")
         self.assertEqual((es[0]["judge"], es[0]["title"]), ("Judge Lance M Africk", "Pelican Widgets, LLC v. Gulf Example Insurance Company et al"))
         self.assertEqual(es[2]["judge"], "")
+        self.assertEqual(es[0]["topics"], "Contracts, Insurance")
         self.assertEqual((es[0]["p"], es[0]["d"]), (["Ann B. Counsel", "Mark Second"], ["Lee R. Roe"]))
         self.assertEqual(es[0]["dp"], ["Gulf Example Insurance Company", "Second Example Company"])
         self.assertEqual((es[1]["p"], es[1]["d"]), ([], ["Rene B. Lawyer"]))
@@ -256,15 +257,39 @@ class ResultList(unittest.TestCase):
         self.assertEqual(evs["Lee R. Roe"]["firm"], "")
         self.assertIn("Westlaw Dockets case list as of Dec. 18, 2026", evs["Lee R. Roe"]["quote"])
 
-    def test_attorney_on_both_headings_takes_the_side_listed_earlier(self):
-        e = {"pp": ["Joe Worker", "Big Yard Inc."], "dp": ["Big Yard Inc.", "Pipe Co."],
-             "p": ["Pat Plaintiff", "Al Both", "Cy Cross"], "d": ["Al Both", "Dee Defense", "Cy Cross"]}
+    def test_attorney_on_both_headings_takes_the_side_of_the_party_on_both(self):
+        # 2:25-cv-00085 (Morton v. Eagle): Huntington Ingalls is a defendant with a third-party demand, listed under both
+        # headings with its attorneys (Alexander R Saunders) under both. The attorneys are defense counsel.
+        e = {"title": "Morton v. Eagle, Inc. et al", "pp": ["Joe Worker", "Big Yard Inc."], "dp": ["Eagle, Inc.", "Big Yard Inc."],
+             "p": ["Pat Plaintiff", "Al Both", "Cy Cross"], "d": ["Dee Defense", "Cy Cross", "Al Both"]}
         evs = cp.westlaw_list_evidence(e, "2:25-cv-00085", "https://x", "2026-12-18")
         got = {x["attorney"]: (x["side"], x["party"], x["confidence"]) for x in evs}
         self.assertEqual(got["Al Both"], ("defendant", "", "medium"))
-        self.assertEqual(got["Cy Cross"], ("", "", "medium"))
+        self.assertEqual(got["Cy Cross"], ("defendant", "", "medium"))
         self.assertEqual(got["Pat Plaintiff"][0], "plaintiff")
+        self.assertEqual(got["Dee Defense"][0], "defendant")
         self.assertEqual(sum(1 for x in evs if x["attorney"] == "Al Both"), 1)
+
+    def test_caption_plaintiff_on_both_headings_keeps_plaintiff_side(self):
+        # A plaintiff answering a counterclaim is listed under both headings: its attorneys stay on the plaintiff side.
+        e = {"title": "Acme Boats, LLC v. Gulf Example Insurance Company", "pp": ["Acme Boats, LLC"],
+             "dp": ["Gulf Example Insurance Company", "Acme Boats, LLC"], "p": ["Ann B. Counsel"], "d": ["Lee R. Roe", "Ann B. Counsel"]}
+        got = {x["attorney"]: x["side"] for x in cp.westlaw_list_evidence(e, "2:26-cv-01354", "https://x", "2026-12-18")}
+        self.assertEqual(got, {"Ann B. Counsel": "plaintiff", "Lee R. Roe": "defendant"})
+
+    def test_attorney_on_both_headings_without_a_shared_party_states_no_side(self):
+        e = {"title": "A v. B", "pp": ["A"], "dp": ["B"], "p": ["Ann B. Counsel"], "d": ["Ann B. Counsel"]}
+        (ev,) = cp.westlaw_list_evidence(e, "2:26-cv-01354", "https://x", "2026-12-18")
+        self.assertEqual((ev["side"], ev["confidence"]), ("", "medium"))
+
+    def test_caption_plaintiff_under_defendants_heading_states_no_side(self):
+        # 2:26-cv-01014: the list names no plaintiff and puts Jessica Delgado (the caption's plaintiff) and her counsel
+        # under the defendants' heading; a news report names Chris Edmunds as filing the complaint.
+        e = {"title": "Delgado v. Legends Hospitality, LLC", "pp": [], "dp": ["Jessica Delgado", "Legends Hospitality, LLC"],
+             "p": [], "d": ["Christopher F Edmunds", "David Scott Rainwater"]}
+        evs = cp.westlaw_list_evidence(e, "2:26-cv-01014", "https://x", "2026-12-18")
+        self.assertEqual({(x["attorney"], x["side"], x["confidence"]) for x in evs},
+                         {("Christopher F Edmunds", "", "medium"), ("David Scott Rainwater", "", "medium")})
 
     def test_list_import_and_pass(self):
         with tempfile.TemporaryDirectory() as d:
@@ -280,8 +305,12 @@ class ResultList(unittest.TestCase):
             self.assertEqual(set(recs), {"Ann B. Counsel", "Mark Second", "Lee R. Roe", "Rene B. Lawyer"})
             self.assertTrue(recs["Lee R. Roe"]["published"])
             self.assertEqual(recs["Lee R. Roe"]["side"], "defendant")
+            self.assertEqual(cn.westlaw_lists(Path(d))["2:26-cv-01354"]["title"],
+                             "Pelican Widgets, LLC v. Gulf Example Insurance Company et al")   # the pass reads the caption
             info = json.loads(Path(d, "counsel_index.json").read_text())["info"]
             self.assertEqual(info["2:26-cv-01354"][0], "LMA")
+            self.assertEqual(info["2:26-cv-01354"][2], "2026-06-24")
+            self.assertEqual(obj["lists"]["2:26-cv-01354"]["topics"], info["2:26-cv-01354"][3])
 
 
 if __name__ == "__main__":

@@ -4988,8 +4988,19 @@
     const c = (CNS && CNS.cov) || {};
     const blk = (b) => (b && typeof b === 'object' && Number.isFinite(+b.total) && +b.total > 0 ? b : null);
     const t = blk(c.tracked) || blk(c); const a = blk(c.all);
-    if (t) return { t, a, file: c, derived: false };
-    return { t: cnCount(true), a: cnCount(false), file: c, derived: true };
+    // A file that counts fewer cases with counsel than the index lists (one whose list of cases left out cases known only
+    // from the counsel records) would contradict the lists its figures open; the counts then come from the index.
+    const short = !!t && (cnNum(t.with_attorney) < cnIdxCases(true) || (!!a && cnNum(a.with_attorney) < cnIdxCases(false)));
+    if (t && !short) return { t, a, file: c, derived: false };
+    // Cases with no record are the same in the file and the index, so the counts of them in the file still hold.
+    const keep = (b, x) => (b ? { ...x, no_information: b.no_information, awaiting: b.awaiting } : x);
+    return { t: keep(t, cnCount(true)), a: keep(a, cnCount(false)), file: c, derived: true, short };
+  }
+  // Distinct cases with counsel in the index: tracked cases, or every case.
+  let cnIdxMemo = null;
+  function cnIdxCases(tracked) {
+    if (!cnIdxMemo || cnIdxMemo.C !== CNS) { const all = new Set(CNS.rows.map((r) => r.case)); cnIdxMemo = { C: CNS, all: all.size, tracked: [...all].filter(cnTracked).length }; }
+    return tracked ? cnIdxMemo.tracked : cnIdxMemo.all;
   }
   function cnCount(tracked) {
     const D = state.data; const inv = new Set(); const add = (id) => { if (/-cv-/.test(id || '') && (!tracked || cnTracked(id))) inv.add(id); };
@@ -5000,7 +5011,7 @@
     const p = set((r) => r.side === 'p'); const d = set((r) => r.side === 'd');
     const proSe = [...CNS.proSe].filter((id) => !tracked || cnTracked(id));
     proSe.forEach((id) => inv.add(id));
-    return { total: inv.size, with_attorney: set(() => true).size, with_plaintiff_counsel: p.size, with_defense_counsel: d.size, with_both: [...p].filter((id) => d.has(id)).size,
+    return { total: inv.size, with_attorney: set(() => true).size, with_plaintiff_counsel: p.size, with_defense_counsel: d.size, with_both: [...p].filter((id) => d.has(id)).length,
       with_firm: set((r) => r.f >= 0).size, pro_se_cases: proSe.length, relationships: rows.length };
   }
   // The note every figure on the page carries.
@@ -5274,7 +5285,7 @@
   // A list of tracked cases, from a figure on the coverage panel: the filters on the page do not apply to those figures.
   const cnKpiHref = (patch) => hashFor('counsel', { cn: { year: 'tracked', view: 'cases', ...patch } });
   function drawCnCoverage() {
-    const { t, a, file, derived } = cnCoverage(); const N = cnNum(t.with_attorney); const M = cnNum(t.total);
+    const { t, a, file, derived, short } = cnCoverage(); const N = cnNum(t.with_attorney); const M = cnNum(t.total);
     if (M) setHead('h-cn-cov', `Counsel is identified in ${fmt.int(N)} of ${fmt.int(M)} civil cases filed since ${CN_TRACKED_FROM} (${cnPct(N, M)}).`);
     else setPlain('h-cn-cov', 'Cases with counsel identified');
     const when = cnDay(file.updated || CNS.updated);
@@ -5330,7 +5341,7 @@
     if (ia.storage_pdfs != null) prog.push(el('p', {}, `CourtListener\u2019s public file store: ${plural(cnNum(ia.storage_pdfs), 'filing')} read, without API calls.`));
     if (cnNum(ia.ocr_pages)) prog.push(el('p', {}, `Scanned filings from either source: ${plural(cnNum(ia.ocr_pages), 'page')} read by OCR.`));
     if (file.cl_calls_24h != null) prog.push(el('p', {}, `CourtListener calls for counsel in the last 24 hours: ${fmt.int(cnNum(file.cl_calls_24h))}.`));
-    if (derived) prog.push(el('p', {}, 'The coverage file is not on file, so these counts come from the counsel index and the site\u2019s own list of cases.'));
+    if (derived) prog.push(el('p', {}, (short ? 'The coverage file counts fewer cases with counsel than the counsel index lists' : 'The coverage file is not on file') + ', so these counts come from the counsel index and the site\u2019s own list of cases.'));
     $('cn-progress').hidden = !prog.length; $('cn-progress-body').replaceChildren(...prog);
     $('cn-cov-note').textContent = cnNote();
   }

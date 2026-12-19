@@ -337,12 +337,18 @@ class MergeStatus(Base):
         r = self.one()
         self.assertEqual((r["represented_party"], len(r["sources"])), ("Acme Marine, Inc.", 2))
 
-    def test_side_only_stays_apart_for_another_side(self):
+    def test_side_only_on_the_other_side_of_a_party_list_is_set_apart(self):
+        # CM/ECF's 'added to party' entry puts the attorney on the defense; a signature block read as 'plaintiff' is a
+        # misread side: it stays on file, unpublished and never folded into the defense record, marked `contra`.
         self.run_pass(docket_texts=texts(CASE, T_APPEAR))
         self.add([self.ev(side="plaintiff", party_type="plaintiff")])
         recs = [r for r in self.records(CASE) if r["attorney_name"]]
-        self.assertEqual(sorted((r["side"], r["represented_party"]) for r in recs),
-                         [("defendant", "Acme Marine, Inc."), ("plaintiff", "")])
+        self.assertEqual(sorted((r["side"], r["represented_party"], r["published"]) for r in recs),
+                         [("", "", False), ("defendant", "Acme Marine, Inc.", True)])
+        apart = next(r for r in recs if not r["side"])
+        self.assertTrue(all(s.get("contra") for s in apart["sources"]))
+        self.add([self.ev(side="plaintiff", party_type="plaintiff")])          # the next pass: the same records
+        self.assertEqual(len([r for r in self.records(CASE) if r["attorney_name"]]), 2)
 
     def structured(self, names):
         here = API + "dockets/4242/"
@@ -1538,6 +1544,103 @@ class RecordRules(Base):
             two = self.settle(self.settle(recs[:half]) + recs[half:])
             self.assertEqual(key(self.settle(two)), key(two), f"seed {seed}")
 
+    # ---- audit of firms, parties, and sides (Dec. 19, 2026)
+    def test_identical_names_merge_whatever_the_key(self):
+        a = self.rec(attorney="Morgan M. Smith", party="", side="plaintiff")
+        b = dict(a, person_key="something else")
+        self.assertTrue(counsel.same_person_rec(a, b))
+
+    def test_junk_party_is_dropped(self):
+        r = self.rec(attorney="Allison Breen Kingsmill", party="Lanya S. Rush of the law firm of Example & Cole",
+                     side="defendant", confidence="high", source_type="docket_text", event="appearance")
+        (out,) = self.settle([r])
+        self.assertEqual((out["represented_party"], out["side"]), ("", "defendant"))
+
+    def test_attorney_read_as_party_is_dropped(self):
+        # 2:18-cv-00399 doc 124: 'Added attorney ... Kingsmill for ... Company. Craig L. Caesar, Errol J. King, Jr ...
+        # terminated': a stored record read Errol J. King, Jr, an attorney in the case, as Kingsmill's client.
+        bad = self.rec(attorney="Allison Breen Kingsmill", party="Errol J. King, Jr", source_type="docket_text",
+                       event="substituted_in", confidence="high", doc="124")
+        good = self.rec(attorney="Allison Breen Kingsmill", party="Louisiana Health Service and Indemnity Company",
+                        source_type="docket_text", event="substituted_in", confidence="high", doc="124")
+        king = self.rec(attorney="Errol J. King, Jr", party="Louisiana Health Service and Indemnity Company",
+                        source_type="docket_text", event="appearance", confidence="high", doc="20")
+        out = self.settle([bad, good, king])
+        self.assertNotIn("Errol J. King, Jr", [r["represented_party"] for r in out])
+        self.assertEqual(sorted(r["represented_party"] for r in out if r["attorney_name"].startswith("Allison")),
+                         ["Louisiana Health Service and Indemnity Company"])
+
+    def test_pro_se_record_for_counsel_becomes_the_attorneys(self):
+        # 2:24-cv-02748: '/s/ Hope Phelps' on a complaint she signed as counsel was read as a pro se plaintiff.
+        ps = self.rec(attorney="", party="Hope Phelps", side="plaintiff", event="pro_se", pro_se=True)
+        counsel_rec = self.rec(attorney="Hope Phelps", party="Judith Santano", side="plaintiff", confidence="high")
+        out = self.settle([ps, counsel_rec])
+        self.assertFalse([r for r in out if not r["attorney_name"]])
+        self.assertEqual({r["represented_party"] for r in out}, {"Judith Santano"})
+
+    def test_party_named_as_counsel_is_pro_se(self):
+        # 2:26-cv-02471: a news report named Kay Casanova as counsel on the complaint she filed with Paulo Casanova.
+        rep = self.rec(attorney="Kay Casanova", party="", side="plaintiff", source_type="case_report", event="filed")
+        other = self.rec(attorney="Robert T. Sample", party="Kay Casanova", side="plaintiff", confidence="high",
+                         source_type="westlaw_docket", event="listed")
+        out = self.settle([rep, other])
+        self.assertFalse([r for r in out if r["attorney_name"] == "Kay Casanova"])
+        self.assertIn(("", "Kay Casanova"), [(r["attorney_name"], r["represented_party"]) for r in out])
+
+    def test_one_filing_one_side(self):
+        # 2:22-cv-03874: 'Attorneys for all Insurers ...' on the insurers' complaint; one insurer had been given the
+        # defense. The caption names the first plaintiff, so every client in that block is a plaintiff.
+        a = self.rec(attorney="Robert T. Sample", party="Mary Roe", side="plaintiff", confidence="high", doc="1")
+        b = self.rec(attorney="Robert T. Sample", party="Indian Harbor Insurance Company", side="defendant",
+                     confidence="high", doc="1")
+        out = self.settle([a, b])
+        self.assertEqual({r["side"] for r in out if r["represented_party"]}, {"plaintiff"})
+
+    def test_party_list_beats_a_signature_on_the_other_side(self):
+        listed = self.rec(attorney="Robert T. Sample", party="Acme Corp", side="defendant", confidence="high",
+                          source_type="courtlistener_parties", event="listed", doc="")
+        sig = self.rec(attorney="Robert T. Sample", party="Mary Roe", side="plaintiff", confidence="high", doc="39")
+        out = self.settle([listed, sig])
+        self.assertEqual(sorted((r["represented_party"], r["side"], r["published"]) for r in out),
+                         [("", "", False), ("Acme Corp", "defendant", True)])
+        self.assertEqual(self.settle(out), out)
+
+    def test_earliest_filing_breaks_a_tie(self):
+        p = self.rec(attorney="Robert T. Sample", party="Mary Roe", side="plaintiff", confidence="high", doc="1")
+        d = self.rec(attorney="Robert T. Sample", party="Beta LLC", side="defendant", confidence="high", doc="40",
+                     url="https://example.com/40")
+        out = self.settle([p, d])
+        self.assertEqual([(r["represented_party"], r["side"]) for r in out if r["represented_party"]], [("Mary Roe", "plaintiff")])
+
+    def test_stored_firm_is_cleaned(self):
+        r = self.rec(attorney="Renee L. Achee", party="Mary Roe", side="plaintiff", confidence="high")
+        r["firm_name"] = "Achee Law Firm, L.L.C., DOJ-Ust, Lugenbuhl Wheaton Peck Rankin & Hubbard"
+        r["firms"] = [{"name": r["firm_name"], "source_type": "document_signature", "date": "2026-10-05"}]
+        (out,) = self.settle([r])
+        self.assertEqual(out["firm_name"], "Achee Law Firm, L.L.C.")
+        s = self.rec(attorney="Jane Q. Example", party="Mary Roe", side="plaintiff", confidence="high")
+        s["firm_name"] = "Name of Filing Law Firm"
+        s["firms"] = [{"name": s["firm_name"], "source_type": "document_signature", "date": "2026-10-05"}]
+        (out,) = self.settle([s])
+        self.assertFalse(out["firm_name"])
+
+    def test_case_numbers_of_this_courts_civil_cases_only(self):
+        self.assertEqual(counsel.norm_cv("2:26cv2563"), "2:26-cv-02563")
+        self.assertEqual(counsel.norm_cv("2:26-CV-02003-ABC-DEF"), "2:26-cv-02003")
+        self.assertEqual(counsel.norm_cv("24-cv-1933"), "2:24-cv-01933")
+        for other in ("3:24-cv-00012", "2:24-cr-00012", "2:24-mc-00012", "26-1933", ""):
+            self.assertEqual(counsel.norm_cv(other), "", other)
+
+    def test_firm_groups(self):
+        g = counsel.firm_groups(["gordon arata montgomery barnett mccollam duplantis ea",
+                                 "gordon arata montgomery barnett mccollam duplantis eagan",
+                                 "robichaux mize wadsack richardson", "robichaux mize wadsack richardson watson",
+                                 "city of new orleans", "city of new orleans law", "city of new orleans attorney"])
+        self.assertEqual(g["gordon arata montgomery barnett mccollam duplantis ea"],
+                         "gordon arata montgomery barnett mccollam duplantis eagan")
+        self.assertEqual(g["robichaux mize wadsack richardson"], "robichaux mize wadsack richardson watson")
+        self.assertNotIn("city of new orleans", g)
+
     def test_pro_se_whatever_the_source(self):
         john = [{"name": "John Smith", "norm": "john smith", "side": "plaintiff"}]
         for kw in (dict(party="John Smith", side="plaintiff", event="signed", source_type="document_signature"),
@@ -1613,6 +1716,101 @@ class RecordRules(Base):
         keys = {r["person_key"] for r in recs}
         self.assertEqual(len(keys), 1)                                       # both spellings: one person
         self.assertEqual(keys, {k for _, k, _ in idx["people"]})
+
+
+class PeopleNames(Base):
+    """The attorney-name audit of Dec. 19, 2026: text that is no person's name, stored records repaired on a rebuild,
+    and the spellings of one person merged into one entry of counsel_index.json, never two people's."""
+
+    def ev(self, attorney, case=CASE, doc="5", source="docket_text", firm="", bar="", party="Acme Corp", side="defendant"):
+        return cp.evidence(case, attorney=attorney, party=party, side=side, party_type=side, firm=firm, bar=bar,
+                           event="appearance", source_type=source, confidence="high", doc=doc, date="2026-10-01",
+                           url=f"https://example.com/{case}/{doc}", quote=f"NOTICE of Appearance by {attorney}")
+
+    def keys(self, evs):
+        recs = [counsel.record_from_evidence(e, []) for e in evs]
+        for r in recs:
+            counsel.recompute(r, TODAY, False)
+        pk = counsel.people_keys(recs)
+        return {r["attorney_name"]: pk[counsel.name_variant_key(r)] for r in recs}
+
+    def test_junk_names_make_no_record(self):
+        for junk in ("1,000.", "April 14, 2026", "2:25-Cv-02474", "Both", "Plaintiff", "Pro se", "London v. Gex et al",
+                     "Judge(s): Judge Sarah S Vance", "Harahan, LA"):
+            self.assertIsNone(counsel.record_from_evidence(self.ev(junk), []), junk)
+        r = counsel.record_from_evidence(self.ev("Trey Michael Williams, I"), [])
+        self.assertEqual((r["attorney_name"], r["attorney_normalized"]), ("Trey Michael Williams", "trey michael williams"))
+
+    def test_stored_junk_and_suffix_i_repaired_on_rebuild(self):
+        good = counsel.record_from_evidence(self.ev("Trey Michael Williams"), [])
+        stored = []
+        for name in ("1,000.", "Plaintiff", "Trey Michael Williams, I", "Grant Gallwey Butler, I"):
+            r = copy.deepcopy(good)
+            r["attorney_name"], r["attorney_normalized"] = name, cp.norm_person(name)
+            r["sources"] = [dict(r["sources"][0], document_number=str(len(stored) + 7))]
+            stored.append(r)
+        (self.data / "counsel").mkdir()
+        (self.data / "counsel" / counsel.shard_of(CASE)).with_suffix(".json").write_text(
+            "[\n" + ",\n".join(json.dumps(r) for r in stored) + "\n]\n")
+        counsel.rebuild(self.data, NOW)
+        names = sorted(r["attorney_name"] for r in self.records())
+        self.assertEqual(names, ["Grant Gallwey Butler", "Trey Michael Williams"])
+        self.assertEqual(sorted(p[0] for p in self.index()["people"]), names)
+
+    def test_variants_merge_with_evidence(self):
+        k = self.keys([self.ev("Thomas Massa Discon", case="2:26-cv-09101", source="westlaw_docket"),
+                       self.ev("Thomas M. Discon", case="2:26-cv-09102"),
+                       # an initial for the given name: the same firm
+                       self.ev("Emma Madison Barton", case="2:26-cv-09103", firm="Example Barton LLC"),
+                       self.ev("E. Madison Barton", case="2:26-cv-09104", firm="Example Barton LLC"),
+                       # a short form: the same bar number
+                       self.ev("Alexander R. Saunders", case="2:26-cv-09105", bar="28735"),
+                       self.ev("Alex Saunders", case="2:26-cv-09106", bar="28735"),
+                       # a leading initial dropped: one case, read from two sources
+                       self.ev("J. Megan Daily", case="2:26-cv-09107", source="westlaw_docket"),
+                       self.ev("Megan Daily", case="2:26-cv-09107", doc="9")])
+        self.assertEqual(k["Thomas M. Discon"], k["Thomas Massa Discon"])
+        self.assertEqual(k["E. Madison Barton"], k["Emma Madison Barton"])
+        self.assertEqual(k["Alex Saunders"], k["Alexander R. Saunders"])
+        self.assertEqual(k["Megan Daily"], k["J. Megan Daily"])
+
+    def test_variants_without_evidence_and_two_people_stay_apart(self):
+        k = self.keys([self.ev("Alexander R. Saunders", case="2:26-cv-09105"),
+                       self.ev("Alex Saunders", case="2:26-cv-09106"),               # nothing ties them: apart
+                       self.ev("Lawrence J. Centola, Jr.", case="2:26-cv-09108"),
+                       self.ev("Lawrence J. Centola III", case="2:26-cv-09109"),     # father and son
+                       self.ev("Lawrence J. Centola", case="2:26-cv-09110"),         # fits both: apart
+                       self.ev("Johnny C. Carter", case="2:26-cv-09111", bar="1111"),
+                       self.ev("Johnny W. Carter", case="2:26-cv-09112", bar="2222"),
+                       self.ev("Mark R. Beebe", case="2:26-cv-09113", bar="19478"),
+                       self.ev("Mark Beebe", case="2:26-cv-09114", bar="31000"),     # bar numbers differ
+                       # one list naming both spellings in one case names two people
+                       self.ev("G. Brian Jackson", case="2:26-cv-09115", source="westlaw_docket", doc=""),
+                       self.ev("Gregory Brian Jackson", case="2:26-cv-09115", source="westlaw_docket", doc="")])
+        self.assertNotEqual(k["Alex Saunders"], k["Alexander R. Saunders"])
+        self.assertEqual(len({k["Lawrence J. Centola, Jr."], k["Lawrence J. Centola III"], k["Lawrence J. Centola"]}), 3)
+        self.assertNotEqual(k["Johnny C. Carter"], k["Johnny W. Carter"])
+        self.assertNotEqual(k["Mark Beebe"], k["Mark R. Beebe"])
+        self.assertNotEqual(k["G. Brian Jackson"], k["Gregory Brian Jackson"])
+
+    def test_bar_number_picks_between_two_people(self):
+        k = self.keys([self.ev("Lawrence J. Centola, Jr.", case="2:26-cv-09108", bar="8000"),
+                       self.ev("Lawrence J. Centola III", case="2:26-cv-09109", bar="27402"),
+                       self.ev("Lawrence J. Centola", case="2:26-cv-09110", bar="027402"),   # leading zero
+                       self.ev("David Joseph Lanser", case="2:26-cv-09111"),
+                       self.ev("David Lanser", case="2:26-cv-09112", bar="3000"),
+                       self.ev("Dave Lanser", case="2:26-cv-09113", bar="3000")])
+        self.assertEqual(k["Lawrence J. Centola"], k["Lawrence J. Centola III"])
+        self.assertNotEqual(k["Lawrence J. Centola, Jr."], k["Lawrence J. Centola III"])
+        self.assertEqual(len({k["David Joseph Lanser"], k["David Lanser"], k["Dave Lanser"]}), 1)
+
+    def test_index_shows_the_fullest_spelling(self):
+        p = counsel.Pass(self.ctx())
+        p.add([self.ev("Thomas M. Discon", case="2:26-cv-09101", doc="1"), self.ev("Thomas M. Discon", case="2:26-cv-09102"),
+               self.ev("Thomas Massa Discon", case="2:26-cv-09103", source="westlaw_docket")])
+        p.merge()
+        p.finish()
+        self.assertEqual([x[0] for x in self.index()["people"]], ["Thomas Massa Discon"])
 
 
 class Tracked(unittest.TestCase):
@@ -2236,6 +2434,19 @@ class ReviewRepairs(Base):
         r = counsel.record_from_evidence(cp.evidence(CASE, **base), [])
         counsel.recompute(r, TODAY, False)
         return r
+
+    def test_coverage_counts_cases_known_only_from_counsel_records(self):
+        # Audit of Dec. 19, 2026: a case named only by a Westlaw list or a news report has published counsel and appears
+        # on the Counsel page; coverage counted only cases in the site's other data, so the panel read 2,470 cases with
+        # counsel while the list it opened held 3,783.
+        with tempfile.TemporaryDirectory() as d:
+            store = counsel.Store(Path(d))
+            store.records["2:26-cv-00444"] = [self.rec()]
+            st = counsel.load_state(Path(d))
+            now = dt.datetime(2026, 12, 19, 12, 0, tzinfo=counsel.CENTRAL)
+            cov = counsel.coverage(store, {}, st, [], now)
+            self.assertEqual((cov["all"]["total"], cov["all"]["with_attorney"]), (1, 1))
+            self.assertEqual(cov["tracked"]["with_defense_counsel"], 1)
 
     def test_published_needs_a_link_and_the_words(self):
         self.assertTrue(self.rec()["published"])
