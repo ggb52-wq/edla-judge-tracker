@@ -184,7 +184,7 @@ function renderToday() {
   const trialCases = new Set(trials.map((e) => e.case)).size;
   const weekSect = el('section', { className: 'td-sect', id: 'td-week' },
     findingHead({ eyebrow: 'The next seven days', finding: W.rows.length ? `${trialCases ? count(trialCases, 'civil trial') : 'No civil trial'} and ${hearings.length ? count(hearings.length, 'hearing').toLowerCase() : 'no hearing'} ${trialCases + hearings.length === 1 ? 'is' : 'are'} set through ${fmtDate(addDays(W.end, -1))}.` : 'The court\'s calendar does not show a civil trial or hearing in the next seven days.', id: 'td-week-h',
-      info: 'From the court\'s seven-day calendar and settings stated in docket text. Settlement conferences and criminal matters are left off.' }),
+      info: ['From the court\'s seven-day calendar and settings stated in docket text. Settlement conferences and criminal matters are left off. ', el('a', { href: 'methodology.html#calendar', textContent: 'How we count' })] }),
     W.rows.length >= 3 ? weekRibbon(W.rows, W.today) : null,
     W.rows.length ? drawer([...trials, ...hearings].sort((a, b) => (a.cat === 'trial') === (b.cat === 'trial') ? (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')) : a.cat === 'trial' ? -1 : 1).map(eventRow), { limit: 5, tag: 'ol', className: 'td-evs', more: () => 'All ' + W.rows.length + ' settings' }) : null,
     el('p', { className: 'td-go' }, el('a', { href: '#calendar', textContent: 'The calendar →' })));
@@ -193,7 +193,7 @@ function renderToday() {
   const O = worthReading(); const merits = O.all.filter((o) => o.merits).length;
   const opSect = el('section', { className: 'td-sect', id: 'td-read' },
     findingHead({ eyebrow: 'Worth reading', finding: O.all.length ? `The judges issued ${plural(O.all.length, 'written opinion')} since ${fmtDate(O.from)}; ${merits === 1 ? 'one decides' : fmt.int(merits) + ' decide'} a Rule 12 or Rule 56 motion or follow a trial.` : 'The site does not have a written opinion from the last 14 days yet.', id: 'td-read-h',
-      info: 'Ordered by weight: rulings on Rule 12 and Rule 56 motions and after trial first, then other motion rulings, then length. Reports and recommendations are left out.' }),
+      info: ['Ordered by weight: rulings on Rule 12 and Rule 56 motions and after trial first, then other motion rulings, then length. Reports and recommendations are left out. ', el('a', { href: 'methodology.html#today-page', textContent: 'How we count' })] }),
     O.rows.length ? drawer(O.rows.slice(0, 40).map(opinionRow), { limit: 5, tag: 'ol', className: 'td-ops', more: () => 'More opinions' }) : null,
     el('p', { className: 'td-go' }, el('a', { href: '#opinions', textContent: 'Search every opinion →' })));
 

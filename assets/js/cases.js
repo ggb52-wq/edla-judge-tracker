@@ -312,7 +312,7 @@ function judgeSection(C, kinds) {
   const days0 = use.map((k) => (row[k + '_nDays'] >= FEW ? row[k + '_medDays'] : null)).find((v) => v != null);
   const finding = days0 != null ? `Judge ${name} decides ${label[use[0]]} in a median of ${fmt.med(days0)} days.` : `Judge ${name} presides over this case.`;
   return sect('cd-judge', findingHead({ eyebrow: 'The judge' + (sectionOf(code) ? ' · Section ' + sectionOf(code) : ''), finding, id: 'cd-judge-h',
-    info: 'Figures count written opinions with a known outcome and, for time to ruling, a filing date for the motion decided. A figure resting on fewer than ' + FEW + ' rulings is drawn as an open dot and given no place.' }),
+    info: ['Figures count written opinions with a known outcome and, for time to ruling, a filing date for the motion decided. A figure resting on fewer than ' + FEW + ' rulings is drawn as an open dot and given no place. ', el('a', { href: 'methodology.html#outcomes', textContent: 'How we count' })] }),
   el('div', { className: 'cd-meases' }, ...tiles), el('p', { className: 'cd-go' }, el('a', { href: judgeHref(code), textContent: 'Judge ' + name + '\'s full profile →' })));
 }
 function tileWithStrip(t, rows, code, f, lowFirst, label) {
@@ -443,7 +443,7 @@ function renderCase() {
   });
   const more = el('button', { type: 'button', className: 'drawer-more', textContent: 'Show all ' + fmt.int(C.entries.length) + ' entries' }); more.addEventListener('click', () => { state.caseAll = true; renderCase(); });
   const docket = sect('cd-docket', findingHead({ eyebrow: 'Docket', finding: C.entries.length ? `${plural(C.entries.length, 'entry', 'entries')} on file; the latest is ${cleanEvent(C.entries[0].event).toLowerCase()} on ${fmtDate(C.entries[0].date)}.` : 'The site does not have a docket entry for this case.', id: 'cd-docket-h',
-    info: 'The site holds the entries the court\'s RSS feed showed since Oct. 18, 2026, and the orders, opinions, and motions on file. PACER and CourtListener hold the full record.' }),
+    info: ['The site holds the entries the court\'s RSS feed showed since Oct. 18, 2026, and the orders, opinions, and motions on file. PACER and CourtListener hold the full record. ', el('a', { href: 'methodology.html#case-page', textContent: 'How we count' })] }),
   el('ol', { className: 'act incase cd-docket' }, ...items), shown.length < C.entries.length ? more : null);
 
   // Timeline
