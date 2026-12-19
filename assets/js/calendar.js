@@ -4,6 +4,7 @@ import { actItems, activity, cleanEvent } from './activity.js';
 import { caseHref, icsFile } from './cases.js';
 import { drawSubTable, subDatesItem, to24 } from './notices.js';
 import { recal } from './main.js';
+import { chip, infoPop } from './components.js';
 // ------------------------------------------------------------ calendar: civil proceedings by day
 // Sources: data/hearings.json (the court's seven-day calendar read one matter at a time, proceedings set in docket
 // text, and minute entries in the feed that name a proceeding held), the feed and orders on file for minute entries
@@ -132,18 +133,6 @@ function calCard(e, opts = {}) {
       upcoming ? el('p', { className: 'ce-s' }, el('button', { type: 'button', className: 'linklike', textContent: '+ Add to my calendar', title: 'Download a calendar file (.ics) for Outlook, Google, or Apple Calendar', onclick: () => icsFile([e], 'setting-' + e.date + '-' + slug(e.what)) })) : null));
   return li;
 }
-// A day's submission dates as one card: each section whose civil motions come under submission that day.
-function calSubCard(d, subs) {
-  const S = state.stats; const past = d < todayIso();
-  const rows = subs.slice().sort((a, b) => (S.names[a.judge] || '').localeCompare(S.names[b.judge] || '')).map((e) => el('li', {},
-    el('a', { href: judgeHref(e.judge), textContent: 'Judge ' + (S.names[e.judge] || e.judge) }), e.section ? ' · Section ' + e.section : '', e.time ? ' · ' + fmtTime(e.time) : '',
-    e.motions ? [' · ', el('a', { href: hashFor('motions', { mt: { judge: e.judge, view: 'all' } }), textContent: plural(e.motions, 'motion') + ' on the docket' + (e.est ? ' (estimated)' : '') })] : null));
-  return el('li', { className: 'cat-sub' + (past ? ' past' : '') }, el('span', { className: 'ce-t', textContent: 'Submission' }),
-    el('div', { className: 'ce-b' }, el('span', { className: 'ce-n', textContent: 'Motion submission date' + (subs.length > 1 ? ' for ' + plural(subs.length, 'section') : '') }),
-      el('ul', { className: 'ce-list' }, ...rows),
-      el('p', { className: 'ce-s', textContent: 'Opposition memoranda ' + (addDays(d, -8) < todayIso() ? 'were' : 'are') + ' due ' + fmtDate(addDays(d, -8)) + ', eight days before the submission date (Local Rule 7.5).' })));
-}
-const calDayCards = (d, list, opts) => { const subs = list.filter((e) => e.cat === 'sub'); return list.filter((e) => e.cat !== 'sub').map((e) => calCard(e, opts)).concat(subs.length ? [calSubCard(d, subs)] : []); };
 const calSubLine = (subs) => (state.cal.judge ? 'Submission date' : 'Submission · ' + plural(subs.length, 'section'));
 function calCell(d, list, R) {
   const C = state.cal; const hol = holidays().has(d); const dow = utc(d).getUTCDay(); const week = R.view === 'week';
@@ -179,9 +168,94 @@ function calSummary(R) {
   const parts = [trials ? plural(trials, 'civil trial') : '', hear ? plural(hear, 'hearing or oral argument', 'hearings and oral arguments') : '', conf ? plural(conf, 'conference') : ''].filter(Boolean);
   return `${who} for ${R.name} ${ahead}shows ${parts.length > 2 ? parts.slice(0, -1).join(', ') + ', and ' + parts[2] : parts.join(' and ')}.`;
 }
+// ------------------------------------------------------------ the redesigned page: a finding, the grid, the day as rows
+// calendar.css is the page's own; it loads with the module and carries the module's stamp.
+const CAL_CSS = (() => {
+  const l = el('link', { rel: 'stylesheet', href: new URL('../calendar.css' + new URL(import.meta.url).search, import.meta.url).href });
+  document.head.append(l); return l;
+})();
+const CAL_KIND = { trial: 'Trial', hearing: 'Hearing', conf: 'Conference', sub: 'Submission', other: 'Other' };
+// Caveats behind the info marks: nodes kept so each render can rewrite them in place.
+const calInfo = { note: el('p'), src: el('p', { textContent: 'Sources: the court\'s calendar, read one matter at a time; trial and hearing settings read from docket text; minute entries in the court\'s feed that name a proceeding held; and each section\'s civil motion submission dates. A proceeding two sources show appears once. Settlement conferences are left off.' }) };
+function calShell() {
+  const page = $('page-calendar'); if (page.querySelector('.cx-hero')) return;
+  const jh = page.querySelector('.jhead'); const csv = jh.querySelector('[data-csv]');
+  jh.hidden = true; $('cal-finding').hidden = true; $('cal-note').hidden = true;
+  const hero = el('div', { className: 'cx-hero' },
+    el('div', { className: 'fd' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Calendar' }), infoPop([calInfo.note, calInfo.src], { label: 'About the calendar' })),
+      el('h1', { className: 'fd-finding', id: 'cal-x-h' }), el('p', { className: 'fd-sub', id: 'cal-x-sub' })),
+    el('ol', { className: 'cx-next', id: 'cal-x-next' }));
+  jh.after(hero); page.setAttribute('aria-labelledby', 'cal-x-h');
+  if (csv) { csv.classList.add('ghost'); page.querySelector('.cal-bar .filters').append(csv); }
+  // The pending panel's caption moves behind an info mark beside its heading.
+  const pp = $('cal-pending-panel'); const cap = pp.querySelector('.pb.tight');
+  if (cap) { const text = cap.textContent.trim(); cap.hidden = true; pp.querySelector('.ph').append(infoPop(text, { label: 'About these entries' })); }
+}
+// The next two weeks from today, for the heading: trials count once a case, hearings and conferences once each.
+function calAhead() {
+  const C = state.cal; const S = state.stats; const today = todayIso(); const end = addDays(today, 13);
+  const list = calEvents().all.filter((e) => e.date >= today && e.date <= end && !e.cancelled && e.civil && e.src !== 'held' && (!C.judge || e.judge === C.judge));
+  const trials = new Set(list.filter((e) => e.cat === 'trial').map((e) => e.case || e.name)).size;
+  const hear = list.filter((e) => e.cat === 'hearing').length; const conf = list.filter((e) => e.cat === 'conf').length;
+  const who = C.judge ? ' before Judge ' + S.names[C.judge] : '';
+  const b = (n, one, many) => [el('b', { textContent: fmt.int(n) }), ' ' + (n === 1 ? one : many)];
+  let finding;
+  if (!(trials + hear)) finding = [`The court's calendar and the docket do not show a civil trial or hearing${who} in the next two weeks.`];
+  else {
+    const parts = [trials ? b(trials, 'civil trial', 'civil trials') : null, hear ? b(hear, 'hearing', 'hearings') : null].filter(Boolean);
+    const lead = parts.length === 2 ? [...parts[0], ' and ', ...parts[1]] : parts[0];
+    finding = [...lead, ` ${trials + hear === 1 ? 'is' : 'are'} set${who} in the next two weeks, through ${fmtDate(end)}.`];
+  }
+  return { finding, list, today, end, conf };
+}
+// Fourteen day tiles under the heading, each a link to its day: a bar per trial, a ring per hearing.
+function calNextTiles(A) {
+  const C = state.cal;
+  return d3.range(14).map((i) => {
+    const d = addDays(A.today, i); const R = A.list.filter((e) => e.date === d);
+    const t = new Set(R.filter((e) => e.cat === 'trial').map((e) => e.case || e.name)).size; const h = R.filter((e) => e.cat === 'hearing').length;
+    const w = utc(d).getUTCDay(); const hol = holidays().has(d);
+    return el('li', { className: (w === 0 || w === 6 || hol ? 'off' : '') + (d === A.today ? ' now' : '') + (C.date === d ? ' sel' : '') },
+      el('a', { href: hashFor('calendar', { cal: { ...C, date: d } }), title: d3.utcFormat('%A, %B %-d')(utc(d)) + (hol ? ', court holiday' : '') + ': ' + plural(t, 'trial') + ', ' + plural(h, 'hearing') },
+        el('span', { className: 'cx-wd', textContent: d3.utcFormat('%a')(utc(d)) }), el('span', { className: 'cx-wn', textContent: d3.utcFormat('%-d')(utc(d)) }),
+        el('span', { className: 'cx-marks' }, ...Array.from({ length: Math.min(t, 4) }, () => el('i', { className: 't' })), ...Array.from({ length: Math.min(h, 10) }, () => el('i', { className: 'h' })))));
+  });
+}
+// One proceeding as a row, in the Today page's style: time, then kind, the case as a chip, and a line of detail.
+function calRow(e, opts = {}) {
+  const S = state.stats; const today = todayIso();
+  const upcoming = e.date >= today && (e.src === 'court' || e.src === 'docket') && !e.cancelled && e.civil;
+  const name = e.name || whatLabel(e.what);
+  const who = e.case && e.known ? chip('case', { id: e.case, label: name, href: caseHref(e.case) }) : el('span', { className: 'cx-n', textContent: name });
+  const judge = S.names[e.judge] && !opts.noJudge ? chip('judge', { id: e.judge, label: 'Judge ' + S.names[e.judge], href: judgeHref(e.judge) }) : null;
+  const meta = [e.name ? whatLabel(e.what) : e.crim ? 'Criminal docket' : '', e.mj ? 'Magistrate Judge ' + magShort(e.mj) : '', e.room ? 'Courtroom ' + e.room : e.place || '', e.ref || '', e.short ? 'No. ' + e.short : ''].filter(Boolean).join(' · ');
+  const when = opts.date ? d3.utcFormat('%a %-d')(utc(e.date)) : e.src === 'held' ? 'Held' : fmtTime(e.time) || '—';
+  return el('li', { className: 'cx-ev cat-' + e.cat + (e.cancelled ? ' off' : '') + (e.date < today ? ' past' : '') },
+    el('span', { className: 'cx-t' }, el('b', { textContent: when }), opts.date && e.time ? el('small', { textContent: fmtTime(e.time) }) : null),
+    el('span', { className: 'cx-m' },
+      el('span', { className: 'cx-kind', textContent: e.cancelled ? 'Cancelled or continued' : CAL_KIND[e.cat] }), who,
+      el('span', { className: 'cx-sub' }, judge, meta, infoPop(calSrcLine(e) + '.' + (e.cancelled ? ' The court\'s calendar marks this setting cancelled or continued.' : ''), { label: 'Source of this entry' }),
+        upcoming ? el('button', { type: 'button', className: 'linklike cx-ics', textContent: 'Add to my calendar', title: 'Download a calendar file (.ics) for Outlook, Google, or Apple Calendar', onclick: () => icsFile([e], 'setting-' + e.date + '-' + slug(e.what)) }) : null)));
+}
+// A day's submission dates as one row: each section's judge as a chip, with the motions on the docket.
+function calSubRow(d, subs, opts = {}) {
+  const S = state.stats;
+  const rows = subs.slice().sort((a, b) => (S.names[a.judge] || '').localeCompare(S.names[b.judge] || '')).map((e) => el('li', {},
+    chip('judge', { id: e.judge, label: 'Judge ' + (S.names[e.judge] || e.judge), href: judgeHref(e.judge) }), el('span', { textContent: [e.section ? 'Section ' + e.section : '', e.time ? fmtTime(e.time) : ''].filter(Boolean).join(' · ') }),
+    e.motions ? el('a', { href: hashFor('motions', { mt: { judge: e.judge, view: 'all' } }), textContent: plural(e.motions, 'motion') + ' on the docket' + (e.est ? ' (estimated)' : '') }) : null));
+  return el('li', { className: 'cx-ev cat-sub' + (d < todayIso() ? ' past' : '') },
+    el('span', { className: 'cx-t' }, el('b', { textContent: opts.date ? d3.utcFormat('%a %-d')(utc(d)) : 'All day' })),
+    el('span', { className: 'cx-m' }, el('span', { className: 'cx-kind', textContent: 'Submission' }), el('span', { className: 'cx-n', textContent: 'Civil motions come under submission' + (subs.length > 1 ? ' in ' + plural(subs.length, 'section') : '') }),
+      el('ul', { className: 'cx-subs' }, ...rows),
+      el('span', { className: 'cx-sub', textContent: 'Opposition memoranda ' + (addDays(d, -8) < todayIso() ? 'were' : 'are') + ' due ' + fmtDate(addDays(d, -8)) + ' (Local Rule 7.5).' })));
+}
+const calDayRows = (d, list, opts) => { const subs = list.filter((e) => e.cat === 'sub'); return list.filter((e) => e.cat !== 'sub').map((e) => calRow(e, opts)).concat(subs.length ? [calSubRow(d, subs, opts)] : []); };
 function renderCalendar() {
   const S = state.stats; const C = state.cal; const E = calEvents(); const R = calRange(); const cats = calCats();
   document.title = 'Calendar · EDLA Analyzer';
+  calShell();
+  const A = calAhead(); $('cal-x-h').replaceChildren(...A.finding); $('cal-x-sub').textContent = calSummary(R);
+  $('cal-x-next').replaceChildren(...calNextTiles(A));
   const js = $('cal-judge'); if (js.options.length < 2) js.append(new Option('All judges', ''), ...judgesAlpha().map((j) => new Option(j.name, j.code)));
   js.value = C.judge;
   document.querySelectorAll('#cal-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === R.view)));
@@ -212,14 +286,14 @@ function renderCalendar() {
     $('cal-day-title').textContent = d3.utcFormat('%A, ')(utc(R.sel)) + fmtDate(R.sel);
     const nDay = list.filter((e) => e.cat !== 'sub').length;
     $('cal-day-count').textContent = [R.sel === R.today ? 'Today' : !C.date ? 'Next on the calendar' : '', hol ? 'Court holiday' : '', nDay ? plural(nDay, 'proceeding') : ''].filter(Boolean).join(' · ');
-    $('cal-day-list').replaceChildren(...(list.length ? calDayCards(R.sel, list, { noJudge: !!C.judge })
+    $('cal-day-list').replaceChildren(...(list.length ? calDayRows(R.sel, list, { noJudge: !!C.judge })
       : [el('li', { className: 'none' }, el('span', { className: 'empty', textContent: hol ? 'The court is closed.' : R.sel > E.courtTo ? 'The docket does not show a proceeding set for this date. The court posts its calendar seven days ahead.' : 'The court\'s calendar and the docket do not show a civil proceeding on this date.' }))]));
   } else {
     const items = [];
     [...byDay.keys()].filter((d) => d >= R.start && d <= R.end).sort().forEach((d) => {
       const list = byDay.get(d);
       items.push(el('li', { className: 'day' + (d === R.today ? ' today' : '') }, d3.utcFormat('%A, ')(utc(d)) + fmtDate(d) + (d === R.today ? ' · today' : ''), el('span', { textContent: holidays().has(d) ? 'Court holiday' : '' })));
-      items.push(...calDayCards(d, list, { noJudge: !!C.judge }));
+      items.push(...calDayRows(d, list, { noJudge: !!C.judge }));
     });
     $('cal-agenda').replaceChildren(...(items.length ? items : [el('li', { className: 'none' }, el('span', { className: 'empty', textContent: 'The court\'s calendar and the docket do not show a proceeding in ' + R.title + ' for this selection.' }))]));
   }
@@ -231,7 +305,7 @@ function renderCalendar() {
   $('cal-pending').replaceChildren(...actItems(shownP, { judge: true, empty: 'None.' }),
     ...(P.length > shownP.length ? [el('li', { className: 'none' }, el('button', { type: 'button', className: 'btn ghost', textContent: 'Show all ' + fmt.int(P.length), onclick: () => { state.calAllPending = true; renderCalendar(); } }))] : []));
   drawSubTable();
-  $('cal-note').textContent = (E.courtFrom ? `The court posts its calendar seven days ahead; the site has read it through ${fmtDate(E.courtTo)} and re-reads it every 15 minutes. ` : '')
+  calInfo.note.textContent = $('cal-note').textContent = (E.courtFrom ? `The court posts its calendar seven days ahead; the site has read it through ${fmtDate(E.courtTo)} and re-reads it every 15 minutes. ` : '')
     + 'Later dates show trial and hearing settings read from docket text and each section\'s submission dates. The court\'s calendar omits some proceedings.';
 }
 function drawJudgeCal(code, name) {

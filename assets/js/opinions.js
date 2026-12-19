@@ -1,6 +1,8 @@
-import { $, CATS, caseLink, el, emptyFinder, fact, fillTypeSelect, fmt, fmtDate, fmtMDY, fmtMonth, hashFor, isMotion, judgeHref, judgesAlpha, linkKind, median, monthColumns, ocBar, ocMatch, outcomePill, pctOf, plural, recordLink, setHead, state, textMatch, typeMatch } from './shared.js';
-import { signedTag } from './motions.js';
-import { countBars } from './magistrates.js';
+import { $, catLabel, el, emptyFinder, fmt, fmtDate, fmtMonth, frame, hashFor, isMotion, judgeHref, judgesAlpha, linkKind, MCATS, median, ocBar, ocMatch, opinionLink, outcomePill, pctOf, plural, recordLink, state, textMatch, typeMatch, writeHash } from './shared.js';
+import { MO_NOUN, signedTag } from './motions.js';
+import { chip, drawer, infoPop } from './components.js';
+import { downloadCsv } from './csv.js';
+import { caseHref } from './cases.js';
 // ------------------------------------------------------------ full-text search of the written opinions
 // The updater turns opinions_text/ into an index (data/search/, scripts/search_index.py): for every word, the
 // opinions containing it, in a few sealed segments and one open one. The browser fetches only the files for the
@@ -118,15 +120,6 @@ function ftSnippet(text, re) {
   nodes.push(flat.slice(at, b) + (b < flat.length ? ' …' : ''));
   return { nodes, n: all.length };
 }
-// Fill the passage rows of the table on screen, top to bottom.
-async function ftFillSnippets(body) {
-  const token = FT.token; const re = ftPattern(); const cells = [...body.querySelectorAll('td[data-ft]')];
-  await ftPool(cells, async (td) => {
-    const text = await ftText(td.dataset.ft); if (token !== FT.token || !td.isConnected) return;
-    const s = ftSnippet(text, re);
-    td.firstChild.replaceChildren(...(s ? [el('span', { className: 'ft-n', textContent: plural(s.n, 'match', 'matches') }), el('span', { className: 'ft-s' }, ...s.nodes)] : [el('span', { className: 'dim', textContent: text ? 'The words are in this opinion but not close together; open the PDF to read it.' : 'The text of this opinion could not be loaded.' })]));
-  }, 6);
-}
 // The line under the filters: what was searched, how many opinions have the words, and how far the phrase check has run.
 function ftStatus(F, pending) {
   const box = $('op-ft-status'); box.hidden = !F.text; if (!F.text) return;
@@ -150,91 +143,173 @@ function finderRows(F = state.f, anyPhrase = false) {
   const inText = anyPhrase ? (o) => FT.q === F.text && !!FT.cand && FT.cand.has(ftKey(o)) : (o) => ftPass(o, F);
   return S.recent.filter((o) => (!F.judge || o.judge === F.judge) && typeMatch(o, F.type) && (!F.oc || ocMatch(o, F.oc))
     && (!F.pdf || linkKind(o) === 'pdf') && (!F.month || o.date.slice(0, 7) === F.month) && textMatch(o, q) && (!F.text || inText(o))
-    && (!F.by || (F.by === 'dj' ? !o.mj : !!o.mj)));
+    && (!F.by || (F.by === 'dj' ? !o.mj : !!o.mj)) && (!F.year || o.date.slice(0, 4) === F.year));
 }
-// The opinion search's summary of whatever the filters match: how many, how the motion rulings came out, how long
-// they took, how long the opinions run, by month, and by judge (by ruling type once one judge is picked).
-function drawOpGlance(rows) {
-  const S = state.stats; const F = state.f;
-  // By month uses the same filters without the month, so a picked month stays among its neighbors (and an empty month can be left).
-  const base = F.month ? finderRows({ ...F, month: '' }) : rows;
-  $('op-glance').hidden = !base.length; if (!base.length) return;
-  const t = S.tally(rows.filter(isMotion));
-  const pages = rows.map((o) => o.pages).filter((p) => p != null);
-  const cases = new Set(rows.map((o) => o.case)).size;
-  const ocFact = el('div', { className: 'fact' }, el('span', { textContent: 'Motion rulings' }), el('b', { textContent: fmt.int(t.n) }),
-    t.known ? ocBar(t, { labels: true, href: (k) => hashFor('opinions', { f: { ...F, oc: k } }) }) : null,
-    el('small', { textContent: t.known ? pctOf(t.granted, t.known) + ' granted in full · ' + plural(t.known, 'ruling') + ' with a known outcome' : t.n ? 'outcomes not yet read' : 'none in these results' }));
-  const filtered = !!(F.text || F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.by);
-  setHead('h-op-glance', F.text ? `${plural(rows.length, 'written opinion')} ${rows.length === 1 ? 'matches' : 'match'} “${F.text}”.`
-    : filtered ? `${plural(rows.length, 'written opinion')} ${rows.length === 1 ? 'matches' : 'match'} these filters.` : `The court has issued ${fmt.int(rows.length)} written opinions since ${fmtDate(S.since.opinions)}.`);
-  $('op-facts').replaceChildren(
-    fact('Opinions', fmt.int(rows.length), plural(cases, 'case') + (rows.length < S.recent.length ? ' · ' + (rows.length / S.recent.length < 0.005 ? 'under 1%' : pctOf(rows.length, S.recent.length)) + ' of all opinions' : '')),
-    ocFact,
-    fact('Median days to ruling', t.nDays ? fmt.med(t.medDays) : '—', t.nDays ? plural(t.nDays, 'ruling') + ' with a filing date' + (t.p25 != null ? ' · middle half ' + fmt.int(Math.round(t.p25)) + '–' + fmt.int(Math.round(t.p75)) : '') : 'no motion filing dates on file'),
-    fact('Median length', pages.length ? fmt.med(median(pages)) + (median(pages) === 1 ? ' page' : ' pages') : '—', pages.length ? plural(pages.length, 'opinion') + ' with a page count · longest ' + fmt.int(d3.max(pages)) : 'no page counts on file'));
-  const per = d3.rollup(base, (v) => ({ merits: v.filter((o) => Number(o.merits) && !Number(o.rr)).length, n: v.length }), (o) => o.date.slice(0, 7));
-  const first = d3.min(base, (o) => o.date).slice(0, 7);
-  const months = S.monthly.filter((m) => m.month >= first).map((m) => ({ month: m.month, gap: m.gap, v: per.get(m.month) || { merits: 0, n: 0 } }));
-  monthColumns($('c-op-months'), { rows: months, keys: [{ k: 'merits', label: 'Dispositive rulings', color: 'var(--judge)' }, { k: 'other', label: 'Other opinions and R&Rs', color: 'var(--court)' }],
-    get: (r, k) => (k === 'merits' ? r.v.merits : r.v.n - r.v.merits), H: 176, label: 'Written opinions matching the filters, by month',
-    href: (r) => hashFor('opinions', { f: { ...F, month: F.month === r.month ? '' : r.month } }) });
-  $('op-month-n').textContent = plural(months.length, 'month') + (F.month ? ' · ' + fmtMonth(F.month) + ' picked' : '') + ' · click a month to list it';
-  const pk = months.reduce((a, b) => (b.v.n > a.v.n ? b : a), months[0]);
-  if (pk && pk.v.n) setHead('op-h-month', `${filtered ? 'Matching opinions peaked' : 'Opinions peaked'} at ${fmt.int(pk.v.n)} in ${fmtMonth(pk.month)}. Click a month to list its opinions.`);
-  if (F.judge) {
-    const byType = CATS.map(([k, l]) => ({ label: l, n: rows.filter((o) => o.cat === k).length, href: hashFor('opinions', { f: { ...F, type: k } }) })).filter((r) => r.n);
-    $('op-by').replaceChildren(countBars(byType));
-    const tt = byType.slice().sort((a, b) => b.n - a.n)[0]; if (tt) setHead('op-h-by', `${tt.label} are the largest group: ${fmt.int(tt.n)} of ${fmt.int(rows.length)}.`);
-  } else {
-    const n = d3.rollup(rows, (v) => v.length, (o) => o.judge);
-    const byJ = judgesAlpha().map((j) => ({ label: j.name, n: n.get(j.code) || 0, href: hashFor('opinions', { f: { ...F, judge: j.code } }) }));
-    $('op-by').replaceChildren(countBars(byJ));
-    const tj = byJ.slice().sort((a, b) => b.n - a.n)[0]; if (tj && tj.n) setHead('op-h-by', `Judge ${tj.label} wrote the most ${filtered ? 'matching ' : ''}opinions: ${fmt.int(tj.n)}.`);
-  }
+// ------------------------------------------------------------ the opinion search as a research tool (redesign, Dec. 19, 2026)
+// A large box for the words in the opinions, a sentence of filters under it (kind of ruling, who signed, outcome,
+// period), one finding about the result set with a chart of matches by year (the judge with the most matches in
+// blue, the others in gray) and the count by judge, then the results as reading cards, ten to a page, each with
+// the passage where the words occur. The index, the phrase check, the CSV, and the address filters are unchanged;
+// the period (year=) is kept for the visit only until the address carries it. Styles: assets/opinions.css.
+const OP_CSS = (() => { const l = el('link', { rel: 'stylesheet', href: new URL('../opinions.css' + new URL(import.meta.url).search, import.meta.url).href }); document.head.append(l); return l; })();
+const OP_PER = 10;
+const TYPE_PHRASE = { '': 'Written opinions of every kind', merits: 'Dispositive rulings', r12: 'Rulings on Rule 12 motions', r56: 'Rulings on Rule 56 motions', trial: 'Trial and post-trial rulings',
+  rr: 'Magistrate judges\' reports and recommendations', other: 'Other written opinions', motion: 'Rulings on any motion' };
+const OC_PHRASE = [['', 'with any outcome'], ['granted', 'granting the motion'], ['granted_leave', 'granting the motion with leave to amend'], ['partial', 'granting the motion in part'], ['denied', 'denying the motion'],
+  ['denied_wop', 'denying the motion without prejudice'], ['mixed', 'with a mixed outcome'], ['moot', 'finding the motion moot'], ['other', 'with another outcome'], ['known', 'with a known outcome'], ['none', 'whose outcome is not yet read']];
+const opMeasure = document.createElement('canvas').getContext('2d');
+function opSelect(id, options, value, onPick, label) {
+  const s = el('select', { className: 'op-pick', id }); s.setAttribute('aria-label', label);
+  options.forEach((o) => s.append(o.tagName ? o : new Option(o[1], o[0]))); s.value = value; if (s.value !== value) s.selectedIndex = 0;
+  s.addEventListener('change', () => onPick(s.value));
+  if (!(window.CSS && CSS.supports('field-sizing', 'content'))) requestAnimationFrame(() => { if (!s.isConnected) return; const cs = getComputedStyle(s);
+    opMeasure.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; s.style.width = Math.ceil(opMeasure.measureText(s.options[s.selectedIndex].text).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4) + 'px'; });
+  return s;
+}
+const opSet = (patch) => { Object.assign(state.f, patch); state.limit = 100; state.opPage = 0; renderOpinions(); writeHash(); };
+let opShell = null;
+function opBuild() {
+  if (opShell && opShell.hero.isConnected) return opShell;
+  const page = $('page-opinions');
+  const input = el('input', { type: 'search', className: 'op-box', id: 'op-x-text', placeholder: 'Search the text of every written opinion: words, or "a phrase"', autocomplete: 'off', spellcheck: false });
+  input.setAttribute('aria-label', 'Words in the opinions');
+  const go = () => opSet({ text: input.value.trim() });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  input.addEventListener('search', () => { if (!input.value) go(); });
+  const btn = el('button', { type: 'button', className: 'op-go', textContent: 'Search', onclick: go });
+  const status = $('op-ft-status'); status.classList.add('op-status');
+  const hero = el('section', { className: 'op-hero' }); hero.setAttribute('aria-labelledby', 'op-h1');
+  const sent = el('p', { className: 'op-sent' }); const foot = el('div', { className: 'op-foot' });
+  hero.append(el('div', { className: 'fd-eyebrow op-eyebrow' }, el('h1', { id: 'op-h1', textContent: 'Opinions' }), el('span', { id: 'op-x-sub' }),
+    infoPop([el('p', { textContent: 'The box searches the full text of every written opinion on file. Words are matched anywhere in an opinion; a quoted phrase must appear with its words in order; word* matches the beginning of a word.' }), el('p', {}, el('a', { href: 'methodology.html#fulltext', textContent: 'How this search works' }))], { label: 'How the search works' })),
+    el('div', { className: 'op-boxrow' }, input, btn), status, sent, foot);
+  const find = el('section', { className: 'op-sec', id: 'op-find' });
+  const res = el('section', { className: 'op-sec', id: 'op-res' }); res.setAttribute('aria-label', 'Results');
+  page.prepend(hero, find, res);
+  [page.querySelector(':scope > .jhead'), page.querySelector(':scope > .filters'), $('op-glance'), $('op-table').closest('.panel')].forEach((n) => { if (n) n.hidden = true; });
+  page.classList.add('op-x');
+  opShell = { hero, input, sent, foot, find, res };
+  return opShell;
+}
+function opSentence() {
+  const S = state.stats; const F = state.f; const sh = opShell;
+  const types = [...Object.entries(TYPE_PHRASE)].map(([k, l]) => [k, l]).concat(MCATS.slice(2).map(([k]) => [k, 'Rulings on ' + MO_NOUN[k]]));
+  if (F.type && !types.some(([k]) => k === F.type)) types.push([F.type, catLabel[F.type] || F.type]);
+  const who = [new Option('any judge', ''), new Option('a district judge', 'by:dj'), new Option('a magistrate judge', 'by:mj'), el('optgroup', { label: 'District judges' }, ...judgesAlpha().map((j) => new Option('Judge ' + j.name, j.code)))];
+  const whoVal = F.judge || (F.by ? 'by:' + F.by : '');
+  const y0 = +S.since.opinions.slice(0, 4); const y1 = +S.opThrough.slice(0, 4);
+  const seg = (...k) => el('span', { className: 'op-seg' }, ...k);
+  sh.sent.replaceChildren(opSelect('op-s-type', types, F.type, (v) => opSet({ type: v }), 'Kind of ruling'), ' signed by ',
+    seg(opSelect('op-s-who', who, whoVal, (v) => opSet(v.startsWith('by:') ? { by: v.slice(3), judge: '' } : { judge: v, by: '' }), 'Signed by')), ' ',
+    seg(opSelect('op-s-oc', OC_PHRASE, F.oc, (v) => opSet({ oc: v }), 'Outcome')), ', ',
+    seg(opSelect('op-s-year', [['', 'since ' + fmtDate(S.since.opinions)], ...d3.range(y1, y0 - 1, -1).map((y) => [String(y), 'in ' + y])], F.year || '', (v) => opSet({ year: v }), 'Period'), '.'));
+  const q = el('input', { type: 'search', className: 'op-q', value: F.q, placeholder: 'Party, case number, or motion', autocomplete: 'off' }); q.setAttribute('aria-label', 'Party, case number, or motion');
+  let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => opSet({ q: q.value }), 250); });
+  const pdf = el('label', { className: 'op-check' }, el('input', { type: 'checkbox', checked: !!F.pdf, onchange: (e) => opSet({ pdf: e.target.checked }) }), ' PDF on file');
+  const chips = [];
+  if (F.month) chips.push(['Month: ' + fmtMonth(F.month), { month: '' }]);
+  if (F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.text || F.by || F.year) chips.push(['Clear all', { ...emptyFinder(), year: '' }]);
+  sh.foot.replaceChildren(q, pdf, ...chips.map(([label, patch]) => el('button', { type: 'button', className: 'op-chip', textContent: label + (label === 'Clear all' ? '' : ' ×'), onclick: () => { if (patch.text === '') sh.input.value = ''; opSet(patch); } })),
+    el('button', { type: 'button', className: 'op-csv', textContent: 'Export CSV', onclick: () => downloadCsv('op') }));
+  $('op-x-sub').textContent = `${fmt.int(S.recent.length)} written opinions since ${fmtDate(S.since.opinions)}, through ${fmtDate(S.opThrough)}`;
+}
+// The finding, the figures, the chart by year, and the count by judge.
+function opFinding(rows, F, settled) {
+  const S = state.stats; const box = opShell.find;
+  if (!rows.length) { box.replaceChildren(el('header', { className: 'fd' }, el('h2', { className: 'fd-finding', textContent: !settled ? 'Searching the opinions…' : F.text ? `The written opinions on file do not contain “${F.text}” under these filters.` : 'The written opinions on file do not match these filters.' }))); return; }
+  const byJ = d3.rollups(rows, (v) => v.length, (o) => o.judge).filter(([c]) => S.names[c]).sort((a, b) => b[1] - a[1] || S.names[a[0]].localeCompare(S.names[b[0]]));
+  const top = byJ[0]; const when = F.year ? 'in ' + F.year : 'since ' + fmtDate(S.since.opinions); const tail = settled ? '' : ' so far';
+  const n = rows.length; const ops = plural(n, 'written opinion');
+  let head;
+  const said = /^["“][^"“”]+["”]$/.test(F.text) ? F.text.slice(1, -1) : F.text;
+  if (F.text) head = `Judges used “${said}” in ${ops} ${when}${tail}` + (top && !F.judge && byJ.length > 1 ? `; Judge ${S.names[top[0]]} wrote ${fmt.int(top[1])}.` : '.');
+  else head = `${F.judge ? 'Judge ' + S.names[F.judge] + ' signed' : 'The court issued'} ${ops}${F.type || F.oc || F.q || F.by || F.pdf || F.month ? ' matching these filters' : ''} ${when}` + (top && !F.judge && byJ.length > 1 ? `; Judge ${S.names[top[0]]} wrote the most, ${fmt.int(top[1])}.` : '.');
+  const t = S.tally(rows.filter(isMotion)); const pages = rows.map((o) => o.pages).filter((p) => p != null); const cases = new Set(rows.map((o) => o.case)).size;
+  const stat = (label, v, sub, extra) => el('div', { className: 'op-stat' }, el('span', { textContent: label }), el('b', { textContent: v }), extra || null, el('small', { textContent: sub }));
+  const stats = el('div', { className: 'op-stats' },
+    stat('Opinions', fmt.int(n), plural(cases, 'case') + (n < S.recent.length ? ' · ' + (n / S.recent.length < 0.005 ? 'under 1%' : pctOf(n, S.recent.length)) + ' of all opinions' : '')),
+    stat('Motion rulings', fmt.int(t.n), t.known ? pctOf(t.granted, t.known) + ' granted in full · ' + plural(t.known, 'ruling') + ' with a known outcome' : t.n ? 'outcomes not yet read' : 'none in these results', t.known ? ocBar(t, { labels: true, href: (k) => hashFor('opinions', { f: { ...F, oc: k } }) }) : null),
+    stat('Median days to ruling', t.nDays ? fmt.med(t.medDays) : '—', t.nDays ? plural(t.nDays, 'ruling') + ' with a filing date' + (t.p25 != null ? ' · middle half ' + fmt.int(Math.round(t.p25)) + '–' + fmt.int(Math.round(t.p75)) : '') : 'no motion filing dates on file'),
+    stat('Median length', pages.length ? fmt.med(median(pages)) + (median(pages) === 1 ? ' page' : ' pages') : '—', pages.length ? plural(pages.length, 'opinion') + ' with a page count · longest ' + fmt.int(d3.max(pages)) : 'no page counts on file'));
+  const chart = el('div', { className: 'chart op-years' });
+  const focus = F.judge || (top ? top[0] : '');
+  const judges = F.judge ? null : drawer(byJ.map(([c, k]) => { const max = byJ[0][1]; const tr = el('span', { className: 'sb-track' }); const i = el('i'); i.style.width = (k / max) * 100 + '%'; tr.append(i);
+    const r = el('button', { type: 'button', className: 'op-jrow' + (c === focus ? ' on' : '') }, el('span', { className: 'sb-l', textContent: S.names[c] }), tr, el('span', { className: 'sb-v', textContent: fmt.int(k) }));
+    r.title = 'Show only Judge ' + S.names[c] + '\'s opinions'; r.addEventListener('click', () => opSet({ judge: c, by: '' })); return r; }), { more: (k) => 'Show all ' + k + ' judges' });
+  box.replaceChildren(el('header', { className: 'fd' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Finding' })), el('h2', { className: 'fd-finding', textContent: head })), stats,
+    el('div', { className: 'op-viz' + (judges ? '' : ' one') },
+      el('div', { className: 'op-card' }, el('h3', { textContent: F.judge ? 'Opinions by year' : 'Opinions by year, Judge ' + (S.names[focus] || '') + ' and the other judges' }), chart,
+        el('p', { className: 'op-note', textContent: 'Click a year to keep only that year.' })),
+      judges ? el('div', { className: 'op-card' }, el('h3', { textContent: 'Opinions by judge' }), judges) : null));
+  requestAnimationFrame(() => { if (chart.isConnected) opYears(chart, F.year ? rows : rows, focus, F); });
+}
+function opYears(box, rows, focus, F) {
+  const S = state.stats; const base = F.year ? finderRows({ ...F, year: '' }) : rows;
+  const y0 = +S.since.opinions.slice(0, 4); const y1 = +S.opThrough.slice(0, 4); const years = d3.range(y0, y1 + 1).map(String);
+  const data = years.map((y) => { const v = base.filter((o) => o.date.slice(0, 4) === y); const a = v.filter((o) => o.judge === focus).length; return { y, a, b: v.length - a, n: v.length }; });
+  const H = 170; const m = { t: 18, r: 6, b: 26, l: 6 };
+  const { svg, W } = frame(box, H, 'Opinions matching the search, by year');
+  const x = d3.scaleBand(years, [m.l, W - m.r]).padding(0.28); const y = d3.scaleLinear([0, d3.max(data, (d) => d.n) || 1], [H - m.b, m.t]);
+  data.forEach((d) => {
+    const g = svg.append('g').style('cursor', 'pointer').on('click', () => opSet({ year: F.year === d.y ? '' : d.y }))
+      .attr('data-tip', `${d.y}: ${plural(d.n, 'opinion')}` + (focus && S.names[focus] ? `\nJudge ${S.names[focus]}: ${fmt.int(d.a)}\nOther judges: ${fmt.int(d.b)}` : '') + '\nClick to ' + (F.year === d.y ? 'show every year' : 'keep only ' + d.y));
+    g.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', y(d.n)).attr('height', y(0) - y(d.n)).style('fill', 'var(--court)').style('opacity', F.year && F.year !== d.y ? 0.35 : 1).attr('rx', 2);
+    g.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', y(d.a)).attr('height', y(0) - y(d.a)).style('fill', 'var(--judge)').style('opacity', F.year && F.year !== d.y ? 0.35 : 1);
+    svg.append('text').attr('class', 'lbl').attr('x', x(d.y) + x.bandwidth() / 2).attr('y', y(d.n) - 5).attr('text-anchor', 'middle').text(fmt.int(d.n));
+    svg.append('text').attr('x', x(d.y) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(d.y);
+  });
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0) + 0.5).attr('y2', y(0) + 0.5).style('stroke', 'var(--line-2)');
+}
+// One reading card: the case, the judge, the outcome, the length, the ruling, and the passage.
+function opCard(o, ftOn) {
+  const S = state.stats; const href = opinionLink(o, linkKind(o));
+  const title = el('a', { className: 'op-c-t', href, target: '_blank', rel: 'noopener noreferrer', textContent: o.title || o.case }); title.dataset.chip = 'case'; title.dataset.id = o.case;
+  const passage = ftOn ? el('div', { className: 'op-c-p' }, el('span', { className: 'dim', textContent: 'Reading the opinion…' })) : null;
+  if (passage) passage.dataset.ft = ftKey(o);
+  return el('article', { className: 'op-c' },
+    el('div', { className: 'op-c-m' }, el('span', { className: 'op-c-d', textContent: fmtDate(o.date) }), chip('case', { id: o.case, label: o.case, href: caseHref(o.case), note: 'doc ' + o.doc }),
+      S.names[o.judge] ? chip('judge', { id: o.judge, label: 'Judge ' + S.names[o.judge], href: judgeHref(o.judge) }) : null, o.mj ? signedTag(o) : null, outcomePill(o),
+      o.pages != null ? el('span', { className: 'op-c-x', textContent: plural(o.pages, 'page') }) : null, o.days != null && o.days >= 0 ? el('span', { className: 'op-c-x', textContent: plural(o.days, 'day') + ' from filing' }) : null),
+    title, el('p', { className: 'op-c-e', textContent: o.event || '' }), passage,
+    el('div', { className: 'op-c-go' }, el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Read the opinion ↗' }), el('a', { href: caseHref(o.case), textContent: 'Case page' }),
+      state.editor ? el('a', { href: recordLink(o), target: '_blank', rel: 'noopener noreferrer', textContent: o.oc ? 'Correct the outcome' : 'Record the outcome' }) : null));
+}
+async function opFillPassages(box) {
+  const token = FT.token; const re = ftPattern();
+  await ftPool([...box.querySelectorAll('[data-ft]')], async (d) => {
+    const text = await ftText(d.dataset.ft); if (token !== FT.token || !d.isConnected) return;
+    const s = ftSnippet(text, re);
+    d.replaceChildren(...(s ? [el('span', { className: 'ft-n', textContent: plural(s.n, 'match', 'matches') }), el('span', { className: 'ft-s' }, ...s.nodes)] : [el('span', { className: 'dim', textContent: text ? 'The words are in this opinion but not close together. Open the PDF to read the opinion.' : 'The text of this opinion is not on file.' })]));
+  }, 5);
+}
+function opResults(rows, F, settled) {
+  const box = opShell.res; const pages = Math.max(1, Math.ceil(rows.length / OP_PER));
+  const pg = Math.min(state.opPage || 0, pages - 1); state.opPage = pg;
+  const shown = rows.slice(pg * OP_PER, pg * OP_PER + OP_PER); const ftOn = !!F.text && FT.q === F.text && FT.state === 'ready';
+  const to = (k) => () => { state.opPage = k; renderOpinions(); opShell.res.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  const pager = () => (pages > 1 ? el('nav', { className: 'op-pager', 'aria-label': 'Pages of results' },
+    el('button', { type: 'button', textContent: '← Newer', disabled: pg === 0, onclick: to(pg - 1) }), el('span', { textContent: `${fmt.int(pg * OP_PER + 1)}–${fmt.int(pg * OP_PER + shown.length)} of ${fmt.int(rows.length)}` }),
+    el('button', { type: 'button', textContent: 'Older →', disabled: pg >= pages - 1, onclick: to(pg + 1) })) : null);
+  box.replaceChildren(el('div', { className: 'op-res-h' }, el('h2', { textContent: rows.length ? plural(rows.length, 'result') + ', newest first' : settled ? 'No results' : 'Searching…' }), pager()),
+    el('div', { className: 'op-cards' }, ...shown.map((o) => opCard(o, ftOn))), pager());
+  if (ftOn) opFillPassages(box);
 }
 function renderOpinions() {
   const S = state.stats; const F = state.f;
   document.title = 'Written opinions · EDLA Analyzer';
-  $('op-sub').textContent = `${fmt.int(S.recent.length)} written opinions since ${fmtDate(S.since.opinions)}.`;
-  const js = $('op-judge'); if (js.options.length < 2) js.append(new Option('All judges', ''), ...judgesAlpha().map((j) => new Option(j.name, j.code)));
-  fillTypeSelect($('op-type'));
-  if ($('op-q').value !== F.q) $('op-q').value = F.q;
-  if ($('op-text').value !== F.text) $('op-text').value = F.text;
+  const sh = opBuild();
+  if (document.activeElement !== sh.input && sh.input.value !== F.text) sh.input.value = F.text;
   // Full text: ask the index once per query; for a phrase, check the opinions the other filters keep, newest first.
   if (F.text && FT.q !== F.text) ftSearch(F.text);
   const ftPending = F.text && FT.q === F.text && FT.state === 'ready' && FT.phrases.length ? finderRows(F, true).filter((o) => !FT.checked.has(ftKey(o))) : [];
   if (ftPending.length && (!FT.checked.size || ftPending.length <= FT_PHRASE_ROUND)) ftCheckPhrases(ftPending);
   ftStatus(F, ftPending);
-  js.value = F.judge; $('op-type').value = F.type; $('op-outcome').value = F.oc === 'rest' ? '' : F.oc; $('op-pdf').checked = F.pdf;
-  const chips = [];
-  if (F.month) chips.push(['Month: ' + fmtMonth(F.month), { month: '' }]);
-  if (F.oc === 'rest') chips.push(['Outcome: mixed, moot, or other', { oc: '' }]);
-  if (F.by) chips.push([F.by === 'dj' ? 'Signed by the district judge' : 'Signed by a magistrate judge', { by: '' }]);
-  if (F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.text || F.by) chips.push(['Clear all', emptyFinder()]);
-  $('op-chips').replaceChildren(...chips.map(([label, patch]) => el('span', { className: 'fchip' }, label, el('a', { href: hashFor('opinions', { f: { ...F, ...patch } }), textContent: '×', title: 'Remove this filter', 'aria-label': 'Remove: ' + label }))));
-  const rows = finderRows(); const shown = rows.slice(0, state.limit);
-  drawOpGlance(rows);
-  const hasDays = rows.some((o) => o.days != null); const hasPages = rows.some((o) => o.pages != null);
-  const ftOn = !!F.text && FT.q === F.text && FT.state === 'ready';
-  const cols = ['Date', 'Judge', 'Case · doc', 'Ruling', 'Outcome'].concat(hasDays ? ['Days to ruling'] : [], hasPages ? ['Pages'] : [], ['Case name'], state.editor ? ['Record'] : []);
-  const head = el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { textContent: c, className: /^(Days|Pages)/.test(c) ? 'r' : '' }))));
-  const body = el('tbody', {}, ...(shown.length ? shown.map((o) => {
-    const cells = [el('td', { className: 'mono', textContent: fmtMDY(o.date) }),
-      el('td', { className: 'txt' }, el('a', { className: 'judge', href: judgeHref(o.judge), textContent: S.names[o.judge] }), o.mj ? signedTag(o) : null),
-      el('td', { className: 'txt' }, ...caseLink(o)), el('td', { className: 'ev', textContent: o.event }), el('td', { className: 'txt' }, outcomePill(o))];
-    if (hasDays) cells.push(el('td', { className: 'num' + (o.days == null ? ' dim' : ''), textContent: o.days == null ? '—' : fmt.int(o.days), title: o.filed ? 'Motion filed ' + fmtDate(o.filed) : 'Motion filing date not on file' }));
-    if (hasPages) cells.push(el('td', { className: 'num' + (o.pages == null ? ' dim' : ''), textContent: o.pages == null ? '—' : fmt.int(o.pages) }));
-    cells.push(el('td', { className: 'wrap', textContent: o.title }));
-    if (state.editor) cells.push(el('td', { className: 'txt' }, el('a', { href: recordLink(o), target: '_blank', rel: 'noopener noreferrer', textContent: o.oc ? 'Correct' : 'Record' })));
-    if (!ftOn) return el('tr', {}, ...cells);
-    const sn = el('td', { colSpan: cols.length, className: 'ft-cell' }, el('div', { className: 'ft-w' }, el('span', { className: 'dim', textContent: 'Reading the opinion…' }))); sn.dataset.ft = ftKey(o);
-    return [el('tr', { className: 'ft-top' }, ...cells), el('tr', { className: 'ft-row' }, sn)];
-  }).flat() : [el('tr', {}, el('td', { className: 'txt dim', colSpan: cols.length, textContent: F.text && (FT.q !== F.text || FT.state === 'loading' || FT.busy) ? 'Searching…' : 'No matches.' }))]));
-  $('op-table').replaceChildren(head, body);
-  if (ftOn) ftFillSnippets(body);
-  $('op-count').textContent = rows.length ? (shown.length < rows.length ? fmt.int(shown.length) + ' of ' : '') + plural(rows.length, 'opinion') : '';
-  $('op-more').hidden = shown.length >= rows.length;
+  opSentence();
+  const settled = !F.text || (FT.q === F.text && FT.state !== 'loading' && !ftPending.length);
+  const key = JSON.stringify(F); if (key !== state.opKey) { state.opKey = key; state.opPage = 0; }
+  const rows = finderRows();
+  opFinding(rows, F, settled);
+  opResults(rows, F, settled);
 }
 
 export { finderRows, ftWords, renderOpinions };
