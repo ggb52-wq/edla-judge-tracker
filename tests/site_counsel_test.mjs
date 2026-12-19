@@ -32,7 +32,7 @@ function lift(name) {
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
   'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
-  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth'];
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth', 'CN_RIV_N', 'cnRivals'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -228,6 +228,14 @@ test('cases by month: the filing date first, else a dated appearance; 24 months 
     R({ case: '2:26-cv-00003' }), R({ case: '2:26-cv-00004', first: '2026-12-01', methods: 512 })];  // a Westlaw list date is not an appearance date
   const M = H.cnByMonth(rows, (c) => ({ filed: filed[c] || '' }), '2026-12-19', 3);
   assert.deepEqual(M.map((x) => [x.m, x.p, x.d]), [['2026-10', 0, 0], ['2026-11', 1, 0], ['2026-12', 0, 1]]);
+});
+
+test('rivalry chart: the top firms on each side by shared matters, and only the links between them', () => {
+  const pairs = [{ p: 'a', d: 'x', n: 5 }, { p: 'a', d: 'y', n: 2 }, { p: 'b', d: 'x', n: 3 }, { p: 'c', d: 'z', n: 1 }];
+  const R = H.cnRivals(pairs, 2);
+  assert.deepEqual(R.L.map((x) => [x.key, x.n]), [['a', 7], ['b', 3]]);
+  assert.deepEqual(R.R.map((x) => [x.key, x.n]), [['x', 8], ['y', 2]]);
+  assert.deepEqual(R.links.map((x) => x.p + x.d), ['ax', 'ay', 'bx']);
 });
 
 console.log(`${n} tests passed`);

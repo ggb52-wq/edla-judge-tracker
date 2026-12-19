@@ -4,6 +4,8 @@ import { binCount, stackCols } from './trials.js';
 import { REQ_TERMS, caseHref, caseNumLink, dayWord, reqPassages } from './cases.js';
 import { nextSubDates } from './notices.js';
 import { magHref, magJudges, magOf, thead } from './magistrates.js';
+import { chip, drawer, infoPop, stripChart, tabs } from './components.js';
+import { downloadCsv } from './csv.js';
 // ------------------------------------------------------------ page: motions
 // One section per kind of motion (Rule 12, Rule 56, discovery, then the other categories): how the written rulings
 // came out, how long they took, how the district judges compare, and the rulings themselves. Every figure follows
@@ -404,6 +406,7 @@ function drawMoRank(all, sel) {
   };
   $('mo-rank-list').replaceChildren(line({ ...pool, name: '', years: yearsFrom(win[0]) }, { pool: true }), ...ranked.map((r) => line(r)),
     ...(rest.length && needs ? [el('div', { className: 'rk-sep', textContent: 'Fewer than ' + FEW + ' rulings behind the figure' })] : []), ...rest.map((r) => line(r)));
+  { const box = $('mo-rank-list'); clampRows(box, [...box.querySelectorAll(':scope > .rk-row:not(.pool), :scope > .rk-sep')], 'rank', { word: () => 'Show all ' + (ranked.length + rest.length) + ' district judges' }); }
   $('mo-rank-n').textContent = 'rulings each district judge signed';
   if (head) setHead('h-mo-rank', head); else setPlain('h-mo-rank', 'District judges compared');
 }
@@ -446,6 +449,7 @@ function drawMoBreak(sel) {
   }
   if (head) setHead('h-mo-break', head); else setPlain('h-mo-break', cap(plain));
   $('mo-break').replaceChildren(ocRows(rows));
+  { const box = $('mo-break').firstChild; if (box) clampRows(box, [...box.querySelectorAll(':scope > .oc-row:not(.head)')], 'break:' + dim); }
 }
 
 // The docket now, and what a lawyer filing this kind of motion needs first: the motions of this kind the feed has
@@ -464,7 +468,7 @@ function drawMoNow(sel) {
   const parts = [];
   if (F.length) parts.push(el('div', { className: 'facts' }, fact('Filed', fmt.int(F.length), 'since ' + fmtShort(S.motionsSince)), fact('Ruling found', fmt.int(F.length - waiting.length), 'matched to a later order'),
     fact('Awaiting a ruling', fmt.int(waiting.length), waiting.length ? 'oldest filed ' + fmtShort(waiting[0].date) : 'none right now'), fact('Under submission', fmt.int(past.length), past.length ? 'median ' + dayWord(median(past.map((m) => m.daysPast))) + ' past the date' : 'none right now')));
-  if (waiting.length) parts.push(el('div', { className: 'scroll mo-now-t' }, motionTable(waiting.slice(0, 6), !code)));
+  if (waiting.length) { const w = el('div', { className: 'scroll mo-now-t' }, motionTable(waiting, !code)); clampRows(w, [...w.querySelectorAll('tbody tr')], 'now', { word: (n) => 'Show all ' + fmt.int(n) + ' awaiting a ruling' }); parts.push(w); }
   if (sel.kind === 'mj' || sel.kind === 'mjs') parts.push(el('p', { className: 'foot-note', textContent: 'The feed names the district judge assigned to the case. These motions are from all cases.' }));
   $('mo-now').replaceChildren(...parts);
   // Filing: the first submission date a motion filed today can be noticed for, and the opposition deadline it sets.
@@ -484,9 +488,10 @@ function drawMoNow(sel) {
   } else if (!code && Object.keys(J).length) {
     const list = judgesAlpha().filter((j) => first(j.code));
     file.push(el('p', { className: 'mo-file-l', textContent: 'A motion filed today, ' + fmtDate(today) + ', can be noticed for submission no earlier than these dates. Local Rule 7.2 requires filing at least 15 days before the submission date, and Local Rule 7.5 makes an opposition due eight days before that date.' }));
-    file.push(el('div', { className: 'scroll mo-file-t' }, el('table', { className: 't' }, thead(['Judge', 'Section', 'Earliest submission date', 'Opposition due']),
+    const ft = el('div', { className: 'scroll mo-file-t' }, el('table', { className: 't' }, thead(['Judge', 'Section', 'Earliest submission date', 'Opposition due']),
       el('tbody', {}, ...list.map((j) => el('tr', {}, el('td', {}, el('a', { className: 'judge', href: moHref({ who: j.code }), textContent: j.name, title: 'Show this judge' })), el('td', { className: 'mono', textContent: J[j.code].section || '' }),
-        el('td', { className: 'mono', textContent: fmtDate(first(j.code)) }), el('td', { className: 'mono', textContent: fmtDate(addDays(first(j.code), -8)) })))))));
+        el('td', { className: 'mono', textContent: fmtDate(first(j.code)) }), el('td', { className: 'mono', textContent: fmtDate(addDays(first(j.code), -8)) }))))));
+    clampRows(ft, [...ft.querySelectorAll('tbody tr')], 'file', { word: (n) => 'Show all ' + n + ' judges' }); file.push(ft);
     file.push(el('p', { className: 'foot-note', textContent: 'Dates come from the list the court posts for each section, read once a day. The court\'s list controls.' }));
   }
   $('mo-file').hidden = !file.length; $('mo-file').replaceChildren(...(file.length ? [el('h3', { textContent: 'Filing dates' }), ...file] : []));
@@ -578,23 +583,406 @@ function drawMoCites(rows, sel) {
   const top = list[0];
   if (top) setHead('h-mo-cites', `${sel.Who === 'The court' ? 'The court\'s' : sel.Who + '\'s'} ${fmt.int(read)} written rulings on ${noun}${cases} cite ${authName(CITES.auth[top.i])} most often: ${fmt.int(top.n)} of the ${fmt.int(read)}.`);
   else setPlain('h-mo-cites', 'Authorities most often cited in these rulings');
-  const limit = state.moCiteLimit || 15; const max = top ? top.n : 1;
+  const open = openSet().has('cites'); const limit = open ? state.moCiteLimit || 15 : 5; const max = top ? top.n : 1;
+  const toggle = (on) => () => { const S = openSet(); if (on) S.add('cites'); else { S.delete('cites'); state.moCiteLimit = 15; } drawMoCites(rows, sel); };
+  const more = list.length > limit ? el('button', { type: 'button', className: 'drawer-more', textContent: open ? 'Show 15 more' : 'Show the ' + Math.min(15, list.length) + ' most cited', onclick: open ? () => { state.moCiteLimit = limit + 15; drawMoCites(rows, sel); } : toggle(true) }) : null;
+  const fewer = open ? el('button', { type: 'button', className: 'drawer-more up', textContent: 'Show fewer', onclick: toggle(false) }) : null;
   box.replaceChildren(...(list.length ? [el('div', { className: 'au' }, ...list.slice(0, limit).map((e, k) => authRow(e, read, k + 1, max)))] : [el('p', { className: 'cap', textContent: 'The texts of these rulings do not contain a case citation the site can read.' })]),
-    ...(list.length > limit ? [el('button', { type: 'button', className: 'btn more', textContent: 'Show 15 more', onclick: () => { state.moCiteLimit = limit + 15; drawMoCites(rows, sel); } })] : []),
+    el('div', { className: 'mo-au-more' }, more, fewer),
     el('p', { className: 'foot-note pad', textContent: `${AU_NOTE} The text of ${fmt.int(read)} of the ${plural(rows.length, 'ruling')} has been read. Choose an authority to list the rulings that cite it.` }));
 }
 function remo(patch) { state.moCiteLimit = 15; Object.assign(state.mo, { limit: 15 }, patch); if (state.stats) { renderMotions(); writeHash(); } }
 
+// ------------------------------------------------------------ the page as one answer (redesign, Dec. 19, 2026)
+// The page opens on one question, built as a sentence whose brackets are the filters ("Rule 56 motions for partial
+// summary judgment, decided by Judge Long in insurance cases, since Jan. 1, 2022"), and three answers to it: how the
+// rulings came out, how long they took, and where the judge stands among the district judges. Then the rulings to
+// read and the authorities they cite. The comparison of judges, the groups, every ruling by month, the time chart, and
+// the docket now sit below, one at a time under tabs, each list at five rows with the rest behind "Show all".
+// The page builds this layout from the panels index.html already holds, so the filters, figures, and CSV keep their
+// ids; its own styles are assets/motions.css, loaded here so the stamp on this module carries to the sheet.
+const MO_CSS = (() => {
+  const l = el('link', { rel: 'stylesheet', href: new URL('../motions.css' + new URL(import.meta.url).search, import.meta.url).href });
+  document.head.append(l); return l;
+})();
+const SUB_PHRASE = { '12b6': 'for failure to state a claim', juris: 'for lack of jurisdiction', '12c': 'for judgment on the pleadings', plain: 'on a ground the docket entry does not name',
+  full: 'for summary judgment', partial: 'for partial summary judgment', expert: 'decided with a motion to exclude an expert',
+  compel: 'to compel', quash: 'to quash', protect: 'for a protective order', otherdisc: 'of other kinds' };
+const SUB_ANY = { r12: 'on any ground', r56: 'of any scope', discovery: 'of any kind' };
+const MO_TABS = [['rank', 'District judges compared'], ['break', 'Rulings by group'], ['units', 'Every ruling by month'], ['time', 'Time to ruling'], ['now', 'On the docket now']];
+const TAB_PANEL = { rank: 'mo-p-rank', break: 'mo-p-break', units: 'mo-p-oc', time: 'mo-p-time', now: 'mo-p-now' };
+const WAIT_SHOWN = [30, 60, 90, 180];
+const openSet = () => (state.moOpen || (state.moOpen = new Set()));
+
+// Five rows, then a "Show all" button that opens the rest; a row marked .on (the judge picked) stays in view.
+function clampRows(box, rows, key, { keep = 5, word } = {}) {
+  const list = rows.filter(Boolean); if (list.length <= keep + 1) return;
+  const open = openSet().has(key);
+  list.forEach((r, i) => { r.hidden = !open && i >= keep && !r.classList.contains('on'); });
+  const b = el('button', { type: 'button', className: 'drawer-more', textContent: open ? 'Show fewer' : word ? word(list.length) : 'Show all ' + fmt.int(list.length) });
+  b.setAttribute('aria-expanded', String(open));
+  b.addEventListener('click', () => { const S = openSet(); if (S.has(key)) S.delete(key); else S.add(key); renderMotions(); });
+  box.append(b);
+}
+
+// A <select> that reads as part of the sentence: sized to the option shown.
+const measureCtx = document.createElement('canvas').getContext('2d');
+function sentSelect(id, options, value, onPick, label) {
+  const s = el('select', { className: 'mo-pick', id });
+  s.setAttribute('aria-label', label);
+  options.forEach((o) => s.append(o.tagName ? o : new Option(o[1], o[0])));
+  s.value = value; if (s.value !== value && s.options.length) s.selectedIndex = 0;
+  s.addEventListener('change', () => onPick(s.value));
+  if (!(window.CSS && CSS.supports('field-sizing', 'content'))) requestAnimationFrame(() => {
+    if (!s.isConnected) return; const cs = getComputedStyle(s);
+    measureCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const t = s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : '';
+    s.style.width = Math.ceil(measureCtx.measureText(t).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4) + 'px';
+  });
+  return s;
+}
+
+let shell = null;
+function moShell() {
+  if (shell && shell.hero.isConnected) return shell;
+  const page = $('page-motions'); const type = $('mo-type');
+  const hero = el('section', { className: 'mo-hero', id: 'mo-hero' }); hero.setAttribute('aria-labelledby', 'mo-h1');
+  const read = el('section', { className: 'mo-sec', id: 'mo-readx' }); read.setAttribute('aria-labelledby', 'mo-read-h');
+  const det = el('section', { className: 'mo-sec', id: 'mo-detail' }); det.setAttribute('aria-labelledby', 'mo-det-h');
+  const tb = tabs({ items: MO_TABS, active: state.moTab || 'rank', label: 'Detail of the rulings', onChange: (k) => { state.moTab = k; renderMotions(); } });
+  const panes = el('div', { className: 'mo-panes' });
+  MO_TABS.forEach(([k]) => { const p = $(TAB_PANEL[k]); p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tb.panelId(k)); panes.append(p); });
+  det.append(el('header', { className: 'fd' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Detail' })),
+    el('h2', { className: 'fd-finding mo-det-h', id: 'mo-det-h', textContent: 'District judges, groups of cases, and months compared' })), tb.el, panes);
+  const cites = $('mo-p-cites'); cites.classList.add('mo-cites');
+  type.prepend(hero, read, cites, det);
+  type.querySelectorAll(':scope > .mo-grid').forEach((g) => { g.hidden = true; });
+  ['mo-bar', 'mo-p-read'].forEach((id) => { $(id).hidden = true; });
+  const ex = type.querySelector(':scope > details.explain'); if (ex) ex.hidden = true;
+  page.classList.add('mo-x');
+  shell = { hero, read, det, tb, explain: ex ? ex.querySelector('p').cloneNode(true) : null };
+  return shell;
+}
+
+// The question, as a sentence: kind of motion, the motion within it, who decided, the type of case, and the period.
+function drawMoSentence(sel) {
+  const S = state.stats; const M = state.mo; const base = moBase(); const typeRows = base.filter((o) => o.mcat === M.type);
+  const kinds = MCATS.map(([k]) => [k, cap(MO_NOUN[k])]);
+  const parts = [sentSelect('mo-s-type', kinds, M.type, (v) => remo({ type: v, sub: '', by: '', oc: '', sort: '' }), 'Kind of motion')];
+  const subs = MO_SUBS[M.type];
+  const seg = (...k) => el('span', { className: 'mo-seg' }, ...k);
+  if (subs) parts.push(' ', sentSelect('mo-s-sub', [['', SUB_ANY[M.type]], ...subs.map(([k]) => [k, SUB_PHRASE[k]])], M.sub, (v) => remo({ sub: v }), 'Motion'));
+  const mjN = d3.rollup(typeRows.filter((o) => o.mj), (v) => v.length, (o) => o.mj);
+  const who = [new Option('any judge', ''), ...(mjN.size ? [new Option('a district judge', 'dj'), new Option('a magistrate judge', 'mj')] : []),
+    el('optgroup', { label: 'District judges' }, ...judgesAlpha().map((j) => new Option('Judge ' + j.name, j.code))),
+    ...(mjN.size || magOf(M.who) ? [el('optgroup', { label: 'Magistrate judges' }, ...magJudges().filter((j) => mjN.get(j.code) || j.code === M.who).map((j) => new Option('Magistrate Judge ' + j.short + (j.former ? ' (former)' : ''), j.code)))] : [])];
+  if (M.who === 'dj' && !mjN.size) who.push(new Option('a district judge', 'dj'));
+  if (M.who === 'mj' && !mjN.size) who.push(new Option('a magistrate judge', 'mj'));
+  parts.push(', decided by ', seg(sentSelect('mo-s-who', who, M.who, (v) => remo({ who: v }), 'Decided by')));
+  const have = new Set(typeRows.map((o) => o.grp));
+  parts.push(' ', sentSelect('mo-s-grp', [['', 'in any type of case'], ...(have.has('dwh') ? [['!dwh', 'outside the Deepwater Horizon cases']] : []), ...CASE_GROUPS.filter(([k]) => have.has(k) || k === M.grp).map(([k, , n]) => [k, 'in ' + n])], M.grp, (v) => remo({ grp: v }), 'Type of case'));
+  if (state.period) parts.push(', in the last ' + state.period + ' days.');
+  else {
+    const y0 = +S.since.opinions.slice(0, 4); const y1 = +S.opThrough.slice(0, 4);
+    parts.push(', ', seg(sentSelect('mo-s-span', [['', 'since ' + fmtDate(S.since.opinions)], ['12m', 'in the last 12 months'], ...d3.range(y1, y0 - 1, -1).map((y) => [String(y), 'in ' + y])], M.span, (v) => remo({ span: v }), 'Decided'), '.'));
+  }
+  const clear = M.who || M.sub || M.grp || M.span ? el('a', { className: 'mo-clear', href: hashFor('motions', { mo: { type: M.type, rank: M.rank, by: M.by } }), textContent: 'Clear the choices' }) : null;
+  shell.hero.replaceChildren(
+    el('div', { className: 'fd-eyebrow mo-eyebrow' }, el('h1', { id: 'mo-h1', textContent: 'Motions' }), el('span', { textContent: 'Written rulings since ' + fmtDate(S.since.opinions) + ', through ' + fmtDate(S.opThrough) }),
+      shell.explain ? infoPop([shell.explain.cloneNode(true)], { label: 'What these figures count' }) : null),
+    el('p', { className: 'mo-sent' }, ...parts),
+    el('div', { className: 'mo-sent-foot' }, clear,
+      pendChip(sel),
+      el('button', { type: 'button', className: 'mo-csv', textContent: 'Export CSV', onclick: () => downloadCsv('mo') })),
+    el('div', { className: 'mo-ans', id: 'mo-ans' }));
+  $('page-motions').setAttribute('aria-labelledby', 'mo-h1');
+}
+
+// The motions of this kind on the docket feed that await a ruling, before the judge picked; opens the docket-now tab.
+function pendChip(sel) {
+  const S = state.stats; const M = state.mo; const code = sel.kind === 'dj' ? sel.code : '';
+  const n = S.motions.filter((m) => m.kind === M.type && !m.ruled && (!code || m.judge === code)).length;
+  const noun = n === 1 ? MO_NOUN[M.type].replace('motions', 'motion') : MO_NOUN[M.type];
+  const b = el('button', { type: 'button', className: 'mo-pend' }, el('b', { textContent: fmt.int(n) }), ` ${noun}${code ? ' before Judge ' + S.names[code] : ' on the docket feed'} ${n === 1 ? 'awaits' : 'await'} a ruling`);
+  b.title = 'Show them under "On the docket now"';
+  b.addEventListener('click', () => { state.moTab = 'now'; renderMotions(); $('mo-detail').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  return b;
+}
+// One answer: what it answers, the figure, the line under it, and the body (a bar, a curve, or a strip).
+function answer({ k, eyebrow, big, unit, line, body = [], info, few }) {
+  return el('article', { className: 'mo-a mo-a-' + k + (few ? ' few' : '') },
+    el('div', { className: 'fd-eyebrow' }, el('span', { textContent: eyebrow }), info ? infoPop(info) : null),
+    el('div', { className: 'mo-a-big' }, big, unit ? el('small', { textContent: unit }) : null),
+    line ? el('p', { className: 'mo-a-line' }, line) : null, ...body);
+}
+
+// The comparison under the subject's bar: thinner, in gray, with its share and count.
+function baseBar(base, sel) {
+  const tb = base ? state.stats.tally(base) : null; if (!tb || tb.known < FEW) return [];
+  const b = ocBar(tb, { who: sel.base[0] }); b.classList.add('mo-basebar');
+  return [el('div', { className: 'mo-base' }, b, el('span', { textContent: `${sel.base[0]}: ${pctOf(tb.granted, tb.known)} granted in full (${plural(tb.known, 'ruling')})` }))];
+}
+// One judge's share granted in full by year decided; a year with fewer than five known outcomes is drawn in outline.
+function yearBars(rows) {
+  const S = state.stats; const by = d3.groups(rows, (o) => o.date.slice(0, 4)).sort((a, b) => a[0].localeCompare(b[0]));
+  if (by.length < 2) return null;
+  const cols = by.map(([y, R]) => { const t = S.tally(R); const few = t.known < FEW; const v = t.known ? t.granted / t.known : 0;
+    const bar = el('i'); bar.style.height = Math.max(2, v * 100) + '%';
+    const lab = el('b', { textContent: t.known ? fmt.pct0(v) : '–' }); lab.style.bottom = 'calc(' + Math.max(2, v * 100) + '% + 3px)';
+    const c = el('div', { className: 'mo-yr' + (few ? ' few' : '') }, el('span', { className: 'mo-yr-t' }, bar, lab), el('span', { textContent: y }), el('small', { textContent: plural(t.known, 'ruling') }));
+    c.dataset.tip = `${y}: granted in full ${t.known ? fmt.pct0(v) : '–'}\n${fmt.int(t.granted)} of ${plural(t.known, 'ruling')} with a known outcome` + (few ? `\nFewer than ${FEW} rulings with a known outcome` : '');
+    return c; });
+  return el('div', { className: 'mo-years' }, el('div', { className: 'mo-years-h', textContent: 'Granted in full, by year decided' }), el('div', { className: 'mo-yrs' }, ...cols));
+}
+function ansOdds(rows, base, sel) {
+  const M = state.mo; const { head, notes, t } = moOutcomeText(rows, base, sel, M); const noun = moNoun(M);
+  const info = [head, 'A ruling belongs to the judge who signed it. "Granted in full" includes a grant with leave to amend, and "denied" includes a denial without prejudice. Outcomes are read from the docket text and the order; each ruling\'s PDF controls.'];
+  if (sel.countsOnly) return answer({ k: 'odds', eyebrow: 'Outcome', big: fmt.int(t.n), unit: t.n === 1 ? 'written ruling' : 'written rulings', info,
+    line: [`${cap(sel.who)} signed ${plural(t.n, 'written ruling')} on ${noun}${moCases(M)}. For one magistrate judge the page gives counts and the list of rulings. `, el('a', { href: moHref({ who: 'mj' }), textContent: 'All magistrate judges together' })] });
+  if (t.known < FEW) return answer({ k: 'odds', eyebrow: 'Outcome', big: fmt.int(t.n), unit: t.n === 1 ? 'written ruling' : 'written rulings', few: true, info, line: head });
+  const skip = base && state.stats.tally(base).known >= FEW ? 1 : 0;  // the comparison's sentence is drawn as its bar
+  const go = (key) => () => { remo({ oc: M.oc === key ? '' : key }); shell.read.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  const leg = OC_SEGS.map(([key, label]) => { const b = el('button', { type: 'button', className: 'mo-leg-b' + (M.oc === key ? ' on' : ''), onclick: go(key), title: 'List these rulings below' });
+    const sw = el('i'); sw.style.background = `var(${ocVar(key)})`; b.append(sw, label + ' ', el('b', { textContent: fmt.int(t[key]) })); return b; });
+  const bar = ocBar(t, { labels: true, min: 0.07, who: sel.Who }); bar.classList.add('tall');
+  return answer({ k: 'odds', eyebrow: 'Outcome', big: fmt.pct0(t.granted / t.known), unit: 'granted in full', info,
+    line: `${pctOf(t.partial, t.known)} granted in part and ${pctOf(t.denied, t.known)} denied, across ${fmt.int(t.known)} written rulings with a known outcome.`,
+    body: [bar, ...baseBar(base, sel), el('div', { className: 'mo-leg' }, ...leg), sel.kind === 'dj' ? yearBars(rows) : null, notes.length > skip ? el('p', { className: 'mo-a-note', textContent: notes.slice(skip).join(' ') }) : null,
+      t.n > t.known ? el('p', { className: 'mo-a-note', textContent: `${plural(t.n - t.known, 'ruling')} of ${fmt.int(t.n)} without a known outcome ${t.n - t.known === 1 ? 'is' : 'are'} left out of the shares.` }) : null] });
+}
+
+// The share decided within each number of days, as a step line, with the four marks a lawyer plans around.
+function waitMini(box, v, vb) {
+  const H = 150; const m = { t: 10, r: 10, b: 24, l: 34 };
+  const { svg, W } = frame(box, H, 'Share of rulings decided within each number of days after the motion was filed');
+  const q = (a, p) => d3.quantileSorted(a, p);
+  const x = d3.scaleLinear([0, Math.max(200, q(v, 0.9), vb && vb.length >= FEW ? q(vb, 0.9) : 0)], [m.l, W - m.r]).nice();
+  const xMax = x.domain()[1]; const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 0.5, 1]).tickSize(-(W - m.l - m.r)).tickPadding(6).tickFormat(fmt.pct0)).call(axisStyle);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(WAIT_SHOWN.filter((d) => d <= xMax)).tickSize(0).tickPadding(7).tickFormat((d) => d + 'd')).call(axisStyle);
+  const path = (a) => { const pts = [[0, 0]]; a.forEach((d, i) => { if (d <= xMax) pts.push([d, (i + 1) / a.length]); }); pts.push([xMax, pts[pts.length - 1][1]]);
+    return d3.line().x((p) => x(p[0])).y((p) => y(p[1])).curve(d3.curveStepAfter)(pts); };
+  const share = (a, d) => d3.bisectRight(a, d) / a.length;
+  WAIT_SHOWN.filter((d) => d <= xMax).forEach((d) => svg.append('line').attr('x1', x(d)).attr('x2', x(d)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--line-2)').attr('stroke-dasharray', '2 3'));
+  if (vb && vb.length >= FEW) svg.append('path').attr('fill', 'none').style('stroke', 'var(--court)').attr('stroke-width', 1.75).attr('d', path(vb));
+  svg.append('path').attr('fill', 'none').style('stroke', 'var(--judge)').attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').attr('d', path(v));
+  WAIT_SHOWN.filter((d) => d <= xMax).forEach((d) => svg.append('circle').attr('cx', x(d)).attr('cy', y(share(v, d))).attr('r', 4).style('fill', 'var(--judge)').style('stroke', 'var(--panel)').attr('stroke-width', 2)
+    .attr('data-tip', `Within ${d} days: ${fmt.pct0(share(v, d))} (${fmt.int(d3.bisectRight(v, d))} of ${fmt.int(v.length)})` + (vb && vb.length >= FEW ? `\nAll district judges: ${fmt.pct0(share(vb, d))}` : '')));
+}
+function ansWait(rows, base, sel) {
+  const M = state.mo; const dated = rows.filter((o) => o.days != null && o.days >= 0); const v = dated.map((o) => o.days).sort(d3.ascending);
+  const vb = base ? base.filter((o) => o.days != null && o.days >= 0).map((o) => o.days).sort(d3.ascending) : null;
+  if (sel.countsOnly) return answer({ k: 'wait', eyebrow: 'Time from filing to ruling', big: '–', few: true, line: ['Time to ruling is shown for all magistrate judges together. ', el('a', { href: moHref({ who: 'mj' }), textContent: 'All magistrate judges' })] });
+  const info = [`A filing date is on file for ${fmt.int(v.length)} of the ${plural(rows.length, 'ruling')}${dated.length ? ', all decided since ' + fmtDate(d3.min(dated, (o) => o.date)) : ''}. The count of days starts when the motion was filed. Local Rule 7.2 sets the submission date at least 15 days after filing.`];
+  if (v.length < FEW) return answer({ k: 'wait', eyebrow: 'Time from filing to ruling', big: fmt.int(v.length), unit: v.length === 1 ? 'ruling with a filing date' : 'rulings with a filing date', few: true, info,
+    line: v.length ? `A median needs ${FEW}.` : rows.length ? 'A filing date is not on file for these rulings.' : 'No written rulings for this selection.' });
+  const { half, cmp } = moTimeText(v, vb, sel, M); const med = d3.quantileSorted(v, 0.5); const share = (a, d) => d3.bisectRight(a, d) / a.length;
+  const chart = el('div', { className: 'chart mo-wait-c' });
+  const marks = el('div', { className: 'mo-marks' }, ...WAIT_SHOWN.map((d) => el('div', { className: 'mo-mark' }, el('span', { textContent: 'Within ' + d + ' days' }), el('b', { textContent: fmt.pct0(share(v, d)) }),
+    el('small', { textContent: fmt.int(d3.bisectRight(v, d)) + ' of ' + fmt.int(v.length) + (cmp ? ' · all ' + fmt.pct0(share(vb, d)) : '') }))));
+  requestAnimationFrame(() => { if (chart.isConnected) waitMini(chart, v, cmp ? vb : null); });
+  return answer({ k: 'wait', eyebrow: 'Time from filing to ruling', big: fmt.med(Math.round(med)), unit: Math.round(med) === 1 ? 'day, median' : 'days, median', info,
+    line: `The middle half of the rulings took ${half}, across ${plural(v.length, 'ruling')} with a filing date.` + (cmp ? ` The median for all district judges is ${dayWord(d3.quantileSorted(vb, 0.5))}.` : ''),
+    body: [chart, cmp ? el('div', { className: 'legend mo-a-legend' }, legendItem('var(--judge)', sel.Who, 'line'), legendItem('var(--court)', sel.base[0], 'line')) : null, marks] });
+}
+
+function ansPlace(all, sel) {
+  const M = state.mo; const R = moRankCalc(all, sel, M); const { k, ranked, rest, f, share } = R;
+  const pick = sentSelect('mo-a-rank', MO_RANKS, k, (v) => remo({ rank: v === 'granted' ? '' : v }), 'Measure');
+  pick.classList.add('mo-pick-sm');
+  const pts = ranked.concat(rest).filter((r) => r.val != null).map((r) => ({ code: r.code, name: 'Judge ' + r.name, v: r.val, few: r.few }));
+  const me = sel.kind === 'dj' ? ranked.concat(rest).find((r) => r.code === sel.code) : null;
+  const strip = stripChart(pts, { subject: me ? me.code : '', fmt: f, label: '', lowFirst: k === 'days' });
+  const short = (x) => (share ? fmt.pct0(x) : k === 'rate' || k === 'pages' || k === 'days' ? fmt.med(Math.round(x * 10) / 10) : fmt.int(x));
+  const lo = ranked[k === 'days' ? 0 : ranked.length - 1]; const hi = ranked[k === 'days' ? ranked.length - 1 : 0];
+  const unitOf = { days: 'days', pages: 'pages', rate: 'a year', n: 'rulings', pending: 'motions' }[k] || '';
+  const body = [el('div', { className: 'mo-a-measure' }, 'Measure: ', pick), strip];
+  if (sel.kind !== 'dj') body.push(el('p', { className: 'mo-a-note', textContent: sel.kind === 'all' || sel.kind === 'djs' ? 'Choose a judge in the sentence above to place that judge among the district judges.' : 'The comparison covers the district judges.' }));
+  const basisOf = (r) => (share || k === 'days' || k === 'pages' ? plural(R.basisOf(r.t), 'ruling') : k === 'rate' ? fmt.int(r.t.n) + ' in ' + fmt.d1(r.years) + ' years' : '');
+  const ends = ranked.length >= 2 ? [el('dl', { className: 'mo-ends' }, ...[[k === 'days' ? 'Shortest' : 'Highest', ranked[0]], [k === 'days' ? 'Longest' : 'Lowest', ranked[ranked.length - 1]]].map(([w, r]) =>
+    el('div', {}, el('dt', { textContent: w }), el('dd', {}, el('a', { href: moHref({ who: r.code }), textContent: 'Judge ' + r.name }), ' ' + f(r.val) + (basisOf(r) ? ' · ' + basisOf(r) : '')))))] : [];
+  const info = ['The comparison counts the rulings each district judge signed. A figure resting on fewer than ' + FEW + ' rulings is drawn in outline and is not placed. Judges with the same figure share a place.'];
+  if (me && me.rank) return answer({ k: 'place', eyebrow: 'Place among the district judges', big: ord(me.rank), unit: ({ days: 'fastest', pages: 'longest', n: 'most', rate: 'most', pending: 'most' }[k] || 'highest') + ' of ' + ranked.length + ' judges', info,
+    line: `${cap(R.what)}: ${f(me.val)} for Judge ${me.name}${basisOf(me) ? ' (' + basisOf(me) + ')' : ''}. The ${ranked.length} judges run from ${f(lo.val)} to ${f(hi.val)}${k === 'days' ? ', and the place counts the shortest first' : ''}.`, body: body.concat(ends) });
+  if (me) return answer({ k: 'place', eyebrow: 'Place among the district judges', big: '–', few: true, info, line: `Judge ${me.name} has fewer than ${FEW} rulings behind this figure, so the judge is not placed.`, body: body.concat(ends) });
+  if (ranked.length < 2) return answer({ k: 'place', eyebrow: 'Place among the district judges', big: '–', few: true, info, line: 'Fewer than two district judges have enough rulings to compare.', body });
+  return answer({ k: 'place', eyebrow: 'Place among the district judges', big: short(lo.val) + '–' + short(hi.val), unit: unitOf, info, line: R.head, body: body.concat(ends) });
+}
+
+// The rulings to read: the latest grant, the latest denial, and the longest ruling, then every ruling in a drawer.
+// A case name that opens the ruling and carries the case's hover card.
+function caseTitle(cls, o, href) {
+  const a = el('a', { className: cls, href, target: '_blank', rel: 'noopener noreferrer', textContent: o.title || o.case });
+  a.dataset.chip = 'case'; a.dataset.id = o.case; return a;
+}
+function pickCard(kicker, o, sel) {
+  if (!o) return null;
+  const href = opinionLink(o, linkKind(o));
+  return el('article', { className: 'mo-r' },
+    el('div', { className: 'mo-r-k' }, el('span', { textContent: kicker }), outcomePill(o)),
+    caseTitle('mo-r-t', o, href),
+    el('p', { className: 'mo-r-e', textContent: (o.event || '').length > 150 ? o.event.slice(0, 148) + '…' : o.event || '' }),
+    el('div', { className: 'mo-r-m' }, el('span', { textContent: fmtDate(o.date) }), sel.code ? null : signerHref(o.signer) ? chip(o.mj ? 'magistrate' : 'judge', { id: o.signer, label: signerName(o.signer), href: signerHref(o.signer) }) : el('span', { textContent: signerName(o.signer) }),
+      o.pages ? el('span', { textContent: plural(o.pages, 'page') }) : null, o.days != null && o.days >= 0 ? el('span', { textContent: dayWord(o.days) + ' from filing' }) : null),
+    el('div', { className: 'mo-r-go' }, chip('case', { id: o.case, label: o.case, href: caseHref(o.case), note: 'doc ' + o.doc }), el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Read the ruling ↗' })));
+}
+function readRow(o, sel) {
+  return el('li', { className: 'mo-li' }, el('span', { className: 'mo-li-d mono', textContent: fmtShort(o.date) + (o.date.slice(0, 4) !== todayIso().slice(0, 4) ? ', ' + o.date.slice(0, 4) : '') }),
+    el('span', { className: 'mo-li-t' }, caseTitle('', o, opinionLink(o, linkKind(o))), el('small', { textContent: o.event || '' })),
+    el('span', { className: 'mo-li-j' }, sel.code ? '' : (o.mj ? 'MJ ' : '') + (state.stats.names[o.signer] || (magOf(o.signer) || {}).short || o.signer)),
+    el('span', { className: 'mo-li-o' }, outcomePill(o)),
+    el('span', { className: 'mo-li-n mono', textContent: [o.pages ? o.pages + ' pp.' : '', o.days != null && o.days >= 0 ? o.days + ' days' : ''].filter(Boolean).join(' · ') }));
+}
+function drawMoReadX(rows, sel) {
+  const M = state.mo; const noun = moNoun(M); const L = moReadRows(rows);
+  const paged = rows.filter((o) => o.pages); const longest = paged.length ? paged.reduce((a, o) => (o.pages > a.pages ? o : a)) : null;
+  const picks = [pickCard('Latest grant', rows.find((o) => family(o.oc) === 'granted'), sel), pickCard('Latest denial', rows.find((o) => family(o.oc) === 'denied'), sel),
+    pickCard('Longest ruling', longest, sel)].filter(Boolean);
+  const latest = rows[0];
+  const head = latest ? `The latest of ${fmt.int(rows.length)} written rulings on ${noun}${moCases(M)}${sel.by} came on ${fmtDate(latest.date)}.` : `The record on file does not show a written ruling${sel.by} on ${noun}${moCases(M)} in this period.`;
+  const oc = sentSelect('mo-x-oc', MO_OCS, M.oc, (v) => remo({ oc: v }), 'Outcome'); const so = sentSelect('mo-x-sort', MO_SORTS, M.sort || 'new', (v) => remo({ sort: v === 'new' ? '' : v }), 'Order');
+  [oc, so].forEach((s) => s.classList.add('mo-pick-sm'));
+  const preset = { type: M.type, judge: sel.kind === 'dj' ? sel.code : '', by: sel.kind === 'dj' || sel.kind === 'djs' ? 'dj' : sel.kind === 'mjs' ? 'mj' : '', oc: M.oc === 'none' ? '' : M.oc };
+  const q = el('input', { type: 'search', className: 'mo-q', placeholder: 'Search the text of these rulings', autocomplete: 'off', spellcheck: false }); q.setAttribute('aria-label', 'Search the text of these rulings');
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && q.value.trim()) location.hash = findHref({ ...preset, text: q.value.trim() }); });
+  const CAP = 300; const items = L.slice(0, CAP).map((o) => readRow(o, sel));
+  const list = items.length ? drawer(items, { more: (n) => 'Show ' + (L.length > CAP ? fmt.int(n) + ' of ' + fmt.int(L.length) : 'all ' + fmt.int(n)) }) : el('p', { className: 'empty', textContent: 'No rulings match.' });
+  shell.read.replaceChildren(
+    el('header', { className: 'fd' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Rulings to read' })), el('h2', { className: 'fd-finding', id: 'mo-read-h', textContent: head })),
+    picks.length ? el('div', { className: 'mo-picks-x' }, ...picks) : null,
+    rows.length ? el('div', { className: 'mo-list' },
+      el('div', { className: 'mo-list-bar' }, el('span', { className: 'mo-list-n', textContent: (M.oc ? fmt.int(L.length) + ' of ' : '') + plural(rows.length, 'ruling') }), 'Show ', oc, ', ', so,
+        sel.kind === 'mj' ? null : q, el('a', { className: 'more-link', href: findHref(preset), textContent: 'Open in the opinion search →' })), list) : null);
+}
+
+// ------------------------------------------------------------ motions awaiting a ruling, in the page's language
+// The same sentence (kind, judge, and which motions), one finding, the days each motion has waited against the
+// median time to a ruling on that kind of motion, then the motions, oldest first, five at a time. The earlier
+// figures (counts, the three charts, the table by judge) follow below. The kind is kept for the visit only.
+const MT_VIEWS = [['pending', 'awaiting a ruling'], ['past', 'under submission without a ruling found'], ['all', 'on the docket feed']];
+const PEND_KINDS = [['', 'Motions of every kind'], ...MCATS.map(([k]) => [k, cap(MO_NOUN[k])]), ['procedural', 'Scheduling and procedural motions']];
+let pend = null;
+function pendShell() {
+  if (pend && pend.hero.isConnected) return pend;
+  const box = $('mo-pending');
+  const hero = el('section', { className: 'mo-hero', id: 'mo-pend-hero' }); hero.setAttribute('aria-labelledby', 'mo-pend-h1');
+  const list = el('section', { className: 'mo-sec', id: 'mo-pend-list' });
+  const det = el('header', { className: 'fd mo-pend-det' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Detail' })), el('h2', { className: 'fd-finding', textContent: 'Every motion on the docket feed, by day, kind, and time to ruling' }));
+  box.prepend(hero, list, det);
+  const head = box.querySelector(':scope > .jhead'); if (head) head.hidden = true;
+  const f = box.querySelector(':scope > .filters'); if (f) f.hidden = true;
+  $('mt-table').closest('.panel').hidden = true;
+  pend = { hero, list };
+  return pend;
+}
+function pendKindNoun(k, n) {
+  const noun = k === 'procedural' ? 'scheduling and procedural motions' : k ? MO_NOUN[k] : 'civil motions';
+  return n === 1 ? noun.replace('motions', 'motion') : noun;
+}
+function drawPendingX() {
+  const S = state.stats; const T = state.mt; pendShell();
+  if (state.mtKind === undefined) state.mtKind = state.moLastType || '';
+  const kind = state.mtKind; const code = S.names[T.judge] ? T.judge : '';
+  const rerender = () => { renderMotions(); writeHash(); };
+  const parts = [sentSelect('mt-s-kind', PEND_KINDS, kind, (v) => { state.mtKind = v; rerender(); }, 'Kind of motion'), ' before ',
+    el('span', { className: 'mo-seg' }, sentSelect('mt-s-judge', [['', 'any judge'], ...judgesAlpha().map((j) => [j.code, 'Judge ' + j.name])], code, (v) => { T.judge = v; rerender(); }, 'Judge')), ' ',
+    el('span', { className: 'mo-seg' }, sentSelect('mt-s-view', MT_VIEWS, T.view, (v) => { T.view = v; rerender(); }, 'Which motions'), '.')];
+  const back = hashFor('motions', { mo: { type: kind && mcatLabel[kind] ? kind : state.moLastType || 'r12', who: code } });
+  pend.hero.replaceChildren(
+    el('div', { className: 'fd-eyebrow mo-eyebrow' }, el('h1', { id: 'mo-pend-h1', textContent: 'Motions' }), el('span', { textContent: 'Civil motions on the docket feed since ' + fmtDate(S.motionsSince) }),
+      infoPop(['A motion counts as ruled on once a later order in the same case names the same type of motion. A motion that was withdrawn or decided by minute entry can still show as awaiting a ruling.', 'A submission date marked "est." is the judge\'s first civil submission date at least 15 days after filing (Local Rule 7.2).'], { label: 'How motions are matched to rulings' })),
+    el('p', { className: 'mo-sent' }, ...parts),
+    el('div', { className: 'mo-sent-foot' }, el('a', { className: 'mo-pend', href: back }, 'Written rulings on ' + (kind && mcatLabel[kind] ? MO_NOUN[kind] : 'motions') + (code ? ' by Judge ' + S.names[code] : '') + ' →'),
+      el('button', { type: 'button', className: 'mo-csv', textContent: 'Export CSV', onclick: () => downloadCsv('mt') })));
+  $('page-motions').setAttribute('aria-labelledby', 'mo-pend-h1');
+  // The motions the sentence names.
+  const base = S.motions.filter((m) => (!kind || m.kind === kind) && (!code || m.judge === code));
+  const q = T.q.trim().toLowerCase();
+  const rows = base.filter((m) => (T.view === 'all' || (T.view === 'pending' ? !m.ruled : m.past)) && (!q || (m.case + ' ' + m.title + ' ' + m.event).toLowerCase().includes(q)));
+  const today = S.through; const waitOf = (m) => daysBetween(m.date, today);
+  const open = rows.filter((m) => !m.ruled).sort((a, b) => a.date.localeCompare(b.date));
+  // The reference: the median time to a written ruling on this kind (the judge's own with five or more dated rulings,
+  // else all district judges'), else the median for rulings matched on the docket feed.
+  let ref = null;
+  if (kind && mcatLabel[kind]) {
+    const W = moBase().filter((o) => o.mcat === kind && !o.mj && o.days != null && o.days >= 0);
+    const own = code ? W.filter((o) => o.signer === code) : [];
+    const use = own.length >= FEW ? own : W;
+    if (use.length >= FEW) ref = { v: median(use.map((o) => o.days)), n: use.length, who: own.length >= FEW ? `Judge ${S.names[code]}'s median` : 'The median for all district judges', what: 'written rulings on ' + MO_NOUN[kind] };
+  }
+  if (!ref && kind) { const W = base.filter((m) => m.daysToRule != null && m.daysToRule >= 0); if (W.length >= FEW) ref = { v: median(W.map((m) => m.daysToRule)), n: W.length, who: 'The median', what: 'rulings matched on the docket feed' }; }
+  const noun = pendKindNoun(kind, rows.length); const before = code ? ' before Judge ' + S.names[code] : '';
+  const longer = ref ? open.filter((m) => waitOf(m) > ref.v).length : 0;
+  let head;
+  if (!rows.length) head = `The docket feed does not show ${pendKindNoun(kind, 2)}${before} ${MT_VIEWS.find(([k]) => k === T.view)[1]} since ${fmtDate(S.motionsSince)}.`;
+  else if (T.view === 'all') head = `Since ${fmtDate(S.motionsSince)}, the docket feed has shown ${fmt.int(rows.length)} ${noun}${before}: ${fmt.int(rows.filter((m) => m.ruled).length)} have a matched ruling, and ${fmt.int(open.length)} await one.`;
+  else if (T.view === 'past') head = `${fmt.int(rows.length)} ${noun}${before} ${rows.length === 1 ? 'is' : 'are'} under submission without a ruling found, a median of ${dayWord(median(rows.map((m) => m.daysPast)))} past the submission date.`;
+  else head = `${fmt.int(rows.length)} ${noun}${before} ${rows.length === 1 ? 'awaits' : 'await'} a ruling on the docket feed; the oldest was filed ${fmtDate(open[0].date)}.`;
+  const sub = ref && open.length ? `${longer ? fmt.int(longer) + ' of the ' + plural(open.length, 'motion') : 'None of the ' + plural(open.length, 'motion')} awaiting a ruling ${longer === 1 ? 'has' : 'have'} waited longer than ${ref.who.replace(/^The /, 'the ')} of ${dayWord(ref.v)} for ${ref.what} (${plural(ref.n, 'ruling')}).` : '';
+  const chart = el('div', { className: 'chart mo-pend-c' });
+  if (open.length) requestAnimationFrame(() => { if (chart.isConnected) waitDots(chart, open, waitOf, ref); });
+  const items = open.length || T.view === 'all' ? (T.view === 'all' ? rows.slice().sort((a, b) => a.date.localeCompare(b.date)) : open).map((m) => pendRow(m, waitOf, !code)) : [];
+  const input = el('input', { type: 'search', className: 'mo-q', value: T.q, placeholder: 'Party, case number, or motion', autocomplete: 'off' }); input.setAttribute('aria-label', 'Search these motions');
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { T.q = input.value; rerender(); } });
+  input.addEventListener('search', () => { T.q = input.value; rerender(); });
+  pend.list.replaceChildren(
+    el('header', { className: 'fd' }, el('h2', { className: 'fd-finding', textContent: head }), sub ? el('p', { className: 'fd-sub', textContent: sub }) : null),
+    open.length ? el('div', { className: 'mo-pend-chart' }, chart) : null,
+    el('div', { className: 'mo-list' }, el('div', { className: 'mo-list-bar' }, el('span', { className: 'mo-list-n', textContent: plural(items.length, 'motion') + (T.view === 'all' ? ', oldest first' : ', longest waiting first') }), input),
+      items.length ? drawer(items, { more: (n) => 'Show all ' + fmt.int(n) }) : el('p', { className: 'empty', textContent: 'No motions match.' })));
+  drawPending();
+}
+// One dot per motion awaiting a ruling, by days since filing, with the median time to a ruling as a line.
+function waitDots(box, open, waitOf, ref) {
+  const H = 132; const m = { t: 26, r: 16, b: 30, l: 12 };
+  const { svg, W } = frame(box, H, 'Days each motion has waited since filing' + (ref ? ', against the median time to a ruling' : ''));
+  const max = Math.max(d3.max(open, waitOf), ref ? ref.v * 1.15 : 0, 30);
+  const x = d3.scaleLinear([0, max], [m.l, W - m.r]).nice();
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickSize(0).tickPadding(8).tickFormat((d) => d + 'd')).call(axisStyle);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b + 0.5).attr('y2', H - m.b + 0.5).style('stroke', 'var(--line-2)');
+  if (ref) {
+    const rx = x(ref.v);
+    svg.append('line').attr('x1', rx).attr('x2', rx).attr('y1', m.t - 8).attr('y2', H - m.b).style('stroke', 'var(--court)').attr('stroke-dasharray', '3 3').attr('stroke-width', 1.5);
+    svg.append('text').attr('class', 'lbl').attr('x', rx + (rx > W - 220 ? -6 : 6)).attr('y', m.t - 12).attr('text-anchor', rx > W - 220 ? 'end' : 'start').text(ref.who + ' ' + dayWord(ref.v));
+  }
+  const used = new Map(); const r = 4.5; const step = 2 * r + 1; const rowsMax = Math.floor((H - m.b - m.t) / step);
+  open.slice().sort((a, b) => waitOf(a) - waitOf(b)).forEach((mo) => {
+    const cx = x(waitOf(mo)); const b = Math.round(cx / step); const n = used.get(b) || 0; used.set(b, n + 1);
+    const late = ref && waitOf(mo) > ref.v;
+    svg.append('a').attr('href', caseHref(mo.case)).append('circle').attr('cx', cx).attr('cy', H - m.b - r - 2 - (n % rowsMax) * step).attr('r', r)
+      .style('fill', late ? 'var(--judge)' : 'transparent').style('stroke', 'var(--judge)').attr('stroke-width', 1.5)
+      .attr('data-tip', [mo.title || mo.case, mo.event, 'Filed ' + fmtDate(mo.date) + ' · ' + dayWord(waitOf(mo)) + ' ago', mo.submit ? 'Submission ' + fmtDate(mo.submit) + (mo.subEst ? ' (est.)' : '') : '', 'Click to open the case'].filter(Boolean).join('\n'));
+  });
+}
+function pendRow(m, waitOf, withJudge) {
+  const S = state.stats; const t = el('a', { href: caseHref(m.case), textContent: m.title || m.case }); t.dataset.chip = 'case'; t.dataset.id = m.case;
+  const status = m.ruled ? 'Ruling found ' + fmtShort(m.ruled) : m.past ? 'Under submission' : m.submit ? 'Not yet submitted' : 'Awaiting';
+  return el('li', { className: 'mo-li mo-pli' }, el('span', { className: 'mo-li-d mono', textContent: fmtShort(m.date) + (m.date.slice(0, 4) !== todayIso().slice(0, 4) ? ', ' + m.date.slice(0, 4) : '') }),
+    el('span', { className: 'mo-li-t' }, t, el('small', { textContent: m.event })),
+    el('span', { className: 'mo-li-j' }, withJudge ? (m.judge ? S.names[m.judge] : 'Judge not on file') : ''),
+    el('span', { className: 'mo-li-o' }, el('span', { className: 'pill' + (m.past && !m.ruled ? ' warn' : m.ruled ? '' : ' none'), textContent: status })),
+    el('span', { className: 'mo-li-n mono', textContent: (m.ruled ? dayWord(m.daysToRule) + ' to ruling' : dayWord(waitOf(m)) + ' waiting') + (m.submit ? ' · sub. ' + fmtShort(m.submit) + (m.subEst ? ' est.' : '') : '') }));
+}
+
 function renderMotions() {
   const M = state.mo; const pending = M.type === 'pending';
   if (!pending) moClean();
+  const sh = moShell();
   $('mo-type').hidden = pending; $('mo-pending').hidden = !pending;
-  drawMoCards();
-  if (pending) { document.title = 'Motions awaiting a ruling · EDLA Analyzer'; drawPending(); return; }
+  const jhead = $('page-motions').querySelector(':scope > .jhead'); jhead.hidden = true;
+  $('mo-cards').hidden = true; $('mo-more').hidden = true;
+  if (pending) { document.title = 'Motions awaiting a ruling · EDLA Analyzer'; $('mo-cards').hidden = true; $('mo-more').hidden = true; jhead.hidden = true; drawPendingX(); return; }
+  state.moLastType = M.type;
   const sel = moSel();
   document.title = cap(MO_NOUN[M.type]) + (sel.code ? ' · ' + sel.Who : '') + ' · EDLA Analyzer';
   drawMoFilters();
+  drawMoSentence(sel);
   const all = moFilter(moBase(), M); const rows = all.filter(sel.test); const base = sel.base ? all.filter(sel.base[1]) : null;
+  $('mo-ans').replaceChildren(ansOdds(rows, base, sel), ansWait(rows, base, sel), ansPlace(all, sel));
+  drawMoReadX(rows, sel);
+  const tab = MO_TABS.some(([k]) => k === state.moTab) ? state.moTab : 'rank'; sh.tb.set(tab);
+  MO_TABS.forEach(([k]) => { $(TAB_PANEL[k]).hidden = k !== tab; });
+  // Every panel is drawn, so the headings and the CSV stay current; the one shown is drawn at its real width.
   drawMoOutcome(rows, base, sel);
   drawMoTime(rows, base, sel);
   drawMoRank(all, sel);

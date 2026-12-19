@@ -1384,3 +1384,23 @@ a.rk-row:hover { background: var(--hover); }
 .cn-side.d { color: var(--cn-d); }
 .cn-mass li { padding: 3px 0; }
 @media (max-width: 1000px) { .cn-scout { grid-template-columns: minmax(0, 1fr); } .cn-spark { padding: 0 22px 12px; } }
+
+/* Counsel rivalry chart */
+.cn-riv { width: 100%; height: auto; display: block; }
+.cn-riv .hd { font: 600 10px var(--mono); letter-spacing: .08em; }
+.cn-riv .hd.pl { fill: var(--cn-p); } .cn-riv .hd.df { fill: var(--cn-d); }
+.cn-riv .sp { stop-color: var(--cn-p); } .cn-riv .sd { stop-color: var(--cn-d); }
+.cn-riv path.rb { fill: none; stroke-opacity: .5; cursor: pointer; transition: stroke-opacity var(--ease); }
+.cn-riv.focus path.rb { stroke-opacity: .08; }
+.cn-riv path.rb.on, .cn-riv path.rb:focus { stroke-opacity: .85; outline: none; }
+.cn-riv .nd rect { fill: var(--cn-p); } .cn-riv .nd.df rect { fill: var(--cn-d); }
+.cn-riv .nd text { font: 13px var(--font); fill: var(--ink); }
+.cn-riv .nd:hover text { text-decoration: underline; }
+.cn-dir-link { text-align: right; }
+@media (max-width: 760px) { .cn-riv .nd text { font-size: 18px; } }
+/* Counsel on the foundation components */
+.cn-dbars > li { border-top: 0; }
+.cn-ip { margin-left: auto; margin-right: 8px; }
+.cn-names .chip { margin: 2px 4px 2px 0; }
+.cn-mv-b .chip { vertical-align: middle; margin-right: 4px; }
+.cn-riv .rl { font: 600 13px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; pointer-events: none; }
