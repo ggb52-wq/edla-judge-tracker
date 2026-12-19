@@ -810,23 +810,13 @@ function drawCnList() {
   if (!list.length) $(view === 'attorneys' ? 'cn-t-atty' : view === 'firms' ? 'cn-t-firm' : 'cn-t-case').replaceChildren(el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: 'No counsel on file matches these filters.' }))));
   $('cn-more').hidden = list.length <= F.limit; $('cn-more').textContent = 'Show more (' + fmt.int(Math.min(F.limit, list.length)) + ' of ' + fmt.int(list.length) + ')';
 }
-// The judge page's counsel panel: the attorneys with the most cases before the judge, on each side. The counsel index
-// loads the first time a judge page needs it.
-function drawJudgeCounsel(code, name) {
-  const box = $('j-cn'); $('j-cn-all').href = hashFor('counsel', { cn: { judge: code } });
-  if ((!CNS || cnsGen !== cnGen) && !cnsFailed) counselLoad().then(() => { if (state.page === 'judge' && state.judge === code) drawJudgeCounsel(code, name); });
-  const X = cnIndex();
-  if (!X) { box.replaceChildren(el('p', { className: 'empty', textContent: cnsFailed ? 'The counsel data did not load.' : 'Reading the counsel records\u2026' })); return; }
-  const rows = X.rows.filter((r) => r.judge === code && r.atty);
-  const agg = new Map(cnAgg(rows, 'pn').map((a) => [a.key, a]));
-  const col = (side, label) => { const L = cnLeaders(rows, 'pn', side).slice(0, 8).map((x) => { const a = agg.get(x.key); return { ...x, name: a.name, sub: a.firm || '', href: hashFor('counsel', { cn: { atty: x.key, judge: code } }) }; });
-    const w = el('div', { className: 'cn-board ' + (side === 'p' ? 'pl' : 'df') }, el('h3', { textContent: label }),
-      L.length ? countBars(L.map((x) => ({ label: x.name, n: x.n, href: x.href }))) : el('p', { className: 'empty', textContent: 'None on file.' })); return { w, L }; };
-  const P = col('p', 'Plaintiff side'); const Dd = col('d', 'Defense side');
-  const top = [...P.L, ...Dd.L].sort((x, y) => y.n - x.n)[0];
-  if (top && top.n > 1) setHead('h-jcn', `${top.name} has appeared before Judge ${name} in ${fmt.int(top.n)} cases, more than any other attorney.`);
-  else setPlain('h-jcn', 'Counsel who appear most often before this judge');
-  box.replaceChildren(P.w, Dd.w);
+// For the judge page: the attorneys (by 'pn') or firms ('fn') with the most matters before one judge, on one side.
+// [{ key, name, firm, n (matters, mass filings once), cases, href }]. null until the index is loaded (await counselReady()).
+function judgeCounselTop(code, side, by = 'pn', k = 8) {
+  const X = cnIndex(); if (!X) return null;
+  const rows = X.rows.filter((r) => r.judge === code && (by === 'fn' ? r.fn : r.atty));
+  return cnLeaders(rows, by, side, X.unit).slice(0, k).map((x) => { const T = (by === 'pn' ? X.persons : X.firms).get(x.key) || {};
+    return { key: x.key, name: T.name || x.key, firm: T.firm || '', n: x.n, cases: x.nc, href: hashFor('counsel', { cn: by === 'pn' ? { atty: x.key, judge: code } : { firm: x.key, judge: code } }) }; });
 }
 // ---- an attorney's or a firm's page: a scouting report. Who the attorney is, where the cases are, who sits across the
 // aisle, the clients, the judges, the rulings in these cases, the trials and appeals, then every case.
@@ -1127,4 +1117,4 @@ function cnCsv() {
     ...agg.map((a) => [a.name, view === 'firms' ? a.people.size : a.firm, a.cases.size, a.side.p.size, a.side.d.size, a.side.o.size, a.side.u.size, a.judges.size, a.first, a.last])];
 }
 
-export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, drawJudgeCounsel, renderCounsel };
+export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, judgeCounselTop, renderCounsel };
