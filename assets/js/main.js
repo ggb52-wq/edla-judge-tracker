@@ -12,7 +12,7 @@ import { renderCalendar, resetCalCache } from './calendar.js';
 import { caseData, caseHref, drawLookup, markSeen, renderCase, renderCases, toggleWatch } from './cases.js';
 import { downloadCsv } from './csv.js';
 import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrates.js';
-import { counselStale, drawCnDetail, drawCnList, renderCounsel } from './counsel.js';
+import { CNS, counselStale, drawCnDetail, drawCnList, drawCnSugg, renderCounsel } from './counsel.js';
 import { askWire, omnibox, omnis } from './command.js';
 // ------------------------------------------------------------ render
 const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
@@ -114,11 +114,20 @@ $('tr-csv').addEventListener('click', () => downloadCsv(state.tr.view === 'close
 $('tr-judge').addEventListener('change', (e) => retrials({ judge: e.target.value }));
 $('tr-q').addEventListener('input', (e) => retrials({ q: e.target.value }));
 const recn = (patch) => { Object.assign(state.cn, patch, { limit: 100, dlimit: 100 }); if (state.stats) { renderCounsel(); writeHash(); } };
-$('cn-q').addEventListener('input', (e) => recn({ q: e.target.value }));
+$('cn-q').addEventListener('input', (e) => recn({ q: e.target.value, ...(state.cn.atty || state.cn.firm ? { atty: '', firm: '' } : {}) }));
+$('cn-q').addEventListener('focus', () => { if (state.stats && CNS) drawCnSugg(); });
+$('cn-q').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('cn-q') && !$('cn-sugg').contains(document.activeElement)) $('cn-sugg').hidden = true; }, 150));
+$('cn-q').addEventListener('keydown', (e) => {
+  const first = $('cn-sugg').querySelector('a');
+  if (e.key === 'Escape') $('cn-sugg').hidden = true;
+  else if (e.key === 'ArrowDown' && first && !$('cn-sugg').hidden) { e.preventDefault(); first.focus(); }
+  else if (e.key === 'Enter' && first && !$('cn-sugg').hidden) { e.preventDefault(); location.hash = first.getAttribute('href'); $('cn-sugg').hidden = true; } });
+$('cn-sugg').addEventListener('keydown', (e) => { const a = document.activeElement; if (e.key === 'ArrowDown' && a.nextElementSibling) { e.preventDefault(); a.nextElementSibling.focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); (a.previousElementSibling || $('cn-q')).focus(); } if (e.key === 'Escape') { $('cn-sugg').hidden = true; $('cn-q').focus(); } });
+$('cn-sugg').addEventListener('click', () => { $('cn-sugg').hidden = true; });
 $('cn-side').addEventListener('change', (e) => recn({ side: e.target.value }));
 $('cn-judge').addEventListener('change', (e) => recn({ judge: e.target.value }));
 $('cn-year').addEventListener('change', (e) => recn({ year: e.target.value }));
-$('cn-nos').addEventListener('change', (e) => recn({ nos: e.target.value }));
 $('cn-more').addEventListener('click', () => { state.cn.limit += 200; drawCnList(); });
 $('cn-d-more').addEventListener('click', () => { state.cn.dlimit += 200; drawCnDetail(); });
 const remotion = (patch) => { Object.assign(state.mt, patch, { limit: 100 }); if (state.stats) { renderMotions(); writeHash(); } };
@@ -182,33 +191,12 @@ async function refreshData() {
     }
     state.data.status = st;
     if (fresh) update();  // new data: recount and redraw the page in place
-    else { drawLive(); if (['judges', 'activity', 'log', 'cases', 'notices'].includes(state.page)) RENDER[state.page](); }  // the check time only
+    else { drawLive(); if (['today', 'judges', 'activity', 'log', 'cases', 'notices'].includes(state.page)) RENDER[state.page](); }  // the check time only
   } finally { refreshing = false; }
 }
 setInterval(refreshData, 5 * 60 * 1000);
 setInterval(() => { if (state.stats && document.visibilityState === 'visible') drawLive(); }, 60 * 1000);
 document.addEventListener('visibilitychange', refreshData);
-$('cl-q').addEventListener('input', () => { state.lookActive = 0; drawLookup(); });
-$('cl-q').addEventListener('keydown', (e) => {
-  const L = state.lookList || [];
-  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); state.lookActive = (state.lookActive + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length; drawLookup(); }
-  else if (e.key === 'Enter') { e.preventDefault(); const c = L[state.lookActive || 0]; if (c) location.hash = caseHref(c.case); }
-  else if (e.key === 'Escape') { e.target.value = ''; drawLookup(); }
-});
-$('cw-table').addEventListener('click', (e) => { const tr = e.target.closest('tbody tr.go'); if (tr && !e.target.closest('a,button')) location.hash = tr.dataset.href; });
-$('cw-share').addEventListener('click', (e) => {
-  const url = location.origin + location.pathname + '#cases?w=' + watchList().map((x) => x.case).join(',');
-  const b = e.currentTarget; const done = () => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Share list'; }, 1600); };
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url)); else window.prompt('Copy this link:', url);
-});
-$('cw-seen').addEventListener('click', () => { watchList().forEach((w) => markSeen(w.case, caseData(w.case).latest)); renderCases(); });
-$('c-watch').addEventListener('click', () => { toggleWatch(state.caseId); state.caseSeen = null; renderCase(); });
-$('c-copy').addEventListener('click', (e) => {
-  const b = e.currentTarget; const done = () => { b.textContent = 'Link copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy link'; b.classList.remove('done'); }, 1600); };
-  if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, () => window.prompt('Copy this link:', location.href)); else window.prompt('Copy this link:', location.href);
-});
-$('c-print').addEventListener('click', () => window.print());
-$('c-more').addEventListener('click', () => { state.caseAll = true; renderCase(); });
 $('mg-pick').addEventListener('change', (e) => { location.hash = magHref(e.target.value); });
 $('mg-ops-more').addEventListener('click', () => { state.mgLimit += 100; renderMagistrate(); });
 $('mg-active-more').addEventListener('click', () => { state.mgAll = true; renderMagistrate(); });
