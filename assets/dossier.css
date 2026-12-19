@@ -35,8 +35,7 @@ a.k-tile:hover { border-color: var(--line-2); background: var(--hover); text-dec
 .k-tc { color: var(--ink-3); font-size: 12.5px; }
 .k-tp { color: var(--judge); font-size: 12.5px; font-weight: 500; }
 .k-tile .k-infowrap { position: absolute; top: 12px; right: 12px; }
-.k-tile.hot { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
-.k-tile.hot .k-tv { color: var(--amber); }
+.k-tile.hot { box-shadow: inset 3px 0 0 var(--judge); }
 .k-tile.few .k-tv { color: var(--ink-3); }
 .k-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--line); }
 .k-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-3); padding: 8px 10px; font: 500 13.5px var(--font); cursor: pointer; margin-bottom: -1px; }
@@ -93,7 +92,7 @@ a.k-tile:hover { border-color: var(--line-2); background: var(--hover); text-dec
 .cd-mfoot a { color: var(--link); }
 .cd-rules { list-style: none; padding: 0; margin: 12px 0 2px; display: flex; flex-wrap: wrap; gap: 8px; }
 .cd-rules li { display: flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line-2); }
-.cd-rules li.ahead { border-color: color-mix(in srgb, var(--amber) 60%, var(--line)); background: var(--amber-soft); }
+.cd-rules li.ahead { border-color: color-mix(in srgb, var(--judge) 55%, var(--line)); background: color-mix(in srgb, var(--judge) 10%, transparent); }
 .cd-rules li.past { opacity: .7; }
 .cd-rd { font: 600 13.5px var(--mono); }
 .cd-rl { font-size: 13px; }
@@ -127,7 +126,7 @@ a.k-tile:hover { border-color: var(--line-2); background: var(--hover); text-dec
 
 /* ---- Today */
 .td-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 40px; align-items: end; padding-bottom: 30px; }
-.td-date { font: 600 12px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); margin-bottom: 12px; }
+.td-date { font: 600 12px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
 .td-hero h1 { font: 650 var(--fs-3xl, 38px)/1.12 var(--font); letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .td-pulse-label { color: var(--ink-2); font-size: 13.5px; margin-bottom: 10px; }
 .td-pulse-label b { color: var(--ink); font-size: 20px; font-weight: 600; margin-right: 4px; }
@@ -141,7 +140,7 @@ a.k-tile:hover { border-color: var(--line-2); background: var(--hover); text-dec
 .td-main .td-sect:first-child { border-top: 1px solid var(--line); }
 .td-rows, .td-evs, .td-ops, .td-mini { list-style: none; padding: 0; margin: 0; }
 .td-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 20px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--rad); background: var(--card); margin-bottom: 8px; }
-.td-row.hot { border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); }
+.td-row.hot { box-shadow: inset 3px 0 0 var(--judge); background: var(--raise); }
 .td-row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
 .td-row-body { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-width: 0; }
 .td-new { font: 600 12px var(--font); color: #1a1200; background: var(--amber); border-radius: 999px; padding: 1px 8px; }
@@ -227,7 +226,7 @@ a.td-go { display: inline-block; margin-top: 10px; font-size: 13px; }
 .cd-cn-side { margin-bottom: 16px; }
 .cd-cn-side h3 { font: 600 13px var(--font); margin: 0 0 8px; color: var(--ink); }
 .cd-cn-side h3 .n { color: var(--ink-3); font-weight: 400; }
-.cd-cn-side.opp { border-left: 3px solid var(--amber); padding-left: 12px; }
+.cd-cn-side.opp { border-left: 3px solid var(--judge); padding-left: 12px; }
 .cd-cn-list { list-style: none; padding: 0; margin: 0; }
 .cd-cn-list li { padding: 8px 0; border-top: 1px solid var(--line); display: grid; gap: 3px; }
 .cd-cn-list li:first-child { border-top: 0; }
@@ -238,3 +237,9 @@ a.td-go { display: inline-block; margin-top: 10px; font-size: 13px; }
 .cd-cn-line a { color: var(--ink-2); }
 .k-chip-attorney { border-radius: 6px; }
 .cd-cn-side h3 { text-transform: none; letter-spacing: 0; font-family: var(--font); }
+
+.cd-facts { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.cd-legend { margin-top: 6px; }
+.cd-thin { padding: 16px 0; }
+.cd-oneline { color: var(--ink-2); font-size: 13.5px; }
+.cd-oneline b { color: var(--ink); }

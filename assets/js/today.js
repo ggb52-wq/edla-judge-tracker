@@ -184,7 +184,7 @@ function renderToday() {
   const weekSect = el('section', { className: 'td-sect', id: 'td-week' },
     findingHead({ eyebrow: 'The next seven days', finding: W.rows.length ? `${trialCases ? count(trialCases, 'civil trial') : 'No civil trial'} and ${hearings.length ? count(hearings.length, 'hearing').toLowerCase() : 'no hearing'} ${trialCases + hearings.length === 1 ? 'is' : 'are'} set through ${fmtDate(addDays(W.end, -1))}.` : 'The court\'s calendar does not show a civil trial or hearing in the next seven days.', id: 'td-week-h',
       info: 'From the court\'s seven-day calendar and settings stated in docket text. Settlement conferences and criminal matters are left off.' }),
-    weekRibbon(W.rows, W.today),
+    W.rows.length >= 3 ? weekRibbon(W.rows, W.today) : null,
     W.rows.length ? drawer([...trials, ...hearings].sort((a, b) => (a.cat === 'trial') === (b.cat === 'trial') ? (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')) : a.cat === 'trial' ? -1 : 1).map(eventRow), { limit: 5, tag: 'ol', className: 'td-evs', more: 'All ' + W.rows.length + ' settings' }) : null,
     el('p', { className: 'td-go' }, el('a', { href: '#calendar', textContent: 'The calendar →' })));
 
@@ -200,7 +200,7 @@ function renderToday() {
   const figs = el('section', { className: 'td-card td-figs' }, findingHead({ eyebrow: 'The court', finding: 'Since ' + fmtDate(S.since.orders) + '.', level: 3 }),
     el('div', { className: 'td-figgrid' },
       factTile({ value: fmt.d1(S.totals.perDay / Math.max(1, state.data.judges.length)), label: 'Civil orders per judge per working day', href: '#judges/ranked' }),
-      factTile({ value: fmt.int(S.totals.opinions), label: 'Written opinions', count: 'since ' + fmtShort(S.since.opinions), href: '#opinions' }),
+      factTile({ value: fmt.int(S.totals.opinions), label: 'Written opinions', count: 'since ' + fmtDate(S.since.opinions), href: '#opinions' }),
       factTile({ value: fmt.int(S.allMotions.filter((m) => !m.ruled && m.past).length), label: 'Motions under submission without a ruling found', href: '#motions/pending' })));
 
   $('page-today').replaceChildren(el('div', { className: 'td' }, hero,
