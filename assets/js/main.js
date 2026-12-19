@@ -157,11 +157,6 @@ $('cal-grid').addEventListener('keydown', (e) => {
   if (!c || !step) return;
   e.preventDefault(); const d = addDays(c.dataset.date, step); recal({ date: d === todayIso() ? '' : d });
 });
-const react = (patch) => { Object.assign(state.act, patch, { limit: 300 }); if (state.stats) { renderActivity(); writeHash(); } };
-$('act-q').addEventListener('input', (e) => react({ q: e.target.value }));
-$('act-judge').addEventListener('change', (e) => react({ judge: e.target.value }));
-$('act-days').addEventListener('change', (e) => react({ days: e.target.value }));
-$('act-more').addEventListener('click', () => { state.act.limit += 500; renderActivity(); });
 const LIVE_FILES = ['opinions', 'orders', 'calendar', 'outcomes', 'motions', 'feed', 'hearings', 'dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates'];
 // v, the check time, makes each read after a new check a fresh address, so no cached copy from before it is served.
 const getJson = (base, n, v) => fetch(base + n + '.json' + (v ? '?v=' + encodeURIComponent(v) : ''), { cache: 'no-cache' })

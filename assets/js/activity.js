@@ -1,7 +1,8 @@
-import { $, ACT_KINDS, MCATS, RELIEF_RE, addDays, dayColumns, el, emptyChart, fmt, fmtDate, hourClock, judgeHref, judgesAlpha, legendItem, linkKind, outcomePill, plural, setHead, splitEvents, state, utc, writeHash } from './shared.js';
+import { $, ACT_KINDS, MCATS, RELIEF_RE, addDays, el, fmt, fmtDate, fmtShort, hashFor, judgeHref, judgesAlpha, linkKind, median, outcomePill, plural, splitEvents, state, utc, writeHash } from './shared.js';
+import { chip, drawer, factTile, findingHead } from './components.js';
+import { downloadCsv } from './csv.js';
 import { gapText, lastCheck } from './home.js';
-import { hourHeat } from './judge.js';
-import { caseNumLink } from './cases.js';
+import { caseHref, caseNumLink } from './cases.js';
 // ------------------------------------------------------------ docket activity: the court's feed, cleaned up
 // Rows come from data/feed.json (every civil entry the RSS feed showed) merged with the orders, written opinions, and
 // motions already on file, so the page has history from before the feed was kept and opinions carry their links.
@@ -83,62 +84,112 @@ function actRowsEl(rows, opts = {}) {
       opts.noCase ? null : el('span', { className: 'jg' }, S.names[r.judge] ? el('a', { href: judgeHref(r.judge), textContent: S.names[r.judge] }) : el('span', { className: 'dim', textContent: r.judge || '—', title: r.judge ? 'Not one of the 16 district judges the site covers' : 'Judge not yet known' })));
   });
 }
-function actFilter(A) {
-  const F = state.act; const q = F.q.trim().toLowerCase(); const from = addDays(A.latest, 1 - Number(F.days));
-  return A.rows.filter((r) => r.date >= from && (!F.judge || r.judge === F.judge) && (!q || q.split(/\s+/).every((w) => r.lt.includes(w))));
+// The day the Activity page shows: the one in the address when entries exist for it, else the latest day on file.
+function actDays(A) {
+  const have = new Set(A.rows.map((r) => r.date)); const out = [];
+  for (let d = A.floor; d <= A.latest; d = addDays(d, 1)) { const w = utc(d).getUTCDay(); if ((w > 0 && w < 6) || have.has(d)) out.push(d); }
+  return out;
 }
-// The Activity page's two charts follow its search, judge, and range: entries by day (the picked kind in blue, or
-// orders and opinions when none is picked) and entries by weekday and hour of entry.
-function drawActCharts(base, F) {
-  $('act-charts').hidden = !base.length; if (!base.length) return;
-  const lead = F.kind ? (r) => r.kind === F.kind : (r) => r.kind === 'order' || r.kind === 'opinion';
-  const leadLabel = F.kind ? ACT_KINDS.find(([k]) => k === F.kind)[1] : 'Orders and opinions';
-  const by = d3.rollup(base, (v) => ({ lead: v.filter(lead).length, rest: v.filter((r) => !lead(r)).length }), (r) => r.date);
-  const first = d3.min(base, (r) => r.date); const last = d3.max(base, (r) => r.date); const days = [];
-  for (let d = first; d <= last; d = addDays(d, 1)) { const w = utc(d).getUTCDay(); if ((w > 0 && w < 6) || by.has(d)) days.push({ date: d, v: by.get(d) || {} }); }
-  $('act-legend').replaceChildren(legendItem('var(--judge)', leadLabel), legendItem('var(--court)', F.kind ? 'Other entries' : 'Motions and other filings'));
-  dayColumns($('c-act-days'), { rows: days, keys: [{ k: 'lead', label: leadLabel, color: 'var(--judge)' }, { k: 'rest', label: F.kind ? 'Other entries' : 'Motions and other filings', color: 'var(--court)' }],
-    unit: 'entry', units: 'entries', label: 'Civil docket entries by day' });
-  const nk = (x) => base.filter((r) => r.kind === x).length;
-  setHead('h-act-charts', `The feed shows ${fmt.int(base.length)} docket entries in this range: ${fmt.int(nk('order'))} orders, ${fmt.int(nk('opinion'))} opinions, and ${fmt.int(nk('motion'))} motions.`);
-  const dayTot = (d) => (by.get(d) ? by.get(d).lead + by.get(d).rest : 0); const pkAct = days.map((d) => d.date).reduce((a, b) => (dayTot(b) > dayTot(a) ? b : a));
-  setHead('act-h-days', `The most entries in one day: ${fmt.int(dayTot(pkAct))}, on ${d3.utcFormat('%A')(utc(pkAct))}, ${fmtDate(pkAct)}.`);
-  const timed = base.filter((r) => (!F.kind || r.kind === F.kind) && /^\d\d:\d\d/.test(r.time || ''));
-  if (timed.length) { const hc = d3.rollup(timed, (v) => v.length, (r) => +r.time.slice(0, 2)); const [hh, hn] = [...hc].reduce((a, b) => (b[1] > a[1] ? b : a));
-    setHead('act-h-hours', `Entries are docketed most often at ${hourClock(hh)} Central: ${fmt.pct0(hn / timed.length)} of the ${fmt.int(timed.length)} entries with a time.`); }
-  if (timed.length) hourHeat($('c-act-hours'), { rows: timed, courtShare: [], label: 'Civil docket entries by weekday and hour of entry (Central)', noun: 'entry', nouns: 'entries' });
-  else emptyChart($('c-act-hours'), 120, 'No timed entries in this range');
-  $('act-hours-n').textContent = plural(timed.length, 'timed entry', 'timed entries') + (F.kind ? ' · ' + ACT_KINDS.find(([k]) => k === F.kind)[1].toLowerCase() : '');
+const actDay = (A) => (state.act.date && state.act.date >= A.floor && state.act.date <= A.latest ? state.act.date : A.latest);
+// Every row for the search and judge, all days (the day picker counts them); the page then keeps one day.
+function actBase(A) {
+  const F = state.act; const q = F.q.trim().toLowerCase();
+  return A.rows.filter((r) => (!F.judge || r.judge === F.judge) && (!q || q.split(/\s+/).every((w) => r.lt.includes(w))));
 }
+// The rows the CSV exports: the day shown, under the search and judge.
+function actFilter(A) { const d = actDay(A); return actBase(A).filter((r) => r.date === d); }
+
+const clock12 = (hm) => { const [h, m] = String(hm || '').split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'a.m.' : 'p.m.') : ''; };
+const LEAD = (r) => r.kind === 'order' || r.kind === 'opinion';
+const reAct = (patch) => { Object.assign(state.act, patch); renderActivity(); writeHash(); };
+
+// The Activity page (redesign, Dec. 19, 2026): one day at a time. A finding for the day, a day picker that is also the
+// chart of entries by day, the day's counts against the median day, and the day's entries, filtered by kind, judge,
+// and words, in a drawer.
 function renderActivity() {
-  const S = state.stats; const A = activity(); const F = state.act;
+  const S = state.stats; const A = activity(); const F = state.act; const page = $('page-activity');
   document.title = 'Docket activity · EDLA Analyzer';
-  const js = $('act-judge'); if (js.options.length < 2) js.append(new Option('All judges', ''), ...judgesAlpha().map((j) => new Option(j.name, j.code)));
-  js.value = F.judge; $('act-days').value = F.days; if ($('act-q').value !== F.q) $('act-q').value = F.q;
-  const base = actFilter(A);
-  const counts = Object.fromEntries(ACT_KINDS.map(([k]) => [k, base.filter((r) => r.kind === k).length]));
-  $('act-kinds').replaceChildren(...[['', 'All', base.length], ...ACT_KINDS.map(([k, l]) => [k, l, counts[k]])].map(([k, l, n]) => {
-    const b = el('button', { type: 'button', className: 'quick' }, l, el('b', { textContent: fmt.int(n) }));
-    b.setAttribute('aria-pressed', String(F.kind === k));
-    b.addEventListener('click', () => { Object.assign(state.act, { kind: k, limit: 300 }); renderActivity(); writeHash(); });
-    return b;
-  }));
-  drawActCharts(base, F);
-  const rows = base.filter((r) => !F.kind || r.kind === F.kind);
-  const shown = rows.slice(0, F.limit);
-  const list = [];
-  let day = '';
-  const perDay = d3.rollup(rows, (v) => v.length, (r) => r.date);
-  shown.forEach((r) => {
-    if (r.date !== day) { day = r.date; list.push(el('li', { className: 'day' }, d3.utcFormat('%A, %B %-d')(utc(day)), el('span', { textContent: plural(perDay.get(day), 'entry', 'entries') }))); }
-    list.push(...actRowsEl([r]));
-  });
-  $('act-list').replaceChildren(...(list.length ? list : actRowsEl([], { empty: F.q || F.judge || F.kind ? 'No matches.' : 'Nothing yet.' })));
-  $('act-more').hidden = shown.length >= rows.length;
+  const base = actBase(A); const days = actDays(A); const day = actDay(A);
+  const byDay = d3.group(base, (r) => r.date);
+  const dayRows = byDay.get(day) || [];
+  const n = (k, rows = dayRows) => rows.filter((r) => r.kind === k).length;
+  const who = F.judge && S.names[F.judge] ? ' in Judge ' + S.names[F.judge] + '\'s cases' : '';
+  const words = F.q.trim() ? ' matching “' + F.q.trim() + '”' : '';
+  const dayLong = d3.utcFormat('%A')(utc(day)) + ', ' + fmtDate(day);
   const chk = lastCheck();
-  $('act-live').textContent = chk ? (chk.stale ? 'Last feed check ' : 'Feed checked ') + chk.stamp + ' CT' : '';
-  $('act-note').textContent = 'The feed gives the name of each docket event and does not give the docket text. Times are Central.'
-    + (A.feedStart ? ` Every civil entry since ${fmtDate(A.feedStart)}; before that, orders, opinions, and motions only.` : '') + (gapText() ? ' ' + gapText() : '');
+  const info = ['Every civil docket entry the court\'s RSS feed showed, merged with the orders, written opinions, and motions on file. The feed gives the name of each docket event and does not give the docket text. Times are Central.',
+    A.feedStart ? 'Every civil entry since ' + fmtDate(A.feedStart) + '; before that, orders, opinions, and motions only.' : '', gapText() || '',
+    chk ? (chk.stale ? 'Last feed check ' : 'Feed checked ') + chk.stamp + ' CT.' : ''];
+  const head = findingHead({ eyebrow: 'Docket activity', level: 1, id: 'ad-title', info,
+    finding: dayRows.length
+      ? ['On ' + dayLong + ', the docket shows ', el('b', { textContent: fmt.int(dayRows.length) }), ' civil ' + (dayRows.length === 1 ? 'entry' : 'entries') + who + words + ': ' + plural(n('order'), 'order') + ', ' + plural(n('opinion'), 'written opinion') + ', and ' + plural(n('motion'), 'motion') + '.']
+      : 'On ' + dayLong + ', the docket does not show a civil entry' + who + words + '.' });
+
+  // Day picker: one column a day, orders and opinions in blue, everything else in gray; the picked day is outlined.
+  const max = Math.max(1, ...days.map((d) => (byDay.get(d) || []).length));
+  const picker = el('div', { className: 'ad-days' }); picker.setAttribute('role', 'group'); picker.setAttribute('aria-label', 'Pick a day');
+  days.forEach((d) => {
+    const rows = byDay.get(d) || []; const lead = rows.filter(LEAD).length;
+    const b = el('button', { type: 'button', className: 'ad-day' + (d === day ? ' on' : '') });
+    b.setAttribute('aria-pressed', String(d === day)); b.setAttribute('aria-label', d3.utcFormat('%A')(utc(d)) + ', ' + fmtDate(d) + ': ' + plural(rows.length, 'entry', 'entries'));
+    b.dataset.date = d;
+    const col = el('span', { className: 'ad-col' }, el('i', { className: 'rest' }), el('i', { className: 'lead' }));
+    col.children[0].style.height = ((rows.length - lead) / max) * 100 + '%'; col.children[1].style.height = (lead / max) * 100 + '%';
+    b.append(el('span', { className: 'ad-n mono', textContent: fmt.int(rows.length) }), col, el('span', { className: 'ad-w', textContent: d3.utcFormat('%a')(utc(d)) }), el('span', { className: 'ad-d mono', textContent: d3.utcFormat('%-m/%-d')(utc(d)) }));
+    b.addEventListener('click', () => reAct({ date: d === A.latest ? '' : d }));
+    picker.append(b);
+  });
+  picker.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!step) return;
+    const i = days.indexOf(day); const j = Math.min(days.length - 1, Math.max(0, i + step)); if (j === i) return;
+    e.preventDefault(); reAct({ date: days[j] === A.latest ? '' : days[j] });
+    const nb = $('page-activity').querySelector('.ad-day[data-date="' + days[j] + '"]'); if (nb) nb.focus();
+  });
+  const pickBox = el('section', { className: 'ad-pick' },
+    el('div', { className: 'ad-pick-h' }, el('span', { textContent: 'Civil docket entries by day' + who + ', ' + fmtShort(days[0]) + ' to ' + fmtShort(days[days.length - 1]) }),
+      el('span', { className: 'ad-key' }, el('i', { className: 'lead' }), 'Orders and opinions', el('i', { className: 'rest' }), 'Other entries')),
+    picker);
+
+  // The day against the median day in the range, for the four kinds a lawyer watches.
+  const med = (k) => median(days.filter((d) => d !== day).map((d) => (byDay.get(d) || []).filter((r) => r.kind === k).length));
+  const tiles = el('div', { className: 'tiles' }, ...[['order', 'Orders'], ['opinion', 'Written opinions'], ['motion', 'Motions filed'], ['newcase', 'New cases']].map(([k, l]) =>
+    factTile({ label: l, value: fmt.int(n(k)), count: 'Median day: ' + fmt.med(med(k)), href: hashFor('activity', { act: { ...F, kind: k, date: F.date } }) })));
+
+  // Filters for the list: kind, judge, words.
+  const kinds = el('div', { className: 'ad-kinds' }); kinds.setAttribute('role', 'group'); kinds.setAttribute('aria-label', 'Kind of entry');
+  [['', 'All', dayRows.length], ...ACT_KINDS.map(([k, l]) => [k, l, n(k)])].forEach(([k, l, c]) => {
+    const b = el('button', { type: 'button', className: 'ad-kind' }, l, el('b', { className: 'mono', textContent: fmt.int(c) }));
+    b.setAttribute('aria-pressed', String(F.kind === k)); b.addEventListener('click', () => reAct({ kind: k })); kinds.append(b);
+  });
+  const judgeSel = el('select', { className: 'ad-sel', 'aria-label': 'Judge' }); judgeSel.setAttribute('aria-label', 'Judge');
+  judgeSel.append(new Option('All judges', ''), ...judgesAlpha().map((j) => new Option('Judge ' + j.name, j.code))); judgeSel.value = F.judge;
+  judgeSel.addEventListener('change', () => reAct({ judge: judgeSel.value }));
+  const q = el('input', { type: 'search', className: 'ad-q', placeholder: 'Party, case number, or event', value: F.q, autocomplete: 'off' }); q.setAttribute('aria-label', 'Search the entries');
+  let qt; q.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { const pos = q.selectionStart; reAct({ q: q.value }); const nq = $('page-activity').querySelector('.ad-q'); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } }, 250); });
+  const csv = el('button', { type: 'button', className: 'ad-csv', textContent: 'Export CSV' }); csv.addEventListener('click', () => downloadCsv('act'));
+
+  // The day's entries, newest first.
+  const shown = dayRows.filter((r) => !F.kind || r.kind === F.kind);
+  const row = (r) => {
+    const pdf = r.opinion && linkKind(r.opinion) === 'pdf' ? el('a', { className: 'ad-pdf', href: r.opinion.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF' }) : null;
+    const pill = r.opinion ? outcomePill(r.opinion) : null;
+    return el('div', { className: 'ad-row k-' + r.kind },
+      el('span', { className: 'ad-t mono', textContent: clock12(r.time) || '–' }),
+      el('span', { className: 'ad-k', textContent: ACT_LABEL[r.kind] }),
+      el('span', { className: 'ad-e' }, el('span', { className: 'ad-ev' }, cleanEvent(r.event), pill, pdf), el('span', { className: 'ad-ti', textContent: r.title || '' })),
+      chip('case', { id: r.case, label: r.case, href: caseHref(r.case), note: r.doc ? 'doc ' + r.doc : '' }),
+      S.names[r.judge] ? chip('judge', { id: r.judge, label: S.names[r.judge], href: judgeHref(r.judge) }) : el('span', { className: 'ad-nj', textContent: r.judge || 'Judge not on file' }));
+  };
+  const list = shown.length ? drawer(shown.map(row), { limit: 12, more: (c) => 'Show all ' + fmt.int(c) + ' entries' })
+    : el('p', { className: 'ad-empty', textContent: F.q || F.judge || F.kind ? 'Nothing on this day matches.' : 'Nothing on file for this day.' });
+
+  page.replaceChildren(head, pickBox, tiles,
+    el('section', { className: 'ad-list' },
+      el('div', { className: 'ad-bar' }, kinds, el('div', { className: 'ad-tools' }, judgeSel, q, csv)),
+      list));
+  // On a narrow screen the picker scrolls: bring the picked day into view.
+  const on = picker.querySelector('.ad-day.on');
+  if (on && picker.scrollWidth > picker.clientWidth) picker.scrollLeft = Math.max(0, on.offsetLeft - picker.offsetLeft - picker.clientWidth / 2 + on.offsetWidth / 2);
 }
 // Panels on the home and judge pages: a date beside each entry rather than day headings.
 const actItems = (rows, opts = {}) => actRowsEl(rows, { ...opts, dates: true });

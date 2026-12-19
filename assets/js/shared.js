@@ -101,10 +101,10 @@ const VIEWS = [['orders', 'Civil orders'], ['opinions', 'Written opinions'], ['o
 // The Requirements and Trade secrets pages were removed Nov. 6, 2026; their addresses open Home.
 // The Court page's tables moved to the bottom of Home on Nov. 10, 2026: #court/outcomes opens Home at that table.
 const LEGACY = { overview: ['judges'], rules: ['judges'], tradesecrets: ['judges'], court: ['judges', 'orders'], orders: ['judges', 'orders'], outcomes: ['judges', 'outcomes'], finder: ['opinions'] };
-const emptyFinder = () => ({ q: '', judge: '', type: '', oc: '', pdf: false, month: '', text: '', by: '' });
+const emptyFinder = () => ({ q: '', judge: '', type: '', oc: '', pdf: false, month: '', year: '', text: '', by: '' });
 const state = { page: 'today', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
   mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
-  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
+  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300, date: '' }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
 const editorParam = new URLSearchParams(location.search).get('editor');
 if (editorParam === '1' || editorParam === '0') store.set('edla-editor', editorParam);
 state.editor = store.get('edla-editor') === '1';
@@ -374,13 +374,13 @@ function readHash() {
   if (page === 'calendar') state.cal = { date: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(utc(day)) && iso(utc(day)) === day ? day : '', judge: judgeCode(p.get('judge')),
     view: ['week', 'list'].includes(p.get('view')) ? p.get('view') : '', cats: (p.get('show') || '').split(',').filter((c) => ['trial', 'hearing', 'conf', 'sub', 'other'].includes(c)) };
   if (page === 'activity') state.act = { q: p.get('q') || '', judge: judgeCode(p.get('judge')), kind: ACT_KINDS.some(([k]) => k === p.get('kind')) ? p.get('kind') : '',
-    days: ['1', '3', '7', '14'].includes(p.get('days')) ? p.get('days') : '7', limit: 300 };
+    days: ['1', '3', '7', '14'].includes(p.get('days')) ? p.get('days') : '7', limit: 300, date: isDate(p.get('date')) ? p.get('date') : '' };
   if (page === 'compare') state.cmp = [...new Set((parts[1] || '').split(',').map(judgeCode).filter(Boolean))].slice(0, 4);
   if (page === 'judges' && VIEWS.some(([k]) => k === parts[1])) { state.view = parts[1]; state.homeJump = true; }   // an address that names a table opens Home at the tables
   if (page === 'judges' && parts[1] === 'ranked') state.rankBy = JRANKS.some(([k]) => k === p.get('by')) ? p.get('by') : '';
   if (page === 'opinions') {
     const f = emptyFinder(); f.q = p.get('q') || ''; f.judge = judgeCode(p.get('judge')); f.type = Object.hasOwn(typeLabel, p.get('type') || '') && p.get('type') !== '|' ? p.get('type') : '';
-    f.oc = p.get('oc') || ''; f.pdf = p.get('pdf') === '1'; f.month = /^\d{4}-\d{2}$/.test(p.get('month') || '') ? p.get('month') : ''; f.text = (p.get('text') || '').slice(0, 200);
+    f.oc = p.get('oc') || ''; f.pdf = p.get('pdf') === '1'; f.month = /^\d{4}-\d{2}$/.test(p.get('month') || '') ? p.get('month') : ''; f.year = /^\d{4}$/.test(p.get('year') || '') ? p.get('year') : ''; f.text = (p.get('text') || '').slice(0, 200);
     f.by = ['dj', 'mj'].includes(p.get('by')) ? p.get('by') : '';
     state.f = f;
   }
@@ -397,7 +397,7 @@ function readHash() {
   // list of motions awaiting a ruling (the page's earlier form, which an address with view= still opens).
   if (page === 'motions') {
     const t = parts[1] || '';
-    if (t === 'pending' || (!t && p.has('view'))) { state.mo = { ...state.mo, type: 'pending' }; state.mt.judge = judgeCode(p.get('judge')); state.mt.view = ['past', 'pending', 'all'].includes(p.get('view')) ? p.get('view') : 'past'; }
+    if (t === 'pending' || (!t && p.has('view'))) { state.mo = { ...state.mo, type: 'pending' }; state.mt.judge = judgeCode(p.get('judge')); state.mt.view = ['past', 'pending', 'all'].includes(p.get('view')) ? p.get('view') : 'past'; if (p.has('kind')) { const k = p.get('kind'); state.mtKind = k === 'procedural' || MCATS.some(([c]) => c === k) ? k : ''; } }
     else state.mo = { type: mcatLabel[t] ? t : 'r12', who: whoCode(p.get('judge')), sub: p.get('motion') || '', grp: p.get('cases') || '', span: p.get('decided') || '', rank: p.get('rank') || '', by: p.get('by') || '', oc: p.get('oc') || '', sort: p.get('sort') || '', limit: 15 };
   }
 }
@@ -410,17 +410,17 @@ function hashFor(page, o = {}) {
   if (page === 'magistrate') path += '/' + o.mag;
   if (page === 'calendar' && o.cal) { const c = o.cal; if (c.date) p.set('date', c.date); if (c.judge) p.set('judge', c.judge); if (c.view) p.set('view', c.view);
     if (c.cats && c.cats.length && c.cats.join() !== 'trial,hearing,conf,sub') p.set('show', c.cats.join(',')); }
-  if (page === 'activity' && o.act) { const a = o.act; if (a.q) p.set('q', a.q); if (a.judge) p.set('judge', a.judge); if (a.kind) p.set('kind', a.kind); if (a.days && a.days !== '7') p.set('days', a.days); }
+  if (page === 'activity' && o.act) { const a = o.act; if (a.q) p.set('q', a.q); if (a.judge) p.set('judge', a.judge); if (a.kind) p.set('kind', a.kind); if (a.date) p.set('date', a.date); else if (a.days && a.days !== '7') p.set('days', a.days); }
   if (page === 'compare' && o.cmp && o.cmp.length) path += '/' + o.cmp.join(',');
   if (page === 'judges' && o.view) path += '/' + o.view;
   if (page === 'judges' && o.view === 'ranked' && o.rankBy) p.set('by', o.rankBy);
-  if (page === 'opinions' && o.f) { const f = o.f; if (f.q) p.set('q', f.q); if (f.judge) p.set('judge', f.judge); if (f.type) p.set('type', f.type); if (f.oc) p.set('oc', f.oc); if (f.pdf) p.set('pdf', '1'); if (f.month) p.set('month', f.month); if (f.text) p.set('text', f.text); if (f.by) p.set('by', f.by); }
+  if (page === 'opinions' && o.f) { const f = o.f; if (f.q) p.set('q', f.q); if (f.judge) p.set('judge', f.judge); if (f.type) p.set('type', f.type); if (f.oc) p.set('oc', f.oc); if (f.pdf) p.set('pdf', '1'); if (f.month) p.set('month', f.month); if (f.year) p.set('year', f.year); if (f.text) p.set('text', f.text); if (f.by) p.set('by', f.by); }
   if (page === 'counsel' && o.cn) { const c = o.cn; if (c.q) p.set('q', c.q); if (c.side) p.set('side', c.side); if (c.judge) p.set('judge', c.judge); if (c.year) p.set('year', c.year); if (c.nos) p.set('nos', c.nos); if (c.party) p.set('party', c.party);
     if (c.view && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); if ((c.atty || c.firm) && c.vs) p.set('vs', c.vs); }
   if (page === 'trials' && o.tr) { if (o.tr.q) p.set('q', o.tr.q); if (o.tr.judge) p.set('judge', o.tr.judge); if (o.tr.view && o.tr.view !== 'closed') p.set('view', o.tr.view); }
   if (page === 'motions') {
     const m = o.mo || { type: 'r12' }; path += '/' + (m.type || 'r12');
-    if (m.type === 'pending') { const t = o.mt || {}; if (t.judge) p.set('judge', t.judge); if (t.view && t.view !== 'past') p.set('view', t.view); }
+    if (m.type === 'pending') { const t = o.mt || {}; if (t.judge) p.set('judge', t.judge); if (t.view && t.view !== 'past') p.set('view', t.view); const k = o.mt === state.mt ? state.mtKind : t.kind; if (k) p.set('kind', k); }
     else { if (m.who) p.set('judge', m.who); if (m.sub) p.set('motion', m.sub); if (m.grp) p.set('cases', m.grp); if (m.span) p.set('decided', m.span); if (m.rank) p.set('rank', m.rank); if (m.by) p.set('by', m.by); if (m.oc) p.set('oc', m.oc); if (m.sort) p.set('sort', m.sort); }
   }
   if (state.period) p.set('period', state.period);

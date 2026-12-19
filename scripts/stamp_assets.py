@@ -21,7 +21,7 @@ def main():
     for name in ('index.html', 'methodology.html'):
         path = ROOT / name
         text = path.read_text()
-        text = re.sub(r'(assets/(?:style\.css|foundation\.css|js/main\.js|app\.js))\?v=[\w:-]+', rf'\1?v={stamp}', text)
+        text = re.sub(r'(assets/(?:[\w-]+\.css|js/main\.js|app\.js))\?v=[\w:-]+', rf'\1?v={stamp}', text)
         if name == 'index.html':
             text = re.sub(r'<script type="importmap">.*?</script>', lambda _: block, text, flags=re.S)
         path.write_text(text)
