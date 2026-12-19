@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19k1">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19k1">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19k5">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19k5">
   <link rel="stylesheet" href="assets/judges.css?v=2026-12-19j9">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
@@ -466,99 +466,119 @@
   </section>
 
   <!-- ============================================================ Motions -->
-  <section class="page" id="page-trials" aria-labelledby="h-trials" hidden>
-    <div class="jhead">
-      <div>
-        <h1 id="h-trials">Trials</h1>
-        <p class="sub">Civil trials in this court: what is on the calendar now, every trial in a case closed since 2020, and bench-trial decisions with the witnesses each names. Pick a judge to see that judge's trials. <a href="methodology.html#trials">How we find them</a></p>
-      </div>
-      <div class="actions filters"><label>Judge<select id="tr-judge"></select></label></div>
+  <section class="page jd trd" id="page-trials" aria-labelledby="h-trials" hidden>
+    <div class="jx-head">
+      <h1 id="h-trials">Trials <span id="tr-rule-i"></span></h1>
+      <p class="jx-lede" id="tr-lede"></p>
     </div>
-    <div class="kpis five" id="tr-kpis" aria-label="Trial figures, all judges"></div>
+    <div class="jx-tools">
+      <label class="tr-pick">Judge<select id="tr-judge"></select></label>
+    </div>
 
     <section class="panel" id="tr-now-wrap" aria-labelledby="h-tr-now">
       <div class="ph"><h2 id="h-tr-now">Trials under way and set</h2><span class="count" id="tr-now-count"></span></div>
       <div class="tnow" id="tr-now"></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-tr-time">
+    <section class="panel tr-sig" aria-labelledby="h-tr-time">
       <div class="ph"><h2 id="h-tr-time">Every trial since 2020</h2><div class="jlegend" id="tr-legend"></div></div>
-      <div class="pb"><div class="chart" id="tr-timeline"></div></div>
+      <div class="pb"><div class="chart" id="tr-timeline"></div>
+        <div class="tiles tr-tiles" id="tr-kpis" aria-label="Trial figures"></div></div>
     </section>
 
-    <div class="vgrid">
-      <section class="panel span2" aria-labelledby="h-tr-byjudge">
+    <div class="jd-tabbar" id="tr-ctabs"></div>
+    <div class="tr-pane jd-pane" data-tab="judges">
+      <section class="panel" aria-labelledby="h-tr-byjudge">
         <div class="ph"><h2 id="h-tr-byjudge">Trials by judge</h2><span class="count" id="tr-byjudge-n"></span></div>
         <div class="pb"><div id="tr-byjudge"></div></div>
       </section>
-      <section class="panel" aria-labelledby="h-tr-judgment">
-        <div class="ph"><h2 id="h-tr-judgment">Judgment for, by trial type</h2></div>
-        <div class="pb"><div id="tr-judgment"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-wait">
-        <div class="ph"><h2 id="h-tr-wait">Months from filing to trial</h2><span class="count" id="tr-wait-n"></span></div>
-        <div class="pb"><div class="chart" id="tr-wait"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-length">
-        <div class="ph"><h2 id="h-tr-length">Trial length in days</h2><span class="count" id="tr-length-n"></span></div>
-        <div class="pb"><div class="chart" id="tr-length"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-nos">
-        <div class="ph"><h2 id="h-tr-nos">Trials by type of case</h2></div>
-        <div class="pb"><div id="tr-nos"></div></div>
-      </section>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="judgment" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-tr-judgment">
+          <div class="ph"><h2 id="h-tr-judgment">Judgment for, by trial type</h2></div>
+          <div class="pb"><div id="tr-judgment"></div></div>
+        </section>
+        <section class="panel" aria-labelledby="h-tr-jnos">
+          <div class="ph"><h2 id="h-tr-jnos">Judgment for, by type of case</h2></div>
+          <div class="pb"><div id="tr-jnos"></div></div>
+        </section>
+      </div>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="time" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-tr-wait">
+          <div class="ph"><h2 id="h-tr-wait">Months from filing to trial</h2><span class="count" id="tr-wait-n"></span></div>
+          <div class="pb"><div class="chart" id="tr-wait"></div></div>
+        </section>
+        <section class="panel" aria-labelledby="h-tr-length">
+          <div class="ph"><h2 id="h-tr-length">Trial length in days</h2><span class="count" id="tr-length-n"></span></div>
+          <div class="pb"><div class="chart" id="tr-length"></div></div>
+        </section>
+      </div>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="cases" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-tr-nos">
+          <div class="ph"><h2 id="h-tr-nos">Trials by type of case</h2></div>
+          <div class="pb"><div id="tr-nos"></div></div>
+        </section>
+        <section class="panel" aria-labelledby="tr-h-juris">
+          <div class="ph"><h2 id="tr-h-juris">Basis of jurisdiction</h2></div>
+          <div class="pb"><div id="tr-juris"></div><p class="foot-note" id="tr-juris-note"></p></div>
+        </section>
+      </div>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="awards" hidden>
       <section class="panel" aria-labelledby="h-tr-awards">
         <div class="ph"><h2 id="h-tr-awards">Award amounts</h2><span class="count" id="tr-awards-n"></span></div>
-        <div class="pb"><div class="chart" id="tr-awards"></div>
-          <h3 class="mt" id="tr-h-juris">Basis of jurisdiction</h3><div id="tr-juris"></div><p class="foot-note" id="tr-juris-note"></p></div>
+        <div class="pb"><div class="chart" id="tr-awards"></div></div>
       </section>
-      <section class="panel" aria-labelledby="h-tr-jnos">
-        <div class="ph"><h2 id="h-tr-jnos">Judgment for, by type of case</h2></div>
-        <div class="pb"><div id="tr-jnos"></div></div>
-      </section>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="decisions" hidden>
       <section class="panel" aria-labelledby="h-tr-decyears">
         <div class="ph"><h2 id="h-tr-decyears">Bench-trial decisions by year</h2></div>
         <div class="pb"><div class="chart" id="tr-decyears"></div></div>
       </section>
     </div>
-
-    <div class="vgrid" id="tr-ao" hidden>
-      <section class="panel" aria-labelledby="h-tr-ao1">
-        <div class="ph"><h2 id="h-tr-ao1">Trials and evidentiary hearings, this court among the districts</h2><span class="count" id="tr-ao-period"></span></div>
-        <div class="pb"><div class="facts two" id="tr-ao-rank"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-ao2">
-        <div class="ph"><h2 id="h-tr-ao2">Median months from filing to civil trial</h2><span class="count" id="tr-ao-n"></span></div>
-        <div class="pb"><div id="tr-ao-wait"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-ao3">
-        <div class="ph"><h2 id="h-tr-ao3">Civil trial length in days, share of trials</h2><div class="jlegend" id="tr-ao-legend"></div></div>
-        <div class="pb"><div class="chart" id="tr-ao-length"></div></div>
-      </section>
+    <div class="tr-pane jd-pane" data-tab="districts" hidden>
+      <p class="cap" id="tr-ao-none" hidden>The Administrative Office's trial tables have not been read yet.</p>
+      <div class="jd-duo" id="tr-ao" hidden>
+        <section class="panel" aria-labelledby="h-tr-ao1">
+          <div class="ph"><h2 id="h-tr-ao1">Trials and evidentiary hearings, this court among the districts</h2><span class="count" id="tr-ao-period"></span></div>
+          <div class="pb"><div class="facts two" id="tr-ao-rank"></div></div>
+        </section>
+        <div class="stack">
+          <section class="panel" aria-labelledby="h-tr-ao2">
+            <div class="ph"><h2 id="h-tr-ao2">Median months from filing to civil trial</h2><span class="count" id="tr-ao-n"></span></div>
+            <div class="pb"><div id="tr-ao-wait"></div></div>
+          </section>
+          <section class="panel" aria-labelledby="h-tr-ao3">
+            <div class="ph"><h2 id="h-tr-ao3">Civil trial length in days, share of trials</h2><div class="jlegend" id="tr-ao-legend"></div></div>
+            <div class="pb"><div class="chart" id="tr-ao-length"></div></div>
+          </section>
+        </div>
+      </div>
     </div>
 
     <section class="panel" id="tr-lists" aria-labelledby="h-tr-lists">
-      <div class="ph"><h2 id="h-tr-lists">Cases</h2><span class="count" id="tr-count"></span>
+      <div class="ph"><h2 id="h-tr-lists">Tried cases</h2><span class="count" id="tr-count"></span>
         <button type="button" class="btn sm" id="tr-csv">Export CSV</button></div>
-      <div class="rtabs" id="tr-tabs" role="tablist" aria-label="Lists of trials"></div>
+      <div class="tr-ltabs" id="tr-tabs"></div>
       <div class="filters pad">
         <label class="grow">Search<input id="tr-q" type="search" placeholder="Party, case number, witness, or law firm" autocomplete="off"></label>
       </div>
       <p class="cap pad" id="tr-cap" hidden></p>
       <div id="trv-closed">
-        <div class="scroll tall"><table class="t" id="trh-table"></table></div>
+        <div class="scroll"><table class="t" id="trh-table"></table></div>
         <details class="explain" id="trh-other-wrap">
           <summary id="trh-other-sum"></summary>
           <div class="scroll"><table class="t" id="trh-other"></table></div>
         </details>
       </div>
-      <div id="trv-feed" hidden><div class="scroll tall"><table class="t" id="tr-table"></table></div></div>
-      <div id="trv-decisions" hidden><div class="scroll tall"><table class="t" id="trd-table"></table></div></div>
+      <div id="trv-feed" hidden><div class="scroll"><table class="t" id="tr-table"></table></div></div>
+      <div id="trv-decisions" hidden><div class="scroll"><table class="t" id="trd-table"></table></div></div>
     </section>
-    <details class="explain">
-      <summary>What is and is not here</summary>
-      <p>Trials in closed cases come from the Federal Judicial Center's public database, which the clerk's closing codes feed and which runs months behind. Trial days come from the court's seven-day calendar, and trial entries ("Jury Trial - Held", "Jury Verdict Form") from its RSS feed, both read every 15 minutes since Oct. 2026. Witnesses come from the text of findings of fact and conclusions of law after a bench trial, read automatically, so a name can be missed or misread; each name shows the sentence it came from. Jury-trial witnesses, minute entries, and verdicts are PACER documents and are not shown. Counsel appears where CourtListener lists it. <a href="methodology.html#trials">How we find them</a></p>
-    </details>
   </section>
 
   <!-- ============================================================ Counsel of record -->
@@ -926,7 +946,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19k1","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19k1","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19k1","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19k1","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19k1","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19k1","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19k1","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19k1","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19k1","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19k1","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19k1","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19k1","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19k1","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19k1","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19k1","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19k1","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19k1","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19k1","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19k1","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19k1"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19k1"></script>
+<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19k5","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19k5","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19k5","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19k5","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19k5","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19k5","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19k5","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19k5","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19k5","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19k5","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19k5","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19k5","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19k5","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19k5","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19k5","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19k5","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19k5","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19k5","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19k5","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19k5"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19k5"></script>
 </body>
 </html>
