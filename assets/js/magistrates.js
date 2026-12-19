@@ -1,5 +1,6 @@
 import { $, ACTIVE_DAYS, CL, CL_PDF, GOV_PDF, MCATS, MCAT_LONG, SAFE_URL, TABLES, addDays, blockEl, daysBetween, docKind, drawTable, el, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, hashFor, iso, judgeHref, judgesAlpha, kpi, legendItem, magData, motionCategory, pctOf, plural, setHead, slug, state, todayIso, utc } from './shared.js';
-import { shareBars } from './judge.js';
+import { capKids, noteMark, shareBars } from './judge.js';
+import { factTile, infoPop, tabs } from './components.js';
 import { cleanEvent } from './activity.js';
 import { caseNumLink } from './cases.js';
 // ------------------------------------------------------------ pages: magistrate judges
@@ -118,21 +119,32 @@ function renderMagistrates() {
   const latest = d3.rollup(X.ops, (v) => v.reduce((a, o) => (o.date > a.date ? o : a)), (o) => o.mj);
   const since = M.feed_since ? fmtShort(M.feed_since) : '';
   const stat = (label, value, tip) => { const n = el('div', { className: 'jc-stat' }, el('span', { textContent: label }), el('b', { textContent: value })); n.dataset.tip = tip; return n; };
-  $('mcards').replaceChildren(...magJudges().filter((j) => !j.former).map((j) => { const r = rows.find((x) => x.code === j.code); const lo = latest.get(j.code);
+  // Compact tiles, as on the judges index: name, division, written opinions by month for 12 months (orders blue,
+  // reports and recommendations gray), and three counts.
+  const cur = magJudges().filter((j) => !j.former);
+  const spark = (m) => { const W = 120; const H = 34; const bw = W / 12; const svg = d3.create('svg').attr('class', 'jx-spark').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+    months.forEach((mo, i) => { const c = m.get(mo) || { n: 0, rr: 0 }; const h = (c.n / top) * (H - 2); const ho = ((c.n - c.rr) / top) * (H - 2);
+      svg.append('rect').attr('x', i * bw + 1).attr('width', bw - 2).attr('y', H - h).attr('height', Math.max(0, h - ho));
+      svg.append('rect').attr('class', 'm').attr('x', i * bw + 1).attr('width', bw - 2).attr('y', H - ho).attr('height', ho); });
+    return svg.node(); };
+  const fig = (v, l, tip) => { const n = el('div', { className: 'jx-fig' }, el('b', { textContent: v }), el('span', { textContent: l })); n.dataset.tip = tip; return n; };
+  $('mcards').replaceChildren(...cur.map((j) => { const r = rows.find((x) => x.code === j.code); const lo = latest.get(j.code);
     const total = d3.sum([...(byMonth.get(j.code) || new Map()).values()], (x) => x.n);
-    return el('a', { className: 'jcard', href: magHref(j.code), id: 'mcard-' + j.code },
-      el('div', { className: 'jc-head' },
-        el('div', { className: 'jc-who' }, el('span', { className: 'jc-name', textContent: j.short }), el('span', { className: 'jc-full', textContent: j.name + ' · ' + magTitle(j) })),
-        j.division ? el('div', { className: 'jc-sec', title: 'Division ' + j.division }, el('span', { textContent: 'Division' }), el('b', { textContent: j.division })) : null),
-      el('div', { className: 'jc-cap' }, el('span', { textContent: 'Written opinions, last 12 months' }), el('b', { textContent: fmt.int(total) })),
-      magCardChart(byMonth.get(j.code) || new Map(), months, top, today),
-      el('div', { className: 'jc-stats' },
-        stat('Conferences', fmt.int(r.conf), 'Settlement conference docket entries seen in the judge\'s referred cases since ' + since),
-        stat('Active referred', fmt.int(r.active), 'Referred civil cases with a docket entry in the last ' + ACTIVE_DAYS + ' days'),
-        stat('Referred cases', fmt.int(r.referred), 'Civil cases on file that name the judge as referred magistrate judge')),
-      el('div', { className: 'jc-latest' }, el('span', { textContent: 'Latest opinion' }),
-        lo ? [el('b', { textContent: fmtShort(lo.date) }), el('em', { textContent: lo.title })] : el('em', { textContent: 'None on file' }))); }));
-  $('mlegend').replaceChildren(legendItem('var(--judge)', 'Orders'), legendItem('var(--judge-2)', 'Reports and recommendations'), el('a', { href: 'methodology.html#magistrates', textContent: 'How we count' }));
+    const card = el('div', { className: 'jcard jx', id: 'mcard-' + j.code },
+      el('a', { className: 'jx-name', href: magHref(j.code), textContent: j.short }),
+      j.division ? el('span', { className: 'jx-sec', title: 'Division ' + j.division, textContent: j.division }) : null,
+      el('span', { className: 'jx-full', textContent: j.name.replace(/^Judge\s+/, '') }),
+      spark(byMonth.get(j.code) || new Map()),
+      el('div', { className: 'jx-figs' },
+        fig(fmt.int(total), 'opinions, year', plural(total, 'written opinion') + ' in the last 12 months' + (lo ? '\nLatest: ' + fmtShort(lo.date) + ' · ' + lo.title : '')),
+        fig(fmt.int(r.active), 'active referred', 'Referred civil cases with a docket entry in the last ' + ACTIVE_DAYS + ' days'),
+        fig(fmt.int(r.conf), 'conferences', 'Settlement conference docket entries in the judge\'s referred cases since ' + since)));
+    card.setAttribute('href', magHref(j.code)); return card; }));
+  const opsYear = X.ops.filter((o) => o.date.slice(0, 7) >= months[0]);
+  const most = cur.map((j) => [j, opsYear.filter((o) => o.mj === j.code).length]).sort((x, y) => y[1] - x[1])[0];
+  $('m-lede').textContent = `The court's ${cur.length} magistrate judges signed ${fmt.int(opsYear.length)} written opinions in the last 12 months` + (most && most[1] ? `; Judge ${most[0].short} signed the most, ${fmt.int(most[1])}.` : '.');
+  $('m-rule-i').replaceChildren(infoPop(['The pages for magistrate judges show counts and case lists. The site does not compute a settlement rate for any one magistrate judge or a rate at which district judges adopt reports and recommendations. ', el('a', { href: 'methodology.html#magistrates', textContent: 'How we count' })], { label: 'What these pages count' }));
+  $('mlegend').replaceChildren(legendItem('var(--judge)', 'Orders'), legendItem('var(--judge-2)', 'Reports and recommendations, last 12 months'));
   const former = magJudges().filter((j) => j.former); const unlisted = (state.data.magistrate_pages || {}).unlisted || [];
   $('m-former').replaceChildren(...former.flatMap((j, i) => [i ? ' · ' : 'Former: ', el('a', { href: magHref(j.code), textContent: j.name }), ' (' + plural(X.ops.filter((o) => o.mj === j.code).length, 'opinion') + ' on file)']),
     unlisted.length ? (former.length ? ' · ' : '') + 'The court\'s listing also names ' + unlisted.join(', ') + ', not yet followed here.' : '');
@@ -140,19 +152,20 @@ function renderMagistrates() {
   // Court-wide: every magistrate judge combined, cases with a known referral or not.
   const C = X.cases; const hits = C.filter((c) => c.hit); const open = C.filter((c) => c.open).length;
   $('m-court-kpis').replaceChildren(
-    kpi({ label: 'Conference entries', value: fmt.int(X.confs.length), sub: 'since ' + since }),
-    kpi({ label: 'Cases with a conference', value: fmt.int(C.length), sub: plural(X.confs.filter((c) => !c.mj).length, 'entry', 'entries') + ' with no referral on file' }),
-    kpi({ label: 'Settlement filing or dismissal within ' + SIGN_WINDOW + ' days', value: fmt.int(hits.length) + ' of ' + fmt.int(C.length), unit: C.length ? ' cases · ' + pctOf(hits.length, C.length) : '',
-      sub: 'all magistrate judges combined', tip: 'Cases whose docket showed a settlement filing or a dismissal within ' + SIGN_WINDOW + ' days of the first conference entry, of all cases with a conference entry' }),
-    kpi({ label: SIGN_WINDOW + '-day window still open', value: fmt.int(open), sub: 'cases with no such entry yet', na: !open }));
+    factTile({ value: fmt.int(X.confs.length), label: 'Conference entries', count: 'since ' + since }),
+    factTile({ value: fmt.int(C.length), label: 'Cases with a conference', count: plural(X.confs.filter((c) => !c.mj).length, 'entry', 'entries') + ' with no referral on file' }),
+    factTile({ value: fmt.int(hits.length), unit: 'of ' + fmt.int(C.length), label: 'Settlement filing or dismissal within ' + SIGN_WINDOW + ' days', count: (C.length ? pctOf(hits.length, C.length) + ' · ' : '') + 'all magistrate judges combined' }),
+    factTile({ value: fmt.int(open), label: SIGN_WINDOW + '-day window still open', count: 'cases with no such entry yet' }));
   $('m-court-cap').replaceChildren(`The court's feed lists a docket entry named "Settlement Conference" and the case's referred magistrate judge. The entry shows that a conference took place and does not say how the conference ended. A case is counted below when a settlement notice or a dismissal follows within ${SIGN_WINDOW} days. The share is shown for the court as a whole. `,
     el('a', { href: 'methodology.html#magistrates', textContent: 'What the count includes' }));
   setHead('h-m-court', `Since ${fmtDate(M.feed_since)}, the docket shows ${fmt.int(X.confs.length)} settlement conference entries in ${fmt.int(C.length)} cases; ${fmt.int(hits.length)} of those cases saw a settlement notice or a dismissal within ${SIGN_WINDOW} days.`);
   $('m-conf-count').textContent = plural(X.confs.length, 'entry', 'entries') + ' · ' + plural(C.length, 'case');
   confTable('m-conf-table', X.confs, true);
+  { const t = $('m-conf-table').querySelector('tbody'); capKids(t, 5, 'Show all ' + t.children.length + ' entries', $('m-conf-table').parentNode); }
+  noteMark('h-m-court', $('m-court-cap').textContent);
   drawTable('t-mags');
   const R = M.referred;
-  $('m-table-note').textContent = R.civil ? `Referral is on file for ${fmt.int(R.named)} of ${fmt.int(R.civil)} civil cases (${pctOf(R.named, R.civil)}). Judges are listed alphabetically; counts only.` : '';
+  $('m-table-note').textContent = R.civil ? `Referral is on file for ${fmt.int(R.named)} of ${fmt.int(R.civil)} civil cases (${pctOf(R.named, R.civil)}). Counts only.` : '';
 }
 // Counts as bars, in the order given; no shares.
 function countBars(rows) {
@@ -206,6 +219,9 @@ function drawMagRules(j) {
     el('span', { className: 'tag', textContent: docKind(d.url) }), el('span', { className: 'dt', textContent: d.title }), isFreshMag(d.first_seen) ? el('span', { className: 'badge', textContent: 'New', title: 'First seen ' + fmtDate(d.first_seen) }) : null))] : []));
   $('mg-rules-note').textContent = `Copied from the court's website, checked ${fmtDate(P.checked)}${P.changed ? '; last changed ' + fmtDate(P.changed) : ''}. The court's page controls.`;
 }
+const MG_TABS = [['opinions', 'Written opinions'], ['referred', 'Referred cases'], ['conferences', 'Settlement conferences'], ['requirements', 'Requirements']];
+let mgTabs = null; let mgTab = 'opinions';
+function showMgTab() { mgTabs.set(mgTab); document.querySelectorAll('#page-magistrate .mg-pane').forEach((p) => { p.hidden = p.dataset.tab !== mgTab; p.setAttribute('aria-labelledby', mgTabs.panelId(p.dataset.tab)); }); }
 function renderMagistrate() {
   const j = magOf(state.mag); const M = magData(); const X = magIndex(); const S = state.stats; const today = todayIso();
   document.title = j.name + ' · Magistrate judges · EDLA Analyzer';
@@ -216,18 +232,27 @@ function renderMagistrate() {
   const R = M.referred.by[j.code] || { cases: 0, consent: 0, judges: {} };
   const ops = X.ops.filter((o) => o.mj === j.code); const confs = X.confs.filter((c) => c.mj === j.code); const active = X.active.filter((c) => c.mj === j.code);
   const since = M.feed_since ? fmtShort(M.feed_since) : '';
-  $('mg-meta').textContent = 'The page shows counts and case lists. The site does not compute a settlement rate for any one magistrate judge.';
-  $('mg-kpis').replaceChildren(
-    kpi({ label: 'Conference entries', value: fmt.int(confs.length), sub: 'settlement conferences, since ' + since, na: j.former }),
-    kpi({ label: 'Active referred cases', value: fmt.int(active.length), sub: 'docket entry in the last ' + ACTIVE_DAYS + ' days' }),
-    kpi({ label: 'Referred cases', value: fmt.int(R.cases), sub: 'civil cases on file' }),
-    kpi({ label: 'Written opinions', value: fmt.int(ops.length), sub: fmt.int(ops.filter((o) => o.rr).length) + ' R&Rs · ' + fmt.int(ops.filter((o) => !o.rr).length) + ' orders, since 2022' }),
-    kpi({ label: 'Consent cases', value: fmt.int(R.consent), sub: 'with a written opinion, since 2022' }));
+  const meta = 'The page shows counts and case lists. The site does not compute a settlement rate for any one magistrate judge or a rate at which district judges adopt reports and recommendations.';
+  $('mg-meta').textContent = meta; $('mg-meta-i').replaceChildren(infoPop([meta, ' ', el('a', { href: 'methodology.html#magistrates', textContent: 'How we count' })], { label: 'What this page counts' }));
+  const nRR = ops.filter((o) => o.rr).length;
+  $('mg-lede').textContent = `Magistrate Judge ${j.short} has signed ${plural(ops.length, 'written opinion')} since Jan. 1, 2022 (${fmt.int(nRR)} reports and recommendations and ${fmt.int(ops.length - nRR)} orders)`
+    + (R.cases ? `, and ${plural(R.cases, 'civil case')} on file name Judge ${j.short} as the referred magistrate judge.` : '.');
+  $('mg-kpis').replaceChildren(...[
+    j.former ? null : factTile({ value: fmt.int(confs.length), label: 'Settlement conference entries', count: 'since ' + since }),
+    factTile({ value: fmt.int(active.length), label: 'Active referred cases', count: 'docket entry in the last ' + ACTIVE_DAYS + ' days' }),
+    factTile({ value: fmt.int(R.cases), label: 'Referred cases', count: 'civil cases on file' }),
+    factTile({ value: fmt.int(R.consent), label: 'Consent cases', count: 'with a written opinion, since 2022' })].filter(Boolean));
+  // Tabs: the panes draw with the page; a tab only shows and hides them.
+  if (!mgTabs) { mgTabs = tabs({ items: MG_TABS, active: 'opinions', label: 'Sections of the magistrate judge page', onChange: (k) => { mgTab = k; showMgTab(); } }); $('mg-tabs').replaceChildren(mgTabs.el); }
+  showMgTab();
   drawMagRules(j);
   $('mg-conf-count').textContent = plural(confs.length, 'entry', 'entries');
   $('mg-conf-cap').replaceChildren(`Docket entries named "Settlement Conference" since ${since} in cases referred to Judge ${j.short}, with what each case's docket showed afterward. The feed does not give the entry's text or say who held the conference. A dismissal or settlement notice after a conference does not show that the case settled at the conference. `,
     el('a', { href: 'methodology.html#magistrates', textContent: 'Method' }));
   confTable('mg-conf-table', confs, false);
+  noteMark('h-mg-conf', $('mg-conf-cap').textContent);
+  if (confs.length) setHead('h-mg-conf', `The docket shows ${plural(confs.length, 'settlement conference entry', 'settlement conference entries')} since ${fmtDate(M.feed_since)} in cases referred to Judge ${j.short}.`);
+  { const t = $('mg-conf-table').querySelector('tbody'); capKids(t, 5, 'Show all ' + t.children.length + ' entries', $('mg-conf-table').parentNode); }
   // Written opinions by year
   const y0 = 2022; const y1 = +today.slice(0, 4);
   const years = d3.range(y0, y1 + 1).map((y) => { const v = ops.filter((o) => o.date.slice(0, 4) === String(y)); return { y, orders: v.filter((o) => !o.rr).length, rr: v.filter((o) => o.rr).length, part: y === y1 ? 'to date' : '' }; })
@@ -249,14 +274,14 @@ function renderMagistrate() {
   const rrows = RR_ABOUT.map(([k, label]) => ({ label, n: rcount.get(k) || 0 })).filter((r) => r.n);
   $('mg-rr').replaceChildren(el('p', { className: 'cap', textContent: `${plural(rrs.length, 'report and recommendation', 'reports and recommendations')}, by what the clerk's docket text says each addresses. What the district judge did with each is not counted.` }),
     rrows.length ? countBars(rrows) : el('p', { className: 'empty', textContent: 'None on file.' }));
-  const dj = judgesAlpha().map((d) => ({ label: 'Judge ' + d.name, n: R.judges[d.code] || 0, href: judgeHref(d.code) }));
+  const dj = judgesAlpha().map((d) => ({ label: 'Judge ' + d.name, n: R.judges[d.code] || 0, href: judgeHref(d.code) })).filter((d) => d.n).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
   if (R.cases) { const td = dj.slice().sort((a, b) => b.n - a.n)[0]; if (td.n) setHead('h-mg-dj', `${td.label} has the most civil cases referred to Judge ${j.short}: ${fmt.int(td.n)} of ${fmt.int(R.cases)}.`); }
   if (rrows.length) setHead('h-mg-rr', `The largest subject of Judge ${j.short}'s ${fmt.int(rrs.length)} reports and recommendations is ${rrows.slice().sort((a, b) => b.n - a.n)[0].label.replace(/^(?!Social)(.)/, (c) => c.toLowerCase())}: ${fmt.int(rrows.slice().sort((a, b) => b.n - a.n)[0].n)}.`);
   const other = R.judges[''] || 0;
-  $('mg-dj-cap').textContent = `The ${plural(R.cases, 'civil case')} on file that name Judge ${j.short} as referred magistrate judge, by the case's district judge, alphabetically.` + (other ? ` ${fmt.int(other)} more are before other judges or have no judge on file.` : '');
+  $('mg-dj-cap').textContent = `The ${plural(R.cases, 'civil case')} on file that name Judge ${j.short} as referred magistrate judge, by the case's district judge, most first.` + (other ? ` ${fmt.int(other)} more are before other judges or have no judge on file.` : '');
   $('mg-dj').replaceChildren(R.cases ? countBars(dj) : el('p', { className: 'empty', textContent: 'None on file.' }));
   // Latest opinions
-  const lim = state.mgLimit || 25; const sorted = ops.slice().sort((a, b) => b.date.localeCompare(a.date) || b.case.localeCompare(a.case));
+  const lim = 25; const sorted = ops.slice().sort((a, b) => b.date.localeCompare(a.date) || b.case.localeCompare(a.case));
   const ocols = ['Date', 'Case · doc', 'Name', 'Kind', 'Ruling', 'District judge', 'Opinion'];
   $('mg-ops-table').replaceWith(el('table', { className: 't', id: 'mg-ops-table' }, thead(ocols), el('tbody', {}, ...(sorted.length ? sorted.slice(0, lim).map((o) => el('tr', {},
     el('td', { className: 'mono', textContent: fmtMDY(o.date) }),
@@ -269,16 +294,25 @@ function renderMagistrate() {
       : typeof o.url === 'string' && o.url.startsWith(CL + 'docket/') ? el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Docket ↗' }) : el('span', { className: 'dim', textContent: '—' }),
       o.pages ? el('span', { className: 'dim', textContent: ' ' + o.pages + ' pp.' }) : null)))
     : noRows(ocols.length, 'None on file.')))));
-  $('mg-ops-count').textContent = `${fmt.int(Math.min(lim, sorted.length))} of ${fmt.int(sorted.length)}`;
-  $('mg-ops-more').hidden = sorted.length <= lim;
+  $('mg-ops-count').textContent = plural(sorted.length, 'opinion');
+  if (sorted.length) setHead('h-mg-ops', `Judge ${j.short}'s latest written opinion is dated ${fmtDate(sorted[0].date)}.`);
+  { const t = $('mg-ops-table').querySelector('tbody'); capKids(t, 5, 'Show the ' + t.children.length + ' latest', $('mg-ops-table').parentNode); }
+  $('mg-ops-more').hidden = true;
   // Active referred cases
-  const alim = state.mgAll ? active.length : 25; const acols = ['Case', 'Name', 'District judge', 'Last docket entry'];
+  const alim = active.length; const acols = ['Case', 'Name', 'District judge', 'Last docket entry'];
   $('mg-active-cap').textContent = `Civil cases that name Judge ${j.short} as referred magistrate judge and have a docket entry in the last ${ACTIVE_DAYS} days. Referral is on file for ${pctOf(M.referred.named, M.referred.civil)} of civil cases, so the list is not complete.`;
   $('mg-active-table').replaceWith(el('table', { className: 't', id: 'mg-active-table' }, thead(acols), el('tbody', {}, ...(active.length ? active.slice(0, alim).map((c) => el('tr', {},
     el('td', { className: 'txt' }, caseNumLink(c.case, '', 'case')), el('td', { className: 'ev', textContent: c.title || '' }), djCell(c.judge), el('td', { className: 'mono', textContent: fmtMDY(c.last) })))
     : noRows(acols.length, j.former ? 'None.' : 'None on file.')))));
-  $('mg-active-count').textContent = plural(active.length, 'case');
-  $('mg-active-more').hidden = active.length <= alim;
+  $('mg-active-count').textContent = '';
+  setHead('h-mg-active', `${plural(active.length, 'civil case')} referred to Judge ${j.short} had a docket entry in the last ${ACTIVE_DAYS} days.`);
+  noteMark('h-mg-active', $('mg-active-cap').textContent);
+  { const t = $('mg-active-table').querySelector('tbody'); capKids(t, 5, 'Show all ' + t.children.length + ' cases', $('mg-active-table').parentNode); }
+  $('mg-active-more').hidden = true;
+  // Captions move behind the info marks; bar lists stop at five.
+  [['mg-types', 'h-mg-types'], ['mg-rr', 'h-mg-rr']].forEach(([bx, h]) => { const c = $(bx).querySelector('p.cap'); if (c) { noteMark(h, c.textContent); c.remove(); } });
+  noteMark('h-mg-dj', $('mg-dj-cap').textContent); noteMark('h-mg-years', $('mg-years-note').textContent);
+  [['mg-types', 'motion types'], ['mg-dj', 'district judges'], ['mg-rr', 'subjects']].forEach(([bx, w]) => { const L = $(bx).querySelector('.sbars, .cbars') || $(bx).firstElementChild; if (L && L.children.length > 5) capKids(L, 5, 'Show all ' + L.children.length + ' ' + w); });
 }
 
 export { SIGN_LABEL, countBars, followedText, magHref, magIndex, magJudges, magOf, magRows, renderMagistrate, renderMagistrates, rrLabel, thead };

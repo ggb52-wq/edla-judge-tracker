@@ -1,5 +1,6 @@
-import { $, TABLES, addDays, axisStyle, css, daysBetween, el, emptyChart, fact, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, inkOn, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, median, opinionLink, ord, pctOf, plural, segBars, setHead, state, strip, sumFoot, tipHide, tipShow, todayIso, writeHash } from './shared.js';
-import { binColumns } from './judge.js';
+import { $, TABLES, addDays, axisStyle, css, daysBetween, el, emptyChart, fact, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, inkOn, judgeHref, judgesAlpha, later, legendItem, linkKind, magData, median, opinionLink, ord, pctOf, plural, segBars, setHead, state, strip, sumFoot, tipHide, tipShow, todayIso, writeHash } from './shared.js';
+import { binColumns, capKids, noteMark } from './judge.js';
+import { factTile, infoPop, tabs } from './components.js';
 import { cleanEvent } from './activity.js';
 import { caseHref, caseNumLink } from './cases.js';
 import { docketOf } from './notices.js';
@@ -156,7 +157,7 @@ function drawIdb() {
 // ---- Trials page charts. They cover every judge together until a judge is picked, then that judge's trials alone
 // (since Nov. 10, 2026). Two series throughout: jury trials (a directed verdict
 // is a jury trial that ended on a ruling) and bench trials.
-const TR_VIEWS = [['closed', 'Closed cases since 2020'], ['feed', 'On the calendar and feed since Oct. 2026'], ['decisions', 'Bench-trial decisions']];
+const TR_VIEWS = [['closed', 'Closed since 2020'], ['feed', 'Calendar and feed'], ['decisions', 'Bench-trial decisions']];
 const SERIES = { jury: { label: 'Jury trials', color: 'var(--judge)' }, bench: { label: 'Bench trials', color: 'var(--series-2)' } };
 const seriesOf = (r) => (r.kind === 'bench' ? 'bench' : 'jury');
 const monthsBetween = (a, b) => daysBetween(a, b) / 30.44;
@@ -254,7 +255,8 @@ function drawTrialCharts() {
   const closedCases = new Set(T.map((r) => r.case));
   const live = D.trials.map((t) => ({ t, st: trialStatus(t, today), first: (t.days || [])[0] || ((t.set_for || [])[0] || {}).date || '' })).filter((x) => x.first);
   const { dated, waits, lens, wm } = trialFigures(T);
-  $('h-trials').textContent = J ? 'Trials · Judge ' + S.names[J] : 'Trials';
+  const won = (a) => a.filter((r) => r.judgment === 1).length;
+  $('h-trials').firstChild.textContent = (J ? 'Trials · Judge ' + S.names[J] : 'Trials') + ' ';
   // Trials by judge: every judge, alphabetically; a row picks that judge for the whole page.
   const jrows = judgesAlpha().map((j) => { const v = all.filter((r) => r.judge === j.code); return { code: j.code, label: 'Judge ' + j.name, jury: v.filter((r) => seriesOf(r) === 'jury').length, bench: v.filter((r) => seriesOf(r) === 'bench').length }; })
     .concat([['magistrate', 'Magistrate judges'], ['former', 'Former judges'], ['', 'Judge not on file']].map(([g, label]) => { const v = all.filter((r) => !r.judge && r.jgroup === g);
@@ -270,28 +272,36 @@ function drawTrialCharts() {
   setHead('h-tr-time', `${J ? 'Judge ' + S.names[J] + ' presided over' : 'The court held'} ${fmt.int(T.length)} trials in cases closed since 2020: ${fmt.int(jury.length)} jury and ${fmt.int(bench.length)} bench.`);
   const tj = jrows.filter((g) => g.code).reduce((a, b) => (b.jury + b.bench > a.jury + a.bench ? b : a));
   if (tj.jury + tj.bench) setHead('h-tr-byjudge', `${tj.label} presided over the most trials in cases closed since 2020: ${fmt.int(tj.jury + tj.bench)}.`);
-  const won = (a) => a.filter((r) => r.judgment === 1).length;
   if (T.length) setHead('h-tr-judgment', `${J ? 'In Judge ' + S.names[J] + '\'s trials, plaintiffs' : 'Plaintiffs'} won ${fmt.int(won(jury))} of ${fmt.int(jury.length)} jury trials and ${fmt.int(won(bench))} of ${fmt.int(bench.length)} bench trials.`);
   if (wm.length) setHead('h-tr-wait', `The median time from filing to trial${inCases} is ${fmt.d1(median(wm))} months across ${fmt.int(wm.length)} trials.`);
   if (lens.length) { const ml = median(lens); setHead('h-tr-length', `The median trial${inCases} lasts ${fmt.med(ml)} ${ml === 1 ? 'day' : 'days'} across ${fmt.int(lens.length)} trials.`); }
   const nowN = live.filter((x) => x.st === 'underway').length; const setN = live.filter((x) => x.st === 'set').length;
   const nw = D.decisions.reduce((n, d) => n + (d.witnesses || []).length, 0);
+  const scope = J ? 'Judge ' + S.names[J] + '\'s trials' : 'All judges';
   $('tr-kpis').replaceChildren(
-    kpi({ label: (J ? 'Judge ' + S.names[J] + ': trials' : 'Trials') + ' in cases closed since 2020', value: fmt.int(T.length), sub: fmt.int(jury.length) + ' jury · ' + fmt.int(bench.length) + ' bench', na: !T.length }),
-    kpi({ label: 'Median time from filing to trial', value: wm.length ? fmt.d1(median(wm)) : '—', unit: wm.length ? ' months' : '', sub: plural(wm.length, 'trial') + ' in original and removed cases', na: !wm.length }),
-    kpi({ label: 'Median trial length', value: lens.length ? fmt.med(median(lens)) : '—', unit: lens.length ? ' days' : '', sub: 'first to last trial day, ' + plural(lens.length, 'trial'), na: !lens.length }),
-    kpi({ label: 'On the calendar', value: fmt.int(nowN + setN), sub: fmt.int(nowN) + ' under way · ' + fmt.int(setN) + ' set', na: !(nowN + setN) }),
-    kpi({ label: 'Bench-trial decisions', value: fmt.int(D.decisions.length), sub: plural(nw, 'witness', 'witnesses') + ' named, since 2022' }));
+    factTile({ label: 'Trials, cases closed since 2020', value: fmt.int(T.length), count: fmt.int(jury.length) + ' jury · ' + fmt.int(bench.length) + ' bench', few: !T.length }),
+    factTile({ label: 'Median, filing to trial', value: wm.length ? fmt.d1(median(wm)) : null, unit: wm.length ? ' months' : '', count: plural(wm.length, 'trial') + ' in original and removed cases', few: wm.length < 5 }),
+    factTile({ label: 'Median trial length', value: lens.length ? fmt.med(median(lens)) : null, unit: lens.length ? ' days' : '', count: 'first to last trial day, ' + plural(lens.length, 'trial'), few: lens.length < 5 }),
+    factTile({ label: 'On the calendar now', value: fmt.int(nowN + setN), count: fmt.int(nowN) + ' under way · ' + fmt.int(setN) + ' set' }),
+    factTile({ label: 'Bench-trial decisions since 2022', value: fmt.int(D.decisions.length), count: plural(nw, 'witness', 'witnesses') + ' named' }));
+  $('tr-kpis').setAttribute('aria-label', 'Trial figures, ' + scope.toLowerCase());
+  // The lede: the court's pace to trial and what is on the calendar now.
+  $('tr-lede').textContent = [wm.length ? `${J ? 'In Judge ' + S.names[J] + '\'s cases, the' : 'The'} median civil case closed since 2020 reached trial ${fmt.d1(median(wm))} months after filing (${plural(wm.length, 'trial')}).` : '',
+    jury.length ? `Plaintiffs won ${fmt.int(won(jury))} of ${fmt.int(jury.length)} jury trials.` : '',
+    nowN + setN ? `${plural(nowN + setN, 'trial')} ${nowN + setN === 1 ? 'is' : 'are'} under way or set on the court's calendar.` : 'The court\'s calendar does not show a trial under way or set.'].filter(Boolean).join(' ');
   // Now and next: trials under way, set, or finished in the last two weeks.
   const recent = live.filter((x) => x.st === 'underway' || x.st === 'set' || ((x.t.days || []).slice(-1)[0] || '') >= addDays(today, -14))
     .sort((a, b) => TR_RANK[a.st] - TR_RANK[b.st] || a.first.localeCompare(b.first));
   $('tr-now-wrap').hidden = !recent.length;
-  $('tr-now-count').textContent = plural(recent.length, 'trial') + ' · from the court\'s calendar and feed';
+  $('tr-now-count').textContent = 'From the court\'s calendar and feed';
   $('tr-now').replaceChildren(...recent.map(({ t, st }) => el('a', { className: 'tcard', href: caseHref(t.case) },
     el('span', { className: 'tc-top' }, el('span', { className: 'pill' + (st === 'unconfirmed' || st === 'set' ? ' none' : st === 'underway' ? ' warn' : '') }, el('i'), TR_STATUS[st]), el('span', { className: 'dim', textContent: TR_KIND[t.kind] ? TR_KIND[t.kind] + ' trial' : 'Trial' })),
     el('b', { textContent: t.title || t.case }),
     el('span', { className: 'tc-when', textContent: (t.days || []).length ? fmtDays(t.days) : 'Set for ' + fmtDate(t.set_for[0].date) }),
     el('span', { className: 'dim', textContent: [S.names[t.judge] ? 'Judge ' + S.names[t.judge] : '', t.room ? 'Courtroom ' + t.room : '', t.case].filter(Boolean).join(' · ') }))));
+  capKids($('tr-now'), 5, 'Show all ' + recent.length + ' trials');
+  { const u = recent.filter((x) => x.st === 'underway').length; const st = recent.filter((x) => x.st === 'set').length;
+    if (recent.length) setHead('h-tr-now', [u ? `${plural(u, 'trial')} ${u === 1 ? 'is' : 'are'} under way${J ? ' before Judge ' + S.names[J] : ''}.` : '', st ? `${plural(st, 'trial')} ${st === 1 ? 'is' : 'are'} set on the court's calendar${J && !u ? ' before Judge ' + S.names[J] : ''}.` : ''].filter(Boolean).join(' ') || 'Trials ended in the last 14 days.'); }
   // Timeline
   const items = T.map((r) => ({ date: r.began || r.ended || r.term, series: seriesOf(r), open: false, href: caseHref(r.case), tip: idbTip(r) }))
     .concat(live.filter((x) => !closedCases.has(x.t.case)).map(({ t, st, first }) => ({ date: first, series: t.kind === 'bench' ? 'bench' : 'jury', open: true, href: caseHref(t.case),
@@ -392,7 +402,7 @@ function drawJudgeCjra(code, name) {
 // every contested proceeding where evidence is taken, so its counts run above the trials listed on this page.
 function drawAoTrials() {
   const A = state.data.ao_trials || {}; const ok = !!(A.t1 && A.t1.court);
-  $('tr-ao').hidden = !ok; if (!ok) return;
+  $('tr-ao').hidden = !ok; $('tr-ao-none').hidden = ok; if (!ok) return;
   const T = A.t1; const n = A.districts; const who = ['This court', 'median district', 'districts'];
   $('tr-ao-period').textContent = '12 months to ' + fmtDate(A.period);
   setHead('h-tr-ao1', `In the 12 months to ${fmtDate(A.period)}, this court completed ${fmt.int(T.court.civil)} civil trials and evidentiary hearings, ranking ${ord(T.rank.civil)} of ${n} districts.`);
@@ -415,10 +425,23 @@ function drawAoTrials() {
   if (L.court && L.national) binColumns($('tr-ao-length'), { bins: L.bins, mine: L.court.civil, court: L.national.civil, unit: 'days', H: 176, who: ['this court', 'all districts'],
     label: 'Share of civil trials and evidentiary hearings by length in days, this court and all districts' });
 }
+const TR_CHARTS = [['judges', 'By judge'], ['judgment', 'Judgment'], ['time', 'Time to trial'], ['cases', 'Type of case'], ['awards', 'Awards'], ['decisions', 'Bench decisions'], ['districts', 'Among districts']];
+let trTabs = null; let trTab = 'judges';
+function showTrPane() { trTabs.set(trTab); document.querySelectorAll('#page-trials .tr-pane').forEach((p) => { p.hidden = p.dataset.tab !== trTab; p.setAttribute('aria-labelledby', trTabs.panelId(p.dataset.tab)); }); }
+const TR_RULE = ['Trials in closed cases come from the Federal Judicial Center\'s public database, which the clerk\'s closing codes feed and which runs months behind. Trial days come from the court\'s seven-day calendar, and trial entries from its RSS feed, both read every 15 minutes since Oct. 2026. Witnesses come from the text of findings of fact and conclusions of law after a bench trial, read automatically; each name shows the sentence it came from. Jury-trial witnesses, minute entries, and verdicts are PACER documents and are not shown. ', null];
 function renderTrials() {
   document.title = 'Trials · EDLA Analyzer';
+  if (!trTabs) { trTabs = tabs({ items: TR_CHARTS, active: trTab, label: 'Trial charts', onChange: (k) => { trTab = k; showTrPane(); } }); $('tr-ctabs').replaceChildren(trTabs.el);
+    TR_RULE[1] = el('a', { href: 'methodology.html#trials', textContent: 'How we find them' });
+    $('tr-rule-i').replaceChildren(infoPop(TR_RULE, { label: 'Where the trials come from' })); }
+  // Every pane is shown while the charts draw, so each chart takes its real width; then the picked tab alone stays.
+  document.querySelectorAll('#page-trials .tr-pane').forEach((p) => { p.hidden = false; });
   drawTrialCharts();
   drawAoTrials();
+  showTrPane();
+  noteMark('h-tr-time', 'One square per trial, by the month the trial began. Filled squares are trials in cases closed since 2020, from the Federal Judicial Center\'s database; open squares are trials from the court\'s calendar and feed in cases not yet closed. A directed verdict counts as a jury trial.');
+  noteMark('h-tr-awards', 'Amounts come from the clerk\'s closing entry or, where an opinion after trial states one, from the opinion. A sentence can state one part of an award, so amounts are never summed. Amounts at $9,999,000 or more are the database\'s ceiling.', 'trials');
+  noteMark('h-tr-ao1', 'The Administrative Office counts every contested evidentiary proceeding as a trial, so its figures run above the site\'s own trial counts. These tables cover the whole court and do not follow the judge picker.', 'trials');
   drawTrialLists();
 }
 function drawTrialLists() {
@@ -465,8 +488,9 @@ function drawTrialLists() {
   const nw = R.decisions.reduce((n, d) => n + (d.witnesses || []).length, 0);
   const X = drawIdb(); const I = idbData(); const view = TR_VIEWS.some(([k]) => k === T.view) ? T.view : 'closed';
   const counts = { closed: X.tried.length, feed: R.trials.length, decisions: R.decisions.length };
-  $('tr-tabs').replaceChildren(...TR_VIEWS.map(([k, label]) => { const b = el('button', { type: 'button' }, label, el('span', { className: 'tabn', textContent: fmt.int(counts[k]) }));
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === view)); b.addEventListener('click', () => { state.tr.view = k; drawTrialLists(); writeHash(); }); return b; }));
+  const lt = tabs({ items: TR_VIEWS.map(([k, label]) => [k, label + ' · ' + fmt.int(counts[k])]), active: view, label: 'Lists of trials', onChange: (k) => { state.tr.view = k; drawTrialLists(); writeHash(); } });
+  $('tr-tabs').replaceChildren(lt.el);
+  [['trh-table', 'closed cases'], ['tr-table', 'trials'], ['trd-table', 'decisions']].forEach(([id, w]) => { const b = $(id).querySelector('tbody'); if (b && b.children.length > 5) capKids(b, 5, 'Show all ' + fmt.int(b.children.length) + ' ' + w, $(id).parentNode); });
   TR_VIEWS.forEach(([k]) => { $('trv-' + k).hidden = k !== view; });
   $('tr-count').textContent = view === 'closed' ? plural(X.tried.length, 'case') : view === 'feed' ? plural(R.trials.length, 'trial') : plural(R.decisions.length, 'decision') + ' · ' + plural(nw, 'witness', 'witnesses') + ' named';
   $('tr-cap').hidden = !(view === 'closed' && !I.rows.length); $('tr-cap').textContent = 'The Federal Judicial Center\'s database has not been read yet.';
