@@ -105,7 +105,7 @@
   const emptyFinder = () => ({ q: '', judge: '', type: '', oc: '', pdf: false, month: '', text: '', by: '' });
   const state = { page: 'judges', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
     mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
-    rtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
+    rtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', vs: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
   const editorParam = new URLSearchParams(location.search).get('editor');
   if (editorParam === '1' || editorParam === '0') store.set('edla-editor', editorParam);
   state.editor = store.get('edla-editor') === '1';
@@ -386,12 +386,12 @@
       state.f = f;
     }
     if (page === 'trials') state.tr = { q: p.get('q') || '', judge: judgeCode(p.get('judge')), view: ['feed', 'decisions'].includes(p.get('view')) ? p.get('view') : 'closed' };
-    // #counsel?q=&side=p|d|o|u&judge=&year=<YYYY>|tracked&nos=&view=attorneys|firms|cases&atty=<person key>&firm=<norm>
+    // #counsel?q=&side=p|d|o|u&judge=&year=<YYYY>|tracked&nos=&party=&view=attorneys|firms|cases&atty=<person key>&firm=<norm>&vs=<the other's key>
     if (page === 'counsel') {
       const side = p.get('side') || ''; const year = p.get('year') || ''; const nos = p.get('nos') || '';
       state.cn = { q: (p.get('q') || '').slice(0, 120), side: (Object.hasOwn(CN_SIDE_CODE, side) ? CN_SIDE_CODE[side] : '') || (['p', 'd', 'o', 'u'].includes(side) ? side : ''), judge: judgeCode(p.get('judge')),
         year: /^\d{4}$/.test(year) || year === 'tracked' ? year : '', nos: CASE_GROUPS.some(([k]) => k === nos) ? nos : '', view: ['firms', 'cases'].includes(p.get('view')) ? p.get('view') : '',
-        atty: (p.get('atty') || '').slice(0, 160), firm: p.get('atty') ? '' : (p.get('firm') || '').slice(0, 200), limit: 100, dlimit: 100 };
+        atty: (p.get('atty') || '').slice(0, 160), firm: p.get('atty') ? '' : (p.get('firm') || '').slice(0, 200), party: (p.get('party') || '').slice(0, 160), vs: (p.get('vs') || '').slice(0, 200), limit: 100, dlimit: 100 };
     }
     if (page === 'magistrate') { const m = magCode(parts[1]); if (m !== state.mag) { state.mag = m; state.mtab = ''; state.mgLimit = 25; state.mgAll = false; } }
     // #motions/r56?judge=BSL&motion=partial&cases=insurance&decided=2025 is one kind of motion; #motions/pending is the
@@ -416,8 +416,8 @@
     if (page === 'judges' && o.view) path += '/' + o.view;
     if (page === 'judges' && o.view === 'ranked' && o.rankBy) p.set('by', o.rankBy);
     if (page === 'opinions' && o.f) { const f = o.f; if (f.q) p.set('q', f.q); if (f.judge) p.set('judge', f.judge); if (f.type) p.set('type', f.type); if (f.oc) p.set('oc', f.oc); if (f.pdf) p.set('pdf', '1'); if (f.month) p.set('month', f.month); if (f.text) p.set('text', f.text); if (f.by) p.set('by', f.by); }
-    if (page === 'counsel' && o.cn) { const c = o.cn; if (c.q) p.set('q', c.q); if (c.side) p.set('side', c.side); if (c.judge) p.set('judge', c.judge); if (c.year) p.set('year', c.year); if (c.nos) p.set('nos', c.nos);
-      if (c.view && c.view !== 'attorneys' && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); }
+    if (page === 'counsel' && o.cn) { const c = o.cn; if (c.q) p.set('q', c.q); if (c.side) p.set('side', c.side); if (c.judge) p.set('judge', c.judge); if (c.year) p.set('year', c.year); if (c.nos) p.set('nos', c.nos); if (c.party) p.set('party', c.party);
+      if (c.view && c.view !== 'attorneys' && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); if ((c.atty || c.firm) && c.vs) p.set('vs', c.vs); }
     if (page === 'trials' && o.tr) { if (o.tr.q) p.set('q', o.tr.q); if (o.tr.judge) p.set('judge', o.tr.judge); if (o.tr.view && o.tr.view !== 'closed') p.set('view', o.tr.view); }
     if (page === 'motions') {
       const m = o.mo || { type: 'r12' }; path += '/' + (m.type || 'r12');
@@ -1014,6 +1014,7 @@
     drawJudgeMotions(code);
     drawJudgeCal(code, name);
     drawJudgeTrials(code, name);
+    drawJudgeCounsel(code, name);
     drawJudgeCjra(code, name);
     drawJudgeProfile(code, name, or, op);
     $('j-act').replaceChildren(...actItems(activity().rows.filter((r) => r.judge === code).slice(0, 12), { empty: 'Nothing in the last ' + ACT_DAYS + ' days.' }));
@@ -2938,6 +2939,24 @@
     stackCols($('tr-decyears'), { bins: yrs, jury: yrs.map((y) => dy.get(y) || 0), single: 'var(--series-2)', label: 'Findings of fact and conclusions of law after a bench trial, by year decided' });
   }
   // A judge's page: the judge's trials in cases closed since 2020, with the same figures the Trials page shows.
+  // The judge page's counsel panel: the attorneys with the most cases before the judge, on each side. The counsel index
+  // loads the first time a judge page needs it.
+  function drawJudgeCounsel(code, name) {
+    const box = $('j-cn'); $('j-cn-all').href = hashFor('counsel', { cn: { judge: code } });
+    if ((!CNS || cnsGen !== cnGen) && !cnsFailed) counselLoad().then(() => { if (state.page === 'judge' && state.judge === code) drawJudgeCounsel(code, name); });
+    const X = cnIndex();
+    if (!X) { box.replaceChildren(el('p', { className: 'empty', textContent: cnsFailed ? 'The counsel data did not load.' : 'Reading the counsel records\u2026' })); return; }
+    const rows = X.rows.filter((r) => r.judge === code && r.atty);
+    const agg = new Map(cnAgg(rows, 'pn').map((a) => [a.key, a]));
+    const col = (side, label) => { const L = cnLeaders(rows, 'pn', side).slice(0, 8).map((x) => { const a = agg.get(x.key); return { ...x, name: a.name, sub: a.firm || '', href: hashFor('counsel', { cn: { atty: x.key, judge: code } }) }; });
+      const w = el('div', { className: 'cn-board ' + (side === 'p' ? 'pl' : 'df') }, el('h3', { textContent: label }),
+        L.length ? countBars(L.map((x) => ({ label: x.name, n: x.n, href: x.href }))) : el('p', { className: 'empty', textContent: 'None on file.' })); return { w, L }; };
+    const P = col('p', 'Plaintiff side'); const Dd = col('d', 'Defense side');
+    const top = [...P.L, ...Dd.L].sort((x, y) => y.n - x.n)[0];
+    if (top && top.n > 1) setHead('h-jcn', `${top.name} has appeared before Judge ${name} in ${fmt.int(top.n)} cases, more than any other attorney.`);
+    else setPlain('h-jcn', 'Counsel who appear most often before this judge');
+    box.replaceChildren(P.w, Dd.w);
+  }
   function drawJudgeTrials(code, name) {
     const T = idbAll().filter((r) => r.trial && r.judge === code); const jury = T.filter((r) => seriesOf(r) === 'jury'); const bench = T.filter((r) => seriesOf(r) === 'bench');
     const { lens, wm } = trialFigures(T); const amounts = T.map((r) => bestAward(r)).filter(Boolean).map((b) => b.k);
@@ -4910,11 +4929,44 @@
   // A person the rankings list: a name with letters that is not "Pro se" (the index names a party without counsel that way)
   // or a case number read as a name.
   const cnIsAtty = (name) => { const t = cnStr(name).trim(); return /[a-z]{2}/i.test(t) && !/^\d/.test(t) && !/^pro\.?\s*se\b/i.test(t); };
+  // A client as the rankings group it: lower case, punctuation and a closing "Inc.", "LLC", "Corp." and the like dropped.
+  // "" for a row that does not name one party.
+  const CN_ENTITY = /(?:\s+(?:inc|incorporated|llc|l\s?l\s?c|lp|l\s?p|llp|corp|corporation|co|company|ltd|limited|plc|na|n\s?a|et\s+al))+$/;
+  const cnPartyKey = (party) => { const t = cnStr(party).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(CN_ENTITY, '').trim(); return t.length >= 2 ? t : ''; };
+  // A person's name as first and last word, for matching a name another file spells its own way ("Jane R. Doe, Jr." and
+  // "Jane Doe" both give "jane doe").
+  const cnNameKey = (name) => { const w = cnStr(name).toLowerCase().replace(/[^a-z\s\x27-]+/g, ' ').split(/\s+/).filter((x) => x && !/^(?:jr|sr|ii|iii|iv|esq)$/.test(x) && x.length > 1); return w.length >= 2 ? w[0] + ' ' + w[w.length - 1] : ''; };
   // The keys (by = 'pn' attorneys, 'fn' firms) on one side, most cases first, ties by key: [{ key, n, cases }].
   function cnLeaders(rows, by, side) {
     const m = new Map();
     rows.forEach((r) => { if (r.side !== side || !r[by] || (by === 'pn' && r.atty === false)) return; let a = m.get(r[by]); if (!a) m.set(r[by], (a = new Set())); a.add(r.case); });
     return [...m].map(([key, cases]) => ({ key, n: cases.size, cases })).sort((x, y) => y.n - x.n || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+  }
+  // Counsel moves within `days` before `today`, newest first: an appearance (a source other than a Westlaw list or an
+  // archived docket file first shows the attorney for a party, which dates the appearance itself), a withdrawal, a
+  // substitution, or a termination (the status date), and a firm change (the attorney's newest named firm differs from
+  // the one before, the first eight letters of each compared, so "Kean Miller" and "Kean Miller LLP" are one firm). Rows of
+  // neither side are left out. [{ kind, date, p, pn, case, side, party, firm, from }]
+  const CN_DATED_FIRST = 1 | 2 | 8 | 16 | 32 | 64 | 256;
+  function cnMoves(rows, today, days, firmName = (r) => (CNS && CNS.firms[r.f] ? CNS.firms[r.f].name : r.fn)) {
+    const from = new Date(Date.parse(today + 'T00:00:00Z') - days * 864e5).toISOString().slice(0, 10);
+    const out = []; const seen = new Set();
+    const add = (m) => { const k = m.kind + '|' + m.pn + '|' + m.case; if (seen.has(k)) return; seen.add(k); out.push(m); };
+    rows.forEach((r) => {
+      if (r.side !== 'p' && r.side !== 'd') return;
+      if ((r.status === 'withdrawn' || r.status === 'substituted' || r.status === 'terminated') && r.last >= from && r.last <= today)
+        add({ kind: r.status === 'withdrawn' ? 'withdrew' : r.status, date: r.last, p: r.p, pn: r.pn, case: r.case, side: r.side, party: r.party });
+      else if ((r.methods & CN_DATED_FIRST) && r.first >= from && r.first <= today && !CN_ENDED.has(r.status))
+        add({ kind: 'appeared', date: r.first, p: r.p, pn: r.pn, case: r.case, side: r.side, party: r.party });
+    });
+    const word = (n) => String(n || '').replace(/[^a-z]/g, '').slice(0, 8);  // "g alloway johnson" and "galloway johnson" are one firm
+    d3.group(rows.filter((r) => r.f >= 0 && !r.fInf && r.first), (r) => r.pn).forEach((g, pn) => {
+      const L = g.slice().sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0)); const last = L[L.length - 1];
+      const prev = L.slice().reverse().find((r) => word(r.fn) !== word(last.fn));
+      if (prev && last.first >= from && last.first <= today && L.filter((r) => word(r.fn) === word(prev.fn)).every((r) => r.first < last.first))
+        add({ kind: 'moved', date: last.first, p: last.p, pn, case: '', side: last.side, party: '', firm: firmName(last), from: firmName(prev) });
+    });
+    return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.pn < b.pn ? -1 : 1));
   }
   // Places with ties: 1, 2, 2, 4.
   const cnPlaces = (list) => list.map((x, i) => (i && list[i - 1].n === x.n ? null : i + 1)).map((p, i, a) => { let j = i; while (a[j] == null) j -= 1; return a[j]; });
@@ -4967,7 +5019,7 @@
     const pf = new Map(); CNS.rows.forEach((r) => { if (r.f < 0) return; const o = pf.get(r.p); if (!o || r.last > o.last) pf.set(r.p, { f: r.f, last: r.last }); });
     const rows = CNS.rows.map((r0) => { const inf = r0.f < 0 && pf.has(r0.p); const r = inf ? { ...r0, f: pf.get(r0.p).f, fInf: true } : r0;
       const x = infoOf(r.case); const P = CNS.people[r.p]; const F = r.f >= 0 ? CNS.firms[r.f] : null;
-      return { ...r, ...x, pn: P.norm, fn: F ? F.norm : '', atty: cnIsAtty(P.name), hay: [P.name, F ? F.name : '', r.party, r.case, x.title].join(' | ').toLowerCase() }; });
+      return { ...r, ...x, pn: P.norm, fn: F ? F.norm : '', pk: cnPartyKey(r.party), atty: cnIsAtty(P.name), hay: [P.name, F ? F.name : '', r.party, r.case, x.title].join(' | ').toLowerCase() }; });
     // Totals per attorney and per firm across every row, for the search box.
     const tally = (key, nameOf) => { const m = new Map();
       rows.forEach((r) => { const k = r[key]; if (!k) return; let a = m.get(k);
@@ -4977,16 +5029,16 @@
         if (r.f >= 0 && (!a.firm || r.last > a.firmAt)) { a.firm = CNS.firms[r.f].name; a.firmAt = r.last; } });
       m.forEach((a) => { a.n = a.cases.size; a.lname = a.name.toLowerCase(); }); return m; };
     cnMemo = { C: CNS, CI, act: D.case_activity, feed: D.feed, rows, info, infoOf,
-      persons: tally('pn', (r) => CNS.people[r.p].name), firms: tally('fn', (r) => CNS.firms[r.f].name) };
+      persons: tally('pn', (r) => CNS.people[r.p].name), firms: tally('fn', (r) => CNS.firms[r.f].name), parties: tally('pk', (r) => r.party) };
     return cnMemo;
   }
-  const cnHref = (patch) => hashFor('counsel', { cn: { ...state.cn, q: '', view: '', atty: '', firm: '', ...patch } });
+  const cnHref = (patch) => hashFor('counsel', { cn: { ...state.cn, q: '', view: '', atty: '', firm: '', vs: '', ...patch } });
   const cnAttyHref = (norm) => hashFor('counsel', { cn: { atty: norm } });
   // The rows the filters keep. noQ leaves out the search box (an attorney's or a firm's own page).
   function cnFiltered(X, noQ) {
     const F = state.cn; const words = noQ ? [] : F.q.toLowerCase().split(/\s+/).filter(Boolean);
     return X.rows.filter((r) => (!F.side || r.side === F.side) && (!F.judge || r.judge === F.judge) && (!F.year || (F.year === 'tracked' ? cnTracked(r.case) : String(r.year) === F.year))
-      && (!F.nos || r.grp === F.nos) && words.every((w) => r.hay.includes(w)));
+      && (!F.nos || r.grp === F.nos) && (!F.party || r.party.toLowerCase().includes(F.party.toLowerCase())) && words.every((w) => r.hay.includes(w)));
   }
   // Distinct cases per attorney (by = 'pn') or per firm (by = 'fn'), on each side and before how many judges.
   function cnAgg(rows, by) {
@@ -5269,7 +5321,7 @@
   function cnScope() {
     const F = state.cn; const S = state.stats;
     return [F.judge ? 'cases before Judge ' + S.names[F.judge] : '', F.nos ? caseNoun[F.nos] : '', F.year === 'tracked' ? 'filed since ' + CN_TRACKED_FROM : F.year ? 'filed in ' + F.year : '', F.side ? cnSideLabel[F.side].toLowerCase() : '',
-      F.q && !F.atty && !F.firm ? 'matching \u201c' + F.q + '\u201d' : ''].filter(Boolean);
+      F.party ? 'counsel for \u201c' + F.party + '\u201d' : '', F.q && !F.atty && !F.firm ? 'matching \u201c' + F.q + '\u201d' : ''].filter(Boolean);
   }
   function renderCounsel() {
     document.title = 'Counsel · EDLA Analyzer';
@@ -5277,7 +5329,7 @@
     const panes = ['cn-bar', 'cn-home', 'cn-list-panel', 'cn-detail'];
     if ((!CNS || cnsGen !== cnGen) && !cnsFailed) counselLoad().then(() => { if (state.page === 'counsel') renderCounsel(); });
     if (!CNS || CNS.none) {
-      panes.forEach((id) => { $(id).hidden = true; }); $('cn-stats').replaceChildren(); $('cn-sugg').hidden = true;
+      panes.forEach((id) => { $(id).hidden = true; }); $('cn-chips').replaceChildren(); $('cn-sugg').hidden = true;
       msg.hidden = false; msg.className = 'status' + (cnsFailed && !CNS ? ' err' : '');
       if (cnsFailed && !CNS) msg.replaceChildren('The counsel data did not load. ', el('button', { type: 'button', className: 'linklike', textContent: 'Try again', onclick: () => { cnsFailed = false; renderCounsel(); } }));
       else msg.textContent = !CNS ? 'Reading the counsel records…' : 'Counsel of record has not been collected yet. The updater adds attorneys and firms from public records as it reads them, and this page lists them once the first records are written.';
@@ -5286,24 +5338,21 @@
     msg.hidden = true; msg.textContent = '';
     const detail = !!(F.atty || F.firm);
     $('cn-bar').hidden = false;
-    drawCnFilters(); drawCnStats(); drawCnSugg();
+    drawCnFilters(); drawCnChips(); drawCnSugg();
     $('cn-detail').hidden = !detail; $('cn-list-panel').hidden = detail; $('cn-home').hidden = detail;
     if (detail) drawCnDetail(); else { drawCnHome(); drawCnList(); }
   }
-  // The figures beside the search box: attorneys, firms, and cases under the filters, each opening its list.
-  function drawCnStats() {
-    const X = cnIndex(); const F = state.cn;
-    $('cn-stats').hidden = !!(F.atty || F.firm);
-    if (F.atty || F.firm) { $('cn-stats').replaceChildren(); return; }
-    const rows = cnFiltered(X); const cases = new Set(rows.map((r) => r.case));
-    const p = new Set(rows.filter((r) => r.side === 'p').map((r) => r.case)); const both = [...new Set(rows.filter((r) => r.side === 'd').map((r) => r.case))].filter((id) => p.has(id)).length;
-    const stat = (n, l, view) => el('a', { className: 'cn-stat', href: cnHref({ q: F.q, view }) + '' }, el('b', { textContent: fmt.int(n) }), el('span', { textContent: l }));
-    $('cn-stats').replaceChildren(
-      stat(new Set(rows.filter((r) => r.atty).map((r) => r.pn)).size, 'attorneys', ''),
-      stat(new Set(rows.filter((r) => r.fn).map((r) => r.fn)).size, 'firms', 'firms'),
-      stat(cases.size, 'civil cases', 'cases'),
-      stat(both, 'with both sides\u2019 counsel', 'cases'));
-    $('cn-stats').querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { requestAnimationFrame(() => $('cn-list-panel').scrollIntoView({ block: 'start' })); }));
+  // Practice areas under the search box: each chip keeps the other filters and counts the cases under them.
+  function drawCnChips() {
+    const X = cnIndex(); const F = state.cn; const box = $('cn-chips');
+    if (F.atty || F.firm) { box.hidden = true; return; }
+    box.hidden = false;
+    const save = F.nos; F.nos = ''; const rows = cnFiltered(X); F.nos = save;
+    const by = d3.rollup(rows, (v) => new Set(v.map((r) => r.case)).size, (r) => r.grp);
+    const all = new Set(rows.map((r) => r.case)).size;
+    const chip = (k, l, n) => { const a = el('a', { className: 'cn-chip' + (F.nos === k ? ' on' : ''), href: cnHref({ q: F.q, nos: k }) }, l, el('span', { textContent: fmt.int(n) }));
+      if (F.nos === k) a.setAttribute('aria-current', 'true'); return a; };
+    box.replaceChildren(chip('', 'All practice', all), ...CASE_GROUPS.filter(([k]) => k !== 'other' && (by.get(k) || F.nos === k)).map(([k, l]) => chip(k, l, by.get(k) || 0)));
   }
   // Attorneys and firms whose names hold every word typed, most cases first.
   function drawCnSugg() {
@@ -5312,7 +5361,8 @@
     if (!X || q.length < 2 || document.activeElement !== $('cn-q')) { box.hidden = true; box.replaceChildren(); return; }
     const hits = (m, ok) => [...m.values()].filter((a) => ok(a) && words.every((w) => a.lname.includes(w))).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     const items = [...hits(X.persons, (a) => cnIsAtty(a.name)).slice(0, 6).map((a) => ({ kind: 'Attorney', label: a.name, sub: plural(a.n, 'case') + (a.firm ? ' · ' + a.firm : ''), href: cnAttyHref(a.key) })),
-      ...hits(X.firms, () => true).slice(0, 3).map((a) => ({ kind: 'Firm', label: a.name, sub: plural(a.n, 'case') + ' · ' + plural(a.people.size, 'attorney'), href: hashFor('counsel', { cn: { firm: a.key } }) }))];
+      ...hits(X.firms, () => true).slice(0, 3).map((a) => ({ kind: 'Firm', label: a.name, sub: plural(a.n, 'case') + ' · ' + plural(a.people.size, 'attorney'), href: hashFor('counsel', { cn: { firm: a.key } }) })),
+      ...hits(X.parties, () => true).slice(0, 3).map((a) => ({ kind: 'Client', label: a.name, sub: 'Who represents it: ' + plural(a.n, 'case'), href: hashFor('counsel', { cn: { party: a.name } }) }))];
     box.hidden = !items.length;
     box.replaceChildren(...items.map((x) => el('a', { className: 'cn-sg', href: x.href }, el('span', { className: 'k', textContent: x.kind }), el('b', { textContent: x.label }), el('small', { textContent: x.sub }))));
   }
@@ -5339,6 +5389,12 @@
     const X = cnIndex(); const F = state.cn; const S = state.stats; const rows = cnFiltered(X);
     const agg = (by) => new Map(cnAgg(rows, by).map((a) => [a.key, a]));
     const P = agg('pn'); const Fm = agg('fn');
+    // A client picked: who represents it, and on which side.
+    const pb = $('cn-party'); pb.hidden = !F.party;
+    if (F.party) { const pc = new Set(rows.map((r) => r.case)); const ps = (sd) => new Set(rows.filter((r) => r.side === sd).map((r) => r.case)).size;
+      pb.replaceChildren(el('span', { className: 'k', textContent: 'Client' }), el('b', { textContent: F.party }),
+        el('span', { textContent: `${plural(pc.size, 'case')} on file: ${fmt.int(ps('p'))} as a plaintiff, ${fmt.int(ps('d'))} as a defendant` }),
+        el('a', { className: 'more-link', href: cnHref({ party: '' }), textContent: 'Clear' })); }
     [['p', 'bpa', 'bpf', 'for plaintiffs'], ['d', 'bda', 'bdf', 'for defendants']].forEach(([side, ba, bf, forWhom]) => {
       const sideCases = new Set(rows.filter((r) => r.side === side).map((r) => r.case));
       const firmCases = new Set(rows.filter((r) => r.side === side && r.fn).map((r) => r.case));
@@ -5350,43 +5406,30 @@
       cnBoardHead('h-cn-' + ba, al, (x) => x.name, 'appears ' + forWhom, 'attorney', side === 'p' ? 'Plaintiff-side attorneys' : 'Defense-side attorneys');
       cnBoardHead('h-cn-' + bf, fl, (x) => x.name, 'appear ' + forWhom, 'firm', side === 'p' ? 'Plaintiff-side firms' : 'Defense-side firms');
       cnBoard($('cn-' + ba), al, 'No attorney on this side matches these filters.');
+      $('cn-' + ba).closest('.cn-board').hidden = !!F.party && !al.length; $('cn-' + bf).closest('.cn-board').hidden = !!F.party && !cnLeaders(rows, 'fn', side).length;
       cnBoard($('cn-' + bf), fl, 'No firm on this side matches these filters.');
-      if (sideCases.size) $('cn-' + bf).append(el('p', { className: 'foot-note', textContent: `A firm is on file for ${fmt.int(firmCases.size)} of the ${plural(sideCases.size, 'case')} with ${side === 'p' ? 'plaintiff' : 'defense'}-side counsel. Where a case\u2019s source does not name the firm, the attorney\u2019s firm in other filings is used.` }));
+      $('cn-' + bf + '-i').dataset.tip = `A firm is on file for ${fmt.int(firmCases.size)} of the ${plural(sideCases.size, 'case')} with ${side === 'p' ? 'plaintiff' : 'defense'}-side counsel.\nWhere a case\u2019s source does not name the firm, the attorney\u2019s firm in other filings is used.`;
       $('cn-' + ba + '-all').href = cnHref({ q: F.q, side }); $('cn-' + bf + '-all').href = cnHref({ q: F.q, side, view: 'firms' });
     });
-    // Leading attorneys by judge: the 15 attorneys with the most cases, one column per district judge.
-    const top = cnAgg(rows.filter((r) => r.atty), 'pn').sort((a, b) => b.cases.size - a.cases.size || a.name.localeCompare(b.name)).slice(0, 15);
-    const grid = cnJudgeGrid(rows, top.map((a) => a.key)); const J = judgesAlpha();
-    let best = null; grid.forEach((g, k) => g.forEach((n, j) => { if (!best || n > best.n) best = { k, j, n }; }));
-    const cellMax = best ? best.n : 1;
-    if (best && best.n > 1) setHead('h-cn-grid', `${P.get(best.k).name} has ${fmt.int(best.n)} cases before Judge ${S.names[best.j]}, the most any attorney has before one judge.`);
-    else setPlain('h-cn-grid', 'Leading attorneys before each judge');
-    const withJ = new Set(rows.filter((r) => r.judge).map((r) => r.case)).size; const allC = new Set(rows.map((r) => r.case)).size;
-    $('cn-grid-count').textContent = top.length ? 'the ' + plural(top.length, 'attorney') + ' with the most cases' : '';
-    $('cn-grid-note').textContent = top.length ? `The judge is on file for ${fmt.int(withJ)} of these ${plural(allC, 'case')}; the columns count those cases.` : '';
-    if (!top.length) $('cn-grid').replaceChildren(el('p', { className: 'empty pad', textContent: 'No attorney matches these filters.' }));
-    else {
-      const thead = el('thead', {}, el('tr', {}, el('th', { className: 'txt', textContent: 'Attorney' }), ...J.map((j) => el('th', { className: 'cn-gj', title: 'Judge ' + j.name }, el('a', { href: cnHref({ q: F.q, judge: j.code }), textContent: S.names[j.code] }))), el('th', { textContent: 'Cases' })));
-      const tbody = el('tbody', {}, ...top.map((a) => { const g = grid.get(a.key); const mx = Math.max(0, ...g.values());
-        return el('tr', {}, el('td', { className: 'txt cn-gn' }, el('a', { href: cnHref({ atty: a.key }), textContent: a.name }), a.firm ? el('small', { textContent: a.firm }) : null),
-          ...J.map((j) => { const n = g.get(j.code) || 0; const td = el('td', { className: 'cn-gc' + (n && n === mx ? ' top' : '') });
-            if (n) { const c = el('a', { href: cnHref({ atty: a.key, judge: j.code }), textContent: fmt.int(n) }); c.style.setProperty('--a', String(0.12 + 0.88 * (n / cellMax)));
-              c.dataset.tip = a.name + '\nBefore Judge ' + S.names[j.code] + '\n' + plural(n, 'case'); td.append(c); }
-            return td; }),
-          el('td', { className: 'num', textContent: fmt.int(a.cases.size) })); }));
-      $('cn-grid').replaceChildren(el('table', { className: 't cn-gt' }, thead, tbody));
-    }
-    // Newest cases: the latest case numbers with counsel on file, with both sides.
-    const newest = [...new Set(rows.map((r) => r.case))].sort((a, b) => cnCaseOrder(b) - cnCaseOrder(a)).slice(0, 8);
-    const keep = new Set(newest); const cr = cnCaseRows(rows.filter((r) => keep.has(r.case))).sort((a, b) => cnCaseOrder(b.code) - cnCaseOrder(a.code));
-    const filed = new Map(rows.filter((r) => keep.has(r.case)).map((r) => [r.case, r.filed]));
-    $('cn-new-all').href = cnHref({ q: F.q, view: 'cases' });
-    $('cn-new').replaceChildren(...(cr.length ? cr.map((c) => el('div', { className: 'cn-nc' },
-      el('div', { className: 'cn-nc-h' }, el('a', { href: c.href, textContent: c.title ? capShort(c.title) : c.code }),
-        el('span', { className: 'cn-nc-m', textContent: [c.code, c.jn ? 'Judge ' + c.jn : '', filed.get(c.code) ? 'filed ' + fmtDate(filed.get(c.code)) : ''].filter(Boolean).join(' · ') })),
-      el('div', { className: 'cn-nc-s' }, el('b', { className: 'pl', textContent: 'Plaintiff' }), cnNames(c.pla)),
-      el('div', { className: 'cn-nc-s' }, el('b', { className: 'df', textContent: 'Defense' }), cnNames(c.def))))
-      : [el('p', { className: 'empty', textContent: 'No case matches these filters.' })]));
+    // Counsel moves: appearances, withdrawals, substitutions, and firm changes, newest first.
+    const moves = cnMoves(rows, todayIso(), 30);
+    $('cn-new-count').textContent = moves.length ? plural(moves.length, 'move') + ' in 30 days' : '';
+    if (moves.length) { const ap = moves.filter((m) => m.kind === 'appeared').length; const out = moves.filter((m) => m.kind === 'withdrew' || m.kind === 'substituted' || m.kind === 'terminated').length;
+      setHead('h-cn-new', `In the last 30 days, ${plural(ap, 'attorney appearance')} and ${plural(out, 'withdrawal or substitution', 'withdrawals or substitutions')} are on file.`); }
+    else setPlain('h-cn-new', 'Counsel moves');
+    const VERB = { appeared: 'Appeared', withdrew: 'Withdrew', substituted: 'Substituted out', terminated: 'Terminated', moved: 'Now at' };
+    const CI = caseIndex();
+    $('cn-new').replaceChildren(...(moves.length ? [el('ol', { className: 'cn-moves' }, ...moves.slice(0, 14).map((m) => { const P = CNS.people[m.p];
+      const t = (X.infoOf(m.case) || {}).title;
+      return el('li', { className: 'cn-mv ' + m.kind },
+        el('span', { className: 'cn-mv-d', textContent: fmtShort(m.date) }),
+        el('span', { className: 'cn-mv-k', textContent: VERB[m.kind] }),
+        el('span', { className: 'cn-mv-b' }, el('a', { className: 'cn-mv-a', href: cnAttyHref(m.pn), textContent: P.name }),
+          m.kind === 'moved' ? ' ' + m.firm + (m.from ? ' (earlier ' + m.from + ')' : '') : ' ' + (m.side === 'p' ? 'for the plaintiff side' : 'for the defense side') + (m.party ? ', ' + m.party : ''),
+          m.case ? el('span', { className: 'cn-mv-c' }, ' in ', el('a', { href: caseHref(m.case), textContent: t ? capShort(t) : m.case })) : null)); })),
+      moves.length > 14 ? el('p', { className: 'foot-note', textContent: plural(moves.length - 14, 'earlier move') + ' in the last 30 days.' }) : '']
+      : [el('p', { className: 'empty', textContent: 'No appearance or withdrawal in the last 30 days matches these filters.' })]));
+    void CI;
     // Firms on opposite sides of the most cases.
     const vs = cnMatchups(rows, 'fn').slice(0, 10);
     const fname = (k) => (Fm.get(k) || { name: k }).name;
@@ -5407,9 +5450,7 @@
     const years = [...new Set(X.rows.map((r) => r.year).filter(Boolean))].sort((a, b) => b - a).map(String);
     if (F.year && F.year !== 'tracked' && !years.includes(F.year)) years.unshift(F.year);
     cnSelect($('cn-year'), [['', 'All years'], ['tracked', 'Filed since ' + CN_TRACKED_FROM], ...years.map((y) => [y, y])], F.year);
-    const grps = new Set(X.rows.map((r) => r.grp));
-    cnSelect($('cn-nos'), [['', 'All types of case'], ...CASE_GROUPS.filter(([k]) => grps.has(k) || k === F.nos).map(([k, l]) => [k, l])], F.nos);
-    const any = F.q || F.side || F.judge || F.year || F.nos;
+    const any = F.q || F.side || F.judge || F.year || F.nos || F.party;
     $('cn-clear').hidden = !any; $('cn-clear').href = hashFor('counsel', { cn: { view: F.view, atty: F.atty, firm: F.firm } });
   }
   function cnTopText(list, noun, total) {
@@ -5447,90 +5488,187 @@
     if (!list.length) $(view === 'attorneys' ? 'cn-t-atty' : view === 'firms' ? 'cn-t-firm' : 'cn-t-case').replaceChildren(el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: 'No counsel on file matches these filters.' }))));
     $('cn-more').hidden = list.length <= F.limit; $('cn-more').textContent = 'Show more (' + fmt.int(Math.min(F.limit, list.length)) + ' of ' + fmt.int(list.length) + ')';
   }
+  // ---- an attorney's or a firm's page: a scouting report. Who the attorney is, where the cases are, who sits across the
+  // aisle, the clients, the judges, the rulings in these cases, the trials and appeals, then every case.
+  const cnNone = (t) => el('p', { className: 'empty', textContent: t });
+  // A list that shows `shown` items and a button for the rest.
+  function cnCapList(items, shown = 5) {
+    const ol = el('ol', { className: 'cn-list2' }, ...items.slice(0, shown)); const box = el('div', {}, ol);
+    if (items.length > shown) { const b = el('button', { type: 'button', className: 'linklike cn-all', textContent: 'Show all ' + fmt.int(items.length) });
+      b.addEventListener('click', () => { ol.append(...items.slice(shown)); b.remove(); }); box.append(b); }
+    return box;
+  }
+  // A list of bars that shows five rows and a button for the rest.
+  function cnBars(rows, shown = 5) {
+    const box = el('div', { className: 'cn-bars' }, countBars(rows.slice(0, shown)));
+    if (rows.length > shown) { const b = el('button', { type: 'button', className: 'linklike cn-all', textContent: 'Show all ' + fmt.int(rows.length) });
+      b.addEventListener('click', () => { box.replaceChildren(countBars(rows)); }); box.append(b); }
+    return box;
+  }
+  function cnRuleRows(list, cases, side, sideOf) {
+    // Motion rulings in the cases where the attorney or firm is on `side`, by kind of motion.
+    const R = list.filter((o) => isMotion(o) && cases.has(o.case) && sideOf.get(o.case) && sideOf.get(o.case).has(side));
+    return { R, groups: [...d3.group(R, (o) => o.mcat)].map(([k, v]) => ({ k, v, t: state.stats.tally(v) })).sort((x, y) => y.v.length - x.v.length) };
+  }
+  // Two attorneys (or two firms) head to head: the cases they share, on opposite sides first, the judges, and the rulings.
+  function drawCnVs(X, fr, by, key, name, isA) {
+    const F = state.cn; const S = state.stats; const box = $('cn-d-vs');
+    if (!F.vs || F.vs === key) { box.hidden = true; return; }
+    const other = fr.find((r) => r[by] === F.vs); box.hidden = false;
+    $('cn-d-vs-x').href = cnHref({ [isA ? 'atty' : 'firm']: key });
+    const oname = other ? (isA ? CNS.people[other.p].name : CNS.firms[other.f].name) : F.vs;
+    const sideMap = (k) => { const m = new Map(); fr.forEach((r) => { if (r[by] !== k) return; let x = m.get(r.case); if (!x) m.set(r.case, (x = new Set())); x.add(r.side); }); return m; };
+    const A = sideMap(key); const B = sideMap(F.vs);
+    const shared = [...A.keys()].filter((c) => B.has(c));
+    const opposite = shared.filter((c) => (A.get(c).has('p') && B.get(c).has('d')) || (A.get(c).has('d') && B.get(c).has('p')));
+    if (opposite.length) setHead('h-cn-dvs', `${name} and ${oname} have been on opposite sides of ${plural(opposite.length, 'case')}` + (shared.length > opposite.length ? ` and on the same side of ${fmt.int(shared.length - opposite.length)}.` : '.'));
+    else setPlain('h-cn-dvs', `${name} and ${oname}`);
+    const body = $('cn-d-vs-body');
+    if (!shared.length) { body.replaceChildren(cnNone('These two do not share a case on file under these filters.')); return; }
+    const sideW = (set) => (set.has('p') ? 'plaintiff side' : set.has('d') ? 'defense side' : 'other party');
+    const ops = S.recent.filter((o) => isMotion(o) && shared.includes(o.case)); const t = S.tally(ops);
+    const jt = d3.rollup(shared, (v) => v.length, (c) => (X.infoOf(c) || {}).judge || '');
+    const jl = [...jt].filter(([k]) => k).sort((x, y) => y[1] - x[1]).map(([k, v]) => 'Judge ' + S.names[k] + ' ' + fmt.int(v));
+    body.replaceChildren(
+      el('div', { className: 'cn-vs-sum' },
+        el('div', {}, el('h3', { textContent: 'Judges' }), el('p', { textContent: jl.length ? jl.join(' \u00b7 ') : 'Not on file' })),
+        el('div', {}, el('h3', { textContent: 'Rulings on motions in these cases' }), t.known ? ocBar(t, { labels: true }) : el('p', { className: 'dim', textContent: plural(ops.length, 'ruling') + ' on file; outcome not read' }))),
+      cnCapList(shared.sort((x, y) => cnCaseOrder(y) - cnCaseOrder(x)).map((c) => { const x = X.infoOf(c) || {};
+        return el('li', {}, el('a', { href: caseHref(c), textContent: x.title ? capShort(x.title) : c }),
+          el('span', { className: 'dim', textContent: ' \u00b7 ' + [c, x.judge ? 'Judge ' + S.names[x.judge] : '', name + ': ' + sideW(A.get(c)), oname + ': ' + sideW(B.get(c))].filter(Boolean).join(' \u00b7 ') })); }), 8));
+  }
   function drawCnDetail() {
-    const X = cnIndex(); const F = state.cn; const S = state.stats; const isA = !!F.atty; const key = isA ? F.atty : F.firm; const by = isA ? 'pn' : 'fn';
-    const all = X.rows.filter((r) => r[by] === key); const rows = cnFiltered(X, true).filter((r) => r[by] === key);
-    const noun = isA ? 'attorney' : 'firm';
-    $('cn-back').textContent = isA ? 'All attorneys' : 'All firms'; $('cn-back').href = cnHref({ view: isA ? '' : 'firms' });
-    const bars = ['cn-d-judges', 'cn-d-groups', 'cn-d-years', 'cn-d-atts'];
+    const X = cnIndex(); const F = state.cn; const S = state.stats; const D = state.data; const isA = !!F.atty; const key = isA ? F.atty : F.firm; const by = isA ? 'pn' : 'fn';
+    const all = X.rows.filter((r) => r[by] === key); const fr = cnFiltered(X, true); const rows = fr.filter((r) => r[by] === key);
+    $('cn-back').href = cnHref({ view: isA ? '' : 'firms' }); $('cn-back').textContent = isA ? '\u2190 All attorneys' : '\u2190 All firms';
+    const panels = ['cn-d-rel', 'cn-d-bars', 'cn-d-rec', 'cn-d-vs', 'cn-d-co-w', 'cn-d-atts-w'];
     if (!all.length) {
-      setPlain('h-cn-detail', isA ? 'Attorney not found' : 'Firm not found');
-      $('cn-d-sub').textContent = `The counsel records do not name ${isA ? 'an attorney' : 'a firm'} by that name. Search the lists for another spelling.`;
-      $('cn-d-kpis').replaceChildren(); bars.forEach((id) => $(id).replaceChildren()); $('cn-d-bars').hidden = true;
-      cnNow.dcase = []; drawTable('cn-t-dcase'); $('cn-d-more').hidden = true; $('cn-d-rel').hidden = true; $('cn-d-note').textContent = '';
+      $('cn-d-name').textContent = isA ? 'Attorney not found' : 'Firm not found'; $('cn-d-firm').textContent = ''; $('cn-d-badges').replaceChildren(); $('h-cn-detail').textContent = '';
+      $('cn-d-sub').textContent = `The counsel records do not name ${isA ? 'an attorney' : 'a firm'} by that name. Search for another spelling.`;
+      $('cn-d-kpis').replaceChildren(); panels.forEach((id) => { $(id).hidden = true; });
+      cnNow.dcase = []; drawTable('cn-t-dcase'); $('cn-d-more').hidden = true; $('cn-d-note').textContent = '';
       return;
     }
-    $('cn-d-bars').hidden = false;
+    ['cn-d-rel', 'cn-d-bars', 'cn-d-rec'].forEach((id) => { $(id).hidden = false; });
     const whole = cnAgg(all, by)[0]; const a = cnAgg(rows, by)[0] || { cases: new Set(), side: cnSideSets(), judges: new Set(), people: new Set(), last: '', first: '' };
-    const name = whole.name; const n = a.cases.size;
+    const name = whole.name; const n = a.cases.size; const cases = a.cases;
     document.title = name + ' · Counsel · EDLA Analyzer';
-    const sides = [[a.side.p.size, 'on the plaintiff side'], [a.side.d.size, 'on the defense side'], [a.side.o.size, 'for other parties'], [a.side.u.size, 'for a party whose side the sources do not state']]
-      .filter(([v]) => v).map(([v, w]) => fmt.int(v) + ' ' + w);
+    // Who: the name, the firm, bar numbers, badges.
+    const firmList = isA ? [...d3.rollup(all.filter((r) => r.f >= 0 && !r.fInf), (v) => ({ name: CNS.firms[v[0].f].name, last: d3.max(v, (r) => r.last) || '' }), (r) => r.fn)].sort((x, y) => y[1].last.localeCompare(x[1].last)) : [];
+    $('cn-d-name').textContent = name;
+    $('cn-d-firm').replaceChildren(...(isA ? (firmList.length ? [el('a', { href: cnHref({ firm: firmList[0][0] }), textContent: firmList[0][1].name }),
+      firmList.length > 1 ? el('span', { className: 'dim', textContent: ' · earlier ' + firmList.slice(1, 3).map(([, f]) => f.name).join('; ') }) : '']
+      : [el('span', { className: 'dim', textContent: 'Firm not named in the sources' })]) : [plural(whole.people.size, 'attorney') + ' in the records']));
+    const bars = isA ? [...new Set(all.map((r) => CNS.people[r.p].bar))].filter(Boolean) : [];
+    // Side of each case for this attorney or firm.
+    const sideOf = new Map(); rows.forEach((r) => { let x = sideOf.get(r.case); if (!x) sideOf.set(r.case, (x = new Set())); x.add(r.side); });
+    const trials = new Map();
+    ((D.trials || {}).trials || []).forEach((t) => { if (cases.has(t.case) && (t.held || (t.days || []).some((d) => d <= todayIso()))) trials.set(t.case, { case: t.case, title: t.title, kind: t.kind, date: (t.days || [])[0] || '', src: 'cal' }); });
+    ((D.idb_trials || {}).rows || []).forEach((t) => { if (cases.has(t.case) && t.trial && !trials.has(t.case)) trials.set(t.case, { case: t.case, kind: t.kind === 'bench' ? 'bench' : 'jury', date: t.began || t.term || '', judgment: t.judgment, src: 'idb' }); });
+    ((D.trials || {}).decisions || []).forEach((t) => { if (cases.has(t.case) && !trials.has(t.case)) trials.set(t.case, { case: t.case, title: t.title, kind: 'bench', date: t.date, src: 'dec' }); });
+    const ca5 = ((D.appeals || {}).appeals || []).filter((x) => cases.has(x.case));
+    const active = new Set(((D.case_activity || {}).cases || []).filter((r) => cases.has(r[0])).map((r) => r[0]));
+    const ck = isA ? cnNameKey(name) : '';
+    const argued = CNX && ck ? CNX.args.filter((x) => (x.attorneys || []).some((t) => cnNameKey(t.name) === ck)) : [];
+    const lead = CNX && ck ? Object.values(CNX.mdls).flatMap((m) => (m.tabs || []).filter((t) => (t.attorneys || []).some((x) => cnNameKey(x.name) === ck)).map((t) => (m.mdl || '') + ' ' + (t.role || t.tab || ''))) : [];
+    if (isA && !CNX) counselExtraLoad().then(() => { if (state.page === 'counsel' && state.cn.atty === key) drawCnDetail(); });
+    const badge = (t, tip, cls) => el('span', { className: 'cn-badge' + (cls ? ' ' + cls : ''), textContent: t, title: tip || '' });
+    $('cn-d-badges').replaceChildren(...[
+      a.side.p.size && !a.side.d.size ? badge('Plaintiff side', 'Every case on file is for the plaintiff side', 'pl') : a.side.d.size && !a.side.p.size ? badge('Defense side', 'Every case on file is for the defense side', 'df') : a.side.p.size && a.side.d.size ? badge('Both sides', plural(a.side.p.size, 'case') + ' for plaintiffs, ' + plural(a.side.d.size, 'case') + ' for defendants') : null,
+      trials.size ? badge('Tried ' + plural(trials.size, 'case'), 'Trials held in cases on file since 2020', 'hi') : null,
+      argued.length ? badge('Argued at the Fifth Circuit' + (argued.length > 1 ? ' \u00d7' + argued.length : ''), argued.map((x) => x.caption + ', ' + fmtDate(x.argued)).join('\n'), 'hi') : null,
+      ...lead.slice(0, 2).map((l) => badge('MDL leadership', l.trim(), 'hi')),
+      ca5.length ? badge(plural(ca5.length, 'Fifth Circuit decision'), 'Decisions on appeal in cases on file') : null,
+      bars.length === 1 ? badge('Bar No. ' + bars[0], 'Louisiana bar number in the filings', 'mono') : bars.length > 1 ? badge(plural(bars.length, 'bar number'), 'More than one attorney may share this name: ' + bars.join(', '), 'mono') : null].filter(Boolean));
+    // The finding.
+    const sides = [[a.side.p.size, 'for plaintiffs'], [a.side.d.size, 'for defendants'], [a.side.o.size, 'for other parties']].filter(([v]) => v).map(([v, w]) => fmt.int(v) + ' ' + w);
+    $('h-cn-detail').textContent = n ? (isA ? `${name} appears in ` : `Attorneys at ${name} appear in `) + plural(n, 'civil case') + ' on file' + (sides.length ? ': ' + joinAnd(sides) : '') + (active.size ? `, ${fmt.int(active.size)} with a docket entry in the last 60 days.` : '.') : 'No case on file matches these filters.';
     const scope = cnScope();
-    if (n) setHead('h-cn-detail', (isA ? `${name} appears as counsel in ` : `Attorneys at ${name} appear as counsel in `) + plural(n, 'civil case') + ' on file' + (sides.length ? ': ' + joinAnd(sides) : '') + '.');
-    else setPlain('h-cn-detail', name);
-    const P = isA ? [...new Set(all.map((r) => CNS.people[r.p].bar))].filter(Boolean) : [];
-    const firmList = isA ? [...d3.rollup(all.filter((r) => r.f >= 0), (v) => ({ name: CNS.firms[v[0].f].name, last: d3.max(v, (r) => r.last) || '' }), (r) => r.fn)].sort((x, y) => y[1].last.localeCompare(x[1].last)) : [];
-    $('cn-d-sub').replaceChildren(...[
-      scope.length ? cap(scope.join(' · ')) + ` (${plural(whole.cases.size, 'case')} in all).` : '',
-      firmList.length ? (scope.length ? ' ' : '') + 'Firms named in the sources, latest first: ' : '', ...firmList.flatMap(([norm, f], i) => [i ? '; ' : '', el('a', { href: cnHref({ firm: norm }), textContent: f.name })]),
-      firmList.length ? '.' : '',
-      P.length ? ' Bar number' + (P.length > 1 ? 's' : '') + ' in the filings: ' + P.join(', ') + '.' + (P.length > 1 ? ' More than one attorney may share this name.' : '') : '',
-      !isA ? ' ' + plural(whole.people.size, 'attorney') + ' in the sources.' : ''].filter((x) => x !== ''));
-    const dHref = (patch) => cnHref({ [isA ? 'atty' : 'firm']: key, ...patch });
+    $('cn-d-sub').textContent = scope.length ? cap(scope.join(' \u00b7 ')) + ` (${plural(whole.cases.size, 'case')} in all).` : '';
     $('cn-d-kpis').replaceChildren(
-      kpi({ label: 'Cases', value: fmt.int(n), sub: 'distinct cases on file' }),
-      kpi({ label: 'Plaintiff side', value: fmt.int(a.side.p.size), sub: 'plaintiffs, petitioners, claimants' }),
-      kpi({ label: 'Defense side', value: fmt.int(a.side.d.size), sub: 'defendants and respondents' }),
-      kpi({ label: 'Other parties', value: fmt.int(a.side.o.size), sub: 'intervenors and others' }),
-      // A party whose side the sources do not state takes the place of the judges' count (the chart below lists the judges).
-      a.side.u.size ? kpi({ label: 'Side not stated', value: fmt.int(a.side.u.size), sub: 'the sources do not state the side' })
-        : kpi({ label: 'Judges', value: fmt.int(a.judges.size), sub: 'district judges assigned' }),
-      kpi({ label: 'Latest seen', value: a.last ? fmtShort(a.last) : '—', sub: a.last ? a.last.slice(0, 4) + (a.first ? ' · first ' + fmtDate(a.first) : '') : 'no date in the sources' }));
-    // Distinct cases by judge, type of case, and year in the case number.
+      kpi({ label: 'Cases', value: fmt.int(n), sub: 'distinct civil cases' }),
+      kpi({ label: 'Plaintiff side', value: fmt.int(a.side.p.size), sub: 'plaintiffs and claimants', href: a.side.p.size ? cnHref({ [isA ? 'atty' : 'firm']: key, side: 'p' }) : null }),
+      kpi({ label: 'Defense side', value: fmt.int(a.side.d.size), sub: 'defendants and respondents', href: a.side.d.size ? cnHref({ [isA ? 'atty' : 'firm']: key, side: 'd' }) : null }),
+      kpi({ label: 'Active now', value: fmt.int(active.size), sub: 'docket entry in 60 days' }),
+      kpi({ label: 'Judges', value: fmt.int(a.judges.size), sub: 'district judges assigned' }),
+      kpi({ label: 'Latest seen', value: a.last ? fmtShort(a.last) : '\u2014', sub: a.last ? a.last.slice(0, 4) + (a.first ? ' \u00b7 first ' + fmtDate(a.first) : '') : 'no date in the sources' }));
+    const dHref = (patch) => cnHref({ [isA ? 'atty' : 'firm']: key, ...patch });
+    // Across the aisle.
+    const nameOf = (out) => (k) => { const r = X.rows.find((x) => x[out] === k); return r ? (out === 'pn' ? CNS.people[r.p].name : CNS.firms[r.f].name) : k; };
+    const opp = cnAcross(fr, by, key, 'pn', false); const of = cnAcross(fr, by, key, 'fn', false).filter((x) => isA || x.key !== key);
+    const nmO = nameOf('pn'); const nmF = nameOf('fn');
+    const vsHref = (k) => cnHref({ [isA ? 'atty' : 'firm']: key, vs: k });
+    $('cn-d-opp').replaceChildren(opp.length ? cnBars(opp.slice(0, 25).map((x) => ({ label: nmO(x.key), n: x.n, href: isA ? vsHref(x.key) : cnAttyHref(x.key) }))) : cnNone('No opposing counsel on file.'),
+      opp.length && isA ? el('p', { className: 'foot-note', textContent: 'Select a name for the matchup.' }) : '');
+    $('cn-d-of').replaceChildren(of.length ? cnBars(of.slice(0, 25).map((x) => ({ label: nmF(x.key), n: x.n, href: isA ? cnHref({ firm: x.key }) : vsHref(x.key) }))) : cnNone('No opposing firm on file.'),
+      of.length && !isA ? el('p', { className: 'foot-note', textContent: 'Select a firm for the matchup.' }) : '');
+    const top1 = (list, nm, text, id, plain) => { if (list.length && list[0].n > 1 && (list.length < 2 || list[1].n < list[0].n)) setHead(id, text(nm(list[0].key), list[0].n)); else setPlain(id, plain); };
+    top1(opp, nmO, (o, k) => `${o} has been on the other side in ${fmt.int(k)} of these cases, more than any other attorney.`, 'cn-h-dopp', 'Opposing counsel');
+    top1(of, nmF, (o, k) => `${o} has been on the other side in ${fmt.int(k)} cases, more than any other firm.`, 'cn-h-dof', 'Opposing firms');
+    // Clients.
+    const cl = [...d3.rollup(rows.filter((r) => r.pk), (v) => ({ n: new Set(v.map((r) => r.case)).size, name: v[v.length - 1].party }), (r) => r.pk)].map(([k, v]) => ({ key: k, ...v })).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name));
+    const rep = cl.filter((x) => x.n > 1);
+    if (rep.length && (rep.length < 2 || rep[1].n < rep[0].n)) setHead('cn-h-dcl', `${isA ? name + ' represents' : 'The firm represents'} ${rep[0].name} in ${fmt.int(rep[0].n)} cases, more than any other client.`); else setPlain('cn-h-dcl', 'Repeat clients');
+    $('cn-d-cl').replaceChildren(rep.length ? cnBars(rep.slice(0, 25).map((x) => ({ label: x.name, n: x.n, href: cnHref({ party: x.name }) })))
+      : cl.length ? el('div', {}, cnNone('No client appears in more than one case.'), el('p', { className: 'foot-note', textContent: 'Clients on file: ' + cl.slice(0, 6).map((x) => x.name).join('; ') + (cl.length > 6 ? '; and ' + fmt.int(cl.length - 6) + ' more.' : '.') }))
+        : cnNone('The sources name the side and not the party in these cases.'));
+    // Judges.
     const caseOf = new Map(rows.map((r) => [r.case, r]));
     const tallyBy = (f) => d3.rollup([...caseOf.values()], (v) => v.length, f);
     const jt = tallyBy((r) => r.judge || '');
     const jrows = [...jt].filter(([k]) => k).map(([k, v]) => ({ label: 'Judge ' + S.names[k], n: v, href: dHref({ judge: k }) })).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
-    if (jt.get('')) jrows.push({ label: 'Judge not on file', n: jt.get('') });
-    const named = jrows.filter((r) => r.href);         // the judges, without the row for cases whose judge is not on file
-    const tied = named.length ? named.filter((r) => r.n === named[0].n).length : 0;
-    if (named.length && n) setHead('cn-h-dj', (tied > 1 ? `${tied} judges each have ${fmt.int(named[0].n)} of these cases` : `${named[0].label} has the most of these cases: ${fmt.int(named[0].n)} of ${fmt.int(n)}`) + '.');
-    else setPlain('cn-h-dj', 'Cases by judge');
-    $('cn-d-judges').replaceChildren(jrows.length ? countBars(jrows) : el('p', { className: 'empty', textContent: 'None.' }));
+    const tied = jrows.length ? jrows.filter((r) => r.n === jrows[0].n).length : 0;
+    if (jrows.length && jrows[0].n > 1) setHead('cn-h-dj', tied > 1 ? `${tied} judges each have ${fmt.int(jrows[0].n)} of these cases, more than any other judge.` : `${jrows[0].label} has more of these cases than any other judge: ${fmt.int(jrows[0].n)}.`);
+    else setPlain('cn-h-dj', 'Judges');
+    $('cn-d-judges').replaceChildren(jrows.length ? cnBars(jrows) : cnNone('The judge is not on file for these cases.'),
+      jt.get('') ? el('p', { className: 'foot-note', textContent: `The judge is not on file for ${plural(jt.get(''), 'case')}${jrows.length ? ' more' : ''}.` }) : '');
+    // Rulings on motions in these cases, by the side the attorney or firm is on.
+    const rr = ['p', 'd'].map((sd) => ({ sd, ...cnRuleRows(S.recent, cases, sd, sideOf) })).filter((x) => x.R.length);
+    const box = $('cn-d-rulings');
+    if (!rr.length) { setPlain('cn-h-dr', 'Rulings on motions in these cases'); box.replaceChildren(cnNone('No written ruling on a motion in these cases is on file.')); }
+    else {
+      const main = rr.slice().sort((x, y) => y.R.length - x.R.length)[0]; const t = S.tally(main.R);
+      const who = main.sd === 'p' ? 'for the plaintiff side' : 'for the defense side';
+      if (t.known >= FEW) setHead('cn-h-dr', `In cases where ${isA ? name + ' appears' : 'the firm appears'} ${who}, the court granted ${fmt.pct0(t.granted / t.known)} of ${plural(t.known, 'motion ruling')} with a known outcome in full.`);
+      else setPlain('cn-h-dr', 'Rulings on motions in these cases');
+      box.replaceChildren(...rr.map((x) => el('div', { className: 'cn-rr' }, el('h3', { textContent: (x.sd === 'p' ? 'Appearing for the plaintiff side' : 'Appearing for the defense side') + ' \u00b7 ' + plural(x.R.length, 'ruling') }),
+        ...x.groups.slice(0, 6).map((g) => el('div', { className: 'cn-rr-row' }, el('span', { className: 'cn-rr-l', textContent: mcatLabel[g.k] || 'Other motions' }), el('span', { className: 'cn-rr-n', textContent: fmt.int(g.v.length) }), ocBar(g.t, { labels: true }))))),
+        el('p', { className: 'foot-note', textContent: 'The records do not show which party moved. Blue granted in full, gray in part, orange denied.' }));
+    }
+    // Practice.
     const gt = tallyBy((r) => r.grp || '');
-    const grows = CASE_GROUPS.filter(([k]) => gt.get(k)).map(([k, l]) => ({ k, label: l, n: gt.get(k), href: dHref({ nos: k }) })).sort((x, y) => y.n - x.n);
-    if (gt.get('')) grows.push({ label: 'Type of case not on file', n: gt.get('') });
-    const gtop = grows.filter((r) => r.k)[0];
-    if (gtop && n && grows.filter((r) => r.k && r.n === gtop.n).length === 1) setHead('cn-h-dg', `The largest group is ${caseNoun[gtop.k]}: ${fmt.int(gtop.n)} of ${fmt.int(n)}.`); else setPlain('cn-h-dg', 'Type of case');
-    $('cn-d-groups').replaceChildren(grows.length ? countBars(grows) : el('p', { className: 'empty', textContent: 'None.' }));
-    const yt = tallyBy((r) => r.year);
-    const yrows = [...yt].filter(([y]) => y).sort((x, y) => y[0] - x[0]).map(([y, v]) => ({ label: String(y), n: v, href: dHref({ year: String(y) }) }));
-    const ytop = yrows.slice().sort((x, y) => y.n - x.n)[0];
-    if (ytop && n > 1 && yrows.filter((r) => r.n === ytop.n).length === 1) setHead('cn-h-dy', `More of these cases were filed in ${ytop.label} than in any other year: ${fmt.int(ytop.n)} of ${fmt.int(n)}.`); else setPlain('cn-h-dy', 'Year filed');
-    $('cn-d-years').replaceChildren(yrows.length ? countBars(yrows) : el('p', { className: 'empty', textContent: 'None.' }));
+    const grows = CASE_GROUPS.filter(([k]) => gt.get(k) && k !== 'other').map(([k, l]) => ({ k, label: l, n: gt.get(k), href: dHref({ nos: k }) })).sort((x, y) => y.n - x.n);
+    if (grows.length && (grows.length < 2 || grows[1].n < grows[0].n)) setHead('cn-h-dg', `The largest practice area is ${caseNoun[grows[0].k]}: ${fmt.int(grows[0].n)} of ${fmt.int(n)}.`); else setPlain('cn-h-dg', 'Practice');
+    const notOn = (gt.get('') || 0) + (gt.get('other') || 0);
+    $('cn-d-groups').replaceChildren(grows.length ? cnBars(grows) : cnNone('The type of case is not on file for these cases.'),
+      notOn ? el('p', { className: 'foot-note', textContent: `The type of case is not on file, or falls outside these groups, for ${plural(notOn, 'case')}.` }) : '');
+    // Trials and the Fifth Circuit.
+    const TL = [...trials.values()].sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+    if (TL.length) setHead('cn-h-dt', `${isA ? name + ' was' : 'The firm was'} counsel in ${plural(TL.length, 'case')} tried since 2020.`); else setPlain('cn-h-dt', 'Trials');
+    const titleOf = (id, t) => { const x = X.infoOf(id); return capShort(t || (x && x.title) || id); };
+    const JW = { 1: 'judgment for plaintiff', 2: 'judgment for defendant', 3: 'judgment for both' };
+    $('cn-d-trials').replaceChildren(TL.length ? cnCapList(TL.map((t) => el('li', {}, el('a', { href: caseHref(t.case), textContent: titleOf(t.case, t.title) }),
+      el('span', { className: 'dim', textContent: ' \u00b7 ' + [t.kind === 'bench' ? 'bench' : 'jury', t.date ? fmtDate(t.date.slice(0, 10)) : '', JW[t.judgment] || '', sideOf.get(t.case) && sideOf.get(t.case).has('p') ? 'for the plaintiff side' : sideOf.get(t.case) && sideOf.get(t.case).has('d') ? 'for the defense side' : ''].filter(Boolean).join(' \u00b7 ') }))))
+      : cnNone('No trial on file in these cases since 2020.'));
+    if (ca5.length) setHead('cn-h-d5', `The Fifth Circuit has decided ${plural(ca5.length, 'appeal')} in these cases.`); else setPlain('cn-h-d5', 'Fifth Circuit');
+    $('cn-d-ca5').replaceChildren(...[ca5.length ? el('ol', { className: 'cn-list2' }, ...ca5.slice().sort((x, y) => y.date.localeCompare(x.date)).map((x) => el('li', {}, el('a', { href: caseHref(x.case), textContent: capShort(x.caption) }),
+      el('span', { className: 'dim', textContent: ' \u00b7 ' + [x.disposition, fmtDate(x.date)].filter(Boolean).join(' \u00b7 ') })))) : null,
+    argued.length ? el('div', { className: 'cn-argued' }, el('h3', { textContent: 'Arguments' }), el('ol', { className: 'cn-list2' }, ...argued.map((x) => el('li', {}, x.caption, el('span', { className: 'dim', textContent: ' \u00b7 ' + fmtDate(x.argued) + ' \u00b7 ' + ((x.attorneys || []).find((t) => cnNameKey(t.name) === ck) || {}).role }))))) : null,
+    !ca5.length && !argued.length ? cnNone('No Fifth Circuit decision or argument on file for these cases.') : null].filter(Boolean));
+    // Co-counsel (attorneys) or the firm's attorneys; shown when someone appears in more than one case.
+    const co = isA ? cnAcross(fr, by, key, 'pn', true) : [];
+    $('cn-d-co-w').hidden = !(isA && co.some((x) => x.n > 1));
+    if (isA) { const c2 = co.filter((x) => x.n > 1);
+      if (c2.length && (c2.length < 2 || c2[1].n < c2[0].n)) setHead('cn-h-dco', `${nmO(c2[0].key)} appears beside ${name} in ${fmt.int(c2[0].n)} cases, more than anyone else.`); else setPlain('cn-h-dco', 'Co-counsel');
+      $('cn-d-co').replaceChildren(cnBars(c2.slice(0, 25).map((x) => ({ label: nmO(x.key), n: x.n, href: cnAttyHref(x.key) })))); }
     $('cn-d-atts-w').hidden = isA;
     if (!isA) {
-      const ag = cnAgg(rows, 'pn').map((x) => ({ label: x.name, n: x.cases.size, href: cnAttyHref(x.key) })).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
-      if (ag.length === 1 && n) setHead('cn-h-da', `${ag[0].label} is the only attorney at the firm in these cases.`);
-      else if (ag.length && n) setHead('cn-h-da', ag[1].n === ag[0].n ? `${plural(ag.length, 'attorney')} at the firm appear in these cases.` : `${ag[0].label} appears in more of these cases than anyone else at the firm: ${fmt.int(ag[0].n)} of ${fmt.int(n)}.`);
-      else setPlain('cn-h-da', 'Attorneys at the firm');
-      $('cn-d-atts').replaceChildren(ag.length ? countBars(ag.slice(0, 15)) : el('p', { className: 'empty', textContent: 'None.' }),
-        ag.length > 15 ? el('p', { className: 'foot-note', textContent: plural(ag.length - 15, 'more attorney') + ' in the case list below.' }) : '');
+      const ag = cnAgg(rows.filter((r) => r.atty), 'pn').map((x) => ({ label: x.name, n: x.cases.size, href: cnAttyHref(x.key) })).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
+      if (ag.length > 1 && ag[1].n < ag[0].n) setHead('cn-h-da', `${ag[0].label} appears in more of these cases than anyone else at the firm: ${fmt.int(ag[0].n)} of ${fmt.int(n)}.`); else setPlain('cn-h-da', 'Attorneys at the firm');
+      $('cn-d-atts').replaceChildren(ag.length ? cnBars(ag.slice(0, 40)) : cnNone('None.'), ag.length > 40 ? el('p', { className: 'foot-note', textContent: plural(ag.length - 40, 'more attorney') + ' in the case list below.' }) : '');
     }
-    // Who the attorney or firm meets across the aisle, and works beside, in these cases.
-    const nameOf = (out) => (k) => { const r = X.rows.find((x) => x[out] === k); return r ? (out === 'pn' ? CNS.people[r.p].name : CNS.firms[r.f].name) : k; };
-    const relBars = (list, out, box) => { const nm = nameOf(out);
-      $(box).replaceChildren(list.length ? countBars(list.slice(0, 10).map((x) => ({ label: nm(x.key), n: x.n, href: out === 'pn' ? cnAttyHref(x.key) : cnHref({ firm: x.key }) }))) : el('p', { className: 'empty', textContent: 'None on file.' })); return nm; };
-    const fr = cnFiltered(X, true);
-    const opp = cnAcross(fr, by, key, 'pn', false); const of = cnAcross(fr, by, key, 'fn', false).filter((x) => isA || x.key !== key);
-    const co = cnAcross(fr, by, key, isA ? 'pn' : 'fn', true);
-    const nmO = relBars(opp, 'pn', 'cn-d-opp'); const nmF = relBars(of, 'fn', 'cn-d-of'); const nmC = relBars(co, isA ? 'pn' : 'fn', 'cn-d-co');
-    const relHead = (id, list, nm, text, plain) => { if (list.length && list[0].n > 1 && (list.length < 2 || list[1].n < list[0].n)) setHead(id, text(nm(list[0].key), list[0].n)); else setPlain(id, plain); };
-    relHead('cn-h-dopp', opp, nmO, (o, k) => `${o} is on the other side in ${fmt.int(k)} of ${isA ? name + '\u2019s' : 'the firm\u2019s'} cases, more than any other attorney.`, 'Opposing counsel');
-    relHead('cn-h-dof', of, nmF, (o, k) => `${o} is on the other side in ${fmt.int(k)} cases, more than any other firm.`, 'Opposing firms');
-    relHead('cn-h-dco', co, nmC, (o, k) => (isA ? `${o} appears beside ${name} in ${fmt.int(k)} cases, more than anyone else.` : `${o} is on the same side in ${fmt.int(k)} cases, more than any other firm.`), isA ? 'Co-counsel' : 'Firms on the same side');
-    $('cn-d-rel').hidden = !(opp.length || of.length || co.length);
+    // Matchup.
+    drawCnVs(X, fr, by, key, name, isA);
     // One row per case, with the parties represented and the status of the latest relationship.
     cnNow.dcase = [...d3.group(rows, (r) => r.case).entries()].map(([id, list]) => {
       const best = list.slice().sort((x, y) => (CN_STATUS_RANK[x.status] ?? 9) - (CN_STATUS_RANK[y.status] ?? 9) || y.last.localeCompare(x.last))[0];
@@ -5551,6 +5689,7 @@
     drawTable('cn-t-dcase');
     if (!cnNow.dcase.length) $('cn-t-dcase').replaceChildren(el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: 'No cases match these filters.' }))));
     $('cn-d-more').hidden = cnNow.dcase.length <= F.dlimit; $('cn-d-more').textContent = 'Show more (' + fmt.int(Math.min(F.dlimit, cnNow.dcase.length)) + ' of ' + fmt.int(cnNow.dcase.length) + ')';
+    $('cn-d-count').textContent = plural(cnNow.dcase.length, 'case');
     $('cn-d-note').textContent = 'An entry shows that the ' + (isA ? 'attorney' : 'firm\u2019s attorney') + ' appeared for the party on the date given. It does not show who represents the party today.';
   }
   function cnCsv() {
@@ -6001,7 +6140,6 @@
   $('cn-side').addEventListener('change', (e) => recn({ side: e.target.value }));
   $('cn-judge').addEventListener('change', (e) => recn({ judge: e.target.value }));
   $('cn-year').addEventListener('change', (e) => recn({ year: e.target.value }));
-  $('cn-nos').addEventListener('change', (e) => recn({ nos: e.target.value }));
   $('cn-more').addEventListener('click', () => { state.cn.limit += 200; drawCnList(); });
   $('cn-d-more').addEventListener('click', () => { state.cn.dlimit += 200; drawCnDetail(); });
   const remotion = (patch) => { Object.assign(state.mt, patch, { limit: 100 }); if (state.stats) { renderMotions(); writeHash(); } };

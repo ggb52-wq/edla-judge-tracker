@@ -31,7 +31,7 @@ function lift(name) {
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
   'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
-  'cnYear', 'cnIsAtty', 'cnLeaders', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder'];
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -171,6 +171,36 @@ test('the judge grid counts each attorney\u2019s distinct cases before each judg
 test('case numbers sort in filing order across years', () => {
   const ids = ['2:25-cv-09000', '2:26-cv-00785', '2:26-cv-02563', '2:99-cv-00001'];
   assert.deepEqual(ids.slice().sort((a, b) => H.cnCaseOrder(b) - H.cnCaseOrder(a)), ['2:26-cv-02563', '2:26-cv-00785', '2:25-cv-09000', '2:99-cv-00001']);
+});
+
+test('clients group by name without the closing entity words', () => {
+  assert.equal(H.cnPartyKey('Walmart Inc.'), 'walmart'); assert.equal(H.cnPartyKey('Walmart, Inc'), 'walmart');
+  assert.equal(H.cnPartyKey('General Motors LLC'), 'general motors'); assert.equal(H.cnPartyKey('Smith & Sons Co., L.L.C.'), 'smith and sons');
+  assert.equal(H.cnPartyKey(''), ''); assert.equal(H.cnPartyKey(null), '');
+});
+
+test('a name matches across spellings by its first and last word', () => {
+  assert.equal(H.cnNameKey('Jane R. Doe, Jr.'), 'jane doe'); assert.equal(H.cnNameKey('Jane Doe'), 'jane doe');
+  assert.equal(H.cnNameKey('Doe'), ''); assert.equal(H.cnNameKey(''), '');
+});
+
+test('counsel moves: dated appearances, withdrawals, and firm changes within the window', () => {
+  const M = (o) => ({ case: '2:26-cv-00001', p: 0, pn: 'ann a', side: 'p', party: 'Acme', status: 'active_as_of_source_date', first: '', last: '', methods: 0, f: -1, fn: '', ...o });
+  const rows = [
+    M({ first: '2026-12-10', last: '2026-12-18', methods: 256 }),                           // a news report dates the appearance
+    M({ case: '2:26-cv-00002', first: '2026-12-18', last: '2026-12-18', methods: 512 }),   // a Westlaw list alone does not
+    M({ case: '2:26-cv-00003', status: 'withdrawn', first: '2026-01-02', last: '2026-12-15', methods: 1 }),
+    M({ case: '2:26-cv-00004', side: 'u', first: '2026-12-12', last: '2026-12-12', methods: 1 }),  // no side
+    M({ case: '2:26-cv-00005', first: '2026-10-01', last: '2026-10-01', methods: 1 }),     // before the window
+    M({ pn: 'bob b', case: '2:25-cv-00001', f: 1, fn: 'old firm llp', first: '2025-03-01', last: '2025-03-01', methods: 8 }),
+    M({ pn: 'bob b', case: '2:26-cv-00009', f: 2, fn: 'new firm llc', first: '2026-12-05', last: '2026-12-05', methods: 8 }),
+    M({ pn: 'cat c', case: '2:25-cv-00002', f: 3, fn: 'g alloway johnson', first: '2025-03-01', last: '2025-03-01', methods: 8 }),
+    M({ pn: 'cat c', case: '2:26-cv-00010', f: 4, fn: 'galloway johnson tompkins', first: '2026-12-05', last: '2026-12-05', methods: 8 })];
+  const out = H.cnMoves(rows, '2026-12-19', 30, (r) => r.fn);
+  assert.deepEqual(out.map((m) => [m.kind, m.pn, m.case, m.date]), [
+    ['withdrew', 'ann a', '2:26-cv-00003', '2026-12-15'], ['appeared', 'ann a', '2:26-cv-00001', '2026-12-10'],
+    ['appeared', 'bob b', '2:26-cv-00009', '2026-12-05'], ['moved', 'bob b', '', '2026-12-05'], ['appeared', 'cat c', '2:26-cv-00010', '2026-12-05']]);  // cat c's firms are one firm
+  assert.equal(out[3].from, 'old firm llp'); assert.equal(out[3].firm, 'new firm llc');
 });
 
 console.log(`${n} tests passed`);

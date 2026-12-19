@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19a">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19b">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -278,6 +278,10 @@
         <section class="panel" aria-labelledby="h-jtr">
           <div class="ph"><h2 id="h-jtr">Trials since 2020</h2><a class="more-link" id="j-trials-link">All trials →</a></div>
           <div class="pb" id="j-trials"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-jcn">
+          <div class="ph"><h2 id="h-jcn">Counsel who appear most often before this judge</h2><a class="more-link" id="j-cn-all">All counsel →</a></div>
+          <div class="pb cn-jgrid" id="j-cn"></div>
         </section>
         <section class="panel" aria-labelledby="h-ca5">
           <div class="ph"><h2 id="h-ca5">Fifth Circuit decisions</h2></div>
@@ -664,8 +668,8 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           <input id="cn-q" type="search" placeholder="Find an attorney, firm, party, or case number" autocomplete="off" spellcheck="false" aria-label="Find an attorney, firm, party, or case number" aria-controls="cn-sugg"></label>
         <div class="cn-sugg" id="cn-sugg" hidden></div>
+        <div class="cn-chips" id="cn-chips" role="group" aria-label="Practice area"></div>
       </div>
-      <div class="cn-stats" id="cn-stats" aria-label="Counsel on file"></div>
     </div>
     <p class="status" id="cn-msg" role="status"></p>
 
@@ -673,29 +677,23 @@
       <label>Side<select id="cn-side"></select></label>
       <label>Judge<select id="cn-judge"></select></label>
       <label>Year filed<select id="cn-year"></select></label>
-      <label>Type of case<select id="cn-nos"></select></label>
       <a class="btn ghost" id="cn-clear" hidden>Clear filters</a>
       <span class="grow-gap"></span>
       <button type="button" class="btn" data-csv="cn">Export CSV</button>
     </div>
 
     <div id="cn-home" hidden>
+      <div class="cn-party" id="cn-party" hidden></div>
       <div class="cn-boards">
         <section class="panel cn-board pl" aria-labelledby="h-cn-bpa"><div class="ph"><h2 id="h-cn-bpa">Plaintiff-side attorneys</h2><a class="more-link" id="cn-bpa-all">All</a></div><div class="pb" id="cn-bpa"></div></section>
         <section class="panel cn-board df" aria-labelledby="h-cn-bda"><div class="ph"><h2 id="h-cn-bda">Defense-side attorneys</h2><a class="more-link" id="cn-bda-all">All</a></div><div class="pb" id="cn-bda"></div></section>
-        <section class="panel cn-board pl" aria-labelledby="h-cn-bpf"><div class="ph"><h2 id="h-cn-bpf">Plaintiff-side firms</h2><a class="more-link" id="cn-bpf-all">All</a></div><div class="pb" id="cn-bpf"></div></section>
-        <section class="panel cn-board df" aria-labelledby="h-cn-bdf"><div class="ph"><h2 id="h-cn-bdf">Defense-side firms</h2><a class="more-link" id="cn-bdf-all">All</a></div><div class="pb" id="cn-bdf"></div></section>
+        <section class="panel cn-board pl" aria-labelledby="h-cn-bpf"><div class="ph"><h2 id="h-cn-bpf">Plaintiff-side firms</h2><span class="cn-info" id="cn-bpf-i" tabindex="0" aria-label="About these counts">i</span><a class="more-link" id="cn-bpf-all">All</a></div><div class="pb" id="cn-bpf"></div></section>
+        <section class="panel cn-board df" aria-labelledby="h-cn-bdf"><div class="ph"><h2 id="h-cn-bdf">Defense-side firms</h2><span class="cn-info" id="cn-bdf-i" tabindex="0" aria-label="About these counts">i</span><a class="more-link" id="cn-bdf-all">All</a></div><div class="pb" id="cn-bdf"></div></section>
       </div>
-
-      <section class="panel" aria-labelledby="h-cn-grid">
-        <div class="ph"><h2 id="h-cn-grid">Leading attorneys before each judge</h2><span class="count" id="cn-grid-count"></span></div>
-        <div class="scroll" id="cn-grid"></div>
-        <p class="foot-note pad" id="cn-grid-note"></p>
-      </section>
 
       <div class="cn-two">
         <section class="panel" aria-labelledby="h-cn-new">
-          <div class="ph"><h2 id="h-cn-new">Newest cases with counsel on file</h2><a class="more-link" id="cn-new-all">All cases</a></div>
+          <div class="ph"><h2 id="h-cn-new">Counsel moves</h2><span class="count" id="cn-new-count"></span></div>
           <div class="pb" id="cn-new"></div>
         </section>
         <section class="panel" aria-labelledby="h-cn-vs">
@@ -716,24 +714,50 @@
       <p class="foot-note pad" id="cn-list-note"></p>
     </section>
 
-    <section class="panel" id="cn-detail" aria-labelledby="h-cn-detail" hidden>
-      <div class="ph"><h2 id="h-cn-detail">Attorney</h2><a class="more-link" id="cn-back" href="#counsel">All attorneys</a></div>
-      <div class="pb tight"><p class="cap" id="cn-d-sub"></p></div>
-      <div class="kpis six" id="cn-d-kpis" aria-label="Cases on file"></div>
-      <div class="pb cn-dgrid cn-rel" id="cn-d-rel">
-        <div><h3 id="cn-h-dopp">Opposing counsel</h3><div id="cn-d-opp"></div></div>
-        <div><h3 id="cn-h-dof">Opposing firms</h3><div id="cn-d-of"></div></div>
-        <div><h3 id="cn-h-dco">Co-counsel</h3><div id="cn-d-co"></div></div>
+    <section class="cn-detail" id="cn-detail" aria-labelledby="h-cn-detail" hidden>
+      <div class="cn-scout">
+        <div class="cn-scout-h">
+          <a class="more-link" id="cn-back" href="#counsel">← All counsel</a>
+          <h2 class="cn-who-name" id="cn-d-name"></h2>
+          <p class="cn-d-firm" id="cn-d-firm"></p>
+          <div class="cn-badges" id="cn-d-badges"></div>
+          <p class="cn-d-find" id="h-cn-detail"></p>
+          <p class="cap" id="cn-d-sub"></p>
+        </div>
+        <div class="kpis six" id="cn-d-kpis" aria-label="Cases on file"></div>
       </div>
-      <div class="pb cn-dgrid" id="cn-d-bars">
-        <div><h3 id="cn-h-dj">Cases by judge</h3><div id="cn-d-judges"></div></div>
-        <div><h3 id="cn-h-dg">Type of case</h3><div id="cn-d-groups"></div></div>
-        <div><h3 id="cn-h-dy">Year filed</h3><div id="cn-d-years"></div></div>
-        <div id="cn-d-atts-w" hidden><h3 id="cn-h-da">Attorneys at the firm</h3><div id="cn-d-atts"></div></div>
+
+      <section class="panel cn-vs-panel" id="cn-d-vs" aria-labelledby="h-cn-dvs" hidden>
+        <div class="ph"><h2 id="h-cn-dvs">Matchup</h2><a class="more-link" id="cn-d-vs-x">Close</a></div>
+        <div class="pb" id="cn-d-vs-body"></div>
+      </section>
+
+      <div class="cn-dgrid cn-rel" id="cn-d-rel">
+        <section class="panel"><div class="ph"><h2 id="cn-h-dopp">Opposing counsel</h2></div><div class="pb" id="cn-d-opp"></div></section>
+        <section class="panel"><div class="ph"><h2 id="cn-h-dof">Opposing firms</h2></div><div class="pb" id="cn-d-of"></div></section>
+        <section class="panel"><div class="ph"><h2 id="cn-h-dcl">Repeat clients</h2></div><div class="pb" id="cn-d-cl"></div></section>
       </div>
-      <div class="scroll tall"><table class="t" id="cn-t-dcase"></table></div>
-      <button type="button" class="btn more" id="cn-d-more" hidden>Show more</button>
-      <p class="foot-note pad" id="cn-d-note"></p>
+
+      <div class="cn-dgrid" id="cn-d-bars">
+        <section class="panel"><div class="ph"><h2 id="cn-h-dj">Judges</h2></div><div class="pb" id="cn-d-judges"></div></section>
+        <section class="panel"><div class="ph"><h2 id="cn-h-dr">Rulings on motions in these cases</h2></div><div class="pb" id="cn-d-rulings"></div></section>
+        <section class="panel"><div class="ph"><h2 id="cn-h-dg">Practice</h2></div><div class="pb" id="cn-d-groups"></div></section>
+      </div>
+
+      <div class="cn-dgrid two" id="cn-d-rec">
+        <section class="panel"><div class="ph"><h2 id="cn-h-dt">Trials</h2></div><div class="pb" id="cn-d-trials"></div></section>
+        <section class="panel"><div class="ph"><h2 id="cn-h-d5">Fifth Circuit</h2></div><div class="pb" id="cn-d-ca5"></div></section>
+      </div>
+
+      <section class="panel" id="cn-d-co-w" hidden><div class="ph"><h2 id="cn-h-dco">Co-counsel</h2></div><div class="pb" id="cn-d-co"></div></section>
+      <section class="panel" id="cn-d-atts-w" hidden><div class="ph"><h2 id="cn-h-da">Attorneys at the firm</h2></div><div class="pb" id="cn-d-atts"></div></section>
+
+      <section class="panel" aria-labelledby="cn-h-dcases">
+        <div class="ph"><h2 id="cn-h-dcases">Cases</h2><span class="count" id="cn-d-count"></span></div>
+        <div class="scroll tall"><table class="t" id="cn-t-dcase"></table></div>
+        <button type="button" class="btn more" id="cn-d-more" hidden>Show more</button>
+        <p class="foot-note pad" id="cn-d-note"></p>
+      </section>
     </section>
 
     <p class="foot-note cn-foot"><a href="methodology.html#counsel">How counsel is found</a></p>
@@ -970,6 +994,6 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script src="assets/app.js?v=2026-12-19a"></script>
+<script src="assets/app.js?v=2026-12-19b"></script>
 </body>
 </html>
