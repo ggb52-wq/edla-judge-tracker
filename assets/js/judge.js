@@ -1,5 +1,7 @@
-import { $, CATS, FEW, MCATS, MCAT_LONG, PAGE_BINS, SAFE_URL, addDays, axisStyle, caseLink, drawRules, el, emptyChart, fact, fillTypeSelect, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, isWorkday, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, outcomePill, pageCount, pctOf, placeText, plural, setHead, sinceWhen, state, strip, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, zeroCats } from './shared.js';
-import { ca5Mix, ca5Rows, ca5Since, rateNote } from './home.js';
+import { $, CATS, cap, writeHash, FEW, MCATS, MCAT_LONG, PAGE_BINS, SAFE_URL, addDays, axisStyle, caseLink, drawRules, el, emptyChart, fact, fillTypeSelect, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, isWorkday, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, outcomePill, pageCount, pctOf, placeText, plural, setHead, sinceWhen, state, strip, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, zeroCats } from './shared.js';
+import { ca5Mix, ca5Rows, ca5Since, judgePlaces, rateNote } from './home.js';
+import { drawer, factTile, infoPop, stripStack, tabs } from './judgekit.js';
+import { cnIndex, counselLoad } from './counsel.js';
 import { motionTable } from './motions.js';
 import { drawJudgeCjra, drawJudgeTrials } from './trials.js';
 import { ACT_DAYS, actItems, activity, cleanEvent } from './activity.js';
@@ -7,8 +9,16 @@ import { CAL_SRC, calEvents, drawJudgeCal, fmtTime, mondayOf } from './calendar.
 import { caseHref, caseNumLink, dayWord, waitSamples } from './cases.js';
 import { magHref, magJudges } from './magistrates.js';
 // ------------------------------------------------------------ page: one judge
+// ------------------------------------------------------------ judge dossier (redesign, Dec. 19, 2026)
+// One sentence and a fingerprint (the judge's place among the district judges on eight measures), the three to five
+// measures on which the judge stands furthest from the median judge, then five tabs. A tab's charts are drawn when the
+// tab is first shown after a render, because a chart sizes itself to a visible box.
+const JTABS = [['rulings', 'Rulings'], ['pace', 'Pace'], ['docket', 'Docket now'], ['counsel', 'Counsel who appear'], ['requirements', 'Requirements']];
+const jtabKey = () => (JTABS.some(([k]) => k === state.jtab) ? state.jtab : 'rulings');
+let jdDrawn = new Set(); let jdCtx = null; let jdTabs = null;
+
 function renderJudge() {
-  const S = state.stats; const T = S.totals; const code = state.judge;
+  const S = state.stats; const code = state.judge;
   const name = S.names[code];
   const or = S.orders.find((r) => r.code === code); const op = S.opinions.find((r) => r.code === code);
   if (state.jf.judge !== code) state.jf = { q: '', type: '', judge: code };
@@ -17,54 +27,129 @@ function renderJudge() {
   const P = state.pages[code]; const sec = P && P.contact && P.contact.section;
   $('j-section').hidden = !sec; $('j-section').textContent = sec ? 'Section ' + sec : '';
   $('j-full').textContent = P && P.title ? P.title : '';
-  $('j-meta').textContent = (state.period ? 'Last ' + state.period + ' days. ' : '') + 'Written opinions counted from ' + fmtDate(op.start) + '; civil orders from ' + fmtDate(or.start) + '. Data through ' + fmtDate(S.through) + rateNote(S) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
+  const meta = (state.period ? 'Last ' + state.period + ' days. ' : '') + 'Written opinions counted from ' + fmtDate(op.start) + '; civil orders from ' + fmtDate(or.start) + '. Data through ' + fmtDate(S.through) + rateNote(S) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.';
+  $('j-meta').textContent = meta;
+  $('j-meta-i').replaceChildren(infoPop([meta, ' ', el('a', { href: 'methodology.html#profile', textContent: 'Definitions' })], { label: 'Periods counted' }));
   const list = judgesAlpha(); const i = list.findIndex((j) => j.code === code);
-  $('j-prev').href = judgeHref(list[(i - 1 + list.length) % list.length].code); $('j-next').href = judgeHref(list[(i + 1) % list.length].code);
+  const near = (c) => hashFor('judge', { judge: c, jtab: state.jtab });
+  $('j-prev').href = near(list[(i - 1 + list.length) % list.length].code); $('j-next').href = near(list[(i + 1) % list.length].code);
   const pick = $('j-pick'); if (!pick.options.length) pick.append(...list.map((j) => new Option('Judge ' + j.name, j.code))); pick.value = code;
   $('j-compare').href = hashFor('compare', { cmp: [code, ...state.vs.filter((c) => c !== code)] });
 
-  // Headline figures, each with where the judge falls among all 16.
-  const vals = (rows, f) => rows.map(f);
-  const days = op.motions;
-  const daysVals = S.opinions.map((r) => (r.motions.nDays >= FEW ? r.motions.medDays : null));
-  const pageVals = S.opinions.map((r) => (r.n_pages >= FEW ? r.med_pages : null));
-  $('j-kpis').replaceChildren(
-    kpi({ label: 'Written opinions', value: fmt.int(op.total), sub: [el('b', { textContent: fmt.d2(op.per_week) }), ' a week · median judge ' + fmt.d2(T.medPerWeek)], href: findHref({ judge: code }), place: placeText(vals(S.opinions, (r) => r.per_week), op.per_week, undefined, false, 'Per week: '),
-      stripEl: strip(vals(S.opinions, (r) => r.per_week), op.per_week, fmt.d2, 'Written opinions per week, excluding magistrate R&Rs') }),
-    kpi({ label: 'Dispositive rulings', value: fmt.int(op.merits), sub: [el('b', { textContent: fmt.d2(op.merits_month) }), ' a month · median judge ' + fmt.d2(T.medMerits)], href: findHref({ judge: code, type: 'merits' }), place: placeText(vals(S.opinions, (r) => r.merits_month), op.merits_month, undefined, false, 'Per month: '),
-      stripEl: strip(vals(S.opinions, (r) => r.merits_month), op.merits_month, fmt.d2, 'Rule 12, Rule 56, and trial rulings per 21 working days') }),
-    kpi({ label: 'Civil orders per working day', value: fmt.d1(or.per_day), sub: fmt.int(or.orders) + ' civil orders · median judge ' + fmt.d1(T.medPerDay), href: hashFor('judges', { view: 'ranked' }), place: placeText(vals(S.orders, (r) => r.per_day), or.per_day),
-      stripEl: strip(vals(S.orders, (r) => r.per_day), or.per_day, fmt.d1, 'Civil orders per working day') }),
-    kpi({ label: 'Orders marked as written opinions', value: fmt.pct0(or.written_share), sub: 'of civil orders · median judge ' + fmt.pct0(T.medWrittenShare), place: placeText(vals(S.orders, (r) => r.written_share), or.written_share),
-      stripEl: strip(vals(S.orders, (r) => r.written_share), or.written_share, fmt.pct0, 'Share of civil orders marked for the Written Opinions Report') }),
-    days.nDays < FEW
-      ? kpi({ label: 'Median days to ruling', value: 'Not yet', na: true, sub: `${fmt.int(days.nDays)} of ${FEW} rulings needed` })
-      : kpi({ label: 'Median days to ruling', value: fmt.med(days.medDays), unit: 'days', sub: 'from ' + plural(days.nDays, 'ruling') + (T.medDays == null ? '' : ' · median judge ' + fmt.med(T.medDays)), place: placeText(daysVals, days.medDays, ['shortest', 'longest'], true),
-        stripEl: strip(daysVals, days.medDays, fmt.med, 'Median calendar days from a motion\'s filing to the opinion deciding it') }),
-    op.n_pages >= FEW
-      ? kpi({ label: 'Median opinion length', value: fmt.med(op.med_pages), unit: 'pages', sub: 'from ' + plural(op.n_pages, 'PDF') + (T.medPages ? ' · median judge ' + fmt.med(T.medPages) : ''), place: placeText(pageVals, op.med_pages, ['longest', 'shortest']),
-        stripEl: strip(pageVals, op.med_pages, fmt.med, 'Median pages per written opinion with a PDF on file') })
-      : kpi({ label: 'Median opinion length', value: 'Not yet', na: true, sub: `${fmt.int(op.n_pages)} of ${FEW} PDFs needed` }),
-  );
+  drawJudgeIntro(code, name);
 
-  drawRules(code, name);
-  drawJudgeOutcomes(op, name);
-  drawJudgeActivity(or, op, name);
-  drawJudgeHabits(or, op, name);
-  drawJudgeMotions(code);
-  drawJudgeCal(code, name);
-  drawJudgeTrials(code, name);
-  drawJudgeCjra(code, name);
-  drawJudgeProfile(code, name, or, op);
-  $('j-act').replaceChildren(...actItems(activity().rows.filter((r) => r.judge === code).slice(0, 12), { empty: 'Nothing in the last ' + ACT_DAYS + ' days.' }));
-  $('j-act-all').href = hashFor('activity', { act: { judge: code, days: '14' } });
-  drawFeed();
+  // Tabs. A render (new judge, new period, new data) clears what was drawn; the tab shown is drawn now.
+  jdCtx = { code, name, or, op }; jdDrawn = new Set();
+  if (!jdTabs) { jdTabs = tabs({ items: JTABS, active: jtabKey(), label: 'Sections of the judge page', onChange: (k) => { state.jtab = k === 'rulings' ? '' : k; showJudgeTab(); writeHash(); } }); $('j-tabs').replaceChildren(jdTabs.el); }
+  showJudgeTab();
 }
+function showJudgeTab() {
+  const k = jtabKey(); jdTabs.set(k);
+  document.querySelectorAll('#page-judge .jd-pane').forEach((p) => { p.hidden = p.dataset.tab !== k; });
+  if (!jdDrawn.has(k) && jdCtx) { jdDrawn.add(k); JTAB_DRAW[k](jdCtx); }
+}
+const JTAB_DRAW = {
+  rulings: ({ code, name, or, op }) => { drawJudgeOutcomes(op, name); drawJudgeDecided(code, name, op); drawJudgeHabits(or, op, name); drawFeed(); drawJudgeAppeals(code, name); drawJudgeTrials(code, name); },
+  pace: ({ code, name, or, op }) => { drawJudgeActivity(or, op, name); drawJudgePace(code, name, or, op); },
+  docket: ({ code, name }) => {
+    drawJudgeMotions(code); drawJudgeCal(code, name); drawJudgeCjra(code, name); drawJudgeDocket(code, name);
+    // The reported pending matters list every motion; five show until opened.
+    const cj = $('j-cjra').querySelector('table tbody'); if (cj) capKids(cj, 5, 'Show all ' + cj.children.length + ' motions', cj.closest('.scroll') || cj.closest('table'));
+    $('j-act-box').replaceChildren(drawer(actItems(activity().rows.filter((r) => r.judge === code).slice(0, 40), { empty: 'Nothing in the last ' + ACT_DAYS + ' days.' }), { tag: 'ol', className: 'act compact', limit: 5 }));
+    $('j-act-all').href = hashFor('activity', { act: { judge: code, days: '14' } });
+  },
+  counsel: ({ code, name }) => drawJudgeCounsel(code, name),
+  requirements: ({ code, name }) => drawRules(code, name),
+};
+
+// Hide a list's children past the first `limit` (rows of a table body, bars of a chart) and put a "Show all" button
+// after `after` (the list itself by default). keep: children that always show (a total row).
+function capKids(box, limit, label, after = box, keep = () => false) {
+  const kids = [...box.children].filter((n) => !keep(n));
+  const old = after.nextElementSibling; if (old && old.classList.contains('jk-more')) old.remove();
+  if (kids.length <= limit) return;
+  kids.forEach((n, i) => { if (i >= limit) n.hidden = true; });
+  const b = el('button', { type: 'button', className: 'jk-more', textContent: label }); b.setAttribute('aria-expanded', 'false');
+  b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; kids.forEach((n, i) => { if (i >= limit) n.hidden = !open; });
+    b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show fewer' : label; });
+  after.after(b);
+}
+
+// An info mark after a heading the finding sentence has replaced (setHead keeps the heading's first text node).
+function noteMark(id, note) { const h = $(id); if (!h) return; h.querySelectorAll('.jk-info').forEach((n) => n.remove()); h.append(' ', infoPop(note)); }
+
+// Counsel who appear before the judge: from the counsel index (data/counsel_index.json), distinct cases per attorney
+// and per firm on each side, in the judge's civil cases. Read the first time the tab opens.
+function drawJudgeCounsel(code, name) {
+  const box = $('j-cn'); $('j-cn-all').href = hashFor('counsel', { cn: { judge: code } });
+  const X0 = cnIndex();
+  if (!X0) { box.replaceChildren(el('p', { className: 'cap', textContent: 'Reading the counsel records…' }));
+    counselLoad().then(() => { if (state.page === 'judge' && state.judge === code && cnIndex()) drawJudgeCounsel(code, name); else if (!cnIndex()) box.replaceChildren(el('p', { className: 'cap', textContent: 'The counsel records did not load.' })); }); return; }
+  const rows = X0.rows.filter((r) => r.judge === code && (r.side === 'p' || r.side === 'd') && !/^pro se\b/i.test(X0.C.people[r.p].name));
+  const cases = new Set(rows.map((r) => r.case));
+  const mine = new Set([...X0.rows.filter((r) => r.judge === code).map((r) => r.case)]);
+  if (!rows.length) { box.replaceChildren(el('p', { className: 'cap', textContent: `The counsel records do not name an attorney on either side in Judge ${name}'s cases.` })); return; }
+  const agg = (side, key, nameOf, hrefOf) => {
+    const m = new Map();
+    rows.filter((r) => r.side === side && r[key]).forEach((r) => { let a = m.get(r[key]); if (!a) m.set(r[key], (a = { key: r[key], name: nameOf(r), cases: new Set(), at: '' })); a.cases.add(r.case); if (r.last > a.at) { a.at = r.last; a.name = nameOf(r); } });
+    return [...m.values()].map((a) => ({ ...a, n: a.cases.size, href: hrefOf(a.key) })).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name));
+  };
+  const C = X0.C;
+  const people = (side) => agg(side, 'pn', (r) => C.people[r.p].name, (k) => hashFor('counsel', { cn: { atty: k } }));
+  const firms = (side) => agg(side, 'fn', (r) => C.firms[r.f].name, (k) => hashFor('counsel', { cn: { firm: k } }));
+  const sideCases = (side) => new Set(rows.filter((r) => r.side === side).map((r) => r.case)).size;
+  const col = (title, list, side) => {
+    const top = list.length ? list[0].n : 1;
+    const items = list.slice(0, 25).map((a) => { const bar = el('span', { className: 'jd-cbar' }, el('i')); bar.firstChild.style.width = Math.max(4, (a.n / top) * 100) + '%';
+      bar.firstChild.style.background = side === 'p' ? 'var(--side-p, var(--judge))' : 'var(--side-d, var(--series-2))';
+      return el('a', { className: 'jd-crow', href: a.href }, el('span', { className: 'jd-cn', textContent: a.name }), bar, el('b', { textContent: fmt.int(a.n) })); });
+    return el('div', { className: 'jd-ccol' }, el('h3', { textContent: title }), items.length ? drawer(items, { limit: 5, more: list.length > 5 ? 'Show ' + Math.min(25, list.length) : '' }) : el('p', { className: 'cap', textContent: 'None on file.' }));
+  };
+  const pp = people('p'); const dp = people('d'); const pf = firms('p'); const df = firms('d');
+  const lead = [pf[0] && `${pf[0].name} appears for plaintiffs in ${plural(pf[0].n, 'case')}`, df[0] && `${df[0].name} appears for defendants in ${plural(df[0].n, 'case')}`].filter(Boolean);
+  setHead('h-jcn', lead.length ? `In Judge ${name}'s cases with counsel on file, ${joinAnd(lead)}.` : `Counsel who appear before Judge ${name}`);
+  noteMark('h-jcn', `Distinct civil cases assigned to Judge ${name} in which the counsel records name the attorney or the firm on that side: ${fmt.int(cases.size)} of the ${fmt.int(mine.size)} cases of Judge ${name}'s with any counsel on file. Figures come from available public records; the Counsel page gives the sources.`);
+  box.replaceChildren(
+    el('div', { className: 'jd-cfacts' }, factTile({ value: fmt.int(cases.size), label: 'Cases with counsel on either side' }), factTile({ value: fmt.int(sideCases('p')), label: 'with plaintiff-side counsel' }),
+      factTile({ value: fmt.int(sideCases('d')), label: 'with defense-side counsel' }), factTile({ value: fmt.int(new Set(rows.map((r) => r.pn)).size), label: 'Attorneys named' })),
+    el('div', { className: 'jd-cgrid' }, col('Plaintiff-side firms', pf, 'p'), col('Defense-side firms', df, 'd'), col('Plaintiff-side attorneys', pp, 'p'), col('Defense-side attorneys', dp, 'd')));
+}
+
+// Printing a judge page prints every tab: each pane is shown and drawn first.
+window.addEventListener('beforeprint', () => {
+  if (state.page !== 'judge' || !jdCtx) return;
+  document.querySelectorAll('#page-judge .jd-pane').forEach((p) => { p.hidden = false; });
+  JTABS.forEach(([k]) => { if (!jdDrawn.has(k)) { jdDrawn.add(k); JTAB_DRAW[k](jdCtx); } });
+});
+window.addEventListener('afterprint', () => { if (state.page === 'judge' && jdTabs) showJudgeTab(); });
+
+// The opening sentence, the fingerprint, and the standout figures.
+function drawJudgeIntro(code, name) {
+  const M = judgePlaces(code);
+  const placed = M.filter((m) => m.rank && m.value != null);
+  // The figures the judge stands furthest from the median judge on: places in the top or bottom quarter first, then
+  // the next furthest, three to five in all.
+  const far = placed.slice().sort((a, b) => b.z - a.z || FP_ORDER.indexOf(a.key) - FP_ORDER.indexOf(b.key));
+  const stand = far.filter((m) => m.z >= 0.6).slice(0, 5);
+  while (stand.length < 3 && far[stand.length]) stand.push(far[stand.length]);
+  const [a, b] = stand;
+  $('j-lede').textContent = !a ? `Judge ${name} does not yet have enough rulings on file for a place among the district judges.`
+    : `Judge ${name} ${a.say}, ${the(a.place)}` + (b ? `, and ${b.say}, ${the(b.place)}.` : '.');
+  $('h-fp').textContent = `Where Judge ${name} stands among the ${M[0].rows.length} district judges`;
+  $('j-fp-i').replaceChildren(infoPop(['Each row places every district judge on one figure. The large blue dot is Judge ' + name + '; the tick is the median judge. A dot in outline rests on fewer than ' + FEW + ' rulings and takes no place. A dot opens that judge\'s page. ',
+    el('a', { href: 'methodology.html#fingerprint', textContent: 'Definitions' })], { label: 'How to read the fingerprint' }));
+  $('j-fp').replaceChildren(stripStack(M.map((m) => ({ label: m.label, rows: m.rows, fmt: m.fmt, lowFirst: m.lowFirst, info: m.cap, href: m.href,
+    value: m.value == null ? (m.few ? 'Too few' : '—') : m.text, place: m.place ? cap(m.place) : m.few ? 'Fewer than ' + FEW + ' rulings' : '', few: m.value == null })), code));
+  $('j-stand').replaceChildren(...stand.map((m) => factTile({ value: m.num, unit: m.unit, label: m.label, place: cap(m.place),
+    count: 'Median judge ' + m.medText + (m.count ? ' · ' + m.count : ''), info: m.cap, href: m.href })));
+}
+const the = (place) => (/^tied/.test(place) ? place : 'the ' + place);
+const FP_ORDER = ['days', 'r12', 'r56', 'pages', 'perday', 'perweek', 'active', 'trials'];
 
 function drawJudgeOutcomes(op, name) {
   const S = state.stats; const code = op.code;
-  $('j-oc-cap').textContent = `Granted means granted in full, with or without leave to amend. The thin bar under each row shows all judges. An outlined bar rests on fewer than ${FEW} rulings with a known outcome.`;
-  const shown = MCATS.filter(([k]) => op.cats[k].n);
+  $('j-oc-cap').textContent = ''; const ocNote = `Granted means granted in full, with or without leave to amend. The thin bar under each row shows all judges. An outlined bar rests on fewer than ${FEW} rulings with a known outcome.`;
+  const shown = MCATS.filter(([k]) => op.cats[k].n).sort((a, b) => op.cats[b[0]].n - op.cats[a[0]].n);
   const hasDays = shown.some(([k]) => op.cats[k].nDays);
   const cols = ['Motion type', 'Rulings', 'Known outcome', 'Outcomes', 'Granted in full', 'All judges'].concat(hasDays ? ['Median days to ruling'] : []);
   const head = el('thead', {}, el('tr', {}, ...cols.map((c, i) => {
@@ -93,6 +178,7 @@ function drawJudgeOutcomes(op, name) {
   const body = el('tbody', {}, ...shown.map(([k, label]) => line(label, op.cats[k], S.pooled[k], k)), line('All motion rulings', op.motions, S.pooled.motions, 'motion', true));
   if (!shown.length) body.prepend(el('tr', {}, el('td', { className: 'txt dim', colSpan: cols.length, textContent: 'No motion rulings in this period.' })));
   $('j-oc-table').replaceChildren(head, body);
+  capKids(body, 5, 'Show all ' + shown.length + ' motion types', $('j-oc-table').parentNode, (n) => n.classList.contains('total'));
   const none = MCATS.filter(([k]) => !op.cats[k].n).map(([, l]) => l);
   const t = op.motions; const notes = [];
   if (op.mj_motions) notes.push(`The table counts the rulings Judge ${name} signed. Magistrate judges signed ${plural(op.mj_motions, 'more motion ruling')} in Judge ${name}'s cases.`);
@@ -103,6 +189,7 @@ function drawJudgeOutcomes(op, name) {
   const part = [[op.cats.r12, 'Rule 12'], [op.cats.r56, 'Rule 56']].filter(([c]) => c.known).map(([c, l]) => `${fmt.pct0(c.granted / c.known)} of the ${fmt.int(c.known)} ${l} rulings`);
   const said = part.length ? joinAnd(part) : op.motions.known ? `${fmt.pct0(op.motions.granted / op.motions.known)} of the ${fmt.int(op.motions.known)} motion rulings` : '';
   setHead('h-oc', said && `Judge ${name} granted ${said} whose outcome is known.`);
+  noteMark('h-oc', ocNote);
 }
 
 function drawJudgeActivity(or, op, name) {
@@ -127,7 +214,7 @@ function drawJudgeActivity(or, op, name) {
 
 function drawJudgeHabits(or, op, name) {
   const S = state.stats;
-  $('j-habits-cap').textContent = `Civil orders ${sinceWhen(or.start)}, and the orders chambers marked for the Written Opinions Report. The figure measures how often chambers uses that designation. An order that gives reasons without the designation is not counted.`;
+  const habNote = `Civil orders ${sinceWhen(or.start)}, and the orders chambers marked for the Written Opinions Report. The figure measures how often chambers uses that designation. An order that gives reasons without the designation is not counted.`;
   if (or.orders) setHead('h-habits', `Judge ${name} marked ${fmt.pct0(op.written_window / or.orders)} of ${fmt.int(or.orders)} civil orders as written opinions; the median judge marked ${fmt.pct0(S.totals.medWrittenShare)}.`);
   $('j-habits').replaceChildren(
     fact('Civil orders', fmt.int(or.orders), fmt.int(or.text_orders) + ' entered as text orders (' + pctOf(or.text_orders, or.orders) + ')'),
@@ -135,6 +222,7 @@ function drawJudgeHabits(or, op, name) {
     fact('Orders on motions', fmt.int(or.motion_orders), 'orders whose docket event names a motion'),
     fact('Written opinions on motions', fmt.int(op.written_motions), pctOf(op.written_motions, or.motion_orders) + ' of orders on motions'),
   );
+  noteMark('h-habits', habNote);
 }
 
 function drawJudgeMotions(code) {
@@ -148,7 +236,7 @@ function drawJudgeMotions(code) {
     return;
   }
   const past = M.filter((m) => m.past); const waiting = M.filter((m) => !m.ruled);
-  const rows = waiting.slice(0, 8);
+  const rows = waiting.slice(0, 5);
   setHead('h-jm', `${fmt.int(waiting.length)} of Judge ${S.names[code]}'s ${fmt.int(M.length)} recorded motions have no ruling on the docket.`);
   box.replaceChildren(
     el('div', { className: 'facts' }, fact('Motions recorded', fmt.int(M.length), 'since ' + fmtShort(S.motionsSince)), fact('Awaiting a ruling', fmt.int(waiting.length), 'no later order matched'),
@@ -160,14 +248,14 @@ function drawFeed() {
   const S = state.stats; const code = state.judge; const J = state.jf; const q = J.q.trim().toLowerCase();
   const sel = $('j-op-type'); fillTypeSelect(sel); sel.value = J.type; if ($('j-op-q').value !== J.q) $('j-op-q').value = J.q;
   const rows = S.recent.filter((o) => o.judge === code && typeMatch(o, J.type) && textMatch(o, q));
-  const shown = rows.slice(0, 15);
-  $('j-op-count').textContent = rows.length > shown.length ? 'latest ' + shown.length + ' of ' + fmt.int(rows.length) : plural(rows.length, 'opinion');
-  $('j-feed').replaceChildren(...(shown.length ? shown.map((o) => el('li', {},
+  const shown = rows.slice(0, 25);
+  $('j-op-count').textContent = plural(rows.length, 'opinion');
+  $('j-feed-box').replaceChildren(drawer(shown.length ? shown.map((o) => el('li', {},
     el('span', { className: 'd', textContent: fmtShort(o.date) }),
     el('span', { className: 'h' }, el('span', {}, ...caseLink(o)), outcomePill(o)),
     el('span', { className: 'e', textContent: o.event }),
     el('span', { className: 'c', textContent: o.title, title: o.title })))
-    : [el('li', {}, el('span', { className: 'empty', textContent: q || J.type ? 'No written opinions match this filter.' : 'No written opinions in this period.' }))]));
+    : [el('li', {}, el('span', { className: 'empty', textContent: q || J.type ? 'No written opinions match this filter.' : 'No written opinions in this period.' }))], { tag: 'ol', className: 'feed', limit: 5, more: rows.length > 5 ? 'Show ' + Math.min(25, rows.length) + ' latest' : '' }));
   $('j-op-all').href = findHref({ judge: code, q: J.q, type: J.type });
   $('j-op-all').textContent = rows.length > shown.length ? 'All ' + fmt.int(rows.length) + ' in the opinion search →' : 'Open in the opinion search →';
 }
@@ -498,12 +586,12 @@ function judgeFacts(code, name, or, op, ords) {
   return out;
 }
 
-function drawJudgeProfile(code, name, or, op) {
+function drawJudgePace(code, name, or, op) {
   const S = state.stats; const D = state.data; const CI = caseIndex();
   const ords = D.orders.filter((o) => o.judge === code && o.date >= or.start && o.date <= S.through);
   const facts = judgeFacts(code, name, or, op, ords);
-  $('j-facts').replaceChildren(...(facts.length ? facts.map(factCard) : [el('p', { className: 'cap pad', textContent: 'Nothing in this period.' })]));
-  $('j-facts-cap').textContent = `Opinions since ${fmtDate(op.start)}; orders since ${fmtDate(or.start)}.`;
+  $('j-facts').replaceChildren(facts.length ? drawer(facts.map(factCard), { className: 'facts many', limit: 6, more: 'Show all ' + facts.length + ' records' }) : el('p', { className: 'cap pad', textContent: 'Nothing in this period.' }));
+  noteMark('h-facts', `Opinions since ${fmtDate(op.start)}; orders since ${fmtDate(or.start)}. Ties go to the most recent.`);
 
   // Written opinions by day.
   const R = S.recent.filter((o) => o.judge === code);
@@ -532,17 +620,6 @@ function drawJudgeProfile(code, name, or, op) {
   const mixBits = [['r12', 'decide Rule 12 motions'], ['r56', 'decide Rule 56 motions'], ['trial', 'are trial rulings'], ['rr', 'are magistrate reports and recommendations'], ['other', 'are other orders']].filter(([k]) => op.mix[k]).map(([k, t]) => fmt.int(op.mix[k]) + ' ' + t);
   if (mixBits.length) setHead('j-h-mult', `Of Judge ${name}'s ${fmt.int(op.total)} written opinions, ${joinAnd(mixBits)}.`);
 
-  // Motion types decided.
-  const pooledN = S.pooled.motions.n;
-  const mrows = MCATS.filter(([k]) => op.cats[k].n).map(([k, l]) => ({ label: l, n: op.cats[k].n, share: op.motions.n ? op.cats[k].n / op.motions.n : 0, court: pooledN ? S.pooled[k].n / pooledN : 0, courtN: S.pooled[k].n, href: findHref({ judge: code, type: k, by: 'dj' }) }));
-  $('j-mix').replaceChildren(mrows.length ? shareBars(mrows, { href: true }) : el('p', { className: 'cap', textContent: 'No motion rulings among this judge\'s written opinions in this period.' }));
-  $('j-mix-n').textContent = plural(op.motions.n, 'motion ruling');
-  if (mrows.length) { const tm = mrows.slice().sort((a, b) => b.n - a.n)[0]; setHead('j-h-mix', `The largest group of motion rulings in Judge ${name}'s written opinions is ${tm.label}: ${fmt.int(tm.n)} of ${fmt.int(op.motions.n)}, or ${fmt.pct0(tm.share)}.`); }
-
-  const nWait = waitDots($('c-j-wait'), { code, name });
-  $('j-wait-n').textContent = nWait ? plural(nWait, 'ruling') + ' with a filing date' : '';
-  if (op.motions.nDays >= FEW) setHead('j-h-wait', `Judge ${name}'s median time from filing to ruling is ${fmt.med(op.motions.medDays)} days across ${fmt.int(op.motions.nDays)} rulings${S.totals.medDays == null ? '' : '; the median judge\'s is ' + fmt.med(S.totals.medDays) + ' days'}.`);
-
   // Opinion length.
   binColumns($('c-j-pages'), { bins: PAGE_BINS.map((b) => b[0]), mine: pageCount(R), court: pageCount(S.recent), label: 'Written opinions by page count, Judge ' + name + ' and all judges', unit: 'pages' });
   $('j-pages-n').textContent = plural(R.filter((o) => o.pages).length, 'opinion') + ' with a page count';
@@ -559,6 +636,27 @@ function drawJudgeProfile(code, name, or, op) {
   $('j-years-n').textContent = plural(mineY.length, 'case');
   if (mineY.length) { const yy = yc(mineY); const it = yy.indexOf(d3.max(yy)); setHead('j-h-years', `${fmt.pct0(yy[it] / mineY.length)} of Judge ${name}'s ${fmt.int(mineY.length)} cases were filed in ${y0 + it}${it === 0 ? ' or earlier' : ''}.`); }
 
+}
+
+function drawJudgeDecided(code, name, op) {
+  const S = state.stats;
+  // Motion types decided.
+  const pooledN = S.pooled.motions.n;
+  const mrows = MCATS.filter(([k]) => op.cats[k].n).map(([k, l]) => ({ label: l, n: op.cats[k].n, share: op.motions.n ? op.cats[k].n / op.motions.n : 0, court: pooledN ? S.pooled[k].n / pooledN : 0, courtN: S.pooled[k].n, href: findHref({ judge: code, type: k, by: 'dj' }) }));
+  mrows.sort((a, b) => b.n - a.n);
+  $('j-mix').replaceChildren(mrows.length ? shareBars(mrows, { href: true }) : el('p', { className: 'cap', textContent: 'No motion rulings among this judge\'s written opinions in this period.' }));
+  if (mrows.length) capKids($('j-mix').firstChild, 5, 'Show all ' + mrows.length + ' motion types');
+  $('j-mix-n').textContent = plural(op.motions.n, 'motion ruling');
+  if (mrows.length) { const tm = mrows.slice().sort((a, b) => b.n - a.n)[0]; setHead('j-h-mix', `The largest group of motion rulings in Judge ${name}'s written opinions is ${tm.label}: ${fmt.int(tm.n)} of ${fmt.int(op.motions.n)}, or ${fmt.pct0(tm.share)}.`); }
+
+  const nWait = waitDots($('c-j-wait'), { code, name });
+  $('j-wait-n').textContent = nWait ? plural(nWait, 'ruling') + ' with a filing date' : '';
+  if (op.motions.nDays >= FEW) setHead('j-h-wait', `Judge ${name}'s median time from filing to ruling is ${fmt.med(op.motions.medDays)} days across ${fmt.int(op.motions.nDays)} rulings${S.totals.medDays == null ? '' : '; the median judge\'s is ' + fmt.med(S.totals.medDays) + ' days'}.`);
+
+}
+
+function drawJudgeDocket(code, name) {
+  const CI = caseIndex();
   // Nature of suit.
   const nosOf = (set) => [...set].map((c) => (CI.docket.get(c) || {}).nos).filter(Boolean);
   const mineN = nosOf(CI.byJudge[code] || new Set()); const allN = Object.values(CI.byJudge).flatMap((s) => nosOf(s));
@@ -568,6 +666,7 @@ function drawJudgeProfile(code, name, or, op) {
   const nrows = top.map(([k, n]) => ({ label: k, n, share: n / mineN.length, court: allN.length ? (cntAll.get(k) || 0) / allN.length : 0, courtN: cntAll.get(k) || 0 }));
   if (rest > 0) { const topK = new Set(top.map((t) => t[0])); const allRest = allN.filter((x) => !topK.has(x)).length; nrows.push({ label: 'All other natures of suit', n: rest, share: rest / mineN.length, court: allN.length ? allRest / allN.length : 0, courtN: allRest }); }
   $('j-nos').replaceChildren(nrows.length ? shareBars(nrows) : el('p', { className: 'cap', textContent: 'None on file.' }));
+  if (nrows.length) capKids($('j-nos').firstChild, 5, 'Show all ' + nrows.length + ' groups');
   $('j-nos-n').textContent = plural(mineN.length, 'case') + ' with a nature of suit';
   if (top.length) setHead('j-h-nos', `${top[0][0]} is the most common nature of suit among Judge ${name}'s cases: ${fmt.int(top[0][1])} of ${fmt.int(mineN.length)}.`);
 
@@ -587,12 +686,15 @@ function drawJudgeProfile(code, name, or, op) {
   $('j-proc-note').textContent = '';
   setHead('h-proc', `Judge ${name} held ${fmt.int(ev.filter((e) => e.date < today).length)} proceedings in the last 30 days and has ${fmt.int(ev.filter((e) => e.date >= today).length)} set for the next 30.`);
 
+}
+
+function drawJudgeAppeals(code, name) {
   // Fifth Circuit decisions on appeal from this judge's rulings (ca5Rows(): by the judge who signed the ruling), with a total.
   const ap = ca5Rows().filter((a) => !a.mj && a.signer === code).sort((a, b) => b.date.localeCompare(a.date));
   const ca5From = ca5Since();
   if (ap.length) setHead('h-ca5', `The Fifth Circuit has decided ${plural(ap.length, 'appeal')} from Judge ${name}'s rulings since ${fmtDate(ca5From)}: ${ca5Mix(ap)}.`);
   else if (ca5From) setHead('h-ca5', `The Fifth Circuit decisions on file since ${fmtDate(ca5From)} do not include an appeal from Judge ${name}'s rulings.`);
-  $('j-ca5').replaceChildren(...(ap.length ? ap.map((a) => el('li', {},
+  $('j-ca5').replaceChildren(...(ap.length ? ap.slice(0, 5).map((a) => el('li', {},
     el('span', { className: 'd', textContent: fmtShort(a.date) }),
     el('span', { className: 'h' }, el('a', { href: SAFE_URL.test(a.pdf || '') ? a.pdf : '#', target: '_blank', rel: 'noopener noreferrer', textContent: 'No. ' + a.ca5 }), el('span', { className: 'tag', textContent: a.kind || 'Opinion' })),
     el('span', { className: 'e', textContent: (a.disposition || 'Disposition not read') + ' · ' + (a.caption || '') }),

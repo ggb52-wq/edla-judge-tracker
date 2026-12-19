@@ -1,10 +1,37 @@
 import { $, ACTIVE_DAYS, MCATS, PAGE_BINS, activeByJudge, el, findHref, fmt, fmtDate, fmtShort, hashFor, joinAnd, judgeHref, judgesAlpha, legendItem, lineChart, magData, median, meritsOf, monthColumns, ocBar, pageCount, pctOf, plural, sectionOf, setHead, state, utc, zeroCats } from './shared.js';
-import { ca5Mix, ca5Rows, ca5Since } from './home.js';
+import { ca5Mix, ca5Rows, ca5Since, judgePlaces } from './home.js';
+import { infoPop } from './judgekit.js';
 import { binColumns, caseIndex, topOf } from './judge.js';
 import { cjraData, cjraJudge, idbAll, judgmentBar, seriesOf, trialFigures } from './trials.js';
 import { nextSubDates, subDates } from './notices.js';
 import { magHref, magOf } from './magistrates.js';
 // ------------------------------------------------------------ page: compare
+// The fingerprint for up to four judges (Dec. 19, 2026): one row per measure, every district judge as a gray dot, and
+// each judge compared as a lettered marker (A to D). Letters, not colors, tell the judges apart, because no four
+// colors stay distinct for every color-blind reader.
+const CMP_LETTERS = ['A', 'B', 'C', 'D'];
+function drawCmpFingerprint(codes) {
+  const S = state.stats; const panel = $('cmp-fp-panel'); panel.hidden = !codes.length; if (!codes.length) return;
+  const P = codes.map((c) => judgePlaces(c));
+  $('cmp-fp-key').replaceChildren(...codes.map((c, i) => el('span', { className: 'cmp-key' }, el('b', { className: 'cmp-pin', textContent: CMP_LETTERS[i] }), 'Judge ' + S.names[c])));
+  $('cmp-fp-i').replaceChildren(infoPop(['Each row places every district judge on one figure; the tick is the median judge. A lettered marker is a judge compared; a marker in outline rests on fewer than 5 rulings. ', el('a', { href: 'methodology.html#fingerprint', textContent: 'Definitions' })]));
+  const rows = P[0].map((m, k) => {
+    const v = m.rows.filter((r) => r.v != null); const lo = Math.min(0, ...v.map((r) => r.v)); const hi = Math.max(...v.map((r) => r.v), lo + 1e-9);
+    const pos = (x) => ((x - lo) / (hi - lo)) * 100;
+    const track = el('div', { className: 'jk-track cmp-track' }, el('span', { className: 'jk-base' }));
+    const solid = v.filter((r) => !r.few).map((r) => r.v);
+    if (solid.length) { const t = el('span', { className: 'jk-med' }); t.style.left = pos(median(solid)) + '%'; t.dataset.tip = 'Median judge: ' + m.fmt(median(solid)); track.append(t); }
+    v.filter((r) => !codes.includes(r.code)).forEach((r) => { const a = el('a', { className: 'jk-dot' + (r.few ? ' few' : ''), href: judgeHref(r.code), tabIndex: -1 }); a.style.left = pos(r.v) + '%'; a.dataset.tip = 'Judge ' + r.name + ': ' + m.fmt(r.v); track.append(a); });
+    const placed = [];  // markers at the same spot stack upward so each letter stays readable
+    codes.forEach((c, i) => { const r = m.rows.find((x) => x.code === c); if (!r || r.v == null) return;
+      const a = el('a', { className: 'cmp-pin on' + (r.few ? ' few' : ''), href: judgeHref(c), textContent: CMP_LETTERS[i] }); a.style.left = pos(r.v) + '%';
+      const lift = placed.filter((x) => Math.abs(x - pos(r.v)) < 1.6).length; placed.push(pos(r.v)); if (lift) a.style.marginTop = (-9 - 13 * lift) + 'px';
+      a.dataset.tip = 'Judge ' + S.names[c] + ': ' + m.fmt(r.v) + (P[i][k].place ? '\n' + P[i][k].place.charAt(0).toUpperCase() + P[i][k].place.slice(1) : ''); track.append(a); });
+    const vals = el('span', { className: 'cmp-vals' }, ...codes.map((c, i) => { const q = P[i][k]; return el('span', {}, el('b', { className: 'cmp-pin', textContent: CMP_LETTERS[i] }), el('span', { className: q.value == null ? 'dim' : '', textContent: q.value == null ? 'Too few' : q.text })); }));
+    return el('div', { className: 'jk-srow' }, el('span', { className: 'jk-sl', textContent: m.label }), track, vals);
+  });
+  $('cmp-fp').replaceChildren(el('div', { className: 'jk-stack cmp-stack' }, ...rows));
+}
 function renderCompare() {
   const S = state.stats; const T = S.totals; const D = state.data; const codes = state.cmp.filter((c) => S.names[c]);
   document.title = 'Compare judges · EDLA Analyzer';
@@ -16,6 +43,7 @@ function renderCompare() {
   const table = $('cmp-table');
   $('cmp-charts-panel').hidden = !codes.length;
   setHead('h-cmp', codes.length ? `Judges ${joinAnd(codes.map((c) => S.names[c]))} compared.` : '');
+  drawCmpFingerprint(codes);
   if (!codes.length) { table.replaceChildren(el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: 'Add a judge to begin.' })))); return; }
   const ors = codes.map((c) => S.orders.find((r) => r.code === c)); const ops = codes.map((c) => S.opinions.find((r) => r.code === c));
   const head = el('thead', {}, el('tr', {}, el('th', { textContent: 'Figure' }), ...codes.map((c) => el('th', {}, el('a', { href: judgeHref(c), textContent: 'Judge ' + S.names[c] }))), el('th', { textContent: 'All judges' })));
