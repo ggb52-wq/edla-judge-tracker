@@ -197,20 +197,6 @@ async function refreshData() {
 setInterval(refreshData, 5 * 60 * 1000);
 setInterval(() => { if (state.stats && document.visibilityState === 'visible') drawLive(); }, 60 * 1000);
 document.addEventListener('visibilitychange', refreshData);
-$('cl-q').addEventListener('input', () => { state.lookActive = 0; drawLookup(); });
-$('cl-q').addEventListener('keydown', (e) => {
-  const L = state.lookList || [];
-  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); state.lookActive = (state.lookActive + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length; drawLookup(); }
-  else if (e.key === 'Enter') { e.preventDefault(); const c = L[state.lookActive || 0]; if (c) location.hash = caseHref(c.case); }
-  else if (e.key === 'Escape') { e.target.value = ''; drawLookup(); }
-});
-$('cw-table').addEventListener('click', (e) => { const tr = e.target.closest('tbody tr.go'); if (tr && !e.target.closest('a,button')) location.hash = tr.dataset.href; });
-$('cw-share').addEventListener('click', (e) => {
-  const url = location.origin + location.pathname + '#cases?w=' + watchList().map((x) => x.case).join(',');
-  const b = e.currentTarget; const done = () => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Share list'; }, 1600); };
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url)); else window.prompt('Copy this link:', url);
-});
-$('cw-seen').addEventListener('click', () => { watchList().forEach((w) => markSeen(w.case, caseData(w.case).latest)); renderCases(); });
 $('mg-pick').addEventListener('change', (e) => { location.hash = magHref(e.target.value); });
 $('mg-ops-more').addEventListener('click', () => { state.mgLimit += 100; renderMagistrate(); });
 $('mg-active-more').addEventListener('click', () => { state.mgAll = true; renderMagistrate(); });

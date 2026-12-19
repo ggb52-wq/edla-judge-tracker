@@ -553,42 +553,90 @@ function drawLookup() {
   state.lookList = list;
 }
 function renderCases() {
-  const S = state.stats; const W = watchList();
+  const S = state.stats; const W = watchList(); const today = ctToday();
   document.title = 'My cases · EDLA Analyzer';
-  if (state.importNote) { $('cl-note').textContent = state.importNote; $('cl-note').hidden = false; state.importNote = ''; } else $('cl-note').hidden = true;
+  ensureCss();
+  const note = state.importNote; state.importNote = '';
+  // The lookup box keeps its element across redraws, so typing is not interrupted.
+  if (!lookBox) lookBox = buildLookup();
+  const cards = W.map((w) => boardCard(w, today));
+  cards.sort((a, b) => (b.fresh > 0) - (a.fresh > 0) || b.fresh - a.fresh || (a.nextDate || '9999').localeCompare(b.nextDate || '9999') || b.longest - a.longest);
+  const nNew = cards.filter((c) => c.fresh).length; const nWait = cards.reduce((n, c) => n + c.pending, 0);
+  const upcoming = cards.flatMap((c) => c.C.upcoming).sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+  const share = el('button', { type: 'button', className: 'cd-link', textContent: 'Copy a link to this list' });
+  share.addEventListener('click', () => { const url = location.origin + location.pathname + '#cases?w=' + watchList().map((x) => x.case).join(',');
+    const done = () => { share.textContent = 'Link copied'; setTimeout(() => { share.textContent = 'Copy a link to this list'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url)); else window.prompt('Copy this link:', url); });
+  const ics = upcoming.length ? el('button', { type: 'button', className: 'cd-link', textContent: 'Add ' + plural(upcoming.length, 'setting') + ' to your calendar', onclick: () => icsFile(upcoming, 'my-cases-settings') }) : null;
+  const seen = nNew ? el('button', { type: 'button', className: 'cd-link', textContent: 'Mark all as seen', onclick: () => { watchList().forEach((x) => markSeen(x.case, caseData(x.case).latest)); renderCases(); } }) : null;
+  const finding = !W.length ? 'Follow a case to keep it on this board.'
+    : cap([nNew ? `${count(nNew, 'case')} ${nNew === 1 ? 'has' : 'have'} new entries` : 'The cases you follow do not have a new entry', nWait ? `${count(nWait, 'motion')} ${nWait === 1 ? 'awaits' : 'await'} a ruling` : ''].filter(Boolean).join('; ') + '.');
+  const head = el('header', { className: 'mc-hero' },
+    el('div', {}, el('p', { className: 'td-date', textContent: 'My cases' }), el('h1', { id: 'h-cases', textContent: finding }),
+      W.length ? el('p', { className: 'mc-actions' }, ...[ics, share, seen].filter(Boolean).flatMap((n, i) => (i ? [' · ', n] : [n]))) : null),
+    lookBox);
+  const empty = !W.length ? el('div', { className: 'td-empty' }, el('p', { textContent: 'Look up a case above, open it, and press Follow. The list is kept in this browser only. Cases busy this week:' }),
+    el('div', { className: 'td-chips' }, ...state.cases.filter((c) => S.names[c.judge] && /-cv-/.test(c.case) && c.title && c.last >= addDays(today, -7)).sort((a, b) => (b.orders + b.opinions) - (a.orders + a.opinions)).slice(0, 4)
+      .map((c) => chip('case', { id: c.case, label: capShort(c.title), href: caseHref(c.case), note: 'Judge ' + S.names[c.judge] })))) : null;
+  // New entries across the list, newest first.
+  const fresh = cards.flatMap((c) => c.freshRows.map((e) => ({ ...e, C: c.C }))).sort((a, b) => stampOf(b).localeCompare(stampOf(a)));
+  const feed = fresh.length ? el('section', { className: 'td-sect' }, findingHead({ eyebrow: 'New since your last look', finding: plural(fresh.length, 'new entry', 'new entries') + ' across ' + plural(nNew, 'case') + '.' }),
+    drawer(actRowsEl(fresh.slice(0, 60), { dates: true }), { limit: 6, tag: 'ol', className: 'act mc-feed' })) : null;
+  $('page-cases').replaceChildren(el('div', { className: 'td mc' }, head, note ? el('p', { className: 'notice', textContent: note }) : null,
+    W.length ? el('ol', { className: 'mc-board' }, ...cards.map((c) => c.node)) : empty, feed));
   drawLookup();
-  const rows = W.map((w) => ({ w, C: caseData(w.case) }));
-  const fresh = rows.flatMap(({ w, C }) => C.entries.filter((e) => seenOf(w) && stampOf(e) > seenOf(w)).map((e) => ({ ...e, C })));
-  $('cw-count').textContent = W.length ? plural(W.length, 'case') : '';
-  $('cw-empty').hidden = W.length > 0;
-  $('cw-table').hidden = !W.length; $('cw-tools').hidden = !W.length;
-  if (!W.length) {
-    const busy = state.cases.filter((c) => S.names[c.judge] && /-cv-/.test(c.case)).sort((a, b) => b.last.localeCompare(a.last) || (b.orders + b.opinions) - (a.orders + a.opinions)).slice(0, 4);
-    $('cw-examples').replaceChildren(...busy.map((c) => el('a', { className: 'quick', href: caseHref(c.case), textContent: c.case + (c.title ? ' · ' + c.title.slice(0, 28) : '') })));
-  }
-  const head = el('thead', {}, el('tr', {}, ...['Case', 'Name', 'Judge', 'New', 'Pending motions', 'Next setting', 'Latest entry', ''].map((c, i) => el('th', { textContent: c, className: i === 3 || i === 4 ? 'r' : '' }))));
-  const body = el('tbody', {}, ...rows.sort((a, b) => b.C.latest.localeCompare(a.C.latest)).map(({ w, C }) => {
-    const n = seenOf(w) ? C.entries.filter((e) => stampOf(e) > seenOf(w)).length : 0;
-    const pend = C.motions.filter((m) => !m.ruled).length; const nx = C.upcoming[0];
-    const tr = el('tr', { className: 'go' + (n ? ' has-new' : '') }); tr.dataset.href = caseHref(C.id);
-    tr.append(el('td', { className: 'txt' }, caseNumLink(C.id, '', 'case')),
-      el('td', { className: 'wrap', textContent: C.title || '—' }),
-      el('td', { className: 'txt' }, S.names[C.judge] ? el('a', { className: 'judge', href: judgeHref(C.judge), textContent: S.names[C.judge] }) : el('span', { className: 'dim', textContent: 'not yet known' })),
-      el('td', { className: 'num' }, n ? el('span', { className: 'badge', textContent: fmt.int(n) + ' new' }) : el('span', { className: 'dim', textContent: '—' })),
-      el('td', { className: 'num' + (pend ? '' : ' dim'), textContent: pend ? fmt.int(pend) : '—' }),
-      el('td', { className: 'mono' + (nx ? '' : ' dim'), textContent: nx ? d3.utcFormat('%b %-d')(utc(nx.date)) + (nx.time ? ' ' + fmtTime(nx.time) : '') + ' · ' + nx.what : '—' }),
-      el('td', { className: 'mono' + (C.entries.length ? '' : ' dim'), textContent: C.entries.length ? fmtShort(C.entries[0].date) + ' · ' + cleanEvent(C.entries[0].event) : 'nothing on file' }),
-      el('td', { className: 'txt' }, el('button', { type: 'button', className: 'btn ghost', textContent: 'Remove', title: 'Stop watching ' + C.id, onclick: (e) => { e.stopPropagation(); toggleWatch(C.id); renderCases(); } })));
-    return tr;
-  }));
-  $('cw-table').replaceChildren(head, body);
-  $('cw-new-panel').hidden = !fresh.length;
-  fresh.sort((a, b) => stampOf(b).localeCompare(stampOf(a)));
-  $('cw-new-count').textContent = fresh.length ? plural(fresh.length, 'new entry', 'new entries') : '';
-  $('cw-new').replaceChildren(...actRowsEl(fresh.slice(0, 40), { dates: true }));
-  const upcoming = rows.flatMap(({ C }) => C.upcoming).sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
-  $('cw-ics').hidden = !upcoming.length; $('cw-ics').onclick = () => icsFile(upcoming, 'my-cases-settings');
-  $('cw-ics').textContent = upcoming.length ? 'Add ' + plural(upcoming.length, 'setting') + ' to calendar' : '';
+}
+let lookBox = null;
+function buildLookup() {
+  const input = el('input', { id: 'cl-q', type: 'search', placeholder: 'Case number (24-1933) or a party\'s name', autocomplete: 'off', spellcheck: false });
+  input.setAttribute('aria-label', 'Look up a case by number or party name'); input.setAttribute('aria-controls', 'cl-results');
+  input.addEventListener('input', () => { state.lookActive = 0; drawLookup(); });
+  input.addEventListener('keydown', (e) => {
+    const L = state.lookList || [];
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); state.lookActive = (state.lookActive + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length; drawLookup(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const c = L[state.lookActive || 0]; if (c) location.hash = caseHref(c.case); }
+    else if (e.key === 'Escape') { e.target.value = ''; drawLookup(); }
+  });
+  const res = el('div', { className: 'lookup-list mc-results', id: 'cl-results', role: 'listbox' }); res.setAttribute('aria-label', 'Matching cases'); res.hidden = true;
+  return el('div', { className: 'mc-look', role: 'search' }, el('div', { className: 'omni big lookup' }, input), res);
+}
+// One followed case on the board: what is new, the next date (a setting or a Local Rule date), and each motion awaiting
+// a ruling with the days it has waited against the judge's median for that kind of motion.
+function boardCard(w, today) {
+  const S = state.stats; const C = caseData(w.case); const seen = seenOf(w);
+  const freshRows = seen ? C.entries.filter((e) => stampOf(e) > seen) : [];
+  const pending = C.motions.filter((m) => !m.ruled);
+  const dates = [...C.upcoming.map((e) => ({ date: e.date, time: e.time, what: e.what })),
+    ...pending.flatMap((m) => ruleDates(m, today).filter((d) => !d.past).map((d) => ({ date: d.date, what: d.label + ' (' + d.rule + '), ' + cleanEvent(m.event) })))]
+    .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+  const nx = dates[0];
+  const waits = pending.map((m) => { const age = daysBetween(m.date, today); const wf = C.judge ? waitFor(C.judge, m.kind) : { scope: 'none' }; return { m, age, wf, over: wf.scope !== 'none' && age > wf.p75 }; })
+    .sort((a, b) => b.age - a.age);
+  const longest = waits.length ? waits[0].age : 0;
+  const name = S.names[C.judge] || '';
+  const unfollow = el('button', { type: 'button', className: 'mc-x', textContent: '×', title: 'Stop following ' + w.case, onclick: (e) => { e.preventDefault(); toggleWatch(w.case); renderCases(); } });
+  unfollow.setAttribute('aria-label', 'Stop following ' + w.case);
+  const node = el('li', { className: 'mc-card' + (freshRows.length ? ' hot' : '') },
+    el('div', { className: 'mc-top' }, el('a', { className: 'mc-title', href: caseHref(C.id), textContent: C.title ? capShort(C.title) : C.id }), freshRows.length ? el('span', { className: 'td-new', textContent: freshRows.length + ' new' }) : null, unfollow),
+    el('div', { className: 'mc-meta' }, el('span', { className: 'mono', textContent: C.id }), C.judge ? chip('judge', { id: C.judge, label: 'Judge ' + name, href: judgeHref(C.judge) }) : el('span', { className: 'dim', textContent: 'Judge not on file' })),
+    el('div', { className: 'mc-next' + (nx ? '' : ' none') }, el('span', { className: 'mc-k', textContent: 'Next date' }),
+      nx ? el('span', {}, el('b', { textContent: d3.utcFormat('%a, %b %-d')(utc(nx.date)) + (nx.time ? ', ' + fmtTime(nx.time) : '') }), ' ' + nx.what + ' · ' + (nx.date === today ? 'today' : 'in ' + dayWord(daysBetween(today, nx.date)))) : el('span', { className: 'dim', textContent: 'The docket does not show a date ahead.' })),
+    waits.length ? el('ul', { className: 'mc-waits' }, ...waits.slice(0, 3).map(({ m, age, wf, over }) => el('li', { className: over ? 'over' : '' },
+      el('span', { className: 'mc-wev', textContent: cleanEvent(m.event) }),
+      el('span', { className: 'mc-wd' }, el('b', { textContent: dayWord(age) }), wf.scope !== 'none' ? ' waiting · median ' + dayWord(wf.med) + (wf.scope === 'judge' ? '' : ', all judges') : ' waiting'),
+      wf.scope !== 'none' ? miniWait(age, wf) : null)), waits.length > 3 ? el('li', { className: 'dim', textContent: '+ ' + plural(waits.length - 3, 'more motion') }) : null)
+      : el('p', { className: 'mc-none', textContent: C.motions.length ? 'Every motion on file has a ruling.' : 'The site does not have a motion on file in this case.' }),
+    freshRows[0] ? el('p', { className: 'mc-latest' }, 'Latest new: ' + cleanEvent(freshRows[0].event) + ', ' + fmtShort(freshRows[0].date)) : null);
+  return { node, C, fresh: freshRows.length, freshRows, nextDate: nx ? nx.date : '', longest, pending: pending.length };
+}
+// A small bar: the middle half of past rulings shaded, the median ticked, today's age as a dot.
+function miniWait(age, w) {
+  const max = Math.max(w.p90 || 0, age, 7) * 1.08; const pos = (d) => Math.min(100, (d / max) * 100) + '%';
+  const band = el('i', { className: 'mw-band' }); band.style.left = pos(w.p25); band.style.width = 'calc(' + pos(w.p75) + ' - ' + pos(w.p25) + ')';
+  const med = el('i', { className: 'mw-med' }); med.style.left = pos(w.med);
+  const now = el('i', { className: 'mw-now' }); now.style.left = pos(age);
+  const bar = el('span', { className: 'mw', title: `Middle half of past rulings ${fmt.int(Math.round(w.p25))} to ${dayWord(w.p75)}; median ${fmt.med(w.med)} days; this motion ${dayWord(age)}.` }, band, med, now);
+  return bar;
 }
 // On the home page, the watched cases with something new.
 function drawHomeCases() {

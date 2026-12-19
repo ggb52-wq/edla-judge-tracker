@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T0059">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19T0059">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T0102">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19T0102">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -317,32 +317,7 @@
   </section>
 
   <!-- ============================================================ My cases -->
-  <section class="page" id="page-cases" aria-labelledby="h-cases" hidden>
-    <div class="jhead"><div><h1 id="h-cases">My cases</h1><p class="sub">Look up a civil case, or watch it to see what's new each time you come back. Your list is stored in this browser only.</p></div></div>
-    <section class="panel" aria-labelledby="h-lookup">
-      <div class="ph"><h2 id="h-lookup">Look up a case</h2></div>
-      <div class="pb">
-        <div class="omni big lookup" role="search">
-          <svg class="omni-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.4 10.4 3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="cl-q" type="search" placeholder="Case number (24-1933, 2:24-cv-01933) or party name" autocomplete="off" spellcheck="false" aria-label="Case number or party name" aria-controls="cl-results">
-        </div>
-        <div class="lookup-list" id="cl-results" role="listbox" aria-label="Matching cases" hidden></div>
-        <p class="notice" id="cl-note" hidden></p>
-      </div>
-    </section>
-    <section class="panel" id="cw-new-panel" aria-labelledby="h-cw-new" hidden>
-      <div class="ph"><h2 id="h-cw-new">New since your last look</h2><div class="actions"><span class="count" id="cw-new-count"></span><button type="button" class="btn ghost" id="cw-seen">Mark all as seen</button></div></div>
-      <ol class="act compact withjudge" id="cw-new"></ol>
-    </section>
-    <section class="panel" aria-labelledby="h-cw">
-      <div class="ph"><h2 id="h-cw">Watched cases</h2><div class="actions" id="cw-tools"><span class="count" id="cw-count"></span><button type="button" class="btn ghost" id="cw-ics"></button><button type="button" class="btn ghost" id="cw-share" title="Copy a link that opens this list on another device">Share list</button></div></div>
-      <div class="pb" id="cw-empty">
-        <p class="cap">No watched cases yet. Some recently active ones:</p>
-        <div class="chips" id="cw-examples"></div>
-      </div>
-      <div class="scroll"><table class="t" id="cw-table"></table></div>
-    </section>
-  </section>
+  <section class="page" id="page-cases" aria-labelledby="h-cases" hidden></section>
 
   <!-- ============================================================ Court notices -->
   <section class="page" id="page-notices" aria-labelledby="h-notices" hidden>
@@ -946,7 +921,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T0059","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T0059","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T0059","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T0059","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T0059","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19T0059","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T0059","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T0059","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19T0059","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T0059","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T0059","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T0059","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T0059","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T0059","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T0059","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T0059","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T0059","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19T0059","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19T0059","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T0059"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19T0059"></script>
+<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T0102","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T0102","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T0102","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T0102","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T0102","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19T0102","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T0102","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T0102","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19T0102","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T0102","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T0102","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T0102","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T0102","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T0102","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T0102","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T0102","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T0102","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19T0102","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19T0102","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T0102"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19T0102"></script>
 </body>
 </html>
