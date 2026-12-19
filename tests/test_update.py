@@ -102,7 +102,13 @@ def fake_get(url, headers=None, timeout=45):
 class UpdateTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        shutil.copytree(ROOT / "data", self.tmp / "data")
+        # The counsel store is the counsel pass's alone, and tests/test_counsel.py covers that pass. Here it stands
+        # aside: reading 5,000 counsel records took about 20 seconds of each of these tests (19 minutes in all).
+        # A test of what the updater hands the counsel pass patches run_pass itself.
+        shutil.copytree(ROOT / "data", self.tmp / "data", ignore=lambda d, names: ["counsel"] if Path(d).name == "data" else [])
+        patcher = mock.patch.object(update.counsel, "run_pass", lambda ctx: {})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         cases = [{"date": "2026-10-16", "time": "10:00", "judge": "BSL", "case": "2:26-cv-09001", "doc": "13",
                   "title": "Alpha v. Beta", "event": "Order", "src": "pacer_activity"}]
         orders = json.loads((self.tmp / "data/orders.json").read_text()) + cases
@@ -1444,7 +1450,13 @@ class OutcomeTextTest(unittest.TestCase):
 class RecordOutcomeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        shutil.copytree(ROOT / "data", self.tmp / "data")
+        # The counsel store is the counsel pass's alone, and tests/test_counsel.py covers that pass. Here it stands
+        # aside: reading 5,000 counsel records took about 20 seconds of each of these tests (19 minutes in all).
+        # A test of what the updater hands the counsel pass patches run_pass itself.
+        shutil.copytree(ROOT / "data", self.tmp / "data", ignore=lambda d, names: ["counsel"] if Path(d).name == "data" else [])
+        patcher = mock.patch.object(update.counsel, "run_pass", lambda ctx: {})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         (self.tmp / "data/outcomes.json").write_text("[\n\n]\n")
 
     def tearDown(self):
