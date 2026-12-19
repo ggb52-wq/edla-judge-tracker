@@ -1359,7 +1359,12 @@
 {"at":"2026-12-13T16:21-06:00","case":"2:26-cv-02500","doc":"13","event":"Notice (Other)","title":"In the Matter of STK Line S.A., as Owner, and Eagle Ship Management Co., Ltd., as Operator and Manager, of the M/V TSUNOMINE BULKER","judge":"JCZ"},
 {"at":"2026-12-13T11:35-06:00","case":"2:26-cv-01917","doc":"9","event":"Response/Memorandum in Opposition to Motion","title":"Klimitas v. Boyd Gaming Corporation","judge":""},
 {"at":"2026-12-13T10:01-06:00","case":"2:26-cv-02784","doc":"13","event":"Leave to File Document","title":"C.P., et al v. Orleans Parish School Board et al","judge":"SM"},
+{"at":"2026-12-13T00:20-06:00","case":"2:25-cv-01448","doc":"28","event":"Miscellaneous Relief","title":"Allen v. Vannoy","judge":"CJB","src":"cl"},
+{"at":"2026-12-12T14:19-06:00","case":"2:24-cv-02528","doc":"178","event":"Seal Document","title":"George v. Hobby Lobby Stores, Inc.","judge":"BWA","src":"cl"},
+{"at":"2026-12-12T14:19-06:00","case":"2:24-cv-02528","doc":"177","event":"Miscellaneous Relief","title":"George v. Hobby Lobby Stores, Inc.","judge":"BWA","src":"cl"},
+{"at":"2026-12-12T13:48-06:00","case":"2:26-cv-02038","doc":"20","event":"Extension of Time to Answer","title":"Couvillion v. Smith","judge":"EEF","src":"cl"},
 {"at":"2026-12-12T11:21-06:00","case":"2:26-cv-01525","doc":"15","event":"Order of Sale","title":"HS Group, LLC v. Miss Doris M/V","judge":"DJP","src":"cl"},
+{"at":"2026-12-12T10:19-06:00","case":"2:26-cv-00772","doc":"15","event":"Attorney Fees","title":"Gehlbach v. Social Security Administration","judge":"LMA","src":"cl"},
 {"at":"2026-12-12T00:00-06:00","case":"2:25-cv-01448","doc":"27","event":"Objection to Report and Recommendations","title":"Allen v. Vannoy","judge":"CJB","src":"cl","notime":1},
 {"at":"2026-12-11T22:22-06:00","case":"2:22-cv-05297","doc":"142","event":"Extension of Time to Complete Discovery","title":"Gordon v. New Orleans City","judge":"DJP","src":"cl"},
 {"at":"2026-12-11T21:24-06:00","case":"2:25-cv-01717","doc":"16","event":"Amend/Correct","title":"Jackson v. Walmart Inc.","judge":"CJB","src":"cl"},
@@ -2193,7 +2198,5 @@
 {"at":"2026-12-05T12:45-06:00","case":"2:26-cv-02672","doc":"77","event":"Answer to Complaint","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
 {"at":"2026-12-05T10:54-06:00","case":"2:24-cv-01422","doc":"55","event":"Withdraw as Attorney","title":"Woodfork v. Lopinto et al","judge":"NJB"},
 {"at":"2026-12-05T09:41-06:00","case":"2:26-cv-02672","doc":"76","event":"Answer to Complaint","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
-{"at":"2026-12-04T23:25-06:00","case":"2:25-cv-02058","doc":"28","event":"Objection to Report and Recommendations","title":"Sanders v. Social Security Administration","judge":"JCZ"},
-{"at":"2026-12-04T20:51-06:00","case":"2:22-cv-05297","doc":"141","event":"Enroll as Counsel of Record","title":"Gordon v. New Orleans City et al","judge":"DJP"},
-{"at":"2026-12-04T20:43-06:00","case":"2:22-cv-05297","doc":"140","event":"Witness and Exhibit List","title":"Gordon v. New Orleans City et al","judge":"DJP"}
+{"at":"2026-12-04T23:25-06:00","case":"2:25-cv-02058","doc":"28","event":"Objection to Report and Recommendations","title":"Sanders v. Social Security Administration","judge":"JCZ"}
 ]
