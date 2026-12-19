@@ -93,15 +93,16 @@ const linkTitle = { pdf: 'Open the opinion (PDF)', page: 'Open the docket entry 
 const recordLink = (o) => REPO + '/issues/new?template=outcome.yml&title=' + encodeURIComponent('Outcome: ' + o.case + ' doc ' + o.doc)
   + '&case=' + encodeURIComponent(o.case) + '&doc=' + encodeURIComponent(o.doc);
 
-const PAGES = ['judges', 'judge', 'compare', 'cases', 'case', 'notices', 'activity', 'calendar', 'opinions', 'motions', 'trials', 'counsel', 'magistrates', 'magistrate', 'log'];
-const NAV = { judges: 'judges', judge: 'judges', compare: 'judges', cases: 'cases', case: 'cases', notices: '', activity: 'activity', calendar: 'calendar', opinions: 'opinions', motions: 'motions', trials: 'trials', counsel: 'counsel', magistrates: 'magistrates', magistrate: 'magistrates', log: '' };
+const PAGES = ['today', 'library', 'kit', 'judges', 'judge', 'compare', 'cases', 'case', 'notices', 'activity', 'calendar', 'opinions', 'motions', 'trials', 'counsel', 'magistrates', 'magistrate', 'log'];
+// The menu: Today, Judges, Counsel, My cases, Motions, and Library, which holds the reference pages.
+const NAV = { today: 'today', judges: 'judges', judge: 'judges', compare: 'judges', cases: 'cases', case: 'cases', counsel: 'counsel', motions: 'motions', library: 'library', kit: 'library', notices: 'library', activity: 'library', calendar: 'library', opinions: 'library', trials: 'library', magistrates: 'library', magistrate: 'library', log: 'library' };
 const VIEWS = [['orders', 'Civil orders'], ['opinions', 'Written opinions'], ['outcomes', 'Motion rulings'], ['ranked', 'Judges in order'], ['pending', 'Pending matters'], ['appeals', 'Fifth Circuit'], ['weekdays', 'Orders by weekday'], ['hours', 'Orders by hour']];
 // Addresses from the earlier, tabbed layout still open the matching page.
 // The Requirements and Trade secrets pages were removed Nov. 6, 2026; their addresses open Home.
 // The Court page's tables moved to the bottom of Home on Nov. 10, 2026: #court/outcomes opens Home at that table.
 const LEGACY = { overview: ['judges'], rules: ['judges'], tradesecrets: ['judges'], court: ['judges', 'orders'], orders: ['judges', 'orders'], outcomes: ['judges', 'outcomes'], finder: ['opinions'] };
 const emptyFinder = () => ({ q: '', judge: '', type: '', oc: '', pdf: false, month: '', text: '', by: '' });
-const state = { page: 'judges', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
+const state = { page: 'today', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
   mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
   rtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
 const editorParam = new URLSearchParams(location.search).get('editor');
@@ -358,7 +359,7 @@ function readHash() {
   let decoded = path || ''; try { decoded = decodeURIComponent(decoded); } catch (e) { /* a stray % in a typed address: read it as is */ }
   let parts = decoded.split('/').filter(Boolean);
   if (Object.hasOwn(LEGACY, parts[0] || '')) parts = parts[0] === 'court' && parts[1] ? ['judges', parts[1]] : LEGACY[parts[0]].concat(parts.slice(1));
-  let page = PAGES.includes(parts[0]) ? parts[0] : 'judges';
+  let page = PAGES.includes(parts[0]) ? parts[0] : parts.length || p.has('judge') ? 'judges' : 'today';  // an empty address opens Today
   if (page === 'judges' && p.get('judge')) { page = 'judge'; parts = ['judge', p.get('judge')]; }
   if (p.has('vs')) state.vs = p.get('vs').split(',').map(judgeCode).filter(Boolean).slice(0, 3);
   if (p.has('period')) state.period = ['30', '90'].includes(p.get('period')) ? p.get('period') : '';
