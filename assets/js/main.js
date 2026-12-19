@@ -1,7 +1,9 @@
 import { cmdOpen, fitShell, initShell, renderKit, renderLibrary } from './shell.js';
 import { renderToday } from './today.js';
 import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, findHref, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, watchList, wireTable, writeHash } from './shared.js';
-import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, renderJudges, renderLog, renderNotices, spotlight } from './home.js';
+import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, renderJudges, spotlight } from './home.js';
+import { renderNotices } from './notices.js';
+import { renderLog } from './log.js';
 import { drawFeed, renderJudge } from './judge.js';
 import { renderCompare } from './compare.js';
 import { renderOpinions } from './opinions.js';

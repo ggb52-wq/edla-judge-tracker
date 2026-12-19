@@ -418,46 +418,4 @@ function drawJudgeOrder() {
   const h = $('h-t-ranked'); if (R.head) setHead('h-t-ranked', R.head); else { h.classList.remove('finding'); if (h.firstChild && h.firstChild.nodeType === 3) h.firstChild.nodeValue = 'District judges in order'; }
 }
 
-function renderLog() {
-  document.title = 'Update log · EDLA Analyzer';
-  const runs = state.data.runs.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 80);
-  const c = lastCheck();
-  $('log-status').textContent = (c ? (c.stale ? `Last feed check ${c.stamp} CT (overdue). ` : c.refused ? `The court's feed did not answer the check at ${c.stamp} CT. ` : `Feed checked ${c.stamp} CT`
-    + (c.rss ? ` (${plural(c.rss, 'item', 'items')})` : '') + '. ') : '')
-    + `Counts through ${fmtDate(state.stats.through)}` + rateNote(state.stats) + (state.stats.opThrough < state.stats.through ? `; written opinions through ${fmtDate(state.stats.opThrough)}` : '')
-    + (c && c.paused && c.paused > c.at ? `; CourtListener lookups paused until ${ctStamp(c.paused)} CT.` : '.') + (gapText() ? ' ' + gapText() : '');
-  $('t-log').replaceChildren(el('thead', {}, el('tr', {}, ...['Run (Central)', 'Orders added', 'Opinions added', 'Note'].map((c, i) => el('th', { textContent: c, className: i === 1 || i === 2 ? 'r' : '' })))),
-    el('tbody', {}, ...runs.map((r) => el('tr', {}, el('td', { className: 'mono', textContent: String(r.at).slice(0, 16).replace('T', ' ') }), el('td', { className: 'num', textContent: fmt.int(+r.orders_added || 0) }),
-      el('td', { className: 'num', textContent: fmt.int(+r.opinions_added || 0) }), el('td', { className: 'wrap', textContent: r.note || '' })))));
-}
-function renderNotices() {
-  document.title = 'Court notices · EDLA Analyzer';
-  const N = state.data.notices || {}; const A = (state.data.appeals || {}).appeals || [];
-  $('nt-news').replaceChildren(...((N.news || []).length ? N.news.slice(0, 30).map((n) => noticeItem({ date: n.date, kind: 'News', title: n.title, url: n.url, sub: n.summary, fresh: n.first_seen }))
-    : [el('li', {}, el('span', { className: 'empty', textContent: 'The court\'s news feed has not been read yet.' }))]));
-  // General Orders: a column per year, then each category newest first, the latest six shown until opened.
-  const orders = (N.orders || []).filter((o) => /^\d{4}-/.test(o.date || ''));
-  const yNow = +todayIso().slice(0, 4); const y0 = yNow - 15;
-  const ybins = d3.range(y0, yNow + 1).map((y) => (y === y0 ? '≤’' + String(y).slice(2) : '’' + String(y).slice(2)));
-  const ycount = ybins.map(() => 0); orders.forEach((o) => { ycount[Math.max(0, +o.date.slice(0, 4) - y0)] += 1; });
-  if (orders.length) stackCols($('c-nt-years'), { bins: ybins, jury: ycount, single: 'var(--judge)', noun: 'General Orders', H: 132, label: 'General Orders on the court\'s page, by year issued' });
-  $('c-nt-years').closest('.pb').hidden = !orders.length;
-  $('nt-years-n').textContent = orders.length ? plural(orders.length, 'order') + ' on the court\'s page' : '';
-  if (orders.length) { const yi = ycount.indexOf(d3.max(ycount)); setHead('nt-h-years', `The court's page lists ${fmt.int(orders.length)} General Orders; the most in one year was ${fmt.int(ycount[yi])}, in ${y0 + yi}${yi === 0 ? ' or earlier' : ''}.`); }
-  const open = state.ntOpen || (state.ntOpen = new Set());
-  const groups = d3.groups(N.orders || [], (o) => o.category).map(([cat, list]) => [cat, list.slice().sort((x, y) => (y.date || '').localeCompare(x.date || ''))])
-    .sort((x, y) => ((y[1][0] || {}).date || '').localeCompare((x[1][0] || {}).date || ''));
-  $('nt-orders').replaceChildren(...(groups.length ? groups.flatMap(([cat, list]) => { const all = open.has(cat) || list.length <= 7;
-    return [el('li', { className: 'grp' }, el('span', { textContent: cat || 'General orders' }), el('span', { className: 'n', textContent: plural(list.length, 'order') + (list[0] && list[0].date ? ' · latest ' + fmtDate(list[0].date) : '') })),
-      ...(all ? list : list.slice(0, 6)).map((o) => noticeItem({ date: o.date, kind: 'Order', title: o.title, url: o.url, fresh: o.first_seen })),
-      all ? null : el('li', { className: 'more' }, el('button', { type: 'button', className: 'linklike', textContent: 'Show all ' + fmt.int(list.length) + ' in ' + (cat || 'General orders'), onclick: () => { open.add(cat); renderNotices(); } }))].filter(Boolean); })
-    : [el('li', {}, el('span', { className: 'empty', textContent: 'The General Orders page has not been read yet.' }))]));
-  $('nt-appeals').replaceChildren(...(A.length ? ca5Rows().slice().sort((a, b) => b.date.localeCompare(a.date)).map((a) => el('li', {}, el('span', { className: 'd', textContent: fmtShort(a.date) }, yearTag(a.date)),
-    el('span', { className: 'h' }, el('b', { textContent: a.disposition || 'Decided' }), el('a', { className: 'nt', href: a.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: a.caption + ' ↗' })),
-    el('span', { className: 'c' }, 'Fifth Circuit No. ' + a.ca5 + ' · ' + (a.kind || 'Opinion') + ' · from ', caseNumLink(a.case, '', 'case'), ca5Who(a) ? ' · ' + ca5Who(a) : '')))
-    : [el('li', {}, el('span', { className: 'empty', textContent: 'None yet.' }))]));
-  if (A.length) setHead('h-nt-ap', `The Fifth Circuit has decided ${plural(A.length, 'civil appeal')} from this court since ${fmtDate(ca5Since())}: ${ca5Mix(ca5Rows())}.`);
-  $('nt-checked').textContent = N.checked ? 'Court pages read ' + ctStamp(N.checked) + ' CT' : '';
-}
-
-export { FINGERPRINT, judgePlaces, ca5Mix, ca5Rows, ca5Since, ctStamp, drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, gapText, jrankCalc, lastCheck, rateNote, renderJudges, renderLog, renderNotices, spotlight };
+export { CA5_CLASSES, FINGERPRINT, judgePlaces, ca5Mix, ca5Rows, ca5Since, ctStamp, drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, gapText, jrankCalc, lastCheck, rateNote, renderJudges, spotlight };
