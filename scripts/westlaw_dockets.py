@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import counsel_parse as cp  # noqa: E402
+from case_report import judge_code  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "counsel_westlaw.json"
@@ -85,7 +86,8 @@ def merge_list(obj: dict, entries: list[dict], seen: str) -> tuple[int, int]:
     for e in entries:
         if not (e["court"].startswith("LA U.S. Dist. Ct., East") and "-cv-" in e["case"]):
             continue
-        row = {"seen": seen, "filed": e["filed"], **{k: e[k] for k in ("pp", "dp", "p", "d")}}
+        row = {"seen": seen, "filed": e["filed"], "title": e.get("title", ""), "judge": judge_code(e.get("judge", "")),
+               **{k: e[k] for k in ("pp", "dp", "p", "d")}}
         if e["case"] in obj["lists"]:
             replaced += 1
         else:

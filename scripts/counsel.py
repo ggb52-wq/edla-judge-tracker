@@ -1357,6 +1357,21 @@ def verified_contributions(data_dir: Path) -> list[dict]:
     return out
 
 
+def prune_list_sources(store: "Store", live: set[tuple]) -> set[str]:
+    """Take off every Westlaw case-list source that the current lists do not give (case, attorney, and quote). Records
+    left with no source go when the case is normalized. Returns the cases changed."""
+    changed = set()
+    for case, recs in store.records.items():
+        for r in recs:
+            keep = [x for x in r["sources"] if not (x["source_type"] == "westlaw_docket" and "Westlaw Dockets case list"
+                                                    in (x.get("quote") or "") and
+                                                    (case, r["attorney_normalized"], x.get("quote")) not in live)]
+            if len(keep) != len(r["sources"]):
+                r["sources"] = keep
+                changed.add(case)
+    return changed
+
+
 def prune_contributions(store: "Store", valid: set[str]) -> set[str]:
     """Take off every contribution source whose `cid` is not among `valid` (no current verified item supports it), and
     the support such a contribution gave a firm entry (an entry kept before provenance, labeled 'contribution', when
@@ -1586,10 +1601,16 @@ class Pass:
             self.add(cp.structured_from_westlaw(d.get("parties") or [], case, case_search_url(case), d.get("as_of") or ""))
         # Result lists name each side's attorneys without firms; a full docket of the same case supersedes its entry.
         full = westlaw_dockets(self.ctx.data_dir)
-        for case, e in westlaw_lists(self.ctx.data_dir).items():
-            if case not in full:
-                self.add(cp.westlaw_list_evidence({k: [_private(x) for x in e[k]] for k in ("pp", "dp", "p", "d")},
-                                                  case, case_search_url(case), e["seen"]))
+        evs = {case: cp.westlaw_list_evidence({k: [_private(x) for x in e[k]] for k in ("pp", "dp", "p", "d")},
+                                              case, case_search_url(case), e["seen"])
+               for case, e in westlaw_lists(self.ctx.data_dir).items() if case not in full}
+        # A list source the current lists no longer give (a later list, or a corrected reading of one) is taken off.
+        live = {(c, cp.norm_person(ev["attorney"]), ev["quote"]) for c, rows in evs.items() for ev in rows}
+        for case in prune_list_sources(self.store, live):
+            self.store.records[case] = normalize_case(self.store.records[case], (self.inv.get(case) or {}).get("title", ""))
+            self.touched.add(case)
+        for rows in evs.values():
+            self.add(rows)
 
     # -- 4. CourtListener
     def cl_work(self) -> None:
@@ -2946,6 +2967,8 @@ def dump_index(idx: dict) -> str:
         parts.append(json.dumps(k) + ":[" + ("\n" if vals else "") + ",\n".join(json_line(v) for v in vals)
                      + ("\n" if vals else "") + "],")
     parts.append('"pro_se":' + json_line(idx["pro_se"]) + ",")
+    if idx.get("info"):
+        parts.append('"info":{' + ",\n".join(json.dumps(k) + ":" + json_line(v) for k, v in idx["info"].items()) + "},")
     parts.append('"codes":' + json_line(idx["codes"]) + "}")
     return "\n".join(parts) + "\n"
 
@@ -2959,8 +2982,20 @@ def _same_but_updated(path: Path, obj: dict) -> bool:
     return a == b
 
 
+def case_info(data_dir: Path) -> dict:
+    """Judge code and title for cases a Westlaw list names, for cases the site's other data does not place."""
+    obj = _load_json(Path(data_dir) / WESTLAW_FILE, {})
+    out = {}
+    for case, e in ((obj.get("lists") if isinstance(obj, dict) else None) or {}).items():
+        c = norm_cv(case)
+        if c and isinstance(e, dict) and (e.get("judge") or e.get("title")):
+            out[c] = [str(e.get("judge") or ""), _private(str(e.get("title") or ""))[:200]]
+    return dict(sorted(out.items()))
+
+
 def write_index(data_dir: Path, store: Store, now: dt.datetime) -> bool:
     idx = build_index(store, now)
+    idx["info"] = case_info(data_dir)
     path = Path(data_dir) / "counsel_index.json"
     if _same_but_updated(path, idx):
         return False

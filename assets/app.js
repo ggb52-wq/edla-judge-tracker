@@ -4901,6 +4901,9 @@
         first: cnDay(r[8]), last: cnDay(r[9]) || cnDay(r[8]), methods: cnNum(r[10]), url: cnUrl(r[11]) });
     });
     (Array.isArray(ix.pro_se) ? ix.pro_se : []).forEach((id) => { if (normCase(id) === id) C.proSe.add(id); });
+    // Judge and case name a Westlaw case list gives, for cases the site's other data does not place.
+    C.info = new Map();
+    if (ix.info && typeof ix.info === 'object') Object.entries(ix.info).forEach(([id, v]) => { if (normCase(id) === id && Array.isArray(v)) C.info.set(id, [cnStr(v[0]), cnStr(v[1])]); });
     return C;
   }
   // The index joined with what the site knows of each case: judge, year in the case number, type of case, and name.
@@ -4913,6 +4916,7 @@
     ((D.case_activity || {}).cases || []).forEach((r) => { if (S.names[r[1]]) judge.set(r[0], r[1]); });
     CI.owner.forEach((j, c) => { if (S.names[j]) judge.set(c, j); });
     state.cases.forEach((c) => { if (c.title) title.set(c.case, c.title); });
+    (CNS.info || new Map()).forEach(([j, t], c) => { if (!judge.has(c) && S.names[j]) judge.set(c, j); if (t && !title.has(c)) title.set(c, t); });
     const info = new Map();
     const infoOf = (id) => { let x = info.get(id); if (!x) { const dk = CI.docket.get(id); x = { judge: judge.get(id) || '', year: cnYear(id), grp: dk ? caseGroup(dk) : '', title: title.get(id) || '' }; info.set(id, x); } return x; };
     const rows = CNS.rows.map((r) => { const x = infoOf(r.case); const P = CNS.people[r.p]; const F = r.f >= 0 ? CNS.firms[r.f] : null;
