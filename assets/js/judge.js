@@ -16,6 +16,8 @@ import { magHref, magJudges } from './magistrates.js';
 // measures on which the judge stands furthest from the median judge, then five tabs. A tab's charts are drawn when the
 // tab is first shown after a render, because a chart sizes itself to a visible box.
 const JTABS = [['rulings', 'Rulings'], ['pace', 'Pace'], ['docket', 'Docket now'], ['counsel', 'Counsel who appear'], ['requirements', 'Requirements']];
+// Each panel's name, kept as the eyebrow over the finding that setHead() writes into the heading (judge, magistrate, and trial pages).
+document.querySelectorAll('.jd .ph h2').forEach((h) => { const t = h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent; h.dataset.eyebrow = t.trim(); });
 const jtabKey = () => (JTABS.some(([k]) => k === state.jtab) ? state.jtab : 'rulings');
 let jdDrawn = new Set(); let jdCtx = null; let jdTabs = null;
 
@@ -201,8 +203,11 @@ function drawStandouts(code) {
     const z = Math.abs((rank - 1 + (tied - 1) / 2) / (n - 1) - 0.5) * 2;
     return { f, z, place: cap((tied > 1 ? 'tied for ' : '') + word + ' of ' + n + ' judges') };
   }).filter((x) => x && x.z >= 0.6).sort((a, b) => b.z - a.z).slice(0, 4);
-  const box = $('j-stand'); box.hidden = !picks.length;
-  box.replaceChildren(...picks.map(({ f, place }) => factTile({ value: f.v, label: f.k, count: f.sub, place, info: REC_NOTE[f.id], href: f.href })));
+  // Two or more standouts are tiles; one is a sentence under the lede, since a lone tile reads as orphaned.
+  const box = $('j-stand'); const one = $('j-stand-one'); const lone = picks.length === 1 && picks[0].f.say;
+  box.hidden = picks.length < 2 && !!lone || !picks.length; one.hidden = !lone;
+  one.textContent = lone ? `Judge ${state.stats.names[code]} ${picks[0].f.say}, ${the(picks[0].place.replace(/^[A-Z]/, (c) => c.toLowerCase()))}.` : '';
+  box.replaceChildren(...(lone ? [] : picks.map(({ f, place }) => factTile({ value: f.v, label: f.k, count: f.sub, place, info: REC_NOTE[f.id], href: f.href }))));
 }
 const the = (place) => (/^tied/.test(place) ? place : 'the ' + place);
 const FP_ORDER = ['days', 'r12', 'r56', 'pages', 'perday', 'perweek', 'active', 'trials'];
@@ -314,9 +319,9 @@ function drawFeed() {
   if (rows.length) setHead('h-latest', (q || J.type ? `${plural(rows.length, 'written opinion')} of Judge ${S.names[code]}'s match the filter` : `Judge ${S.names[code]} has issued ${plural(rows.length, 'written opinion')} ${sinceWhen(S.opinions.find((r) => r.code === code).start)}`) + `; the latest is dated ${fmtDate(rows[0].date)}.`);
   $('j-feed-box').replaceChildren(drawer(shown.length ? shown.map((o) => el('li', {},
     el('span', { className: 'd', textContent: fmtShort(o.date) }),
-    el('span', { className: 'h' }, el('span', {}, ...caseLink(o)), outcomePill(o)),
+    el('span', { className: 'h' }, chip('case', { id: o.case, label: o.title || o.case, href: caseHref(o.case), note: 'doc ' + o.doc }), outcomePill(o)),
     el('span', { className: 'e', textContent: o.event }),
-    el('span', { className: 'c' }, chip('case', { id: o.case, label: o.case, href: caseHref(o.case) }), ' ', el('span', { textContent: o.title, title: o.title }))))
+    el('span', { className: 'c' }, (() => { const k = linkKind(o); return el('a', { href: opinionLink(o, k), target: '_blank', rel: 'noopener noreferrer', textContent: k === 'pdf' ? 'Read the opinion (PDF) ↗' : 'Open the docket entry ↗' }); })())))
     : [el('li', {}, el('span', { className: 'empty', textContent: q || J.type ? 'No written opinions match this filter.' : 'No written opinions in this period.' }))], { tag: 'ol', className: 'feed', limit: 5, more: (n) => 'Show the ' + n + ' latest' }));
   $('j-op-all').href = findHref({ judge: code, q: J.q, type: J.type });
   $('j-op-all').textContent = rows.length > shown.length ? 'All ' + fmt.int(rows.length) + ' in the opinion search →' : 'Open in the opinion search →';
@@ -599,20 +604,20 @@ function judgeFacts(code, name, or, op, ords) {
   if (paged.length) {
     const L = paged.reduce((a, b) => (b.pages > a.pages || (b.pages === a.pages && b.date > a.date) ? b : a));
     const kind = linkKind(L);
-    out.push({ id: 'longest', num: L.pages, k: 'Longest written opinion', v: plural(L.pages, 'page'), sub: L.case + ' · ' + fmtShort(L.date) + ' · ' + (L.title || ''), href: opinionLink(L, kind), ext: true });
+    out.push({ id: 'longest', num: L.pages, k: 'Longest written opinion', v: plural(L.pages, 'page'), sub: L.case + ' · ' + fmtShort(L.date) + ' · ' + (L.title || ''), href: opinionLink(L, kind), ext: true, say: `wrote a ${L.pages}-page opinion in ${L.title || L.case} on ${fmtDate(L.date)}` });
     const long = paged.filter((o) => o.pages >= 20).length;
-    out.push({ id: 'long20', num: long / paged.length, k: 'Opinions of 20 pages or more', v: fmt.int(long), sub: pctOf(long, paged.length) + ' of ' + plural(paged.length, 'opinion') + ' with a page count' });
+    out.push({ id: 'long20', num: long / paged.length, k: 'Opinions of 20 pages or more', v: fmt.int(long), sub: pctOf(long, paged.length) + ' of ' + plural(paged.length, 'opinion') + ' with a page count', say: `wrote ${plural(long, 'opinion')} of 20 pages or more, ${pctOf(long, paged.length)} of those with a page count` });
   }
   if (R.length) {
     const [d, n] = topOf(d3.rollup(R, (v) => v.length, (o) => o.date));
-    out.push({ id: 'opday', num: n, k: 'Most written opinions in a day', v: fmt.int(n), sub: fmtDate(d) });
+    out.push({ id: 'opday', num: n, k: 'Most written opinions in a day', v: fmt.int(n), sub: fmtDate(d), say: `issued ${plural(n, 'written opinion')} on ${fmtDate(d)}` });
     const [mo, mn] = topOf(d3.rollup(R, (v) => v.length, (o) => o.date.slice(0, 7)));
-    out.push({ id: 'opmonth', num: mn, k: 'Most written opinions in a month', v: fmt.int(mn), sub: fmtMonth(mo), href: findHref({ judge: code, month: mo }) });
+    out.push({ id: 'opmonth', num: mn, k: 'Most written opinions in a month', v: fmt.int(mn), sub: fmtMonth(mo), href: findHref({ judge: code, month: mo }), say: `issued ${plural(mn, 'written opinion')} in ${fmtMonth(mo)}` });
     const run = longestRun([...new Set(R.map((o) => o.date))].filter((d) => isWorkday(d, H)).sort(), H);
-    if (run.n > 1) out.push({ id: 'run', num: run.n, k: 'Longest run of days with an opinion', v: plural(run.n, 'working day'), sub: fmtShort(run.start) + ' to ' + fmtShort(run.end) });
+    if (run.n > 1) out.push({ id: 'run', num: run.n, k: 'Longest run of days with an opinion', v: plural(run.n, 'working day'), sub: fmtShort(run.start) + ' to ' + fmtShort(run.end), say: `issued a written opinion on ${run.n} working days in a row, ${fmtShort(run.start)} to ${fmtDate(run.end)}` });
     const [cs, cn] = topOf(d3.rollup(R, (v) => v.length, (o) => o.case));
     const ct = (R.find((o) => o.case === cs) || {}).title || '';
-    out.push({ id: 'case', num: cn, k: 'Case with the most opinions', v: cs, sub: plural(cn, 'written opinion') + ' · ' + ct, href: caseHref(cs) });
+    out.push({ id: 'case', num: cn, k: 'Case with the most opinions', v: cs, sub: plural(cn, 'written opinion') + ' · ' + ct, href: caseHref(cs), say: `issued ${plural(cn, 'written opinion')} in ${ct || cs}` });
     out.push({ k: 'Cases with a written opinion', v: fmt.int(op.cases), sub: plural(R.length, 'opinion') + ' across them' });
     const ages = R.map((o) => ({ o, y: filedYear(o.case, CI.docket.get(o.case)) })).filter((x) => x.y);
     if (ages.length) {
@@ -624,15 +629,15 @@ function judgeFacts(code, name, or, op, ords) {
   if (mt) out.push({ k: 'Most common motion decided', v: mt.l, sub: fmt.int(mt.n) + ' of ' + plural(op.motions.n, 'motion ruling') + ' in written opinions', href: findHref({ judge: code, type: mt.k, by: 'dj' }) });
   if (ords.length) {
     const [d, n] = topOf(d3.rollup(ords, (v) => v.length, (o) => o.date));
-    out.push({ id: 'ordday', num: n, k: 'Most civil orders in a day', v: fmt.int(n), sub: fmtDate(d) });
+    out.push({ id: 'ordday', num: n, k: 'Most civil orders in a day', v: fmt.int(n), sub: fmtDate(d), say: `entered ${plural(n, 'civil order')} on ${fmtDate(d)}` });
     // The orders of days the checks did not run, and of the day the checks came back, carry the time of CourtListener's
     // reading of the court's feed, which came about once an hour that week (Dec. 7 to 14, 2026): not an entry time.
     const batch = (d) => (S.feedGaps || []).some((g) => d >= g.date && d <= (g.found > g.to ? g.found : g.to));
     const timed = ords.filter((o) => /^\d\d:\d\d/.test(o.time || '') && !batch(o.date));
     if (timed.length) {
       const first = timed.reduce((a, b) => (b.time < a.time ? b : a)); const last = timed.reduce((a, b) => (b.time > a.time ? b : a));
-      out.push({ id: 'early', num: mins(first.time), asc: true, k: 'Earliest order entry time', v: fmtTime(first.time), sub: fmtShort(first.date) + ' · ' + first.case + ' · ' + cleanEvent(first.event), href: caseHref(first.case) });
-      out.push({ id: 'late', num: mins(last.time), k: 'Latest order entry time', v: fmtTime(last.time), sub: fmtShort(last.date) + ' · ' + last.case + ' · ' + cleanEvent(last.event), href: caseHref(last.case) });
+      out.push({ id: 'early', num: mins(first.time), asc: true, k: 'Earliest order entry time', v: fmtTime(first.time), sub: fmtShort(first.date) + ' · ' + first.case + ' · ' + cleanEvent(first.event), href: caseHref(first.case), say: `entered an order at ${fmtTime(first.time)} on ${fmtDate(first.date)}` });
+      out.push({ id: 'late', num: mins(last.time), k: 'Latest order entry time', v: fmtTime(last.time), sub: fmtShort(last.date) + ' · ' + last.case + ' · ' + cleanEvent(last.event), href: caseHref(last.case), say: `entered an order at ${fmtTime(last.time)} on ${fmtDate(last.date)}` });
     }
   }
   const mine = [...(CI.byJudge[code] || [])].map((c) => CI.docket.get(c)).filter(Boolean);

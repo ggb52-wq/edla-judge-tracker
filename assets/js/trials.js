@@ -133,9 +133,9 @@ function drawIdb() {
   const head = () => el('thead', {}, el('tr', {}, ...cols.map((h) => el('th', { textContent: h }))));
   const tr = (r) => el('tr', {},
     el('td', { className: 'mono', textContent: fmtMDY(r.term) }),
-    el('td', { className: 'txt' }, caseNumLink(r.case, '', 'case'), IDB_ORIGIN[r.origin] ? el('span', { className: 'tag', textContent: IDB_ORIGIN[r.origin].toUpperCase(), title: 'How the case came to the docket, per the clerk\'s code' }) : null,
-      r.classact ? el('span', { className: 'tag', textContent: 'CLASS ACTION', title: 'Filed as a class action, per the clerk\'s code' }) : null,
-      IDB_PROSE[r.prose] ? el('span', { className: 'tag', textContent: 'PRO SE', title: IDB_PROSE[r.prose] + ', per the clerk\'s code' }) : null),
+    el('td', { className: 'txt' }, caseNumLink(r.case, '', 'case'), IDB_ORIGIN[r.origin] ? el('span', { className: 'tag', textContent: IDB_ORIGIN[r.origin], title: 'How the case came to the docket, per the clerk\'s code' }) : null,
+      r.classact ? el('span', { className: 'tag', textContent: 'Class action', title: 'Filed as a class action, per the clerk\'s code' }) : null,
+      IDB_PROSE[r.prose] ? el('span', { className: 'tag', textContent: 'Pro se', title: IDB_PROSE[r.prose] + ', per the clerk\'s code' }) : null),
     el('td', { className: 'ev', textContent: (r.plt || '—') + ' v. ' + (r.def || '—') }),
     el('td', { className: 'txt' }, S.names[r.judge] ? el('a', { className: 'judge', href: judgeHref(r.judge), textContent: S.names[r.judge] }) : el('span', { className: 'dim', textContent: r.jname || 'Not on file' })),
     el('td', { className: 'txt', textContent: IDB_KIND[r.kind] || '—' }),
@@ -385,7 +385,7 @@ function drawJudgeCjra(code, name) {
   setHead('h-jcjra', `As of ${fmtDate(C.period)}, Judge ${name} reported ${fmt.int(J.motions || 0)} motions pending more than six months and ${fmt.int(J.cases || 0)} civil cases pending more than three years.`);
   const mt = motions.length ? el('div', { className: 'scroll tall', style: 'margin-top:12px' }, el('table', { className: 't' }, th(['Case', 'Name', 'Motion', 'Report deadline', 'Status reported']),
     el('tbody', {}, ...motions.map((r) => el('tr', {}, el('td', { className: 'txt' }, caseNumLink(r.case, '', 'case')), el('td', { className: 'ev', textContent: cjraTitle(r) }),
-      el('td', { className: 'wrap' }, cjraMotion(r.motion), r.part ? el('span', { className: 'tag', textContent: 'SAME FILING', title: 'Filed with the motion above; the report counts them as one' }) : null),
+      el('td', { className: 'wrap' }, cjraMotion(r.motion), r.part ? el('span', { className: 'tag', textContent: 'Same filing', title: 'Filed with the motion above; the report counts them as one' }) : null),
       el('td', { className: 'mono', textContent: r.deadline ? fmtMDY(r.deadline) : '—' }), el('td', { className: 'wrap', textContent: r.note || '' })))))) : null;
   const lim = state.cjraAll === code ? cases.length : 12;
   const ct = cases.length ? el('details', { className: 'explain', open: cases.length <= 12 }, el('summary', { textContent: plural(cases.length, 'civil case') + ' pending more than three years' }),
