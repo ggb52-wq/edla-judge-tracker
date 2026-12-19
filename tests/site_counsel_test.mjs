@@ -1,21 +1,22 @@
-// Offline test of the Counsel helpers in assets/app.js: run `node tests/site_counsel_test.mjs`.
-// The helpers live inside the site's one script, so the test lifts each by name from the source and runs it with small
+// Offline test of the Counsel helpers in assets/js/: run `node tests/site_counsel_test.mjs`.
+// The helpers live inside the site's page modules, so the test lifts each by name from the source and runs it with small
 // stand-ins for d3 and the loaded counsel index. Names and parties below are made up.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+const JS = join(root, 'assets', 'js');
+const SRC = readdirSync(JS).filter((f) => f.endsWith('.js')).sort().map((f) => readFileSync(join(JS, f), 'utf8')).join('\n');
 
 // The source of one top-level `const NAME = ...;` or `function NAME(...) {...}` in app.js, read to the end of the
 // statement: brackets counted, string and template literals skipped (the helpers' regular expressions keep their
 // brackets balanced).
 function lift(name) {
   const m = new RegExp(`^ *(?:const ${name} = |function ${name}\\()`, 'm').exec(SRC);
-  assert.ok(m, `${name} not found in app.js`);
+  assert.ok(m, `${name} not found in assets/js`);
   const fn = m[0].trimStart().startsWith('function');
   let i = m.index; let depth = 0; let seen = false;
   const skipStr = (q) => { i += 1; while (i < SRC.length && SRC[i] !== q) { if (SRC[i] === '\\') i += 1; else if (q === '`' && SRC[i] === '$' && SRC[i + 1] === '{') { i += 2; let d = 1; while (d) { if (SRC[i] === '{') d += 1; else if (SRC[i] === '}') d -= 1; else if (SRC[i] === "'" || SRC[i] === '"' || SRC[i] === '`') skipStr(SRC[i]); i += 1; } continue; } i += 1; } };
