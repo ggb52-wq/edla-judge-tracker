@@ -85,13 +85,6 @@ body { background: var(--halo), var(--bg); background-attachment: fixed; }
 .page:not([hidden]) { animation: page-in var(--dur-2) var(--ease-out); }
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* Judges: until home.js is redesigned, the Judges index shows the judge cards and the tables for all judges, and
-   leaves the court pulse to Today. */
-body[data-page="judges"] #page-judges > .hero,
-body[data-page="judges"] #home-mo,
-body[data-page="judges"] .home-side,
-body[data-page="judges"] #home-cases { display: none !important; }
-body[data-page="judges"] #page-judges .home { grid-template-columns: 1fr; }
 
 /* Phones: the menu moves to a bar along the bottom, the search box to an icon. */
 @media (max-width: 760px) {
