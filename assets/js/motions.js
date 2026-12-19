@@ -890,7 +890,7 @@ function drawPendingX() {
   const back = hashFor('motions', { mo: { type: kind && mcatLabel[kind] ? kind : state.moLastType || 'r12', who: code } });
   pend.hero.replaceChildren(
     el('div', { className: 'fd-eyebrow mo-eyebrow' }, el('h1', { id: 'mo-pend-h1', textContent: 'Motions' }), el('span', { textContent: 'Civil motions on the docket feed since ' + fmtDate(S.motionsSince) }),
-      infoPop(['A motion counts as ruled on once a later order in the same case names the same type of motion. A motion that was withdrawn or decided by minute entry can still show as awaiting a ruling.', 'A submission date marked "est." is the judge\'s first civil submission date at least 15 days after filing (Local Rule 7.2).'], { label: 'How motions are matched to rulings' })),
+      infoPop(['A motion counts as ruled on once a later order in the same case names the same type of motion. A motion that was withdrawn or decided by minute entry can still show as awaiting a ruling.', 'A submission date marked "est." is the judge\'s first civil submission date at least 15 days after filing (Local Rule 7.2).', el('p', {}, el('a', { href: 'methodology.html#motions', textContent: 'How we count' }))], { label: 'How motions are matched to rulings' })),
     el('p', { className: 'mo-sent' }, ...parts),
     el('div', { className: 'mo-sent-foot' }, el('a', { className: 'mo-pend', href: back }, 'Written rulings on ' + (kind && mcatLabel[kind] ? MO_NOUN[kind] : 'motions') + (code ? ' by Judge ' + S.names[code] : '') + ' →'),
       el('button', { type: 'button', className: 'mo-csv', textContent: 'Export CSV', onclick: () => downloadCsv('mt') })));
