@@ -167,17 +167,19 @@ function renderToday() {
       el('p', { className: 'td-date', textContent: d3.utcFormat('%A, %B %-d, %Y')(utc(today)) }),
       el('h1', { id: 'td-title', textContent: lede })),
     el('div', { className: 'td-hero-pulse' },
-      el('p', { className: 'td-pulse-label' }, el('b', { textContent: fmt.d1(P.avg) }), ' civil orders per judge per working day, the last ' + P.days + ' working days ', infoPop(['Civil orders the court\'s RSS feed showed for the 16 district judges, divided by 16, for each working day through ' + fmtDate(S.rateThrough) + '. Days the feed was not read are left out. ', el('a', { href: 'methodology.html#rates', textContent: 'How we count' })])),
+      el('p', { className: 'td-pulse-label' }, el('b', { textContent: fmt.d1(P.avg) }), ' civil orders per judge per working day over the last ' + P.days + ' working days ', infoPop(['Civil orders the court\'s RSS feed showed for the 16 district judges, divided by 16, for each working day through ' + fmtDate(S.rateThrough) + '. Days the feed was not read are left out. ', el('a', { href: 'methodology.html#rates', textContent: 'How we count' })])),
       P.el));
 
   // Following
-  const followSect = el('section', { className: 'td-sect', id: 'td-follow' },
-    findingHead({ eyebrow: 'Following', finding: anyFollow ? plural(fc.length, 'case') + (fj.length ? ', ' + plural(fj.length, 'judge') : '') + (fn.length ? ', ' + plural(fn.length, 'attorney or firm', 'attorneys and firms') : '') + ' you follow.' : 'Follow a case, a judge, or an attorney to see what changed here first.', id: 'td-follow-h' }),
+  const followSect = anyFollow ? el('section', { className: 'td-sect', id: 'td-follow' },
+    findingHead({ eyebrow: 'Following', finding: plural(fc.length, 'case') + (fj.length ? ', ' + plural(fj.length, 'judge') : '') + (fn.length ? ', ' + plural(fn.length, 'attorney or firm', 'attorneys and firms') : '') + ' you follow.', id: 'td-follow-h' }),
     fc.length ? drawer(fc, { limit: 5, tag: 'ol', className: 'td-rows', more: () => 'All ' + fc.length + ' cases' }) : null,
     fj.length ? drawer(fj, { limit: 5, tag: 'ol', className: 'td-rows' }) : null,
     fn.length ? drawer(fn, { limit: 5, tag: 'ol', className: 'td-rows' }) : null,
-    !anyFollow ? el('div', { className: 'td-empty' }, el('p', { textContent: 'The star on a case, judge, or attorney page adds it here. Cases busy this week:' }), el('div', { className: 'td-chips' }, ...suggestions())) : null,
-    el('p', { className: 'td-go' }, el('a', { href: '#cases', textContent: 'My cases: look up a case and manage the list →' })));
+    el('p', { className: 'td-go' }, el('a', { href: '#cases', textContent: 'My cases: look up a case and manage the list →' })))
+    // A new reader: one line of busy cases, below the court's own news.
+    : el('section', { className: 'td-sect td-follow-new', id: 'td-follow' },
+      el('div', { className: 'td-follow-line' }, el('span', { className: 'td-follow-k', textContent: 'Follow a case, judge, or attorney with the star. Busy this week:' }), ...suggestions()));
 
   // The next seven days
   const W = weekAhead(); const trials = W.rows.filter((e) => e.cat === 'trial'); const hearings = W.rows.filter((e) => e.cat === 'hearing');
@@ -199,13 +201,13 @@ function renderToday() {
 
   // Court figures
   const perJudge = S.totals.perDay / Math.max(1, state.data.judges.length);
-  const figs = el('section', { className: 'td-card td-figs' }, findingHead({ eyebrow: 'The court', finding: `The average district judge has entered ${fmt.d1(perJudge)} civil orders per working day since ${fmtDate(S.since.orders)}.`, level: 3 }),
+  const figs = el('section', { className: 'td-card td-figs' }, findingHead({ eyebrow: 'The court', finding: `The average district judge has entered ${fmt.d1(perJudge)} civil orders per working day since ${fmtDate(S.since.orders)}, and ${fmt.d1(P.avg)} over the last ${P.days} working days.`, level: 3 }),
     el('div', { className: 'td-figgrid' },
       factTile({ value: fmt.int(S.totals.opinions), label: 'Written opinions', count: 'since ' + fmtDate(S.since.opinions), href: '#opinions' }),
       factTile({ value: fmt.int(S.allMotions.filter((m) => !m.ruled && m.past).length), label: 'Motions under submission without a ruling found', count: 'filed since ' + fmtDate(S.motionsSince), href: '#motions/pending' })));
 
   $('page-today').replaceChildren(el('div', { className: 'td' }, hero,
-    el('div', { className: 'td-grid' }, el('div', { className: 'td-main' }, followSect, weekSect, opSect), el('aside', { className: 'td-aside' }, figs, ...sideNotes()))));
+    el('div', { className: 'td-grid' }, el('div', { className: 'td-main' }, ...(anyFollow ? [followSect, weekSect] : [weekSect, followSect]), opSect), el('aside', { className: 'td-aside' }, figs, ...sideNotes()))));
 }
 
 let cssDone = false;
