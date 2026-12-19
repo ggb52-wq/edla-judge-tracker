@@ -1,7 +1,7 @@
 {
 "version": 1,
 "built": "2026-12-19",
-"opinions": 8728,
+"opinions": 8729,
 "auth": [
 ["79 F.3d 1415", "Douglass v. United Servs. Auto. Ass’n", "5th Cir.", "1996"],
 ["2024 WL 4137326", "Richmond v. Heimgartner", "D. Kan.", "2024"],
@@ -34058,7 +34058,7 @@
 ["2021 WL 1733996", "Lawrence v. Jefferson Par. Pub. Defs.", "E.D. La.", "2021"],
 ["245 F.3d 403", "McLennan v. Am. Eurocopter Corp., Inc.", "5th Cir.", "2001"],
 ["330 U.S. 518", "Koster v. Am. Lumbermens Mut. Cas. Co.", "", "1947"],
-["17 F.3d 123", "", "5th Cir.", "1994"],
+["17 F.3d 123", "Caldas & Sons, Inc. v. Willingham", "5th Cir.", "1994"],
 ["2017 WL 1049570", "Bustos v. Dennis", "W.D. Tex.", "2017"],
 ["2008 WL 11413369", "Arkel Intl., L.L.C. v. Parsons Glob. Servs., Inc.", "M.D. La.", "2008"],
 ["862 So. 2d 331", "Hibernia Nat. Bank v. Antonini", "La. App. 2 Cir.", "2003"],
@@ -40721,7 +40721,10 @@
 ["284 F.3d 518", "S. Atl. Ltd. P’ship of Tenn. v. Riese", "4th Cir.", "2002"],
 ["649 F.2d 985", "United Roasters, Inc. v. Colgate-Palmolive Co.", "4th Cir.", "1981"],
 ["2005 WL 1412741", "Sompo Japan Ins. Inc. v. Deloitte & Touche, LLP", "N.C . Super.", "2005"],
-["2026 WL 2184752", "George v. Hobby Lobby Stores, Inc.", "E.D. La.", "2026"]
+["2026 WL 2184752", "George v. Hobby Lobby Stores, Inc.", "E.D. La.", "2026"],
+["800 F.3d 692", "Moreno v. LG Elecs., USA Inc.", "5th Cir.", "2015"],
+["519 F. App'x 653", "", "11th Cir.", "2013"],
+["2012 WL 13035390", "", "M.D. Fla.", "2012"]
 ],
 "ops": {
 "2:00-cv-02854|35": [0],
@@ -49215,6 +49218,7 @@
 "2:26-cv-00607|19": [2113,3152,3713,5741,5742,8753,10236,13815,14548,21317,39849],
 "2:26-cv-00623|11": [4094,14592,27828,39850],
 "2:26-cv-00628|17": [2557,5787,5788,15167,16852,17352,20508,33688,39851],
+"2:26-cv-00638|28": [2996,3000,11797,12158,15217,16410,34055,40719,40720,40721],
 "2:26-cv-00645|10": [975,2113,2114,2158,5124,10273,11851,12496,12500,13028,13671,16660,18873,22345,28135,31977,39597,39598,39852,39853,39854,39855,39856,39857,39858,39859],
 "2:26-cv-00647|31": [224,225,1402,2072,2832,6639,6814,7183,11531,14559,17630,27060],
 "2:26-cv-00652|11": [5787,14026,14301,15771,39860],
