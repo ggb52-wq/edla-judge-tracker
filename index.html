@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T0047">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T0052">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -683,24 +683,22 @@
     </div>
 
     <div id="cn-home" hidden>
-      <div class="cn-party" id="cn-party" hidden></div>
-      <div class="cn-boards">
-        <section class="panel cn-board pl" aria-labelledby="h-cn-bpa"><div class="ph"><h2 id="h-cn-bpa">Plaintiff-side attorneys</h2><a class="more-link" id="cn-bpa-all">All</a></div><div class="pb" id="cn-bpa"></div></section>
-        <section class="panel cn-board df" aria-labelledby="h-cn-bda"><div class="ph"><h2 id="h-cn-bda">Defense-side attorneys</h2><a class="more-link" id="cn-bda-all">All</a></div><div class="pb" id="cn-bda"></div></section>
-        <section class="panel cn-board pl" aria-labelledby="h-cn-bpf"><div class="ph"><h2 id="h-cn-bpf">Plaintiff-side firms</h2><span class="cn-info" id="cn-bpf-i" tabindex="0" aria-label="About these counts">i</span><a class="more-link" id="cn-bpf-all">All</a></div><div class="pb" id="cn-bpf"></div></section>
-        <section class="panel cn-board df" aria-labelledby="h-cn-bdf"><div class="ph"><h2 id="h-cn-bdf">Defense-side firms</h2><span class="cn-info" id="cn-bdf-i" tabindex="0" aria-label="About these counts">i</span><a class="more-link" id="cn-bdf-all">All</a></div><div class="pb" id="cn-bdf"></div></section>
-      </div>
-
+      <div class="cn-client" id="cn-party" hidden></div>
       <div class="cn-two">
+        <section class="panel cn-board" id="cn-lb-panel" aria-labelledby="h-cn-lb">
+          <div class="ph"><h2 id="h-cn-lb">Counsel with the most cases</h2><span class="cn-info" id="cn-lb-i" tabindex="0" aria-label="About these counts">i</span></div>
+          <div class="cn-tog"><div class="seg" role="group" aria-label="Side" id="cn-lb-side"></div><div class="seg" role="group" aria-label="Attorneys or firms" id="cn-lb-by"></div></div>
+          <div class="pb" id="cn-lb"></div>
+        </section>
         <section class="panel" aria-labelledby="h-cn-new">
           <div class="ph"><h2 id="h-cn-new">Counsel moves</h2><span class="count" id="cn-new-count"></span></div>
           <div class="pb" id="cn-new"></div>
         </section>
-        <section class="panel" aria-labelledby="h-cn-vs">
-          <div class="ph"><h2 id="h-cn-vs">Firms that most often face each other</h2></div>
-          <div class="pb" id="cn-vs"></div>
-        </section>
       </div>
+      <section class="panel" aria-labelledby="h-cn-vs">
+        <div class="ph"><h2 id="h-cn-vs">Firms that most often face each other</h2></div>
+        <div class="pb" id="cn-vs"></div>
+      </section>
     </div>
 
     <section class="panel" id="cn-list-panel" aria-labelledby="h-cn-list" hidden>
@@ -724,13 +722,16 @@
           <p class="cn-d-find" id="h-cn-detail"></p>
           <p class="cap" id="cn-d-sub"></p>
         </div>
-        <div class="kpis six" id="cn-d-kpis" aria-label="Cases on file"></div>
+        <figure class="cn-spark" id="cn-d-chart" aria-labelledby="cn-d-chart-cap"><figcaption id="cn-d-chart-cap"></figcaption><div id="cn-d-chart-svg"></div></figure>
+        <div class="kpis four" id="cn-d-kpis" aria-label="Cases on file"></div>
       </div>
 
       <section class="panel cn-vs-panel" id="cn-d-vs" aria-labelledby="h-cn-dvs" hidden>
         <div class="ph"><h2 id="h-cn-dvs">Matchup</h2><a class="more-link" id="cn-d-vs-x">Close</a></div>
         <div class="pb" id="cn-d-vs-body"></div>
       </section>
+
+      <section class="panel" id="cn-d-mass-w" hidden><div class="ph"><h2 id="cn-h-dmass">Mass filings</h2><span class="cn-info" id="cn-d-mass-i" tabindex="0" aria-label="About mass filings">i</span></div><div class="pb" id="cn-d-mass"></div></section>
 
       <div class="cn-dgrid cn-rel" id="cn-d-rel">
         <section class="panel"><div class="ph"><h2 id="cn-h-dopp">Opposing counsel</h2></div><div class="pb" id="cn-d-opp"></div></section>
@@ -745,8 +746,8 @@
       </div>
 
       <div class="cn-dgrid two" id="cn-d-rec">
-        <section class="panel"><div class="ph"><h2 id="cn-h-dt">Trials</h2></div><div class="pb" id="cn-d-trials"></div></section>
-        <section class="panel"><div class="ph"><h2 id="cn-h-d5">Fifth Circuit</h2></div><div class="pb" id="cn-d-ca5"></div></section>
+        <section class="panel" id="cn-d-trials-w"><div class="ph"><h2 id="cn-h-dt">Trials</h2></div><div class="pb" id="cn-d-trials"></div></section>
+        <section class="panel" id="cn-d-ca5-w"><div class="ph"><h2 id="cn-h-d5">Fifth Circuit</h2></div><div class="pb" id="cn-d-ca5"></div></section>
       </div>
 
       <section class="panel" id="cn-d-co-w" hidden><div class="ph"><h2 id="cn-h-dco">Co-counsel</h2></div><div class="pb" id="cn-d-co"></div></section>
@@ -994,7 +995,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T0047","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T0047","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T0047","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T0047","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T0047","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T0047","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T0047","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T0047","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T0047","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T0047","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T0047","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T0047","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T0047","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T0047","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T0047","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T0047"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19T0047"></script>
+<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T0052","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T0052","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T0052","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T0052","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T0052","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T0052","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T0052","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T0052","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T0052","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T0052","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T0052","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T0052","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T0052","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T0052","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T0052","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T0052"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19T0052"></script>
 </body>
 </html>

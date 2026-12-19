@@ -32,7 +32,7 @@ function lift(name) {
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
   'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
-  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder'];
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -217,6 +217,17 @@ test('counsel moves: dated appearances, withdrawals, and firm changes within the
     ['withdrew', 'ann a', '2:26-cv-00003', '2026-12-15'], ['appeared', 'ann a', '2:26-cv-00001', '2026-12-10'],
     ['appeared', 'bob b', '2:26-cv-00009', '2026-12-05'], ['moved', 'bob b', '', '2026-12-05'], ['appeared', 'cat c', '2:26-cv-00010', '2026-12-05']]);  // cat c's firms are one firm
   assert.equal(out[3].from, 'old firm llp'); assert.equal(out[3].firm, 'new firm llc');
+});
+
+test('cases by month: the filing date first, else a dated appearance; 24 months ending this month', () => {
+  assert.deepEqual(H.cnMonths('2026-12-19', 3), ['2026-10', '2026-11', '2026-12']);
+  assert.equal(H.cnMonths('2026-12-19', 24)[0], '2025-01');
+  const R = (o) => ({ case: '2:26-cv-00001', side: 'p', first: '', methods: 0, ...o });
+  const filed = { '2:26-cv-00001': '2026-11-03', '2:26-cv-00003': '2024-06-01' };
+  const rows = [R({}), R({ side: 'd' }), R({ case: '2:26-cv-00002', side: 'd', first: '2026-12-02', methods: 8 }),
+    R({ case: '2:26-cv-00003' }), R({ case: '2:26-cv-00004', first: '2026-12-01', methods: 512 })];  // a Westlaw list date is not an appearance date
+  const M = H.cnByMonth(rows, (c) => ({ filed: filed[c] || '' }), '2026-12-19', 3);
+  assert.deepEqual(M.map((x) => [x.m, x.p, x.d]), [['2026-10', 0, 0], ['2026-11', 1, 0], ['2026-12', 0, 1]]);
 });
 
 console.log(`${n} tests passed`);
