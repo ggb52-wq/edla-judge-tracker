@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T0130">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19T0130">
-  <link rel="stylesheet" href="assets/library.css?v=2026-12-19T0130">
-  <link rel="stylesheet" href="assets/judges.css?v=2026-12-19T0130">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19T0134">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19T0134">
+  <link rel="stylesheet" href="assets/library.css?v=2026-12-19T0134">
+  <link rel="stylesheet" href="assets/judges.css?v=2026-12-19T0134">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -546,20 +546,18 @@
 
   <!-- ============================================================ Counsel of record -->
   <section class="page" id="page-counsel" aria-labelledby="h-counsel" hidden>
-    <div class="cn-hero">
-      <div class="cn-hero-l">
-        <h1 id="h-counsel">Counsel</h1>
-        <p class="sub">Who appears in the court's civil cases, for which side, and before which judges.</p>
-        <label class="cn-find">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="cn-q" type="search" placeholder="Find an attorney, firm, party, or case number" autocomplete="off" spellcheck="false" aria-label="Find an attorney, firm, party, or case number" aria-controls="cn-sugg"></label>
-        <div class="cn-sugg" id="cn-sugg" hidden></div>
-        <div class="cn-chips" id="cn-chips" role="group" aria-label="Practice area"></div>
-      </div>
-    </div>
+    <section class="cn-top" aria-labelledby="h-counsel">
+      <div class="fd-eyebrow mo-eyebrow cn-eyebrow"><h1 id="h-counsel">Counsel</h1><span>Who appears in the court's civil cases, for which side, and before which judges</span></div>
+      <label class="cn-find">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="cn-q" type="search" placeholder="Find an attorney, firm, party, or case number" autocomplete="off" spellcheck="false" aria-label="Find an attorney, firm, party, or case number" aria-controls="cn-sugg"></label>
+      <div class="cn-sugg" id="cn-sugg" hidden></div>
+      <p class="mo-sent cn-sent" id="cn-sent" hidden></p>
+      <div class="mo-sent-foot" id="cn-sent-foot" hidden></div>
+    </section>
     <p class="status" id="cn-msg" role="status"></p>
 
-    <div class="filters cn-bar" id="cn-bar" hidden>
+    <div class="filters cn-bar" id="cn-bar" hidden aria-hidden="true">
       <label>Side<select id="cn-side"></select></label>
       <label>Judge<select id="cn-judge"></select></label>
       <label>Year filed<select id="cn-year"></select></label>
@@ -572,24 +570,23 @@
       <div class="cn-client" id="cn-party" hidden></div>
       <div class="cn-two">
         <section class="panel cn-board" id="cn-lb-panel" aria-labelledby="h-cn-lb">
-          <div class="ph"><h2 id="h-cn-lb">Counsel with the most cases</h2><span class="cn-info" id="cn-lb-i" tabindex="0" aria-label="About these counts">i</span></div>
-          <div class="cn-tog"><div class="seg" role="group" aria-label="Side" id="cn-lb-side"></div><div class="seg" role="group" aria-label="Attorneys or firms" id="cn-lb-by"></div></div>
+          <header class="fd cn-fd"><div class="fd-eyebrow"><span>Leader board</span><span class="cn-info" id="cn-lb-i" tabindex="0" aria-label="About these counts">i</span></div><h2 class="fd-finding" id="h-cn-lb">Counsel with the most cases</h2></header>
           <div class="pb" id="cn-lb"></div>
         </section>
         <section class="panel" aria-labelledby="h-cn-new">
-          <div class="ph"><h2 id="h-cn-new">Counsel moves</h2><span class="count" id="cn-new-count"></span></div>
+          <header class="fd cn-fd"><div class="fd-eyebrow"><span>Counsel moves</span><span class="count" id="cn-new-count"></span></div><h2 class="fd-finding" id="h-cn-new">Counsel moves</h2></header>
           <div class="pb" id="cn-new"></div>
         </section>
       </div>
       <section class="panel" aria-labelledby="h-cn-vs">
-        <div class="ph"><h2 id="h-cn-vs">Firms that most often face each other</h2><span class="cn-info" id="cn-vs-i" tabindex="0" aria-label="About this chart">i</span></div>
+        <header class="fd cn-fd"><div class="fd-eyebrow"><span>Rivalries</span><span class="cn-info" id="cn-vs-i" tabindex="0" aria-label="About this chart">i</span></div><h2 class="fd-finding" id="h-cn-vs">Firms that most often face each other</h2></header>
         <div class="pb" id="cn-vs"></div>
         <p class="foot-note pad cn-dir-link"><a class="more-link" id="cn-dir-go" href="#counsel?view=attorneys">Full directory of attorneys, firms, and cases →</a></p>
       </section>
     </div>
 
     <section class="panel" id="cn-list-panel" aria-labelledby="h-cn-list" hidden>
-      <div class="ph"><h2 id="h-cn-list">Directory</h2><span class="count" id="cn-count"></span><a class="more-link" id="cn-dir-back" href="#counsel">← Counsel home</a></div>
+      <header class="fd cn-fd"><div class="fd-eyebrow"><span>Directory</span><span class="count" id="cn-count"></span><a class="more-link" id="cn-dir-back" href="#counsel">← Counsel home</a></div><h2 class="fd-finding" id="h-cn-list">Directory</h2></header>
       <div class="rtabs" id="cn-tabs" role="tablist" aria-label="List counsel by"></div>
       <p class="cap pad" id="cn-list-cap"></p>
       <div class="scroll tall" id="cn-w-atty"><table class="t" id="cn-t-atty"></table></div>
@@ -614,34 +611,34 @@
       </div>
 
       <section class="panel cn-vs-panel" id="cn-d-vs" aria-labelledby="h-cn-dvs" hidden>
-        <div class="ph"><h2 id="h-cn-dvs">Matchup</h2><a class="more-link" id="cn-d-vs-x">Close</a></div>
+        <header class="fd cn-fd"><div class="fd-eyebrow"><span>Matchup</span><a class="more-link" id="cn-d-vs-x">Close</a></div><h2 class="fd-finding" id="h-cn-dvs">Matchup</h2></header>
         <div class="pb" id="cn-d-vs-body"></div>
       </section>
 
-      <section class="panel" id="cn-d-mass-w" hidden><div class="ph"><h2 id="cn-h-dmass">Mass filings</h2><span class="cn-info" id="cn-d-mass-i" tabindex="0" aria-label="About mass filings">i</span></div><div class="pb" id="cn-d-mass"></div></section>
+      <section class="panel" id="cn-d-mass-w" hidden><header class="fd cn-fd"><div class="fd-eyebrow"><span>Mass filings</span><span class="cn-info" id="cn-d-mass-i" tabindex="0" aria-label="About mass filings">i</span></div><h2 class="fd-finding" id="cn-h-dmass">Mass filings</h2></header><div class="pb" id="cn-d-mass"></div></section>
 
       <div class="cn-dgrid cn-rel" id="cn-d-rel">
-        <section class="panel"><div class="ph"><h2 id="cn-h-dopp">Opposing counsel</h2></div><div class="pb" id="cn-d-opp"></div></section>
-        <section class="panel"><div class="ph"><h2 id="cn-h-dof">Opposing firms</h2></div><div class="pb" id="cn-d-of"></div></section>
-        <section class="panel"><div class="ph"><h2 id="cn-h-dcl">Repeat clients</h2></div><div class="pb" id="cn-d-cl"></div></section>
+        <section class="panel"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Opposing counsel</span></div><h2 class="fd-finding" id="cn-h-dopp">Opposing counsel</h2></header><div class="pb" id="cn-d-opp"></div></section>
+        <section class="panel"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Opposing firms</span></div><h2 class="fd-finding" id="cn-h-dof">Opposing firms</h2></header><div class="pb" id="cn-d-of"></div></section>
+        <section class="panel"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Repeat clients</span></div><h2 class="fd-finding" id="cn-h-dcl">Repeat clients</h2></header><div class="pb" id="cn-d-cl"></div></section>
       </div>
 
       <div class="cn-dgrid" id="cn-d-bars">
-        <section class="panel"><div class="ph"><h2 id="cn-h-dj">Judges</h2></div><div class="pb" id="cn-d-judges"></div></section>
-        <section class="panel"><div class="ph"><h2 id="cn-h-dr">Rulings on motions in these cases</h2></div><div class="pb" id="cn-d-rulings"></div></section>
-        <section class="panel"><div class="ph"><h2 id="cn-h-dg">Practice</h2></div><div class="pb" id="cn-d-groups"></div></section>
+        <section class="panel"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Judges</span></div><h2 class="fd-finding" id="cn-h-dj">Judges</h2></header><div class="pb" id="cn-d-judges"></div></section>
+        <section class="panel"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Rulings on motions</span></div><h2 class="fd-finding" id="cn-h-dr">Rulings on motions in these cases</h2></header><div class="pb" id="cn-d-rulings"></div></section>
+        <section class="panel"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Practice</span></div><h2 class="fd-finding" id="cn-h-dg">Practice</h2></header><div class="pb" id="cn-d-groups"></div></section>
       </div>
 
       <div class="cn-dgrid two" id="cn-d-rec">
-        <section class="panel" id="cn-d-trials-w"><div class="ph"><h2 id="cn-h-dt">Trials</h2></div><div class="pb" id="cn-d-trials"></div></section>
-        <section class="panel" id="cn-d-ca5-w"><div class="ph"><h2 id="cn-h-d5">Fifth Circuit</h2></div><div class="pb" id="cn-d-ca5"></div></section>
+        <section class="panel" id="cn-d-trials-w"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Trials</span></div><h2 class="fd-finding" id="cn-h-dt">Trials</h2></header><div class="pb" id="cn-d-trials"></div></section>
+        <section class="panel" id="cn-d-ca5-w"><header class="fd cn-fd"><div class="fd-eyebrow"><span>Fifth Circuit</span></div><h2 class="fd-finding" id="cn-h-d5">Fifth Circuit</h2></header><div class="pb" id="cn-d-ca5"></div></section>
       </div>
 
-      <section class="panel" id="cn-d-co-w" hidden><div class="ph"><h2 id="cn-h-dco">Co-counsel</h2></div><div class="pb" id="cn-d-co"></div></section>
-      <section class="panel" id="cn-d-atts-w" hidden><div class="ph"><h2 id="cn-h-da">Attorneys at the firm</h2></div><div class="pb" id="cn-d-atts"></div></section>
+      <section class="panel" id="cn-d-co-w" hidden><header class="fd cn-fd"><div class="fd-eyebrow"><span>Co-counsel</span></div><h2 class="fd-finding" id="cn-h-dco">Co-counsel</h2></header><div class="pb" id="cn-d-co"></div></section>
+      <section class="panel" id="cn-d-atts-w" hidden><header class="fd cn-fd"><div class="fd-eyebrow"><span>Attorneys at the firm</span></div><h2 class="fd-finding" id="cn-h-da">Attorneys at the firm</h2></header><div class="pb" id="cn-d-atts"></div></section>
 
       <section class="panel" aria-labelledby="cn-h-dcases">
-        <div class="ph"><h2 id="cn-h-dcases">Cases</h2><span class="count" id="cn-d-count"></span></div>
+        <header class="fd cn-fd"><div class="fd-eyebrow"><span>Cases</span><span class="count" id="cn-d-count"></span></div><h2 class="fd-finding" id="cn-h-dcases">Cases</h2></header>
         <div class="scroll tall"><table class="t" id="cn-t-dcase"></table></div>
         <button type="button" class="btn more" id="cn-d-more" hidden>Show more</button>
         <p class="foot-note pad" id="cn-d-note"></p>
@@ -906,7 +903,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T0130","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T0130","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T0130","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T0130","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T0130","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19T0130","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T0130","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T0130","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19T0130","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T0130","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T0130","./assets/js/log.js":"./assets/js/log.js?v=2026-12-19T0130","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T0130","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T0130","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T0130","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T0130","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T0130","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T0130","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19T0130","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19T0130","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T0130"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19T0130"></script>
+<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19T0134","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19T0134","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19T0134","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19T0134","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19T0134","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19T0134","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19T0134","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19T0134","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19T0134","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19T0134","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19T0134","./assets/js/log.js":"./assets/js/log.js?v=2026-12-19T0134","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19T0134","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19T0134","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19T0134","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19T0134","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19T0134","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19T0134","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19T0134","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19T0134","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19T0134"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19T0134"></script>
 </body>
 </html>
