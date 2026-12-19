@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19j8">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19j8">
-  <link rel="stylesheet" href="assets/judges.css?v=2026-12-19j8">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19j9">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19j9">
+  <link rel="stylesheet" href="assets/judges.css?v=2026-12-19j9">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -713,23 +713,23 @@
   </section>
 
   <!-- ============================================================ Magistrate judges -->
-  <section class="page" id="page-magistrates" aria-labelledby="h-mags" hidden>
-    <div class="jhead">
-      <div>
-        <h1 id="h-mags">Magistrate judges</h1>
-        <p class="sub">Settlement conferences, referred cases, and written opinions for each magistrate judge. The page shows counts and case lists. <a href="methodology.html#magistrates">How we count</a></p>
-      </div>
-      <div class="actions"><button type="button" class="btn" data-csv="mg">Export CSV</button></div>
+  <section class="page jd mgd" id="page-magistrates" aria-labelledby="h-mags" hidden>
+    <div class="jx-head">
+      <h1 id="h-mags">Magistrate judges <span id="m-rule-i"></span></h1>
+      <p class="jx-lede" id="m-lede"></p>
     </div>
-    <div class="jlegend" id="mlegend"></div>
-    <div class="cards mcards" id="mcards" aria-labelledby="h-mags"></div>
+    <div class="jx-tools">
+      <div class="jlegend" id="mlegend"></div>
+      <span class="jx-tools-end"><button type="button" class="btn" data-csv="mg">Export CSV</button></span>
+    </div>
+    <div class="jx-grid" id="mcards" aria-labelledby="h-mags"></div>
     <p class="foot-note" id="m-former"></p>
     <section class="panel" aria-labelledby="h-m-court">
       <div class="ph"><h2 id="h-m-court">Settlement conferences, all magistrate judges</h2><span class="count" id="m-conf-count"></span>
         <button type="button" class="btn sm" data-csv="mgc">CSV</button></div>
       <div class="pb">
-        <div class="kpis four" id="m-court-kpis" aria-label="Court-wide settlement conference figures"></div>
-        <p class="foot-note" id="m-court-cap"></p>
+        <div class="tiles mg-tiles" id="m-court-kpis" aria-label="Court-wide settlement conference figures"></div>
+        <p class="foot-note" id="m-court-cap" hidden></p>
       </div>
       <div class="scroll"><table class="t" id="m-conf-table"></table></div>
     </section>
@@ -740,52 +740,36 @@
     </section>
   </section>
 
-  <section class="page" id="page-magistrate" aria-labelledby="mg-name" hidden>
-    <div class="jhead">
+  <section class="page jd mgd" id="page-magistrate" aria-labelledby="mg-name" hidden>
+    <div class="jhead jd-top">
       <div>
-        <p class="eyebrow"><a href="#magistrates">Magistrates</a> <span aria-hidden="true">/</span> <span id="mg-crumb"></span></p>
-        <div class="jtitle"><h1 id="mg-name">Magistrate judge</h1><span class="code" id="mg-div" hidden></span><span class="code" id="mg-code"></span></div>
+        <p class="eyebrow"><a href="#magistrates">Magistrate judges</a> <span aria-hidden="true">/</span> <span id="mg-crumb"></span></p>
+        <div class="jtitle"><h1 id="mg-name">Magistrate judge</h1><span class="code" id="mg-div" hidden></span><span class="code" id="mg-code"></span><span id="mg-meta-i"></span></div>
         <p class="fullname" id="mg-full"></p>
-        <p class="meta" id="mg-meta"></p>
+        <p class="meta" id="mg-meta" hidden></p>
       </div>
       <div class="actions">
         <select id="mg-pick" aria-label="Switch magistrate judge"></select>
         <button type="button" class="btn" data-csv="mgo">Export CSV</button>
       </div>
     </div>
-    <div class="kpis five" id="mg-kpis" aria-label="Key figures"></div>
-    <div class="jgrid">
-      <div class="stack">
-        <section class="panel rules" id="mg-rules" aria-labelledby="h-mg-rules">
-          <div class="ph"><h2 id="h-mg-rules">Chambers and settlement-conference requirements</h2><a class="more-link" id="mg-rules-src" target="_blank" rel="noopener noreferrer">Court's page ↗</a></div>
-          <div class="contact" id="mg-contact"></div>
-          <div class="rtabs" id="mg-rtabs" role="tablist" aria-label="The magistrate judge's requirements"></div>
-          <div class="rbody" id="mg-rbody" role="tabpanel"></div>
-          <div class="docs" id="mg-docs"></div>
-          <p class="foot-note pad" id="mg-rules-note"></p>
-        </section>
-        <section class="panel" aria-labelledby="h-mg-conf">
-          <div class="ph"><h2 id="h-mg-conf">Settlement conferences</h2><span class="count" id="mg-conf-count"></span></div>
-          <div class="pb tight"><p class="cap" id="mg-conf-cap"></p></div>
-          <div class="scroll"><table class="t" id="mg-conf-table"></table></div>
-        </section>
-        <section class="panel" aria-labelledby="h-mg-ops">
-          <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
-          <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
-          <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
-        </section>
-        <section class="panel" aria-labelledby="h-mg-active">
-          <div class="ph"><h2 id="h-mg-active">Active referred cases</h2><span class="count" id="mg-active-count"></span></div>
-          <div class="pb tight"><p class="cap" id="mg-active-cap"></p></div>
-          <div class="scroll"><table class="t" id="mg-active-table"></table></div>
-          <button type="button" class="btn more" id="mg-active-more" hidden>Show all</button>
-        </section>
+    <section class="jd-intro">
+      <p class="jd-lede" id="mg-lede"></p>
+      <div class="jd-fpwrap">
+        <div class="jd-fphead"><h2 id="h-mg-years">Written opinions by year</h2><div class="jlegend" id="mg-years-legend"></div></div>
+        <div id="mg-years"></div><p class="foot-note" id="mg-years-note" hidden></p>
       </div>
-      <div class="stack">
-        <section class="panel" aria-labelledby="h-mg-years">
-          <div class="ph"><h2 id="h-mg-years">Written opinions by year</h2><a class="more-link" href="methodology.html#magistrates">Method</a></div>
-          <div class="pb"><div class="jlegend" id="mg-years-legend"></div><div id="mg-years"></div><p class="foot-note" id="mg-years-note"></p></div>
-        </section>
+      <div class="tiles jd-stand" id="mg-kpis" aria-label="Key figures"></div>
+    </section>
+    <div class="jd-tabbar" id="mg-tabs"></div>
+
+    <div class="mg-pane jd-pane" data-tab="opinions" role="tabpanel">
+      <section class="panel" aria-labelledby="h-mg-ops">
+        <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
+        <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
+        <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
+      </section>
+      <div class="jd-duo">
         <section class="panel" aria-labelledby="h-mg-types">
           <div class="ph"><h2 id="h-mg-types">Motion types decided by order</h2></div>
           <div class="pb"><div id="mg-types"></div></div>
@@ -794,11 +778,38 @@
           <div class="ph"><h2 id="h-mg-rr">Reports and recommendations, by subject</h2></div>
           <div class="pb"><div id="mg-rr"></div></div>
         </section>
+      </div>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="referred" role="tabpanel" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-mg-active">
+          <div class="ph"><h2 id="h-mg-active">Active referred cases</h2><span class="count" id="mg-active-count"></span></div>
+          <div class="pb tight"><p class="cap" id="mg-active-cap" hidden></p></div>
+          <div class="scroll"><table class="t" id="mg-active-table"></table></div>
+          <button type="button" class="btn more" id="mg-active-more" hidden>Show all</button>
+        </section>
         <section class="panel" aria-labelledby="h-mg-dj">
           <div class="ph"><h2 id="h-mg-dj">Referred cases, by district judge</h2></div>
-          <div class="pb"><p class="cap" id="mg-dj-cap"></p><div id="mg-dj"></div></div>
+          <div class="pb"><p class="cap" id="mg-dj-cap" hidden></p><div id="mg-dj"></div></div>
         </section>
       </div>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="conferences" role="tabpanel" hidden>
+      <section class="panel" aria-labelledby="h-mg-conf">
+        <div class="ph"><h2 id="h-mg-conf">Settlement conferences</h2><span class="count" id="mg-conf-count"></span></div>
+        <div class="pb tight"><p class="cap" id="mg-conf-cap" hidden></p></div>
+        <div class="scroll"><table class="t" id="mg-conf-table"></table></div>
+      </section>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="requirements" role="tabpanel" hidden>
+      <section class="panel rules" id="mg-rules" aria-labelledby="h-mg-rules">
+        <div class="ph"><h2 id="h-mg-rules">Chambers and settlement-conference requirements</h2><a class="more-link" id="mg-rules-src" target="_blank" rel="noopener noreferrer">Court's page ↗</a></div>
+        <div class="contact" id="mg-contact"></div>
+        <div class="rtabs" id="mg-rtabs" role="tablist" aria-label="The magistrate judge's requirements"></div>
+        <div class="rbody" id="mg-rbody" role="tabpanel"></div>
+        <div class="docs" id="mg-docs"></div>
+        <p class="foot-note pad" id="mg-rules-note"></p>
+      </section>
     </div>
   </section>
 
@@ -959,7 +970,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19j8","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19j8","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19j8","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19j8","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19j8","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19j8","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19j8","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19j8","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19j8","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19j8","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19j8","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19j8","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19j8","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19j8","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19j8","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19j8","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19j8","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19j8","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19j8","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19j8"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19j8"></script>
+<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19j9","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19j9","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19j9","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19j9","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19j9","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19j9","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19j9","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19j9","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19j9","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19j9","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19j9","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19j9","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19j9","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19j9","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19j9","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19j9","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19j9","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19j9","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19j9","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19j9"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19j9"></script>
 </body>
 </html>

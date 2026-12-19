@@ -163,3 +163,12 @@ ul.drawer-list.facts > li { display: contents; }
 .jd .ph .count { font: 12px var(--font); color: var(--ink-3); }
 .jd .jtitle .star { margin-left: 6px; }
 .jd-crow .chip { max-width: 100%; }
+
+/* ---------- Magistrate judges: index tiles and dossier (same language as the judges) */
+.jx-tools-end { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
+.mgd .jx-tools .jlegend { margin-left: 0; }
+.mgd .jx-figs { padding-right: 0; }
+.mgd .tiles { margin: 0; }
+.mg-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .mg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#page-magistrate .jd-fpwrap .ychart { max-height: 220px; }
