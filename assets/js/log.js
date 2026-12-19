@@ -22,7 +22,7 @@ function renderLog() {
       : 'The run log is empty.',
     info: ['The updater reads the court\'s RSS feed every 15 minutes and searches CourtListener and GovInfo on its own schedule. Each run that added data, or that a later run needs, writes a row here. Times are Central.',
       'Counts through ' + fmtDate(S.through) + rateNote(S) + (S.opThrough < S.through ? '; written opinions through ' + fmtDate(S.opThrough) : '') + '.',
-      c && c.paused && c.paused > c.at ? 'CourtListener lookups paused until ' + ctStamp(c.paused) + ' CT.' : '', gapText() || ''] });
+      c && c.paused && c.paused > c.at ? 'CourtListener lookups paused until ' + ctStamp(c.paused) + ' CT.' : '', gapText() || '', el('p', {}, el('a', { href: 'methodology.html#unread-days', textContent: 'How we count' }))] });
 
   // Data added by day, last 14 days.
   const days = d3.range(13, -1, -1).map((i) => addDays(today, -i));

@@ -80,7 +80,7 @@ function renderNotices() {
   const head = findingHead({ eyebrow: 'Court notices', level: 1, id: 'h-notices',
     finding: ['In the last 90 days the court posted ' + joinAnd(parts) + ', and the Fifth Circuit decided ', el('b', { textContent: fmt.int(recent(ap)) }), ' civil ' + (recent(ap) === 1 ? 'appeal' : 'appeals') + ' from this court.'],
     info: ['Court news comes from the court\'s news feed and General Orders from the court\'s General Orders page, read every six hours. Fifth Circuit decisions come from that court\'s opinions feed: Louisiana appeals whose first page names the Eastern District of Louisiana and a civil case number.',
-      N.checked ? 'Court pages read ' + ctStamp(N.checked) + ' CT.' : ''] });
+      N.checked ? 'Court pages read ' + ctStamp(N.checked) + ' CT.' : '', el('p', {}, el('a', { href: 'methodology.html#ca5-by-judge', textContent: 'How we count' }))] });
 
   let body;
   if (ntTab === 'news') {

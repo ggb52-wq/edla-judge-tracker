@@ -119,7 +119,7 @@ function renderActivity() {
   const chk = lastCheck();
   const info = ['Every civil docket entry the court\'s RSS feed showed, merged with the orders, written opinions, and motions on file. The feed gives the name of each docket event and does not give the docket text. Times are Central.',
     A.feedStart ? 'Every civil entry since ' + fmtDate(A.feedStart) + '; before that, orders, opinions, and motions only.' : '', gapText() || '',
-    chk ? (chk.stale ? 'Last feed check ' : 'Feed checked ') + chk.stamp + ' CT.' : ''];
+    chk ? (chk.stale ? 'Last feed check ' : 'Feed checked ') + chk.stamp + ' CT.' : '', el('p', {}, el('a', { href: 'methodology.html#activity', textContent: 'How we count' }))];
   const head = findingHead({ eyebrow: 'Docket activity', level: 1, id: 'ad-title', info,
     finding: dayRows.length
       ? ['On ' + dayLong + ', the docket shows ', el('b', { textContent: fmt.int(dayRows.length) }), ' civil ' + (dayRows.length === 1 ? 'entry' : 'entries') + who + words + ': ' + plural(n('order'), 'order') + ', ' + plural(n('opinion'), 'written opinion') + ', and ' + plural(n('motion'), 'motion') + '.']
