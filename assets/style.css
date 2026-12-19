@@ -1403,3 +1403,4 @@ a.rk-row:hover { background: var(--hover); }
 .cn-ip { margin-left: auto; margin-right: 8px; }
 .cn-names .chip { margin: 2px 4px 2px 0; }
 .cn-mv-b .chip { vertical-align: middle; margin-right: 4px; }
+.cn-riv .rl { font: 600 13px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; pointer-events: none; }

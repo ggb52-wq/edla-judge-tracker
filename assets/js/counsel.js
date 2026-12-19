@@ -714,7 +714,10 @@ const CN_RIV_N = 8;
 function cnRivals(pairs, k = CN_RIV_N) {
   const tot = (side) => { const m = new Map(); pairs.forEach((x) => m.set(x[side], (m.get(x[side]) || 0) + x.n)); return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, k).map(([key, n]) => ({ key, n })); };
   const L = tot('p'); const R = tot('d'); const lk = new Set(L.map((x) => x.key)); const rk = new Set(R.map((x) => x.key));
-  return { L, R, links: pairs.filter((x) => lk.has(x.p) && rk.has(x.d)) };
+  const links = pairs.filter((x) => lk.has(x.p) && rk.has(x.d));
+  // Each bar's height is its matters against the firms drawn on the other side, so the ribbons fill it exactly.
+  const drawn = (list, side) => list.map((f) => ({ ...f, all: f.n, n: links.filter((x) => x[side] === f.key).reduce((t, x) => t + x.n, 0) }));
+  return { L: drawn(L, 'p'), R: drawn(R, 'd'), links };
 }
 function drawCnRivals(X, rows, Fm) {
   const box = $('cn-vs'); const fname = (k) => (Fm.get(k) || { name: k }).name;
@@ -725,10 +728,11 @@ function drawCnRivals(X, rows, Fm) {
   else setPlain('h-cn-vs', 'Firms that most often face each other');
   cnInfo('cn-vs-i', 'Each ribbon joins a plaintiff-side firm and a defense-side firm in the same cases; its width is the matters they share (a group of mass filings counts once). The eight firms on each side with the most such matters are drawn. A case with more than 60 pairs of firms is left out.');
   if (!links.length) { box.replaceChildren(el('p', { className: 'empty', textContent: 'No firms face each other under these filters.' })); return; }
-  const W = 1000; const rowH = 44; const H = Math.max(L.length, R.length) * rowH + 24; const lx = 300; const rx = W - 300; const nodeW = 8;
-  const totL = d3.sum(L, (x) => x.n); const totR = d3.sum(R, (x) => x.n);
-  const scale = Math.min((rowH - 6) / d3.max([...L, ...R], (x) => x.n), 9999);
-  const place = (list) => { const m = new Map(); list.forEach((x, i) => m.set(x.key, { y: 18 + i * rowH + rowH / 2, off: -(x.n * scale) / 2, h: x.n * scale })); return m; };
+  const W = 1000; const rowH = 64; const H = Math.max(L.length, R.length) * rowH + 24; const lx = 300; const rx = W - 300; const nodeW = 8;
+  // A firm's bar is as tall as its matters against the other side's drawn firms; a ribbon is as wide as the matters the
+  // pair shares, on the same scale, so a 17 reads as 17 times a 1.
+  const maxNode = d3.max([...L, ...R], (x) => x.n) || 1; const unitH = (rowH - 6) / maxNode;
+  const place = (list) => { const m = new Map(); list.forEach((x, i) => { const h = Math.max(2, x.n * unitH); m.set(x.key, { y: 18 + i * rowH + rowH / 2, top: 18 + i * rowH + rowH / 2 - h / 2, h, off: 0 }); }); return m; };
   const PL = place(L); const PR = place(R);
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'cn-riv').attr('role', 'img')
     .attr('aria-label', 'Plaintiff-side firms on the left and defense-side firms on the right, joined by the matters they share');
@@ -736,22 +740,26 @@ function drawCnRivals(X, rows, Fm) {
   svg.append('text').attr('class', 'hd df').attr('x', rx).attr('y', 10).text('DEFENSE SIDE');
   const gr = svg.append('defs').append('linearGradient').attr('id', 'cn-riv-g').attr('gradientUnits', 'userSpaceOnUse').attr('x1', lx).attr('x2', rx).attr('y1', 0).attr('y2', 0);
   gr.append('stop').attr('offset', '0%').attr('class', 'sp'); gr.append('stop').attr('offset', '100%').attr('class', 'sd');
-  const g = svg.append('g');
-  links.slice().sort((a, b) => b.n - a.n).forEach((x) => { const a = PL.get(x.p); const b = PR.get(x.d); const w = x.n * scale;
-    const y0 = a.y + a.off + w / 2; const y1 = b.y + b.off + w / 2; a.off += w; b.off += w; const mx = (lx + rx) / 2;
-    const path = g.append('path').attr('class', 'rb').attr('d', `M${lx + nodeW},${y0} C${mx},${y0} ${mx},${y1} ${rx - nodeW},${y1}`).attr('stroke', 'url(#cn-riv-g)').attr('stroke-width', Math.max(1.5, w - 1));
-    path.attr('data-tip', `${fname(x.p)}\nv. ${fname(x.d)}\n${plural(x.n, 'matter')}`).attr('data-p', x.p).attr('data-d', x.d).attr('tabindex', 0);
+  const g = svg.append('g'); const lab = svg.append('text').attr('class', 'rl').attr('text-anchor', 'middle');
+  const ordered = links.slice().sort((a, b) => PL.get(a.p).y - PL.get(b.p).y || PR.get(a.d).y - PR.get(b.d).y);
+  // Ribbons leave each bar in the order of the bars on the other side, so they cross as little as they can.
+  const outL = new Map(); ordered.forEach((x) => { const a = PL.get(x.p); outL.set(x, a.top + a.off + (x.n * unitH) / 2); a.off += x.n * unitH; });
+  ordered.slice().sort((a, b) => PR.get(a.d).y - PR.get(b.d).y || PL.get(a.p).y - PL.get(b.p).y).forEach((x) => { const b = PR.get(x.d); x.y1 = b.top + b.off + (x.n * unitH) / 2; b.off += x.n * unitH; });
+  ordered.forEach((x) => { const w = Math.max(1.2, x.n * unitH - 0.6); const y0 = outL.get(x); const y1 = x.y1; const mx = (lx + rx) / 2;
+    const path = g.append('path').attr('class', 'rb').attr('d', `M${lx + nodeW},${y0} C${mx},${y0} ${mx},${y1} ${rx - nodeW},${y1}`).attr('stroke', 'url(#cn-riv-g)').attr('stroke-width', w);
+    path.attr('data-tip', `${fname(x.p)}\nv. ${fname(x.d)}\n${plural(x.n, 'matter')}`).attr('data-p', x.p).attr('data-d', x.d).attr('tabindex', 0).attr('aria-label', `${fname(x.p)} and ${fname(x.d)}: ${plural(x.n, 'matter')}`);
+    const show = () => { lab.attr('x', mx).attr('y', (y0 + y1) / 2 - w / 2 - 4).text(fmt.int(x.n)); svg.classed('focus', true); path.classed('on', true); };
+    const hide = () => { lab.text(''); svg.classed('focus', false); path.classed('on', false); };
+    path.on('mouseenter', show).on('focus', show).on('mouseleave', hide).on('blur', hide);
     path.on('click', () => { location.hash = cnHref({ firm: x.p, vs: x.d }); });
     path.on('keydown', (e) => { if (e.key === 'Enter') location.hash = cnHref({ firm: x.p, vs: x.d }); }); });
   const node = (list, P, x, anchor, cls, side) => list.forEach((f) => { const p = P.get(f.key); const a = svg.append('a').attr('href', cnHref({ firm: f.key })).attr('class', 'nd ' + cls).attr('data-k', f.key);
-    a.append('rect').attr('x', side === 'p' ? x : x - nodeW).attr('y', p.y - p.h / 2).attr('width', nodeW).attr('height', Math.max(2, p.h)).attr('rx', 2);
+    a.append('rect').attr('x', side === 'p' ? x : x - nodeW).attr('y', p.top).attr('width', nodeW).attr('height', p.h).attr('rx', 1.5);
     a.append('text').attr('x', side === 'p' ? x - 8 : x + 8).attr('y', p.y + 4).attr('text-anchor', anchor).text(fname(f.key).length > 38 ? fname(f.key).slice(0, 36) + '\u2026' : fname(f.key));
-    a.attr('data-tip', `${fname(f.key)}\n${plural(f.n, 'matter')} against the other side's top firms`);
+    a.attr('data-tip', `${fname(f.key)}\n${plural(f.n, 'matter')} against the firms drawn on the other side`);
     a.on('mouseenter', () => svg.classed('focus', true).selectAll('path.rb').classed('on', function () { return this.dataset[side] === f.key; }));
     a.on('mouseleave', () => svg.classed('focus', false).selectAll('path.rb').classed('on', false)); });
   node(L, PL, lx, 'end', 'pl', 'p'); node(R, PR, rx, 'start', 'df', 'd');
-  g.selectAll('path.rb').on('mouseenter', function () { svg.classed('focus', true); d3.select(this).classed('on', true); }).on('mouseleave', function () { svg.classed('focus', false); d3.select(this).classed('on', false); });
-  void totL; void totR;
   box.replaceChildren(svg.node());
 }
 function drawCnFilters() {
