@@ -1,21 +1,22 @@
-// Offline test of the Counsel helpers in assets/app.js: run `node tests/site_counsel_test.mjs`.
-// The helpers live inside the site's one script, so the test lifts each by name from the source and runs it with small
+// Offline test of the Counsel helpers in assets/js/: run `node tests/site_counsel_test.mjs`.
+// The helpers live inside the site's page modules, so the test lifts each by name from the source and runs it with small
 // stand-ins for d3 and the loaded counsel index. Names and parties below are made up.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+const JS = join(root, 'assets', 'js');
+const SRC = readdirSync(JS).filter((f) => f.endsWith('.js')).sort().map((f) => readFileSync(join(JS, f), 'utf8')).join('\n');
 
 // The source of one top-level `const NAME = ...;` or `function NAME(...) {...}` in app.js, read to the end of the
 // statement: brackets counted, string and template literals skipped (the helpers' regular expressions keep their
 // brackets balanced).
 function lift(name) {
   const m = new RegExp(`^ *(?:const ${name} = |function ${name}\\()`, 'm').exec(SRC);
-  assert.ok(m, `${name} not found in app.js`);
+  assert.ok(m, `${name} not found in assets/js`);
   const fn = m[0].trimStart().startsWith('function');
   let i = m.index; let depth = 0; let seen = false;
   const skipStr = (q) => { i += 1; while (i < SRC.length && SRC[i] !== q) { if (SRC[i] === '\\') i += 1; else if (q === '`' && SRC[i] === '$' && SRC[i + 1] === '{') { i += 2; let d = 1; while (d) { if (SRC[i] === '{') d += 1; else if (SRC[i] === '}') d -= 1; else if (SRC[i] === "'" || SRC[i] === '"' || SRC[i] === '`') skipStr(SRC[i]); i += 1; } continue; } i += 1; } };
@@ -30,12 +31,14 @@ function lift(name) {
 }
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
-  'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf'];
+  'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth', 'CN_RIV_N', 'cnRivals', 'CN_TOPIC_GROUPS', 'cnTopicGroup', 'cnGroupOf'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
 const fmt = { int: (v) => Math.round(v).toLocaleString('en-US'), pct0: (v) => Math.round(v * 100) + '%' };
-const H = new Function('d3', 'fmt', 'let CNS = null;\n' + body)(d3, fmt);
+const todayIso = () => '2026-12-19';
+const H = new Function('d3', 'fmt', 'todayIso', 'let CNS = null;\n' + body)(d3, fmt, todayIso);
 
 let n = 0;
 const test = (name, f) => { f(); n += 1; console.log('ok -', name); };
@@ -127,35 +130,120 @@ test('shares of cases', () => {
   assert.equal(H.cnPct(25, 4846), '1%'); assert.equal(H.cnPct(0, 0), '\u2014');
 });
 
-// ---- the coverage figures: the coverage file, or counts from the index when the file is missing or counts fewer cases
-const COV_NAMES = ['cnNum', 'CN_TRACKED_FROM', 'cnYear', 'cnTracked', 'cnCoverage', 'cnIdxCases', 'cnCount'];
-const C = new Function('state', 'todayIso', 'let CNS = null; let cnIdxMemo = null;\n' + COV_NAMES.map(lift).join('\n') + `\nreturn { ${COV_NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`)(
-  { data: { orders: [{ case: '2:25-cv-00001' }, { case: '2:25-cv-00002' }, { case: '2:21-cv-00009' }], opinions: [], motions: [], feed: [], dockets: [], case_activity: { cases: [['2:26-cv-00003', '', '2026-12-01']] } } },
-  () => '2026-12-19');
-const crow = (id, side, f = -1) => ({ case: id, side, f });
-const cnsRows = [crow('2:25-cv-00001', 'p', 0), crow('2:25-cv-00001', 'd'), crow('2:25-cv-00002', 'p'), crow('2:26-cv-00099', 'd'), crow('2:26-cv-00099', 'p'), crow('2:21-cv-00009', 'p')];
+// ---- the Counsel page's rankings (rows as cnIndex() gives them; names made up)
+const R = (c, pn, fn, side, judge) => ({ case: c, pn, fn, side, judge, atty: H.cnIsAtty(pn) });
+const rows = [
+  R('2:26-cv-00001', 'ann a', 'firm x', 'p', 'AAA'), R('2:26-cv-00001', 'bob b', 'firm y', 'd', 'AAA'), R('2:26-cv-00001', 'cat c', 'firm y', 'd', 'AAA'),
+  R('2:26-cv-00002', 'ann a', 'firm x', 'p', 'BBB'), R('2:26-cv-00002', 'ann a', 'firm x', 'p', 'BBB'), R('2:26-cv-00002', 'bob b', 'firm y', 'd', 'BBB'),
+  R('2:26-cv-00003', 'dan d', '', 'p', ''), R('2:26-cv-00003', 'ann a', 'firm x', 'd', ''), R('2:26-cv-00003', 'pro se', '', 'p', ''),
+  R('2:26-cv-00004', 'eve e', 'firm z', 'o', 'AAA')];
 
-test('counted from the index, a case with counsel on both sides counts under both sides', () => {
-  C.setCNS({ rows: cnsRows, proSe: new Set(['2:26-cv-00003']), cov: null });
-  const { t, a, derived } = C.cnCoverage();
-  assert.equal(derived, true);
-  assert.deepEqual(t, { total: 4, with_attorney: 3, with_plaintiff_counsel: 3, with_defense_counsel: 2, with_both: 2, with_firm: 1, pro_se_cases: 1, relationships: 5 });
-  assert.equal(a.total, 5); assert.equal(a.with_attorney, 4); assert.equal(a.with_both, 2);
+test('the rankings leave out "Pro se" and names that are not names', () => {
+  for (const w of ['Pro se', 'pro se', 'Pro. Se', '1,000.', '2:26-Cv-00785', '', null]) assert.equal(H.cnIsAtty(w), false, String(w));
+  for (const w of ['Ann A. Example', 'Jane Prosella', 'J. Doe']) assert.equal(H.cnIsAtty(w), true, w);
 });
 
-test('a coverage file that counts fewer cases with counsel than the index gives way to the index, keeping its counts of cases with no record', () => {
-  const tracked = { total: 3, with_attorney: 2, with_plaintiff_counsel: 2, with_defense_counsel: 1, with_both: 1, with_firm: 1, pro_se_cases: 1, no_information: 0, awaiting: 1 };
-  C.setCNS({ rows: cnsRows, proSe: new Set(['2:26-cv-00003']), cov: { tracked, all: { ...tracked, total: 4, with_attorney: 3 } } });
-  const r = C.cnCoverage();
-  assert.equal(r.derived, true); assert.equal(r.short, true);
-  assert.equal(r.t.with_attorney, 3); assert.equal(r.t.with_both, 2); assert.equal(r.t.awaiting, 1); assert.equal(r.t.no_information, 0);
+test('leaders count distinct cases on one side, most first, ties by key', () => {
+  assert.deepEqual(H.cnLeaders(rows, 'pn', 'p').map((x) => [x.key, x.n]), [['ann a', 2], ['dan d', 1]]);
+  assert.deepEqual(H.cnLeaders(rows, 'pn', 'd').map((x) => [x.key, x.n]), [['bob b', 2], ['ann a', 1], ['cat c', 1]]);
+  assert.deepEqual(H.cnLeaders(rows, 'fn', 'd').map((x) => [x.key, x.n]), [['firm y', 2], ['firm x', 1]]);
+  assert.deepEqual(H.cnPlaces([{ n: 5 }, { n: 3 }, { n: 3 }, { n: 1 }]), [1, 2, 3, 4]);  // ties go to the latest appearance
+  const tie = [{ ...R('2:26-cv-00011', 'zed z', '', 'p', ''), last: '2026-12-01' }, { ...R('2:26-cv-00012', 'amy a', '', 'p', ''), last: '2026-11-01' }];
+  assert.deepEqual(H.cnLeaders(tie, 'pn', 'p').map((x) => x.key), ['zed z', 'amy a']);
 });
 
-test('a coverage file that agrees with the index is used as written', () => {
-  const tracked = { total: 9, with_attorney: 3, with_plaintiff_counsel: 3, with_defense_counsel: 2, with_both: 2, with_firm: 1, pro_se_cases: 1 };
-  C.setCNS({ rows: cnsRows, proSe: new Set(), cov: { tracked, all: { ...tracked, total: 10, with_attorney: 4 } } });
-  const r = C.cnCoverage();
-  assert.equal(r.derived, false); assert.equal(r.t, tracked);
+test('mass filings: the same plaintiff-side attorneys against the same defendant, five or more, form one group', () => {
+  const mass = []; for (let i = 1; i <= 6; i += 1) { const c = '2:26-cv-0010' + i;
+    mass.push(R(c, 'dal d', 'dal firm', 'p', ''), { ...R(c, 'cro c', 'gm firm', 'd', ''), party: i % 2 ? 'General Motors LLC' : 'General Motors, LLC', pk: 'general motors' }); }
+  mass.push(R('2:26-cv-00200', 'dal d', 'dal firm', 'p', ''), { ...R('2:26-cv-00200', 'cro c', 'gm firm', 'd', ''), party: 'Kia America, Inc.', pk: 'kia america' });
+  const cl = H.cnClusters(mass);
+  assert.equal(cl.size, 6); assert.equal(cl.get('2:26-cv-00101').n, 6); assert.equal(cl.has('2:26-cv-00200'), false);
+  assert.equal(H.cnClusters(mass, 7).size, 0);
+  const unit = (c) => (cl.has(c) ? cl.get(c).id : c);
+  assert.deepEqual(H.cnLeaders(mass, 'pn', 'p', unit).map((x) => [x.key, x.n, x.nc]), [['dal d', 2, 7]]);  // one group and one case
+  assert.deepEqual(H.cnAcross(mass, 'pn', 'cro c', 'pn', false, unit), [{ key: 'dal d', n: 2 }]);
+  assert.deepEqual(H.cnMatchups(mass, 'fn', 60, unit), [{ p: 'dal firm', d: 'gm firm', n: 2 }]);
+});
+
+test('firm pairs count cases with one firm on each side, plaintiff side first', () => {
+  assert.deepEqual(H.cnMatchups(rows, 'fn'), [{ p: 'firm x', d: 'firm y', n: 2 }]);
+  assert.deepEqual(H.cnMatchups(rows, 'fn', 0), []);  // every case over the cap
+});
+
+test('opposing counsel and co-counsel come from the other side and the same side of the same cases', () => {
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'ann a', 'pn', false), [{ key: 'bob b', n: 2 }, { key: 'cat c', n: 1 }, { key: 'dan d', n: 1 }]);
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'bob b', 'pn', true), [{ key: 'cat c', n: 1 }]);
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'dan d', 'pn', true), []);  // "Pro se" is not co-counsel
+  assert.deepEqual(H.cnAcross(rows, 'fn', 'firm y', 'fn', false), [{ key: 'firm x', n: 2 }]);
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'eve e', 'pn', false), []);  // another party is on neither side
+});
+
+test('the judge grid counts each attorney\u2019s distinct cases before each judge', () => {
+  const g = H.cnJudgeGrid(rows, ['ann a', 'bob b']);
+  assert.deepEqual([...g.get('ann a')], [['AAA', 1], ['BBB', 1]]);
+  assert.deepEqual([...g.get('bob b')], [['AAA', 1], ['BBB', 1]]);
+});
+
+test('case numbers sort in filing order across years', () => {
+  const ids = ['2:25-cv-09000', '2:26-cv-00785', '2:26-cv-02563', '2:99-cv-00001'];
+  assert.deepEqual(ids.slice().sort((a, b) => H.cnCaseOrder(b) - H.cnCaseOrder(a)), ['2:26-cv-02563', '2:26-cv-00785', '2:25-cv-09000', '2:99-cv-00001']);
+});
+
+test('clients group by name without the closing entity words', () => {
+  assert.equal(H.cnPartyKey('Walmart Inc.'), 'walmart'); assert.equal(H.cnPartyKey('Walmart, Inc'), 'walmart');
+  assert.equal(H.cnPartyKey('General Motors LLC'), 'general motors'); assert.equal(H.cnPartyKey('Smith & Sons Co., L.L.C.'), 'smith and sons');
+  assert.equal(H.cnPartyKey(''), ''); assert.equal(H.cnPartyKey(null), '');
+});
+
+test('a name matches across spellings by its first and last word', () => {
+  assert.equal(H.cnNameKey('Jane R. Doe, Jr.'), 'jane doe'); assert.equal(H.cnNameKey('Jane Doe'), 'jane doe');
+  assert.equal(H.cnNameKey('Doe'), ''); assert.equal(H.cnNameKey(''), '');
+});
+
+test('counsel moves: dated appearances, withdrawals, and firm changes within the window', () => {
+  const M = (o) => ({ case: '2:26-cv-00001', p: 0, pn: 'ann a', side: 'p', party: 'Acme', status: 'active_as_of_source_date', first: '', last: '', methods: 0, f: -1, fn: '', ...o });
+  const rows = [
+    M({ first: '2026-12-10', last: '2026-12-18', methods: 256 }),                           // a news report dates the appearance
+    M({ case: '2:26-cv-00002', first: '2026-12-18', last: '2026-12-18', methods: 512 }),   // a Westlaw list alone does not
+    M({ case: '2:26-cv-00003', status: 'withdrawn', first: '2026-01-02', last: '2026-12-15', methods: 1 }),
+    M({ case: '2:26-cv-00004', side: 'u', first: '2026-12-12', last: '2026-12-12', methods: 1 }),  // no side
+    M({ case: '2:26-cv-00005', first: '2026-10-01', last: '2026-10-01', methods: 1 }),     // before the window
+    M({ pn: 'bob b', case: '2:25-cv-00001', f: 1, fn: 'old firm llp', first: '2025-03-01', last: '2025-03-01', methods: 8 }),
+    M({ pn: 'bob b', case: '2:26-cv-00009', f: 2, fn: 'new firm llc', first: '2026-12-05', last: '2026-12-05', methods: 8 }),
+    M({ pn: 'cat c', case: '2:25-cv-00002', f: 3, fn: 'g alloway johnson', first: '2025-03-01', last: '2025-03-01', methods: 8 }),
+    M({ pn: 'cat c', case: '2:26-cv-00010', f: 4, fn: 'galloway johnson tompkins', first: '2026-12-05', last: '2026-12-05', methods: 8 })];
+  const out = H.cnMoves(rows, '2026-12-19', 30, (r) => r.fn);
+  assert.deepEqual(out.map((m) => [m.kind, m.pn, m.case, m.date]), [
+    ['withdrew', 'ann a', '2:26-cv-00003', '2026-12-15'], ['appeared', 'ann a', '2:26-cv-00001', '2026-12-10'],
+    ['appeared', 'bob b', '2:26-cv-00009', '2026-12-05'], ['moved', 'bob b', '', '2026-12-05'], ['appeared', 'cat c', '2:26-cv-00010', '2026-12-05']]);  // cat c's firms are one firm
+  assert.equal(out[3].from, 'old firm llp'); assert.equal(out[3].firm, 'new firm llc');
+});
+
+test('cases by month: the filing date first, else a dated appearance; 24 months ending this month', () => {
+  assert.deepEqual(H.cnMonths('2026-12-19', 3), ['2026-10', '2026-11', '2026-12']);
+  assert.equal(H.cnMonths('2026-12-19', 24)[0], '2025-01');
+  const R = (o) => ({ case: '2:26-cv-00001', side: 'p', first: '', methods: 0, ...o });
+  const filed = { '2:26-cv-00001': '2026-11-03', '2:26-cv-00003': '2024-06-01' };
+  const rows = [R({}), R({ side: 'd' }), R({ case: '2:26-cv-00002', side: 'd', first: '2026-12-02', methods: 8 }),
+    R({ case: '2:26-cv-00003' }), R({ case: '2:26-cv-00004', first: '2026-12-01', methods: 512 })];  // a Westlaw list date is not an appearance date
+  const M = H.cnByMonth(rows, (c) => ({ filed: filed[c] || '' }), '2026-12-19', 3);
+  assert.deepEqual(M.map((x) => [x.m, x.p, x.d]), [['2026-10', 0, 0], ['2026-11', 1, 0], ['2026-12', 0, 1]]);
+});
+
+test('rivalry chart: the top firms on each side by shared matters, and only the links between them', () => {
+  const pairs = [{ p: 'a', d: 'x', n: 5 }, { p: 'a', d: 'y', n: 2 }, { p: 'b', d: 'x', n: 3 }, { p: 'c', d: 'z', n: 1 }];
+  const R = H.cnRivals(pairs, 2);
+  assert.deepEqual(R.L.map((x) => [x.key, x.n]), [['a', 7], ['b', 3]]);
+  assert.deepEqual(R.R.map((x) => [x.key, x.n]), [['x', 8], ['y', 2]]);
+  assert.deepEqual(R.links.map((x) => x.p + x.d), ['ax', 'ay', 'bx']);
+});
+
+test('practice group from Westlaw practice areas when the site does not hold the nature of suit', () => {
+  assert.equal(H.cnTopicGroup('Contracts, Insurance'), 'insurance');
+  assert.equal(H.cnTopicGroup('Torts/Negligence, Personal Injury'), 'pi');
+  assert.equal(H.cnTopicGroup('Labor & Employment, FLSA'), 'employment');
+  assert.equal(H.cnTopicGroup('Social Security'), 'other'); assert.equal(H.cnTopicGroup(''), '');
+  assert.equal(H.cnGroupOf('maritime', 'Insurance'), 'maritime'); assert.equal(H.cnGroupOf('other', 'Contracts'), 'contract'); assert.equal(H.cnGroupOf('', ''), '');
 });
 
 console.log(`${n} tests passed`);

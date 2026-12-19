@@ -1,0 +1,68 @@
+/* Calendar page (calendar.js loads this file). The month grid keeps style.css's blocks: a trial solid, a hearing tinted. */
+#page-calendar .cx-hero { margin: var(--sp-5) 0 var(--sp-4); }
+#page-calendar .cx-hero .fd-finding { font-size: var(--fs-2xl); line-height: 1.2; max-width: 30ch; }
+#page-calendar .cx-hero .fd-finding b { color: var(--judge); font-weight: 600; }
+#page-calendar .cx-hero .fd-sub { max-width: 72ch; }
+
+/* Fourteen day tiles: a bar per trial, a ring per hearing. */
+.cx-next { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; }
+.cx-next a { display: flex; flex-direction: column; gap: 1px; padding: 8px 8px 9px; min-height: 76px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); color: var(--ink); }
+.cx-next a:hover { background: var(--hover); border-color: var(--line-2); text-decoration: none !important; }
+.cx-next li.off a { background: transparent; border-style: dashed; }
+.cx-next li.now a { border-color: var(--amber); }
+.cx-next li.sel a { box-shadow: inset 0 0 0 2px var(--link); }
+.cx-wd { font: 600 10.5px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.cx-wn { font: 600 18px/1.1 var(--font); }
+.cx-marks { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; padding-top: 6px; }
+.cx-marks i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--judge); }
+.cx-marks i.t { width: 16px; border-radius: 2px; box-shadow: none; background: var(--cal-trial); }
+
+/* The bar and the kind switches sit closer under the hero. */
+#page-calendar .cal-bar { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+#page-calendar .cal-title { font-size: var(--fs-lg); }
+
+/* The grid: rounder panel, quieter rules, blocks with more air. */
+#page-calendar .cal-main, #page-calendar .cal-day { border-radius: var(--r-lg); }
+#page-calendar .cday { padding: 6px 6px 8px; gap: 4px; }
+#page-calendar .cchip { padding: 3px 7px; border-radius: 5px; font-size: 12px; }
+#page-calendar .cchip.cat-hearing { background: color-mix(in srgb, var(--judge) 16%, transparent); border-left-width: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--judge) 45%, transparent); }
+#page-calendar .cchip.cat-conf { border-left-width: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--court) 40%, transparent); }
+#page-calendar .cchip.cat-trial { border-left-width: 0; }
+
+/* The day panel and the list view: the Today page's week rows. */
+.cx-ev { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 13px 16px; border-top: 1px solid var(--line); align-items: baseline; list-style: none; }
+.cx-ev:first-child { border-top: 0; }
+.cx-ev.past { opacity: .72; }
+.cx-ev.off .cx-n, .cx-ev.off .chip-l { text-decoration: line-through; }
+.cx-t { display: flex; flex-direction: column; }
+.cx-t b { font: 600 13px var(--font); }
+.cx-t small { font: 12px var(--mono); color: var(--ink-3); }
+.cx-m { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; min-width: 0; }
+.cx-n { font-weight: 600; }
+.cx-kind { font: 600 10.5px var(--font); letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--judge); color: var(--judge); }
+.cx-ev.cat-trial .cx-kind { background: var(--cal-trial); color: var(--cal-trial-ink); border-color: var(--cal-trial); }
+.cx-ev.cat-conf .cx-kind, .cx-ev.cat-other .cx-kind { border-color: var(--line-2); color: var(--ink-2); }
+.cx-ev.cat-sub .cx-kind { border-color: var(--line-2); color: var(--ink-2); border-style: dashed; }
+.cx-ev.off .cx-kind { border-color: var(--line-2); color: var(--ink-3); background: transparent; }
+.cx-sub { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: var(--fs-sm); color: var(--ink-2); }
+.cx-sub .info { margin: 0; }
+.cx-ics { font-size: var(--fs-xs); }
+.cx-subs { flex-basis: 100%; list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.cx-subs li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: var(--fs-sm); color: var(--ink-2); }
+#cal-day-list, #cal-agenda { padding: 0; margin: 0; }
+#cal-agenda li.day { list-style: none; padding: 16px 16px 6px; font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); border-top: 1px solid var(--line-2); }
+#cal-agenda li.day:first-child { border-top: 0; }
+#cal-agenda li.day.today { color: var(--amber); }
+#page-calendar #cal-pending-panel .ph { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 1080px) {
+  .cx-next { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  #page-calendar .cx-hero .fd-finding { font-size: var(--fs-xl); }
+  .cx-next { gap: 3px; }
+  .cx-next a { padding: 6px 4px; min-height: 64px; align-items: center; }
+  .cx-ev { grid-template-columns: 52px minmax(0, 1fr); padding: 12px 10px; gap: 8px; }
+}
+.cx-m > .chip { max-width: 100%; }
+.cx-sub .chip { font-size: var(--fs-xs); }

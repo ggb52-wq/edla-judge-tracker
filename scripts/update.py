@@ -162,7 +162,7 @@ CASE_RE = re.compile(r"(\d:\d\d-([a-z]{2})-\d{5})")
 # Responses, replies, orders, and notices that mention a motion are not motions.
 MOTION_EVENT_RE = re.compile(r"^(?:[\w./-]+\s){0,2}motion\s+(?:to|for|in)\b", re.I)
 # The court's RSS feed usually names a motion by its relief alone: "[Compel]", "[Continue]", "[Leave to File Document]",
-# "[Extension of Deadlines AND Continue]". Same list as RELIEF_RE in assets/app.js.
+# "[Extension of Deadlines AND Continue]". Same list as RELIEF_RE in assets/js/shared.js.
 RELIEF_RE = re.compile(
     r"^(?:continue|expedite|reconsideration|extension of (?:time|deadlines)|leave to (?:file|amend|appeal|proceed)|dismiss|"
     r"(?:partial )?summary judgment|judgment on the pleadings|compel|protective order|remand|stay|withdraw as attorney|"
@@ -172,7 +172,7 @@ RELIEF_RE = re.compile(
     r"substitute party|appoint counsel|proceed in forma pauperis)\b", re.I)
 # Not a motion: an order anywhere in the entry, or a filing that answers one ("Reply to Response to Motion"). Only the
 # event's first words count for the second kind, since motions name them too ("Extension of Time to File Response/Reply",
-# "Motion for Leave to File Reply", "Motion to Quash Notice of Deposition"). Same rule as isMotionEvent in assets/app.js.
+# "Motion for Leave to File Reply", "Motion to Quash Notice of Deposition"). Same rule as isMotionEvent in assets/js/.
 NOT_MOTION_RE = re.compile(r"order|judgment entered|^(?:response|reply|opposition|notice|memorand)", re.I)
 # The order search's words: entries the court's "order" category covers, as CourtListener's short descriptions name them.
 ORDER_QUERY = ("short_description:order OR short_description:judgment OR short_description:hearing OR "

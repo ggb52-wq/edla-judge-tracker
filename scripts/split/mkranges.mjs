@@ -1,0 +1,6 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const L = readFileSync(process.argv[2], 'utf8').split('\n');
+const M = [['shared', null], ['home', 'page: judges (home)'], ['judge', 'page: one judge'], ['compare', 'page: compare'], ['opinions', 'full-text search of the written opinions'], ['motions', 'page: motions'], ['trials', 'trade secrets and noncompetes'], ['home', 'page: court'], ['activity', 'docket activity: the court'], ['calendar', 'calendar: civil proceedings by day'], ['shared', "the judges' requirements"], ['cases', 'my cases: a page per case'], ['notices', 'court information: submission days'], ['home', '// Home: civil trials under way or set'], ['csv', 'CSV export'], ['magistrates', 'pages: magistrate judges'], ['counsel', '------ counsel of record'], ['command', 'search box: judges, case numbers'], ['main', '------ render']];
+const out = M.map(([m, k]) => { if (!k) return [1, m]; const i = L.findIndex((l) => l.includes(k)); if (i < 0) throw new Error(k); return [i + 1, m]; });
+for (let i = 1; i < out.length; i++) if (out[i][0] <= out[i - 1][0]) throw new Error('order ' + out[i][1]);
+writeFileSync(process.argv[3], JSON.stringify(out)); console.log(JSON.stringify(out));
