@@ -10,7 +10,7 @@ import { renderCalendar, resetCalCache } from './calendar.js';
 import { caseData, caseHref, drawLookup, markSeen, renderCase, renderCases, toggleWatch } from './cases.js';
 import { downloadCsv } from './csv.js';
 import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrates.js';
-import { counselStale, drawCnDetail, drawCnList, renderCounsel } from './counsel.js';
+import { CNS, counselStale, drawCnDetail, drawCnList, drawCnSugg, renderCounsel } from './counsel.js';
 import { renderToday } from './today.js';
 import { askWire, omnibox, omnis } from './command.js';
 // ------------------------------------------------------------ render
@@ -112,11 +112,20 @@ $('tr-csv').addEventListener('click', () => downloadCsv(state.tr.view === 'close
 $('tr-judge').addEventListener('change', (e) => retrials({ judge: e.target.value }));
 $('tr-q').addEventListener('input', (e) => retrials({ q: e.target.value }));
 const recn = (patch) => { Object.assign(state.cn, patch, { limit: 100, dlimit: 100 }); if (state.stats) { renderCounsel(); writeHash(); } };
-$('cn-q').addEventListener('input', (e) => recn({ q: e.target.value }));
+$('cn-q').addEventListener('input', (e) => recn({ q: e.target.value, ...(state.cn.atty || state.cn.firm ? { atty: '', firm: '' } : {}) }));
+$('cn-q').addEventListener('focus', () => { if (state.stats && CNS) drawCnSugg(); });
+$('cn-q').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('cn-q') && !$('cn-sugg').contains(document.activeElement)) $('cn-sugg').hidden = true; }, 150));
+$('cn-q').addEventListener('keydown', (e) => {
+  const first = $('cn-sugg').querySelector('a');
+  if (e.key === 'Escape') $('cn-sugg').hidden = true;
+  else if (e.key === 'ArrowDown' && first && !$('cn-sugg').hidden) { e.preventDefault(); first.focus(); }
+  else if (e.key === 'Enter' && first && !$('cn-sugg').hidden) { e.preventDefault(); location.hash = first.getAttribute('href'); $('cn-sugg').hidden = true; } });
+$('cn-sugg').addEventListener('keydown', (e) => { const a = document.activeElement; if (e.key === 'ArrowDown' && a.nextElementSibling) { e.preventDefault(); a.nextElementSibling.focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); (a.previousElementSibling || $('cn-q')).focus(); } if (e.key === 'Escape') { $('cn-sugg').hidden = true; $('cn-q').focus(); } });
+$('cn-sugg').addEventListener('click', () => { $('cn-sugg').hidden = true; });
 $('cn-side').addEventListener('change', (e) => recn({ side: e.target.value }));
 $('cn-judge').addEventListener('change', (e) => recn({ judge: e.target.value }));
 $('cn-year').addEventListener('change', (e) => recn({ year: e.target.value }));
-$('cn-nos').addEventListener('change', (e) => recn({ nos: e.target.value }));
 $('cn-more').addEventListener('click', () => { state.cn.limit += 200; drawCnList(); });
 $('cn-d-more').addEventListener('click', () => { state.cn.dlimit += 200; drawCnDetail(); });
 const remotion = (patch) => { Object.assign(state.mt, patch, { limit: 100 }); if (state.stats) { renderMotions(); writeHash(); } };

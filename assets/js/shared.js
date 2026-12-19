@@ -103,7 +103,7 @@ const LEGACY = { overview: ['judges'], rules: ['judges'], tradesecrets: ['judges
 const emptyFinder = () => ({ q: '', judge: '', type: '', oc: '', pdf: false, month: '', text: '', by: '' });
 const state = { page: 'judges', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
   mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
-  rtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
+  rtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300 }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', vs: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, editor: false, data: null, stats: null, cases: [], pages: {} };
 const editorParam = new URLSearchParams(location.search).get('editor');
 if (editorParam === '1' || editorParam === '0') store.set('edla-editor', editorParam);
 state.editor = store.get('edla-editor') === '1';
@@ -384,12 +384,12 @@ function readHash() {
     state.f = f;
   }
   if (page === 'trials') state.tr = { q: p.get('q') || '', judge: judgeCode(p.get('judge')), view: ['feed', 'decisions'].includes(p.get('view')) ? p.get('view') : 'closed' };
-  // #counsel?q=&side=p|d|o|u&judge=&year=<YYYY>|tracked&nos=&view=attorneys|firms|cases&atty=<person key>&firm=<norm>
+  // #counsel?q=&side=p|d|o|u&judge=&year=<YYYY>|tracked&nos=&party=&view=attorneys|firms|cases&atty=<person key>&firm=<norm>&vs=<the other's key>
   if (page === 'counsel') {
     const side = p.get('side') || ''; const year = p.get('year') || ''; const nos = p.get('nos') || '';
     state.cn = { q: (p.get('q') || '').slice(0, 120), side: (Object.hasOwn(CN_SIDE_CODE, side) ? CN_SIDE_CODE[side] : '') || (['p', 'd', 'o', 'u'].includes(side) ? side : ''), judge: judgeCode(p.get('judge')),
       year: /^\d{4}$/.test(year) || year === 'tracked' ? year : '', nos: CASE_GROUPS.some(([k]) => k === nos) ? nos : '', view: ['firms', 'cases'].includes(p.get('view')) ? p.get('view') : '',
-      atty: (p.get('atty') || '').slice(0, 160), firm: p.get('atty') ? '' : (p.get('firm') || '').slice(0, 200), limit: 100, dlimit: 100 };
+      atty: (p.get('atty') || '').slice(0, 160), firm: p.get('atty') ? '' : (p.get('firm') || '').slice(0, 200), party: (p.get('party') || '').slice(0, 160), vs: (p.get('vs') || '').slice(0, 200), limit: 100, dlimit: 100 };
   }
   if (page === 'magistrate') { const m = magCode(parts[1]); if (m !== state.mag) { state.mag = m; state.mtab = ''; state.mgLimit = 25; state.mgAll = false; } }
   // #motions/r56?judge=BSL&motion=partial&cases=insurance&decided=2025 is one kind of motion; #motions/pending is the
@@ -414,8 +414,8 @@ function hashFor(page, o = {}) {
   if (page === 'judges' && o.view) path += '/' + o.view;
   if (page === 'judges' && o.view === 'ranked' && o.rankBy) p.set('by', o.rankBy);
   if (page === 'opinions' && o.f) { const f = o.f; if (f.q) p.set('q', f.q); if (f.judge) p.set('judge', f.judge); if (f.type) p.set('type', f.type); if (f.oc) p.set('oc', f.oc); if (f.pdf) p.set('pdf', '1'); if (f.month) p.set('month', f.month); if (f.text) p.set('text', f.text); if (f.by) p.set('by', f.by); }
-  if (page === 'counsel' && o.cn) { const c = o.cn; if (c.q) p.set('q', c.q); if (c.side) p.set('side', c.side); if (c.judge) p.set('judge', c.judge); if (c.year) p.set('year', c.year); if (c.nos) p.set('nos', c.nos);
-    if (c.view && c.view !== 'attorneys' && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); }
+  if (page === 'counsel' && o.cn) { const c = o.cn; if (c.q) p.set('q', c.q); if (c.side) p.set('side', c.side); if (c.judge) p.set('judge', c.judge); if (c.year) p.set('year', c.year); if (c.nos) p.set('nos', c.nos); if (c.party) p.set('party', c.party);
+    if (c.view && c.view !== 'attorneys' && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); if ((c.atty || c.firm) && c.vs) p.set('vs', c.vs); }
   if (page === 'trials' && o.tr) { if (o.tr.q) p.set('q', o.tr.q); if (o.tr.judge) p.set('judge', o.tr.judge); if (o.tr.view && o.tr.view !== 'closed') p.set('view', o.tr.view); }
   if (page === 'motions') {
     const m = o.mo || { type: 'r12' }; path += '/' + (m.type || 'r12');
