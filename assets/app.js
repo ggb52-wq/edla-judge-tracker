@@ -4937,10 +4937,31 @@
   // "Jane Doe" both give "jane doe").
   const cnNameKey = (name) => { const w = cnStr(name).toLowerCase().replace(/[^a-z\s\x27-]+/g, ' ').split(/\s+/).filter((x) => x && !/^(?:jr|sr|ii|iii|iv|esq)$/.test(x) && x.length > 1); return w.length >= 2 ? w[0] + ' ' + w[w.length - 1] : ''; };
   // The keys (by = 'pn' attorneys, 'fn' firms) on one side, most cases first, ties by key: [{ key, n, cases }].
-  function cnLeaders(rows, by, side) {
+  // unit(case) counts a group of mass filings once (cnClusters); n is the units, cases the distinct cases. Ties go to the
+  // latest appearance, then the key.
+  function cnLeaders(rows, by, side, unit = (c) => c) {
     const m = new Map();
-    rows.forEach((r) => { if (r.side !== side || !r[by] || (by === 'pn' && r.atty === false)) return; let a = m.get(r[by]); if (!a) m.set(r[by], (a = new Set())); a.add(r.case); });
-    return [...m].map(([key, cases]) => ({ key, n: cases.size, cases })).sort((x, y) => y.n - x.n || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+    rows.forEach((r) => { if (r.side !== side || !r[by] || (by === 'pn' && r.atty === false)) return; let a = m.get(r[by]);
+      if (!a) m.set(r[by], (a = { u: new Set(), cases: new Set(), last: '' })); a.u.add(unit(r.case)); a.cases.add(r.case); if ((r.last || '') > a.last) a.last = r.last; });
+    return [...m].map(([key, a]) => ({ key, n: a.u.size, cases: a.cases, nc: a.cases.size, last: a.last }))
+      .sort((x, y) => y.n - x.n || (x.last < y.last ? 1 : x.last > y.last ? -1 : 0) || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+  }
+  // Mass filings: civil cases with the same plaintiff-side attorneys against the same defendant (the defense party by
+  // name, else the defense firms), five or more of them, form one group. Map(case -> { id, name, n }). A case whose
+  // defense the records do not name stays alone.
+  const CN_CLUSTER_MIN = 5;
+  function cnClusters(rows, min = CN_CLUSTER_MIN) {
+    const byCase = new Map();
+    rows.forEach((r) => { let c = byCase.get(r.case); if (!c) byCase.set(r.case, (c = { p: new Set(), dp: new Map(), df: new Set() }));
+      if (r.side === 'p' && r.atty !== false && r.pn) c.p.add(r.pn);
+      if (r.side === 'd') { if (r.pk) c.dp.set(r.pk, r.party); if (r.fn) c.df.add(r.fn); } });
+    const groups = new Map();
+    byCase.forEach((c, id) => { if (!c.p.size) return;
+      const pk = [...c.dp.keys()].sort()[0]; const dk = pk ? 'p:' + pk : c.df.size ? 'f:' + [...c.df].sort().join('+') : ''; if (!dk) return;
+      const k = [...c.p].sort().join('+') + '|' + dk; let g = groups.get(k); if (!g) groups.set(k, (g = { id: k, name: pk ? c.dp.get(pk) : [...c.df].sort()[0], cases: [] })); g.cases.push(id); });
+    const out = new Map();
+    groups.forEach((g) => { if (g.cases.length >= min) g.cases.forEach((id) => out.set(id, { id: g.id, name: g.name, n: g.cases.length })); });
+    return out;
   }
   // Counsel moves within `days` before `today`, newest first: an appearance (a source other than a Westlaw list or an
   // archived docket file first shows the attorney for a party, which dates the appearance itself), a withdrawal, a
@@ -4969,27 +4990,27 @@
     return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.pn < b.pn ? -1 : 1));
   }
   // Places with ties: 1, 2, 2, 4.
-  const cnPlaces = (list) => list.map((x, i) => (i && list[i - 1].n === x.n ? null : i + 1)).map((p, i, a) => { let j = i; while (a[j] == null) j -= 1; return a[j]; });
+  const cnPlaces = (list) => list.map((x, i) => i + 1);  // ties are broken by the latest appearance (cnLeaders)
   // Pairs of keys on opposite sides of the same case, plaintiff side first: [{ p, d, n }]. A case with more than `cap`
   // pairs (a mass action with dozens of firms on each side) is left out, so one case does not fill the list.
-  function cnMatchups(rows, by, cap = 60) {
+  function cnMatchups(rows, by, cap = 60, unit = (c) => c) {
     const byCase = new Map();
     rows.forEach((r) => { if (!r[by] || (r.side !== 'p' && r.side !== 'd')) return; let c = byCase.get(r.case); if (!c) byCase.set(r.case, (c = { p: new Set(), d: new Set() })); c[r.side].add(r[by]); });
     const m = new Map();
     byCase.forEach((c, id) => { if (c.p.size * c.d.size > cap) return;
-      c.p.forEach((a) => c.d.forEach((b) => { if (a === b) return; const k = a + '\u0001' + b; let x = m.get(k); if (!x) m.set(k, (x = { p: a, d: b, cases: new Set() })); x.cases.add(id); })); });
+      c.p.forEach((a) => c.d.forEach((b) => { if (a === b) return; const k = a + '\u0001' + b; let x = m.get(k); if (!x) m.set(k, (x = { p: a, d: b, cases: new Set() })); x.cases.add(unit(id)); })); });
     return [...m.values()].map((x) => ({ p: x.p, d: x.d, n: x.cases.size })).sort((x, y) => y.n - x.n || (x.p + x.d < y.p + y.d ? -1 : 1));
   }
   // For one attorney or firm (key under `by`), the attorneys or firms (`out`) on the other side (same false) or the same
   // side (same true) of its cases, most cases first: [{ key, n }]. Only the plaintiff and defense sides are paired.
-  function cnAcross(rows, by, key, out, same) {
+  function cnAcross(rows, by, key, out, same, unit = (c) => c) {
     const mine = new Map();
     rows.forEach((r) => { if (r[by] !== key || (r.side !== 'p' && r.side !== 'd')) return; let s = mine.get(r.case); if (!s) mine.set(r.case, (s = new Set())); s.add(r.side); });
     const m = new Map();
     rows.forEach((r) => {
       const s = mine.get(r.case); if (!s || !r[out] || r[by] === key || (r.side !== 'p' && r.side !== 'd') || (out === 'pn' && r.atty === false)) return;
       if (same ? !s.has(r.side) : !s.has(r.side === 'p' ? 'd' : 'p')) return;
-      let x = m.get(r[out]); if (!x) m.set(r[out], (x = new Set())); x.add(r.case); });
+      let x = m.get(r[out]); if (!x) m.set(r[out], (x = new Set())); x.add(unit(r.case)); });
     return [...m].map(([k, c]) => ({ key: k, n: c.size })).sort((x, y) => y.n - x.n || (x.key < y.key ? -1 : 1));
   }
   // Distinct cases of each listed attorney before each judge: Map(pn -> Map(judge -> n)).
@@ -5028,7 +5049,8 @@
         if (!a.name || r.last > a.at) { a.name = nameOf(r); a.at = r.last; }
         if (r.f >= 0 && (!a.firm || r.last > a.firmAt)) { a.firm = CNS.firms[r.f].name; a.firmAt = r.last; } });
       m.forEach((a) => { a.n = a.cases.size; a.lname = a.name.toLowerCase(); }); return m; };
-    cnMemo = { C: CNS, CI, act: D.case_activity, feed: D.feed, rows, info, infoOf,
+    const clusters = cnClusters(rows);
+    cnMemo = { C: CNS, CI, act: D.case_activity, feed: D.feed, rows, info, infoOf, clusters, unit: (c) => (clusters.has(c) ? clusters.get(c).id : c),
       persons: tally('pn', (r) => CNS.people[r.p].name), firms: tally('fn', (r) => CNS.firms[r.f].name), parties: tally('pk', (r) => r.party) };
     return cnMemo;
   }
