@@ -647,6 +647,57 @@ class Names(unittest.TestCase):
         self.assertEqual(cp.person_key("Burr, Shannon"), ("burr", "shannon"))
         self.assertEqual(cp.from_last_first("Burr, Shannon"), "Shannon Burr")
 
+    def test_attorney_name_gate_refuses_what_is_no_person(self):
+        """Text the Westlaw list, the news reports, and signature blocks put where a name goes (Dec. 19, 2026 audit)."""
+        for junk in ("1,000.", "2:25-Cv-02474", "April 14, 2026", "December 08, 2025", "Both", "Plaintiff", "Defendant",
+                     "Pro se", "Worth Capital Holdings 99 LLC v. Example Energy Corporation et al", "London v. Gex et al",
+                     "Judge(s): Judge Sarah S Vance", "LA U.S. Dist. Ct., East", "Civil Rights, Other Federal Civil Rights",
+                     "Contracts, Other Contract", "Harahan, LA", "NewOrleans,LA", "Sammantha A. Morgan, RPR, CCR",
+                     "Owners, Owners", "Chri,slopher Al. Vitenas", "Smith Law Firm, LLC", "Example & Roe", "$1,000.00",
+                     "jdoe at example dot com@", "Mm Ey", "Jones", ""):
+            self.assertEqual(cp.attorney_name(junk), "", junk)
+
+    def test_attorney_name_gate_repairs_and_keeps_real_names(self):
+        for raw, want in (("Trey Michael Williams, I", "Trey Michael Williams"), ("Austin Tyler Welch I", "Austin Tyler Welch"),
+                          ("Harry (Hal) McClellan Moffett IV", "Harry McClellan Moffett IV"),
+                          ("Charles M. (Tex) Stevenson", "Charles M. Stevenson"), ("AUSA Andre J. Lagarde", "Andre J. Lagarde"),
+                          ("ALLYSON M. MARTIN, Il.", "Allyson M. Martin II"), ("BRIAN M. LeCOMPTE", "Brian M. LeCompte"),
+                          ("RYAN M. McCABE", "Ryan M. McCabe"), ("Hannah E. Mayeaux, Lsba", "Hannah E. Mayeaux"),
+                          ("Burr, Shannon", "Shannon Burr"), ("DONALD E. MCKAY, JR.", "Donald E. McKay, Jr."),
+                          # given names and surnames that are also words the gate looks for
+                          ("Francis Xavier deBlanc III", "Francis Xavier deBlanc III"), ("Court C. VanTassell", "Court C. VanTassell"),
+                          ("Case Thomas Mayer", "Case Thomas Mayer"), ("Parish J Tillman", "Parish J Tillman"),
+                          ("Harper Garrett Street", "Harper Garrett Street"), ("Adam V. Vickers", "Adam V. Vickers"),
+                          ("V. Jacob Garbin", "V. Jacob Garbin"), ("Al Sarrat", "Al Sarrat"), ("John H. Musser, V", "John H. Musser, V"),
+                          ("Laura Beatriz De La Cruz", "Laura Beatriz De La Cruz"), ("Isidro Rene' Derojas", "Isidro Rene' Derojas")):
+            self.assertEqual(cp.attorney_name(raw), want, raw)
+
+    def test_name_link(self):
+        self.assertEqual(cp.name_link("Ryan Seidemann", "Ryan Michael Seidemann"), "same")
+        self.assertEqual(cp.name_link("Thomas M. Discon", "Thomas Massa Discon"), "same")
+        for a, b in (("E. Madison Barton", "Emma Madison Barton"), ("Alex Saunders", "Alexander R. Saunders"),
+                     ("Jack Rossi", "John Rossi, Jr."), ("J. Megan Daily", "Megan Daily"), ("Tim Porter", "Timothy W. Porter")):
+            self.assertEqual(cp.name_link(a, b), "variant", (a, b))
+        for a, b in (("Lawrence J. Centola, Jr.", "Lawrence J. Centola III"), ("Johnny C. Carter", "Johnny W. Carter"),
+                     ("Alex Saunders", "Alexander R. Sanders"), ("Michael Ross Phillips", "Michael Raudon Phillips"),
+                     ("Benjamin J. Birdsall III", "Benjamin Joseph Birdsall IV"), ("Jane Example", "John Example")):
+            self.assertEqual(cp.name_link(a, b), "", (a, b))
+
+    def test_westlaw_list_of_a_thousand_or_more_results(self):
+        """'1,000.' opens the thousandth entry; read as a number, the entry's header lines and attorneys no longer run
+        into the 999th entry's defendant attorneys."""
+        text = "\n".join(["999.", "Roe v. Example Co.", "November 04, 2025", "LA U.S. Dist. Ct., East", "2:25-CV-02255",
+                          "Contracts, Other", "Judge(s): Judge Example", "Plaintiff(s):", "Jane Roe", "Defendant(s):",
+                          "Example Co.", "Plaintiff Attorney(s):", "Ann B. Counsel", "Defendant Attorney(s):", "Lee R. Roe",
+                          "1,000.", "Zhao v. Example University et al", "December 08, 2025", "LA U.S. Dist. Ct., East",
+                          "2:25-CV-02474", "Civil Rights, ADA-Other", "Judge(s): Judge Example", "Plaintiff",
+                          "Plaintiff(s):", "Yue Zhao", "Defendant(s):", "Example University", "Plaintiff Attorney(s):",
+                          "Kim M. Boyle", "Defendant Attorney(s):", "Caroline Perlis"])
+        es = cp.parse_westlaw_list(text)
+        self.assertEqual([e["case"] for e in es], ["2:25-cv-02255", "2:25-cv-02474"])
+        self.assertEqual((es[0]["p"], es[0]["d"]), (["Ann B. Counsel"], ["Lee R. Roe"]))
+        self.assertEqual((es[1]["p"], es[1]["d"]), (["Kim M. Boyle"], ["Caroline Perlis"]))
+
     def test_same_party(self):
         self.assertTrue(cp.same_party("Louisiana State", "Louisiana, State"))
         self.assertTrue(cp.same_party("Chevron U.S.A., Inc.", "Chevron U.S.A. Inc"))
@@ -1635,3 +1686,99 @@ class AuditRoundTwo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FirmsAndParties(unittest.TestCase):
+    """The audit of Dec. 19, 2026: firm keys and names, a firm line read for one attorney, and party readers."""
+
+    def test_norm_firm_variants(self):
+        same = [("The Dill Firm, APLC", "Dill Law Firm, APLC"),
+                ("Baker, Donelson, Bearman, Caldwell & Berkowitz, PC", "Baker Donelson Bearman Caldwell and Berkowitz, P.C."),
+                ("Irpino, a Vin & Hawkins Law Firm", "Irpino, Avin & Hawkins Law Firm"),
+                ("B Roussard & Williamson", "Broussard & Williamson"),
+                ("Breazeale, Sachse & Wilson, L. L. P", "Breazeale, Sachse & Wilson, LLP"),
+                ("Example Law Group, APLC dba Pulse Law Group", "Example Law Group, APLC"),
+                ("Fisher & Phillips LLP", "Fisher Phillips, LLP")]
+        for a, b in same:
+            self.assertEqual(cp.norm_firm(a), cp.norm_firm(b), (a, b))
+        self.assertNotEqual(cp.norm_firm("Murray Law Firm"), cp.norm_firm("Murray Law Office"))
+
+    def test_display_firm(self):
+        for raw, want in [("B Roussard & Williamson", "Broussard & Williamson"),
+                          ("Irpino, a Vin & Hawkins Law Rirm", "Irpino, Avin & Hawkins Law Firm"),
+                          ("Smith & Doe, L. L. P", "Smith & Doe, L.L.P."), ("Johnson Plc", "Johnson PLC"),
+                          ("Doj-Ust", "DOJ-UST"), ("Liskow & Lewis, a Professional Law Corporation",
+                                                   "Liskow & Lewis, a Professional Law Corporation"),
+                          ("Law Office of John W Redmann, LLC", "Law Office of John W Redmann, LLC")]:
+            self.assertEqual(cp.display_firm(raw), want, raw)
+
+    def test_split_firms(self):
+        self.assertEqual(cp.split_firms("Newman, Mathis, Brady & Spedale, PLC, Big Easy Law Group, LLC"),
+                         ["Newman, Mathis, Brady & Spedale, PLC", "Big Easy Law Group, LLC"])
+        self.assertEqual(cp.split_firms("Liskow & Lewis, A Professional Law Corporation"),
+                         ["Liskow & Lewis, A Professional Law Corporation"])
+
+    def test_firm_for(self):
+        line = "Achee Law Firm, L.L.C., DOJ-Ust, Lugenbuhl, Wheaton, Peck, Rankin & Hubbard, APLC"
+        self.assertEqual(cp.firm_for(line, "Renee L. Achee"), "Achee Law Firm, L.L.C.")
+        self.assertEqual(cp.firm_for(line, "Robert T. Sample"), "")          # none of the firms is his
+        self.assertEqual(cp.firm_for("Justin Paul Lemaire Stone Pigman Walther Wittmann L.L.C.", "Justin Paul Lemaire"),
+                         "Stone Pigman Walther Wittmann L.L.C.")
+        for firm, att in [("Blake Corley Law, LLC", "Blake Corley"), ("Connick and Connick, LLC", "Michael Connick"),
+                          ("Marcy I. LaHart, PA", "Marcy I. LaHart")]:
+            self.assertEqual(cp.firm_for(firm, att), firm)
+        for junk in ("Name of Filing Law Firm", "Deputy City Attorney", "Jane Q. Example",
+                     "Attorneys for Defendants, Acme Marine, Inc.", "Rankin & Hubbard David B. Sharpe T.A."):
+            self.assertEqual(cp.firm_for(junk, "Jane Q. Example"), "", junk)
+        self.assertEqual(cp.firm_for("DOJ-Enrd Pro Se", "Jane Q. Example"), "DOJ-Enrd")
+        self.assertEqual(cp.firm_for("Det Law Firm, LLC, 433 Example Rd., U.S. Trustee", "Robert T. Sample"), "")
+
+    def test_dba_tail_joins_party_variants(self):
+        self.assertEqual(cp.norm_party("Marmac, LLC d/b/a McDonough Marine Service"), cp.norm_party("Marmac, LLC"))
+
+    def test_sentence_after_the_parties_is_not_a_party(self):
+        t = ("ORDER granting 123 Motion to Substitute Attorney. Added attorney Mark Aaron Cunningham,Christopher Kirt "
+             "Ulfers,Allison Breen Kingsmill for Allmed Healthcare Management, Inc. and Louisiana Health Service and "
+             "Indemnity Company. Craig L. Caesar, Errol J. King, Jr and Robert T. Sample terminated. Signed by Judge "
+             "Example on 10/11/18.")
+        rows = cp.parse_docket_text(t, "2:18-cv-00399", "124", "2018-10-11")
+        self.assertEqual({r["party"] for r in rows},
+                         {"Allmed Healthcare Management, Inc.", "Louisiana Health Service and Indemnity Company"})
+
+    def test_reply_to_a_numbered_claim(self):
+        t = "RESPONSE/REPLY by Acme Marine, Inc. to 311 Claim by Mary Roe. (Attachments: # 1 Exhibit)(Example, Jane)"
+        rows = cp.parse_docket_text(t, "2:18-cv-00399", "312", "2026-01-02")
+        self.assertEqual({r["party"] for r in rows}, {"Acme Marine, Inc."})
+
+    def test_second_respectfully_submitted_opens_a_new_block(self):
+        # 2:21-cv-00049 doc 39, a joint report: the defense's 'Counsel for' line does not govern the plaintiff's block.
+        page = ("Case 2:21-cv-00049-ABC-DEF Document 39 Filed 05/03/21 Page 5 of 5\n\nRespectfully submitted,\n\n"
+                "/s/ Jane Q. Example\nJane Q. Example (Bar No. 12345)\nExample Boden Law, LLC\n100 Example Street\n"
+                "New Orleans, Louisiana 70112\n\nRespectfully submitted,\n\n/s/ Robert T. Sample\n"
+                "Robert T. Sample (Bar No. 23456)\nSample & Cole, L.L.P.\n200 Example Avenue\nNew Orleans, Louisiana 70130\n"
+                "Counsel for Defendants, Acme Marine, Inc.\n")
+        rows = {r["attorney"]: r for r in cp.parse_signature_text([page], "2:21-cv-00049", "39")}
+        self.assertEqual((rows["Robert T. Sample"]["party"], rows["Robert T. Sample"]["side"]), ("Acme Marine, Inc.", "defendant"))
+        self.assertEqual((rows["Jane Q. Example"]["party"], rows["Jane Q. Example"]["side"]), ("", ""))
+
+    def test_one_block_one_side(self):
+        page = ("Case 2:22-cv-03874-ABC-DEF Document 1 Filed 10/12/22 Page 9 of 9\n\nRespectfully submitted,\n\n"
+                "/s/ Jane Q. Example\nJane Q. Example (Bar No. 12345)\nExample & Cole, L.L.P.\n100 Example Street\n"
+                "Attorneys for Alpha Insurance Company, Delta Insurance Company, and Gamma Assurance Ltd.\n")
+        orig = cp._caption_side
+        cp._caption_side = lambda lines, party: "defendant" if party.startswith("Gamma") else "plaintiff"
+        try:
+            rows = cp.parse_signature_text([page], "2:22-cv-03874", "1")
+        finally:
+            cp._caption_side = orig
+        self.assertEqual(len(rows), 3)
+        self.assertEqual({r["side"] for r in rows}, {"plaintiff"})
+
+    def test_westlaw_party_on_two_lines(self):
+        text = ("This docket is current through 02/06/2025\nSource: U.S. District Court, Eastern District of Louisiana "
+                "(New Orleans)\nCase Title:\nBayou Example, LLC v. D.R. Horton, Inc. - Gulf Coast\nCase:\n2:22-CV-05279\n"
+                "Date Filed:\n12/14/2022\n"
+                "PARTICIPANT INFORMATION\nD.R. Horton, Inc.\n- Gulf Coast\n\nType:\nDefendant\nAttorney:\nLee R. Roe\n"
+                "Status:\nATTORNEY TO BE NOTICED\nFirm Name:\nRoe Sample LLP\nDOCKET PROCEEDINGS\n")
+        (d,) = cp.parse_westlaw_dockets(text)
+        self.assertEqual([p["name"] for p in d["parties"]], ["D.R. Horton, Inc. - Gulf Coast"])

@@ -194,6 +194,14 @@ class MergeAndLeads(unittest.TestCase):
         for word in ("summary", "Marine", "example.invalid", "Pro Se", "Pat Sample"):
             self.assertNotIn(word, text)
 
+    def test_pro_se_on_the_name_line_is_no_attorney(self):
+        """'p. Pro se' (the report's name line, not its firm line) marks the side pro se; 107 published records had
+        'Pro se' as an attorney's name before Dec. 19, 2026."""
+        rpt = REPORT.replace("p. Pat Sample\nPro Se", "p. Pro se")
+        c = cr.merge_entries([("a.txt", rpt)])["2:26-cv-02556"]
+        self.assertEqual(c["pro_se"], {"plaintiff"})
+        self.assertNotIn("pro se", [a["name"].lower() for a in c["counsel"].values()])
+
     def test_judge_codes(self):
         self.assertEqual(cr.judge_code("Triche Milazzo"), "JTM")
         self.assertEqual(cr.judge_code("M Africk"), "LMA")

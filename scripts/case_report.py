@@ -125,7 +125,7 @@ def iter_messages(paths):
 
 # ---------------------------------------------------------------- merging entries
 def _pro_se(c: dict) -> bool:
-    return bool(re.match(r"(?i)^pro\s*se\b", c.get("firm") or ""))
+    return any(re.match(r"(?i)^pro\s*-?\s*se\b", c.get(k) or "") for k in ("firm", "name"))   # 'p. Pro se' names no attorney
 
 
 def merge_entries(messages) -> dict[str, dict]:
