@@ -87,6 +87,7 @@ def merge_list(obj: dict, entries: list[dict], seen: str) -> tuple[int, int]:
         if not (e["court"].startswith("LA U.S. Dist. Ct., East") and "-cv-" in e["case"]):
             continue
         row = {"seen": seen, "filed": e["filed"], "title": e.get("title", ""), "judge": judge_code(e.get("judge", "")),
+               "topics": e.get("topics", ""),
                **{k: e[k] for k in ("pp", "dp", "p", "d")}}
         if e["case"] in obj["lists"]:
             replaced += 1

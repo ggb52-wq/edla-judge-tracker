@@ -282,12 +282,12 @@ def case_parts(case: str):
 
 
 def norm_cv(raw) -> str:
-    """A civil case number as the site writes it, or ''."""
+    """A civil case number of this court as the site writes it, or ''. Every civil case here is in division 2: a
+    '3:24-cv-00012' in a filing is another court's (the Middle District's), and a criminal or miscellaneous number is
+    not a civil case."""
     s = str(raw or "")
-    if CASE_RE.match(s):
-        return s
-    c = cp.norm_case(s)
-    return c if CASE_RE.match(c) else ""
+    c = s if CASE_RE.match(s) else cp.norm_case(s)
+    return c if CASE_RE.match(c) and c.startswith("2:") else ""
 
 
 def _this_year() -> int:
@@ -407,6 +407,10 @@ def _tokens(name: str) -> int:
     return len(cp.norm_person(name).split())
 
 
+def _initials(name: str) -> int:
+    return sum(1 for t in cp.norm_person(name).split() if len(t) == 1)
+
+
 # ---------------------------------------------------------------- the canonical records
 def new_record(case: str) -> dict:
     return {"case_number": case, "court": COURT, "courtlistener_docket_id": None, "attorney_name": "",
@@ -466,7 +470,7 @@ def record_from_evidence(ev: dict, known: list[dict]) -> dict | None:
     if not case:
         return None
     pro_se = bool(ev.get("pro_se"))
-    attorney = "" if pro_se else cp.display_name(_private(ev.get("attorney")))
+    attorney = "" if pro_se else cp.attorney_name(_private(ev.get("attorney")))     # '' for text that is no person's name
     if not attorney and not pro_se:
         return None
     party = _private(ev.get("party"))
@@ -494,7 +498,7 @@ def record_from_evidence(ev: dict, known: list[dict]) -> dict | None:
               "courtlistener_attorney_id": None if pro_se else ev.get("cl_attorney_id") or None,
               "bar_number": str(ev["bar"]) if ev.get("bar") and not pro_se else None,
               "roles": ["pro se"] if pro_se else [x for x in ev.get("roles") or [] if x][:MAX_ROLES]})
-    firm = cp.display_firm(_private(ev.get("firm"))) if ev.get("firm") and not pro_se else ""
+    firm = cp.display_firm(cp.firm_for(_private(ev.get("firm")), attorney)) if ev.get("firm") and not pro_se else ""
     src = source_of(dict(ev, event=event))
     if firm and cp.norm_firm(firm):
         r["firms"] = [{"name": firm, "date": src["date"], "source_type": ev.get("source_type") or "",
@@ -735,15 +739,22 @@ def same_person_rec(a: dict, b: dict) -> bool:
     if not na or not nb:
         return not na and not nb
     ia, ib = a.get("courtlistener_attorney_id"), b.get("courtlistener_attorney_id")
-    if ia and ib and ia == ib:
-        return True
+    if (ia and ib and ia == ib) or na == nb:
+        return True                         # the same name is the same person, read as a name or not (no copy per pass)
     if _pkey(na) != _pkey(nb):
         return False
     return _same_name(na, nb)
 
 
+def _contra(r: dict) -> bool:
+    """Evidence whose side another source contradicts (`contra`, set by _resolve_sides): kept, never folded or shown."""
+    return bool(r["sources"]) and all(s.get("contra") for s in r["sources"])
+
+
 def party_match(a: dict, b: dict) -> bool:
     pa, pb = a["represented_party"], b["represented_party"]
+    if _contra(a) != _contra(b):
+        return False
     if not pa and not pb:
         return a["side"] == b["side"]
     if not pa or not pb:
@@ -811,6 +822,162 @@ def _folded(r: dict, target: dict, how: str) -> dict:
             "sources": [dict(s, fold=how) for s in r["sources"]]}
 
 
+# A represented party that is no party: the clause after the party list ('Lanya S. Rush of the law firm of Baker
+# Donelson ...', 'Plaintiffs and removed from the service list in this matter', '... before Clerk of Court. Any
+# opposition should be filed within 14 days'), or the second line of a name set on two lines ('- Gulf Coast').
+JUNK_PARTY_RE = re.compile(r"(?i)\bof\s+the\s+(?:law\s+)?firm\s+of\b|\bservice\s+list\b|\bbefore\s+(?:the\s+)?clerk\b|"
+                           r"\bany\s+opposition\b|\bshould\s+be\s+filed\b|\b(?:granted|given)\s+leave\b|\bleave\s+to\s+"
+                           r"withdraw\b|^\s*[-–,;]")
+
+
+def _clean_firms(rec: dict) -> None:
+    """The record's firms as firm_for reads them today, so a stored firm line that names several firms, the attorney's
+    own name, or no firm at all is repaired on the next rebuild."""
+    if not rec["firms"]:
+        return
+    old = rec["firms"]
+    rec["firms"] = []
+    merge_firms(rec, [dict(f, name=n) for f in old for n in [cp.display_firm(cp.firm_for(f["name"], rec["attorney_name"]))] if n])
+
+
+def _own_structured(r: dict) -> bool:
+    """The record rests on the docket's own party list or CM/ECF's 'added to party' entry."""
+    return any(own(s) and ((s["source_type"] in STRUCTURED and s["event"] in ("listed", "terminated", "pro_se"))
+                           or (s["source_type"] == "docket_text" and s["event"] == "appearance")) for s in r["sources"])
+
+
+def _docket_pro_se(r: dict) -> bool:
+    """A pro se record a docket's party list states (not one the merger inferred from a name)."""
+    return any(own(s) and s["event"] == "pro_se" and (s["source_type"] in ("courtlistener_parties", "ia_docket_json")
+                                                      or (s["source_type"] == "westlaw_docket" and "case list" not in s["quote"]))
+               for s in r["sources"])
+
+
+def _repair_parties(recs: list[dict]) -> None:
+    """Parties that are no parties, and pro se records that are counsel, set right in the stored records:
+    1. a party that reads as a clause (JUNK_PARTY_RE), or that is one of the case's attorneys ('Errol J. King, Jr', named
+       in an order's next sentence) when no party list names that person and no record has that person pro se: the
+       record keeps its evidence and loses the party;
+    2. a pro se record for a 'party' who is an attorney in the case and whom no attorney represents ('s/ Hope Phelps' on
+       a complaint she signed as counsel for Judith Santano): the evidence is the attorney's, with no party;
+    3. an attorney record with no party for a person who is a party that counsel represents ('Kay Casanova' named as
+       counsel in a news report of the complaint she filed with Paulo Casanova): that party appearing pro se."""
+    akeys = {_pkey(r["attorney_name"]) for r in recs if r["attorney_name"]}
+    atts = [r["attorney_name"] for r in recs if r["attorney_name"]]
+    pro_se = [r["represented_party"] for r in recs if not r["attorney_name"] and r["represented_party"]]
+    listed = [r["represented_party"] for r in recs if r["represented_party"] and _own_structured(r)]
+
+    def is_attorney(p: str, other_than: str = "") -> str:
+        if _pkey(p) not in akeys:
+            return ""
+        return next((a for a in atts if _same_name(a, p) and not (other_than and _same_name(a, other_than))), "")
+    for r in recs:
+        p = r["represented_party"]
+        if not p or not r["attorney_name"]:
+            continue
+        if JUNK_PARTY_RE.search(p) or (not _own_structured(r) and is_attorney(p, r["attorney_name"])
+                                        and not any(_same_name(x, p) for x in pro_se + listed)):
+            r["represented_party"] = r["party_normalized"] = r["party_type"] = ""
+    represented = [r["represented_party"] for r in recs if r["attorney_name"] and r["represented_party"]]
+    for r in recs:
+        p = r["represented_party"]
+        if r["attorney_name"] or not p or _docket_pro_se(r):
+            continue
+        a = is_attorney(p)
+        if a and not any(_same_name(x, p) or _same_party(x, p) for x in represented):
+            ev = {"case_report": "filed", "westlaw_docket": "listed"}
+            r.update(attorney_name=a, attorney_normalized=cp.norm_person(a), represented_party="", party_normalized="",
+                     party_type="", roles=[x for x in r["roles"] if x != "pro se"])
+            r["sources"] = [dict(s, event=ev.get(s["source_type"], "signed")) if s["event"] == "pro_se" else s
+                            for s in r["sources"]]
+    parties = [r for r in recs if r["attorney_name"] and r["represented_party"]]
+    for r in recs:
+        a = r["attorney_name"]
+        if not a or r["represented_party"] or any(same_person_rec(r, m) for m in parties):
+            continue
+        hits = {m["represented_party"] for m in parties if (not r["side"] or not m["side"] or m["side"] == r["side"])
+                and _same_name(a, m["represented_party"])}
+        if len(hits) == 1:
+            party = hits.pop()
+            r.update(attorney_name="", attorney_normalized="", represented_party=party, party_normalized=_npart(party),
+                     courtlistener_attorney_id=None, bar_number=None, firms=[], roles=["pro se"])
+            r["sources"] = [dict(s, event="pro_se") if s["event"] in PRO_SE_EVENTS else s for s in r["sources"]]
+
+
+def _filings(r: dict, kinds=None) -> set:
+    return {(s["source_type"], s["document_number"], _url_key(s.get("archive_url") or s["url"]) if s["source_type"] != "case_report" else "")
+            for s in r["sources"] if own(s) and (kinds is None or s["source_type"] in kinds)}
+
+
+def _doc_no(r: dict) -> int:
+    return min((int(s["document_number"]) for s in r["sources"] if own(s) and s["document_number"].isdigit()), default=10 ** 6)
+
+
+def _caption_side(r: dict, left: str, right: str) -> str:
+    n = r["party_normalized"] or _npart(r["represented_party"])
+    if not n:
+        return ""
+    hit_l = bool(left) and (n == left or n.startswith(left + " ") or left.startswith(n + " "))
+    hit_r = bool(right) and (n == right or n.startswith(right + " ") or right.startswith(n + " "))
+    return "plaintiff" if hit_l and not hit_r else "defendant" if hit_r and not hit_l else ""
+
+
+def _resolve_sides(recs: list[dict], title: str) -> None:
+    """One attorney on both the plaintiff and the defendant side of a case, from sources that misread a side, set right
+    before the records merge:
+    1. within one filing, the parties an attorney signs for are on one side ('Attorneys for all Insurers ...' on a
+       complaint, where the caption reader gave some insurers the defendant side): the side of a party the case's caption
+       names first, else the side most of those parties have; with neither, the side is left unstated;
+    2. across the case, when a party list or an 'added to party' entry puts the attorney on one side only, records on the
+       other side that rest on weaker sources (a filer's 'by' clause, a signature block in a joint filing, a news report)
+       lose their party and side; when neither side has such a source, the side more filings show wins, then the side of
+       the earliest filing (the complaint or the notice of removal), and the records on the other side lose party and
+       side. Those records keep their evidence as the attorney's appearances."""
+    left, right = caption_parties(title or "")
+    people: dict[tuple, list[dict]] = {}
+    for r in recs:
+        if r["attorney_name"] and r["side"] in ("plaintiff", "defendant"):
+            people.setdefault(_pkey(r["attorney_name"]), []).append(r)
+    for group in people.values():
+        if len({r["side"] for r in group}) < 2:
+            continue
+        files: dict[tuple, list[dict]] = {}
+        for r in group:
+            for f in _filings(r, SIGNATURE):
+                files.setdefault(f, []).append(r)
+        for f, rs in sorted(files.items()):
+            if len({r["side"] for r in rs if r["side"] in ("plaintiff", "defendant")}) < 2:
+                continue
+            caps = {c for c in (_caption_side(r, left, right) for r in rs) if c}
+            count = {sd: sum(1 for r in rs if r["side"] == sd) for sd in ("plaintiff", "defendant")}
+            win = caps.pop() if len(caps) == 1 else ("plaintiff" if count["plaintiff"] > count["defendant"] else
+                                                      "defendant" if count["defendant"] > count["plaintiff"] else "")
+            for r in rs:
+                if r["side"] in ("plaintiff", "defendant") and r["side"] != win:
+                    r["side"] = win
+                    r["party_type"] = win if r["party_type"] and cp.side_of(r["party_type"]) != win else r["party_type"]
+        sides = {sd: [r for r in group if r["side"] == sd] for sd in ("plaintiff", "defendant")}
+        if not sides["plaintiff"] or not sides["defendant"]:
+            continue
+        strong = {sd: any(_own_structured(r) for r in rs) for sd, rs in sides.items()}
+        if strong["plaintiff"] and strong["defendant"]:
+            continue
+        if strong["plaintiff"] or strong["defendant"]:
+            win = "plaintiff" if strong["plaintiff"] else "defendant"
+        else:
+            n = {sd: len(set().union(*(_filings(r) for r in rs))) for sd, rs in sides.items()}
+            first = {sd: min(_doc_no(r) for r in rs) for sd, rs in sides.items()}
+            win = ("plaintiff" if n["plaintiff"] > n["defendant"] else "defendant" if n["defendant"] > n["plaintiff"] else
+                   "plaintiff" if first["plaintiff"] < first["defendant"] else
+                   "defendant" if first["defendant"] < first["plaintiff"] else "")
+            if not win:
+                continue
+        for r in sides["defendant" if win == "plaintiff" else "plaintiff"]:
+            r["represented_party"] = r["party_normalized"] = r["party_type"] = r["side"] = ""
+            r.pop("given_by", None)
+            r["sources"] = [dict(s, contra=1) for s in r["sources"]]
+
+
 def normalize_case(recs: list[dict], title: str = "") -> list[dict]:
     """One record per person and party (or side), from the case's records (whatever was folded earlier is unfolded first,
     so the result depends only on the evidence). Then: party records missing a side take it from another record of the
@@ -820,7 +987,12 @@ def normalize_case(recs: list[dict], title: str = "") -> list[dict]:
     the person in the case. Side-only and party-less evidence is folded only into records that are high or medium on
     their own, and is marked as folded (`fold`): it can change a record's status, never its confidence (recompute)."""
     out: list[dict] = []
-    for r in sorted(_unfold(copy.deepcopy(recs)), key=_rec_rank):
+    work = _unfold(copy.deepcopy(recs))
+    for r in work:
+        _clean_firms(r)
+    _repair_parties(work)
+    _resolve_sides(work, title)
+    for r in sorted(work, key=_rec_rank):
         hit = next((m for m in out if same_person_rec(m, r) and party_match(m, r)), None)
         if hit is None:
             out.append(r)
@@ -830,7 +1002,7 @@ def normalize_case(recs: list[dict], title: str = "") -> list[dict]:
         r.pop("_unfolded", None)
     _fill_party_sides(out, title)
     for r in out:
-        if r["represented_party"]:
+        if r["represented_party"] or _contra(r):
             continue
         keep = []
         for s in r["sources"]:
@@ -855,9 +1027,9 @@ def normalize_case(recs: list[dict], title: str = "") -> list[dict]:
                 absorb(m, _folded(r, m, FOLD_SIDE), folded=True)
             r["sources"] = []
     for r in out:
-        if r["represented_party"] or r["side"] or not r["sources"]:
+        if r["represented_party"] or r["side"] or not r["sources"] or _contra(r):
             continue
-        others = [m for m in out if m is not r and m["sources"] and same_person_rec(m, r)]
+        others = [m for m in out if m is not r and m["sources"] and same_person_rec(m, r) and not _contra(m)]
         qualified = [m for m in others if own_conf(m) in ("high", "medium")]
         if not qualified:
             continue                         # kept on the party-less record: low, never published
@@ -1203,11 +1375,29 @@ def apply_learned(inv: dict, st: dict) -> None:
             info["terminated"] = info.get("terminated") or str(c["terminated"])[:10]
 
 
+def repair_names(recs: list[dict]) -> list[dict]:
+    """The case's records with each attorney's name put through the name gate (cp.attorney_name), so a record stored
+    before the gate gives what a new reading would: a repaired name ('Trey Michael Williams, I' -> 'Trey Michael
+    Williams'), or no record at all when the name is not a person's ('1,000.', 'Plaintiff', a caption, a date). A pro se
+    record (no attorney) is kept as it is."""
+    out = []
+    for r in recs:
+        if r.get("attorney_name"):
+            name = cp.attorney_name(r["attorney_name"])
+            if not name:
+                continue
+            if name != r["attorney_name"]:
+                r["attorney_name"] = name
+                r["attorney_normalized"] = cp.norm_person(name)
+        out.append(r)
+    return out
+
+
 def settle(store: "Store", inv: dict, st: dict, today: str, dockets: dict | None) -> None:
     """Every case's records normalized (with its caption for sides) and recomputed, and each attorney's person key set:
     what a pass ends with, and what rebuild() does, so the two agree."""
     for case in list(store.records):
-        recs = normalize_case(store.records[case], (inv.get(case) or {}).get("title", ""))
+        recs = normalize_case(repair_names(store.records[case]), (inv.get(case) or {}).get("title", ""))
         closed = closed_case(case, dockets, st)
         checked = (st["cases"].get(case) or {}).get("checked")
         for r in recs:
@@ -1289,8 +1479,8 @@ def westlaw_lists(data_dir: Path) -> dict[str, dict]:
     for case, e in ((obj.get("lists") if isinstance(obj, dict) else None) or {}).items():
         c = norm_cv(case)
         if c and isinstance(e, dict) and _iso(e.get("seen")):
-            out[c] = {"seen": _iso(e["seen"]), **{k: [str(x) for x in (e.get(k) or []) if isinstance(x, str)]
-                                                    for k in ("pp", "dp", "p", "d")}}
+            out[c] = {"seen": _iso(e["seen"]), "title": str(e.get("title") or "") if isinstance(e.get("title"), str) else "",
+                      **{k: [str(x) for x in (e.get(k) or []) if isinstance(x, str)] for k in ("pp", "dp", "p", "d")}}
     return out
 
 
@@ -1601,7 +1791,8 @@ class Pass:
             self.add(cp.structured_from_westlaw(d.get("parties") or [], case, case_search_url(case), d.get("as_of") or ""))
         # Result lists name each side's attorneys without firms; a full docket of the same case supersedes its entry.
         full = westlaw_dockets(self.ctx.data_dir)
-        evs = {case: cp.westlaw_list_evidence({k: [_private(x) for x in e[k]] for k in ("pp", "dp", "p", "d")},
+        evs = {case: cp.westlaw_list_evidence({**{k: [_private(x) for x in e[k]] for k in ("pp", "dp", "p", "d")},
+                                                "title": _private(str(e.get("title") or ""))},
                                               case, case_search_url(case), e["seen"])
                for case, e in westlaw_lists(self.ctx.data_dir).items() if case not in full}
         # A list source the current lists no longer give (a later list, or a corrected reading of one) is taken off.
@@ -2873,32 +3064,94 @@ def best_url(rec: dict) -> str:
     return srcs[0].get("url") or srcs[0].get("archive_url") or ""
 
 
+def name_variant_key(r: dict) -> str:
+    """The spelling of a record's attorney that counsel_index.json keys people by: the normalized name with its
+    generation ('lawrence j centola iii' and 'lawrence j centola' with 'jr' are two people, 'lawrence j centola' with
+    no suffix a third spelling)."""
+    if not r.get("attorney_name"):
+        return ""
+    suffix = _suffix(r["attorney_name"])
+    return r["attorney_normalized"] + (" " + suffix if suffix else "")
+
+
+@functools.lru_cache(maxsize=200000)
+def _suffix(name: str) -> str:
+    return cp.name_suffix(name)
+
+
+@functools.lru_cache(maxsize=200000)
+def _name_link(a: str, b: str) -> str:
+    return cp.name_link(a, b)
+
+
+def _bar_key(bar) -> str:
+    """'06332' and '6332' are one bar roll number."""
+    return str(bar or "").strip().lstrip("0")
+
+
 def people_keys(recs: list[dict]) -> dict[str, str]:
-    """Each attorney_normalized to the key of its person: name variants with the same first and last name whose
-    middle names agree ('Ryan Seidemann', 'Ryan Michael Seidemann') share the most complete variant's key, unless a
-    variant fits two people or their bar numbers differ."""
-    groups: dict[tuple, dict[str, dict]] = {}
+    """Each spelling of an attorney (name_variant_key) to the key of its person. Spellings with the same surname are
+    one person when every pair agrees (cp.name_link) and their bar numbers do not differ, and a spelling that fits two
+    people stays apart; a spelling joins a person when it is the same name as one of the person's spellings or other
+    evidence ties it to one of them. Two spellings with the same first and last name and agreeing middle names ('Ryan Seidemann',
+    'Ryan Michael Seidemann') are one person on the names alone. An initial or a short form of the given name, or a
+    leading initial dropped ('E. Madison Barton', 'Alex Saunders', 'J. Megan Daily'), joins a fuller spelling only with
+    other evidence of the same person: the same bar number, a firm in common, or a case in common read from different
+    sources (one source, a document or a list, naming both spellings in one case names two people). A spelling that fits
+    two people goes to the one with its bar number. The key is the fullest spelling's."""
+    groups: dict[str, dict[str, dict]] = {}
     for r in recs:
         if not r["attorney_name"]:
             continue
-        v = groups.setdefault(_pkey(r["attorney_name"]), {}).setdefault(r["attorney_normalized"], {"name": r["attorney_name"],
-                                                                                                    "bars": set()})
+        toks = r["attorney_normalized"].split()
+        if not toks:
+            continue
+        vk = name_variant_key(r)
+        v = groups.setdefault(toks[-1], {}).setdefault(vk, {"name": r["attorney_name"], "bars": set(), "firms": set(),
+                                                            "cases": {}})
         if _tokens(r["attorney_name"]) > _tokens(v["name"]):
             v["name"] = r["attorney_name"]
         if r["bar_number"]:
-            v["bars"].add(r["bar_number"])
+            v["bars"].add(_bar_key(r["bar_number"]))
+        for f in [r.get("firm_name")] + [x.get("name") for x in r.get("firms") or []]:
+            n = cp.norm_firm(f) if f else ""
+            if n:
+                v["firms"].add(n)
+        v["cases"].setdefault(r["case_number"], set()).update((s["source_type"], _url_key(s.get("url") or ""),
+                                                              s["document_number"]) for s in r["sources"])
+
+    def evidence(a: dict, b: dict) -> bool:
+        if a["bars"] & b["bars"] or a["firms"] & b["firms"]:
+            return True
+        return any(not (a["cases"][c] & b["cases"][c]) for c in a["cases"].keys() & b["cases"].keys())
+
+    def fullness(vk: str) -> tuple:
+        # Fuller spellings first, and a given name before its short form, so 'David Lanser' joins 'David Joseph Lanser'
+        # before 'Dave Lanser' is placed.
+        toks = vk.split()
+        return (-len(toks), sum(1 for t in toks if len(t) == 1), 1 if toks[0] in cp.NICKNAME_FORMS else 0, vk)
     out: dict[str, str] = {}
     for variants in groups.values():
         clusters: list[dict] = []
-        for norm in sorted(variants, key=lambda n: (-len(n.split()), n)):
-            v = variants[norm]
-            fits = [c for c in clusters if all(_same_name(variants[m]["name"], v["name"]) for m in c["members"])
-                    and not (c["bars"] and v["bars"] and not (c["bars"] & v["bars"]))]
+        for vk in sorted(variants, key=fullness):
+            v = variants[vk]
+            fits = []
+            for c in clusters:
+                if c["bars"] and v["bars"] and not (c["bars"] & v["bars"]):
+                    continue
+                links = [_name_link(variants[m]["name"], v["name"]) for m in c["members"]]
+                if not all(links):
+                    continue
+                if "same" not in links and not any(evidence(variants[m], v) for m in c["members"]):
+                    continue
+                fits.append(c)
+            if len(fits) > 1 and v["bars"]:              # the bar number tells which of two people it is
+                fits = [c for c in fits if c["bars"] & v["bars"]] or fits
             if len(fits) == 1:
-                fits[0]["members"].append(norm)
+                fits[0]["members"].append(vk)
                 fits[0]["bars"] |= v["bars"]
             else:
-                clusters.append({"members": [norm], "bars": set(v["bars"])})
+                clusters.append({"members": [vk], "bars": set(v["bars"])})
         for c in clusters:
             for m in c["members"]:
                 out[m] = c["members"][0]
@@ -2911,8 +3164,39 @@ def assign_person_keys(store: Store) -> dict[str, str]:
     has none."""
     pkey_of = people_keys([r for r in store.all() if r["published"]])
     for r in store.all():
-        r["person_key"] = pkey_of.get(r["attorney_normalized"], r["attorney_normalized"]) if r["attorney_name"] else ""
+        r["person_key"] = pkey_of.get(name_variant_key(r), name_variant_key(r)) if r["attorney_name"] else ""
     return pkey_of
+
+
+FIRM_PREFIX_MIN = 3     # words a firm key needs before a longer key that continues it is taken as the same firm
+
+
+def _continues(short: list[str], long_: list[str]) -> bool:
+    """`long_` continues `short`: every word of `short` begins `long_` ('gordon arata montgomery barnett' and
+    'gordon arata montgomery barnett mccollam duplantis eagan'), the last one possibly cut ('... duplantis ea')."""
+    if len(short) < FIRM_PREFIX_MIN or len(long_) < len(short) or short == long_:
+        return False
+    if long_[: len(short)] == short:
+        return True
+    return long_[: len(short) - 1] == short[:-1] and long_[len(short) - 1].startswith(short[-1])
+
+
+def firm_groups(firms) -> dict[str, str]:
+    """Firm keys that name the same firm as a longer key: a name cut at a line's end ('Gordon, Arata, Montgomery,
+    Barnett, McCollam, Duplantis & Ea') or the firm's name before partners were added ('Robichaux, Mize, Wadsack &
+    Richardson' and '..., Richardson & Watson'), each to the longest key that continues it. A key that two different
+    longer keys continue ('City of New Orleans') stays apart."""
+    keys = sorted(firms)
+    split = {k: k.split() for k in keys}
+    out: dict[str, str] = {}
+    for k in keys:
+        longer = [l for l in keys if _continues(split[k], split[l])]
+        if not longer:
+            continue
+        top = max(longer, key=lambda l: (len(split[l]), l))
+        if all(l == top or _continues(split[l], split[top]) for l in longer):
+            out[k] = top
+    return out
 
 
 def build_index(store: Store, now: dt.datetime) -> dict:
@@ -2926,7 +3210,7 @@ def build_index(store: Store, now: dt.datetime) -> dict:
         if not r["attorney_name"]:
             pro_se.add(r["case_number"])
             continue
-        p = people.setdefault(pkey_of[r["attorney_normalized"]], {"names": {}, "bars": {}})
+        p = people.setdefault(pkey_of[name_variant_key(r)], {"names": {}, "bars": {}})
         p["names"][r["attorney_name"]] = p["names"].get(r["attorney_name"], 0) + 1
         if r["bar_number"]:
             p["bars"][r["bar_number"]] = p["bars"].get(r["bar_number"], 0) + 1
@@ -2940,16 +3224,24 @@ def build_index(store: Store, now: dt.datetime) -> dict:
         return sorted(d.items(), key=lambda kv: (-kv[1], -len(kv[0]), kv[0]))[0][0]
 
     def top_name(d: dict) -> str:
-        return sorted(d.items(), key=lambda kv: (-_tokens(kv[0]), -kv[1], -len(kv[0]), kv[0]))[0][0]
+        # The fullest spelling: most words, then fewest initials ('Thomas Massa Discon' over 'Thomas M. Discon'), then
+        # a generation stated, then the most often seen.
+        return sorted(d.items(), key=lambda kv: (-_tokens(kv[0]), _initials(kv[0]), 0 if _suffix(kv[0]) else 1, -kv[1],
+                                                 -len(kv[0]), kv[0]))[0][0]
     pkeys = sorted(people, key=lambda k: (top_name(people[k]["names"]).lower(), k))
     pidx = {k: i for i, k in enumerate(pkeys)}
+    fcanon = firm_groups(firms)
+    for k, c in fcanon.items():             # a name cut short, or the firm's earlier shorter name, joins the full name
+        for name, n in firms.pop(k).items():
+            firms[c][name] = firms[c].get(name, 0) + n
     fkeys = sorted(firms, key=lambda k: (top(firms[k]).lower(), k))
     fidx = {k: i for i, k in enumerate(fkeys)}
     for r in sorted(pubs, key=rec_sort_key):
         if not r["attorney_name"]:
             continue
         fn = cp.norm_firm(r["firm_name"]) if r["firm_name"] else ""
-        rows.append([r["case_number"], pidx[pkey_of[r["attorney_normalized"]]], fidx.get(fn, -1), r["represented_party"],
+        fn = fcanon.get(fn, fn)
+        rows.append([r["case_number"], pidx[pkey_of[name_variant_key(r)]], fidx.get(fn, -1), r["represented_party"],
                      r["party_type"], SIDE_CODES.get(r["side"], "u"), STATUS_CODES.get(r["status"], "U"),
                      CONF_CODES.get(r["confidence"], "M"), r["first_observed_date"] or "", r["last_observed_date"] or "",
                      methods_of(r), best_url(r)])
@@ -2983,14 +3275,16 @@ def _same_but_updated(path: Path, obj: dict) -> bool:
 
 
 def case_info(data_dir: Path) -> dict:
-    """Judge code, title, and filing date for cases a Westlaw list names: [judge, title, filed]."""
+    """Judge code, title, filing date (ISO, else blank), and Westlaw's practice area for cases a Westlaw list names, for cases the site's other
+    data does not place."""
     obj = _load_json(Path(data_dir) / WESTLAW_FILE, {})
     out = {}
     for case, e in ((obj.get("lists") if isinstance(obj, dict) else None) or {}).items():
         c = norm_cv(case)
-        if c and isinstance(e, dict) and (e.get("judge") or e.get("title")):
+        if c and isinstance(e, dict) and (e.get("judge") or e.get("title") or e.get("topics")):
             filed = str(e.get("filed") or "")
-            out[c] = [str(e.get("judge") or ""), _private(str(e.get("title") or ""))[:200], filed if re.match(r"^\d{4}-\d\d-\d\d$", filed) else ""]
+            out[c] = [str(e.get("judge") or ""), _private(str(e.get("title") or ""))[:200],
+                      filed if re.fullmatch(r"\d{4}-\d{2}-\d{2}", filed) else "", str(e.get("topics") or "")[:120]]
     return dict(sorted(out.items()))
 
 
@@ -3035,7 +3329,11 @@ def coverage(store: Store, inv: dict, st: dict, runs: list | None = None, now: d
     with nothing published (`no_information`), and not yet checked (`awaiting`); the four add up to `total`."""
     now = now or dt.datetime.now(CENTRAL)
     year = now.year
-    groups = {"tracked": [c for c in inv if tracked(c, year)], "all": list(inv)}
+    # Every case on file, and every case a published counsel record names (cases known only from a Westlaw list or a
+    # news report), so the counts agree with counsel_index.json.
+    universe = sorted(set(inv) | {c for c, recs in store.records.items()
+                                  if norm_cv(c) == c and any(r["published"] for r in recs)}, key=case_order)
+    groups = {"tracked": [c for c in universe if tracked(c, year)], "all": universe}
     sweeps_done = all((st["sweeps"].get(n) or {}).get("finished") for n, _ in SWEEPS)
     out: dict[str, Any] = {"v": 1, "updated": now.isoformat(timespec="minutes")}
     for gname, cases in groups.items():
