@@ -3634,13 +3634,18 @@ def parse_westlaw_list(text) -> list[dict]:
     out = []
     for k, s in enumerate(starts):
         end = starts[k + 1] if k + 1 < len(starts) else len(lines)
-        e = {"case": norm_case(lines[s + 4]), "court": lines[s + 3], "filed": "",
-             "pp": [], "dp": [], "op": [], "p": [], "d": [], "o": []}
+        e = {"case": norm_case(lines[s + 4]), "court": lines[s + 3], "filed": "", "title": clean(lines[s + 1], PARTY_MAX),
+             "judge": "", "pp": [], "dp": [], "op": [], "p": [], "d": [], "o": []}
+        jl = next((x for x in lines[s + 5:min(end, s + 9)] if x.startswith("Judge(s):")), "")
+        if jl:
+            e["judge"] = clean(re.split(r";|\band\b", jl[len("Judge(s):"):])[0], 80)
         m = WL_LIST_DATE_RE.match(lines[s + 2])
         if m and m.group(1) in WL_LIST_MONTHS:
             e["filed"] = f"{m.group(3)}-{WL_LIST_MONTHS.index(m.group(1)) + 1:02d}-{int(m.group(2)):02d}"
         sec = None
         for x in lines[s + 5:end]:
+            if x.startswith("Judge(s):"):
+                continue
             if x in WL_LIST_SECTIONS:
                 sec = WL_LIST_SECTIONS[x]
             elif sec and x != "None":
@@ -3662,10 +3667,29 @@ def westlaw_list_evidence(entry: dict, case: str, url: str = "", seen: str = "")
         y, m, d = seen.split("-")
         months = ("Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.")
         when = f" as of {months[int(m) - 1]} {int(d)}, {y}"
+    # A list puts a party with claims both ways (a defendant's third-party demand or cross-claim, a plaintiff's answer
+    # to a counterclaim) under both headings, with its attorneys under both. A list orders each heading's attorneys by
+    # party, that heading's first party first, so such an attorney is given the side under whose heading the attorney
+    # comes earlier, at medium confidence and with no party; an attorney at the same place under both states no side.
+    pos = {side: {} for side in ("p", "d")}
+    for side in ("p", "d"):
+        for i, a in enumerate(entry.get(side) or []):
+            pos[side].setdefault(_wl_list_key(a), i)
+    dual_att = set(pos["p"]) & set(pos["d"])
     for side, word in (("p", "plaintiff"), ("d", "defendant")):
         parties = entry.get(side + "p") or []
         party = parties[0] if len(parties) == 1 else ""
         for a in entry.get(side) or []:
+            if _wl_list_key(a) in dual_att:
+                if side == "d":
+                    continue                                    # once, from the plaintiff heading
+                k = _wl_list_key(a)
+                w = "plaintiff" if pos["p"][k] < pos["d"][k] else "defendant" if pos["d"][k] < pos["p"][k] else ""
+                q = (f"Listed under both the plaintiffs' and the defendants' attorneys in the Westlaw Dockets case list{when}"
+                     + (f"; placed with the {w}s by the order of the list" if w else ""))
+                out.append(evidence(case, attorney=display_name(a), party_type=w, side=w, event="listed", date=seen,
+                                    source_type="westlaw_docket", confidence="medium", url=url, quote=q))
+                continue
             out.append(evidence(case, attorney=display_name(a), party=party, party_type=word, side=word,
                                 event="listed", date=seen, source_type="westlaw_docket", confidence="high", url=url,
                                 quote=f"Listed as {word}'s attorney in the Westlaw Dockets case list{when}"))

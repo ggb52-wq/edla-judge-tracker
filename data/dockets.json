@@ -238,14 +238,91 @@
 },
 {
 "case":"2:11-cv-00225",
-"nos":"Civil Rights: Other",
+"nos":"440 Civil Rights: Other",
 "cause":"42:1983 Civil Rights Act",
 "flags":[
 "APPEAL",
 "CLOSED",
 "CONMAG",
 "PROTO"
-]
+],
+"jury":"None",
+"jurisdiction":"Federal Question",
+"filed":"2011-02-02",
+"terminated":"2013-08-09",
+"parties":[
+"Antonio Ocampo",
+"Louisiana State",
+"Mario Cacho",
+"Marlin N. Gusman",
+"Susan Hutson",
+"United States"
+],
+"attorneys":[
+"Alyssa Barnard-Yanni",
+"Anisha S Dasgupta",
+"Blake J. Arcuri",
+"Bridget Pranzatelli",
+"Caitlin Ann Huettemann",
+"Cassandra Charles",
+"Christopher King",
+"Elizabeth A. Stevens",
+"Freeman Rudolph Matthews",
+"Ghazal Tajmiri",
+"Jennifer Jean Rosenbaum",
+"Jeremy Jong",
+"John S. Williams",
+"Julian Michael Kurz",
+"Karen C. Tumlin",
+"Linton Joaquin",
+"Mary C. Yanik",
+"Matthew Vogel",
+"Melissa J. Anderson",
+"Melissa Keaney",
+"Nicholas D. Espiritu",
+"Stephanie Leigh Groff",
+"Timothy R. Richardson",
+"Tracey J. Comeaux",
+"Yihong Julie Mao",
+"Zachary Faircloth"
+],
+"firms":[
+"Al Otro Lado, Al Otro Lado",
+"Attorney at Law, Legal",
+"DOJ-Civ, Office of Immigration Litigation (DCS), Ben Franklin Station",
+"DOJ-Civ, Office of Immigration Litigation Appellate Section, U.S. Department of Justice, Civil Divis",
+"Faircloth Melton Bash & Green",
+"Freeman Rudolph Matthews",
+"Frosch Rodrigue & Arcuri",
+"Jennifer Jean Rosenbaum",
+"Karen C. Tumlin",
+"Linton Joaquin",
+"Louisiana Department of Justice",
+"Matthew Vogel",
+"Matthew Vogel, National Immigration Project",
+"Melissa Keaney",
+"National Immigration Law Center (Los Angeles)",
+"National Immigration Project",
+"National Immigration Project of the National Lawyers Guild",
+"New Orleans Workers' Center for Racial Justice",
+"Nicholas D. Espiritu",
+"Office of the Attorney General of Louisiana",
+"Orleans Parish Sheriff Office, Legal",
+"Orleans Parish Sheriff's Office",
+"Orrick Herrington & Sutcliffe LLP",
+"Orrick, Herrington & Sutcliffe LLP",
+"Orrick, Herrington & Sutcliffe, LLP (Los Angeles)",
+"Orrick, Herrington & Sutcliffe, LLP (San Francisco)",
+"Orrick, Herrington & Sutcliffe, LLP (Seattle)",
+"Richardson Law Group",
+"Rodrigue & Arcuri",
+"The Law Offices of John S. Williams, LLC",
+"Tulane Law Clinics",
+"Usry, Weeks and Matthews"
+],
+"docket_id":4269685,
+"judge":"JVM",
+"seen":"2026-12-18"
 },
 {
 "case":"2:11-cv-01200",
@@ -7082,7 +7159,7 @@
 "The Law Office of Michele H. DeShazo, LLC"
 ],
 "docket_id":6874006,
-"seen":"2026-11-26",
+"seen":"2026-12-18",
 "flags":[
 "REOPEN"
 ],
@@ -9998,7 +10075,7 @@
 ],
 "docket_id":15951551,
 "judge":"BWA",
-"seen":"2026-12-01"
+"seen":"2026-12-18"
 },
 {
 "case":"2:19-cv-11803",
@@ -10858,7 +10935,7 @@
 ],
 "docket_id":17001145,
 "judge":"DJP",
-"seen":"2026-12-17"
+"seen":"2026-12-18"
 },
 {
 "case":"2:20-cv-00996",
@@ -13613,7 +13690,7 @@
 ],
 "docket_id":59862576,
 "judge":"DJP",
-"seen":"2026-11-20"
+"seen":"2026-12-18"
 },
 {
 "case":"2:21-cv-00861",
@@ -17506,7 +17583,7 @@
 "filed":"2022-01-21",
 "docket_id":62620439,
 "judge":"DJP",
-"seen":"2026-12-04"
+"seen":"2026-12-18"
 },
 {
 "case":"2:22-cv-00135",
@@ -18040,7 +18117,7 @@
 ],
 "docket_id":62987629,
 "judge":"CJB",
-"seen":"2026-12-02"
+"seen":"2026-12-18"
 },
 {
 "case":"2:22-cv-00311",
@@ -30077,7 +30154,7 @@
 ],
 "docket_id":67463356,
 "judge":"DJP",
-"seen":"2026-12-17"
+"seen":"2026-12-18"
 },
 {
 "case":"2:23-cv-01840",
@@ -49109,7 +49186,7 @@
 ],
 "docket_id":70238190,
 "judge":"GGG",
-"seen":"2026-12-02",
+"seen":"2026-12-18",
 "flags":[
 "ASBEST"
 ]
@@ -50108,7 +50185,7 @@
 "Lionel J. Favret, III Attorney at Law"
 ],
 "docket_id":70561013,
-"seen":"2026-12-02"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-01232",
@@ -51355,7 +51432,7 @@
 ],
 "docket_id":70801900,
 "judge":"BWA",
-"seen":"2026-11-17",
+"seen":"2026-12-18",
 "flags":[
 "REFER",
 "REOPEN"
@@ -51845,7 +51922,7 @@
 ],
 "docket_id":70955701,
 "judge":"DJP",
-"seen":"2026-10-31"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-01559",
@@ -52232,7 +52309,7 @@
 ],
 "docket_id":71090514,
 "judge":"BSL",
-"seen":"2026-12-03"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-01658",
@@ -52435,7 +52512,15 @@
 "CLOSED",
 "PROTO"
 ],
-"referred":"Michael B. North"
+"referred":"Michael B. North",
+"filed":"2025-08-15",
+"parties":[
+"ACE American Insurance Company",
+"Southeast Louisiana Flood Protection Authority East"
+],
+"docket_id":71119523,
+"judge":"SSV",
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-01692",
@@ -52744,7 +52829,7 @@
 ],
 "docket_id":71178905,
 "judge":"CJB",
-"seen":"2026-12-15"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-01731",
@@ -54299,7 +54384,7 @@
 ],
 "docket_id":71577289,
 "judge":"JCZ",
-"seen":"2026-12-04"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-02103",
@@ -54787,7 +54872,7 @@
 ],
 "docket_id":71784248,
 "judge":"WBV",
-"seen":"2026-10-23"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-02207",
@@ -54953,7 +55038,7 @@
 ],
 "docket_id":71840351,
 "judge":"DJP",
-"seen":"2026-11-26"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-02234",
@@ -55577,7 +55662,7 @@
 ],
 "docket_id":71931486,
 "judge":"WBV",
-"seen":"2026-10-27"
+"seen":"2026-12-18"
 },
 {
 "case":"2:25-cv-02349",
@@ -57211,7 +57296,7 @@
 ],
 "docket_id":72172773,
 "judge":"SM",
-"seen":"2026-11-04"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00147",
@@ -57529,7 +57614,7 @@
 ],
 "docket_id":72223054,
 "judge":"WBV",
-"seen":"2026-11-13"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00245",
@@ -58513,7 +58598,7 @@
 ],
 "docket_id":72365283,
 "judge":"ASJ",
-"seen":"2026-11-24"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00460",
@@ -58724,6 +58809,16 @@
 "seen":"2026-11-26"
 },
 {
+"case":"2:26-cv-00533",
+"filed":"2026-03-12",
+"parties":[
+"Cammilleri",
+"Ion Insurance Company, Inc."
+],
+"docket_id":72457958,
+"seen":"2026-12-18"
+},
+{
 "case":"2:26-cv-00537",
 "nos":"Contract: Other",
 "cause":"28:1332 Diversity-Injunctive & Declaratory Relief",
@@ -58931,7 +59026,7 @@
 ],
 "docket_id":72524165,
 "judge":"BWA",
-"seen":"2026-11-21"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00610",
@@ -59007,6 +59102,16 @@
 ],
 "docket_id":72620547,
 "seen":"2026-10-20"
+},
+{
+"case":"2:26-cv-00638",
+"filed":"2026-03-25",
+"parties":[
+"Cuiellette",
+"Hyatt Hotels Corporation"
+],
+"docket_id":72804531,
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00640",
@@ -59100,6 +59205,18 @@
 "CLOSED"
 ],
 "referred":"Karen Wells Roby"
+},
+{
+"case":"2:26-cv-00654",
+"referred":"Eva J. Dossier",
+"filed":"2026-03-26",
+"parties":[
+"McNair, III",
+"Taylor-Seidenbach, Inc."
+],
+"docket_id":73090850,
+"judge":"CJB",
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00662",
@@ -59205,7 +59322,14 @@
 "case":"2:26-cv-00681",
 "nos":"P.I.: Other",
 "cause":"28:1332 Diversity-Personal Injury",
-"referred":"Donna Phillips Currault"
+"referred":"Donna Phillips Currault",
+"filed":"2026-03-31",
+"parties":[
+"Powell",
+"Walmart Inc."
+],
+"docket_id":73125641,
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-00682",
@@ -61179,7 +61303,7 @@
 ],
 "docket_id":73401798,
 "judge":"CJB",
-"seen":"2026-11-06"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01136",
@@ -61331,7 +61455,7 @@
 ],
 "docket_id":73417843,
 "judge":"ILRL",
-"seen":"2026-11-19"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01163",
@@ -61358,6 +61482,18 @@
 "seen":"2026-10-28",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Declaratory Judgment"
+},
+{
+"case":"2:26-cv-01166",
+"referred":"Michael B. North",
+"filed":"2026-06-01",
+"parties":[
+"Experian Information Solutions, Inc.",
+"Hodges"
+],
+"docket_id":73422289,
+"judge":"CJB",
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01168",
@@ -61881,7 +62017,19 @@
 "Penske Logistics LLC"
 ],
 "docket_id":73486066,
-"seen":"2026-11-07"
+"seen":"2026-12-18"
+},
+{
+"case":"2:26-cv-01284",
+"referred":"Michael B. North",
+"filed":"2026-06-16",
+"parties":[
+"ABC Insurance Company",
+"Williams"
+],
+"docket_id":73488806,
+"judge":"NJB",
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01290",
@@ -62160,7 +62308,7 @@
 ],
 "docket_id":73527446,
 "judge":"SM",
-"seen":"2026-10-23"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01356",
@@ -62463,7 +62611,7 @@
 ],
 "docket_id":73558093,
 "judge":"ILRL",
-"seen":"2026-12-17",
+"seen":"2026-12-18",
 "nos":"P.I. : Asbestos",
 "cause":"28:1441 Petition for Removal- Asbestos Litigation"
 },
@@ -62617,7 +62765,7 @@
 "Young Audiences Charter Association"
 ],
 "docket_id":73576164,
-"seen":"2026-12-01"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01439",
@@ -63163,7 +63311,7 @@
 ],
 "docket_id":73601706,
 "judge":"GGG",
-"seen":"2026-11-04"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01525",
@@ -63232,7 +63380,7 @@
 "Pennington"
 ],
 "docket_id":73612411,
-"seen":"2026-12-05"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01538",
@@ -63996,7 +64144,7 @@
 ],
 "docket_id":73702409,
 "judge":"JCZ",
-"seen":"2026-12-15"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01685",
@@ -64183,7 +64331,7 @@
 ],
 "docket_id":73729871,
 "judge":"EEF",
-"seen":"2026-11-10"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-01722",
@@ -66433,7 +66581,7 @@
 ],
 "docket_id":74806403,
 "judge":"DJP",
-"seen":"2026-12-02"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02084",
@@ -67430,7 +67578,7 @@
 "Ting"
 ],
 "docket_id":74926767,
-"seen":"2026-11-24"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02306",
@@ -67480,7 +67628,7 @@
 "filed":"2026-10-08",
 "docket_id":74936773,
 "judge":"JTM",
-"seen":"2026-11-24"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02335",
@@ -67716,7 +67864,7 @@
 ],
 "docket_id":74963500,
 "judge":"EEF",
-"seen":"2026-12-17"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02380",
@@ -67930,6 +68078,18 @@
 ],
 "docket_id":74978107,
 "seen":"2026-12-02"
+},
+{
+"case":"2:26-cv-02403",
+"referred":"Karen Wells Roby",
+"filed":"2026-10-16",
+"parties":[
+"Bayhi's Green Acres, Inc.",
+"Granier"
+],
+"docket_id":74978345,
+"judge":"GGG",
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02404",
@@ -68733,7 +68893,7 @@
 "Rivet"
 ],
 "docket_id":75067433,
-"seen":"2026-12-16"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02545",
@@ -68983,6 +69143,18 @@
 "seen":"2026-12-15",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract"
+},
+{
+"case":"2:26-cv-02607",
+"referred":"Eva J. Dossier",
+"filed":"2026-11-12",
+"parties":[
+"Concordia Parish Correctional Facility",
+"Smith"
+],
+"docket_id":75117112,
+"judge":"DJP",
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02609",
@@ -70013,7 +70185,7 @@
 ],
 "docket_id":75176933,
 "judge":"JCZ",
-"seen":"2026-12-04"
+"seen":"2026-12-18"
 },
 {
 "case":"2:26-cv-02718",
@@ -70366,6 +70538,22 @@
 "filed":"2026-12-16",
 "docket_id":75523225,
 "judge":"SM",
+"seen":"2026-12-18",
+"parties":[
+"Nabor",
+"Safepoint Insurance Company"
+]
+},
+{
+"case":"2:26-cv-02865",
+"referred":"Janis Van Meerveld",
+"filed":"2026-12-17",
+"parties":[
+"Crimson Eagle Trucking Company, LLC",
+"Olmos"
+],
+"docket_id":75536841,
+"judge":"DJP",
 "seen":"2026-12-18"
 },
 {

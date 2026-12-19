@@ -242,6 +242,8 @@ class ResultList(unittest.TestCase):
         es = cp.parse_westlaw_list(LIST)
         self.assertEqual([e["case"] for e in es], ["2:26-cv-01354", "2:26-cv-01349", "2:26-mc-00106"])
         self.assertEqual(es[0]["filed"], "2026-06-24")
+        self.assertEqual((es[0]["judge"], es[0]["title"]), ("Judge Lance M Africk", "Pelican Widgets, LLC v. Gulf Example Insurance Company et al"))
+        self.assertEqual(es[2]["judge"], "")
         self.assertEqual((es[0]["p"], es[0]["d"]), (["Ann B. Counsel", "Mark Second"], ["Lee R. Roe"]))
         self.assertEqual(es[0]["dp"], ["Gulf Example Insurance Company", "Second Example Company"])
         self.assertEqual((es[1]["p"], es[1]["d"]), ([], ["Rene B. Lawyer"]))
@@ -254,18 +256,32 @@ class ResultList(unittest.TestCase):
         self.assertEqual(evs["Lee R. Roe"]["firm"], "")
         self.assertIn("Westlaw Dockets case list as of Dec. 18, 2026", evs["Lee R. Roe"]["quote"])
 
+    def test_attorney_on_both_headings_takes_the_side_listed_earlier(self):
+        e = {"pp": ["Joe Worker", "Big Yard Inc."], "dp": ["Big Yard Inc.", "Pipe Co."],
+             "p": ["Pat Plaintiff", "Al Both", "Cy Cross"], "d": ["Al Both", "Dee Defense", "Cy Cross"]}
+        evs = cp.westlaw_list_evidence(e, "2:25-cv-00085", "https://x", "2026-12-18")
+        got = {x["attorney"]: (x["side"], x["party"], x["confidence"]) for x in evs}
+        self.assertEqual(got["Al Both"], ("defendant", "", "medium"))
+        self.assertEqual(got["Cy Cross"], ("", "", "medium"))
+        self.assertEqual(got["Pat Plaintiff"][0], "plaintiff")
+        self.assertEqual(sum(1 for x in evs if x["attorney"] == "Al Both"), 1)
+
     def test_list_import_and_pass(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / cn.WESTLAW_FILE
             wd.main(["import", str(self.docx(d, LIST)), "-o", str(out), "--seen", "2026-12-18"])
             obj = json.loads(out.read_text())
             self.assertEqual(sorted(obj["lists"]), ["2:26-cv-01349", "2:26-cv-01354"])
+            self.assertEqual(obj["lists"]["2:26-cv-01354"]["judge"], "LMA")
+            self.assertEqual(obj["lists"]["2:26-cv-01349"]["judge"], "WJC")
             now = dt.datetime(2026, 12, 18, 12, 0, tzinfo=cn.CENTRAL)
             cn.run_pass(cn.offline_context(Path(d), None, now=now, today="2026-12-18"))
             recs = {r["attorney_name"]: r for r in cn.Store(Path(d)).all()}
             self.assertEqual(set(recs), {"Ann B. Counsel", "Mark Second", "Lee R. Roe", "Rene B. Lawyer"})
             self.assertTrue(recs["Lee R. Roe"]["published"])
             self.assertEqual(recs["Lee R. Roe"]["side"], "defendant")
+            info = json.loads(Path(d, "counsel_index.json").read_text())["info"]
+            self.assertEqual(info["2:26-cv-01354"][0], "LMA")
 
 
 if __name__ == "__main__":

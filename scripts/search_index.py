@@ -48,7 +48,7 @@ _TOKEN = re.compile(r"[a-z0-9]+")
 
 
 def tokenize(text: str) -> list[str]:
-    """Words as the index knows them. `tokenize()` in assets/app.js must match this exactly."""
+    """Words as the index knows them. `ftWords()` in assets/js/opinions.js must match this exactly."""
     text = unicodedata.normalize("NFKC", text or "").lower().replace("\u2019", "").replace("'", "")
     return [t for t in _TOKEN.findall(text)
             if MIN_LEN <= len(t) <= MAX_LEN and t not in _STOP and not (t.isdigit() and len(t) > 6)]

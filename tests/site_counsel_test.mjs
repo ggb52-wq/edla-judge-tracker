@@ -1,21 +1,22 @@
-// Offline test of the Counsel helpers in assets/app.js: run `node tests/site_counsel_test.mjs`.
-// The helpers live inside the site's one script, so the test lifts each by name from the source and runs it with small
+// Offline test of the Counsel helpers in assets/js/: run `node tests/site_counsel_test.mjs`.
+// The helpers live inside the site's page modules, so the test lifts each by name from the source and runs it with small
 // stand-ins for d3 and the loaded counsel index. Names and parties below are made up.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+const JS = join(root, 'assets', 'js');
+const SRC = readdirSync(JS).filter((f) => f.endsWith('.js')).sort().map((f) => readFileSync(join(JS, f), 'utf8')).join('\n');
 
 // The source of one top-level `const NAME = ...;` or `function NAME(...) {...}` in app.js, read to the end of the
 // statement: brackets counted, string and template literals skipped (the helpers' regular expressions keep their
 // brackets balanced).
 function lift(name) {
   const m = new RegExp(`^ *(?:const ${name} = |function ${name}\\()`, 'm').exec(SRC);
-  assert.ok(m, `${name} not found in app.js`);
+  assert.ok(m, `${name} not found in assets/js`);
   const fn = m[0].trimStart().startsWith('function');
   let i = m.index; let depth = 0; let seen = false;
   const skipStr = (q) => { i += 1; while (i < SRC.length && SRC[i] !== q) { if (SRC[i] === '\\') i += 1; else if (q === '`' && SRC[i] === '$' && SRC[i + 1] === '{') { i += 2; let d = 1; while (d) { if (SRC[i] === '{') d += 1; else if (SRC[i] === '}') d -= 1; else if (SRC[i] === "'" || SRC[i] === '"' || SRC[i] === '`') skipStr(SRC[i]); i += 1; } continue; } i += 1; } };
@@ -31,7 +32,7 @@ function lift(name) {
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
   'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
-  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder'];
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -146,7 +147,22 @@ test('leaders count distinct cases on one side, most first, ties by key', () => 
   assert.deepEqual(H.cnLeaders(rows, 'pn', 'p').map((x) => [x.key, x.n]), [['ann a', 2], ['dan d', 1]]);
   assert.deepEqual(H.cnLeaders(rows, 'pn', 'd').map((x) => [x.key, x.n]), [['bob b', 2], ['ann a', 1], ['cat c', 1]]);
   assert.deepEqual(H.cnLeaders(rows, 'fn', 'd').map((x) => [x.key, x.n]), [['firm y', 2], ['firm x', 1]]);
-  assert.deepEqual(H.cnPlaces([{ n: 5 }, { n: 3 }, { n: 3 }, { n: 1 }]), [1, 2, 2, 4]);
+  assert.deepEqual(H.cnPlaces([{ n: 5 }, { n: 3 }, { n: 3 }, { n: 1 }]), [1, 2, 3, 4]);  // ties go to the latest appearance
+  const tie = [{ ...R('2:26-cv-00011', 'zed z', '', 'p', ''), last: '2026-12-01' }, { ...R('2:26-cv-00012', 'amy a', '', 'p', ''), last: '2026-11-01' }];
+  assert.deepEqual(H.cnLeaders(tie, 'pn', 'p').map((x) => x.key), ['zed z', 'amy a']);
+});
+
+test('mass filings: the same plaintiff-side attorneys against the same defendant, five or more, form one group', () => {
+  const mass = []; for (let i = 1; i <= 6; i += 1) { const c = '2:26-cv-0010' + i;
+    mass.push(R(c, 'dal d', 'dal firm', 'p', ''), { ...R(c, 'cro c', 'gm firm', 'd', ''), party: i % 2 ? 'General Motors LLC' : 'General Motors, LLC', pk: 'general motors' }); }
+  mass.push(R('2:26-cv-00200', 'dal d', 'dal firm', 'p', ''), { ...R('2:26-cv-00200', 'cro c', 'gm firm', 'd', ''), party: 'Kia America, Inc.', pk: 'kia america' });
+  const cl = H.cnClusters(mass);
+  assert.equal(cl.size, 6); assert.equal(cl.get('2:26-cv-00101').n, 6); assert.equal(cl.has('2:26-cv-00200'), false);
+  assert.equal(H.cnClusters(mass, 7).size, 0);
+  const unit = (c) => (cl.has(c) ? cl.get(c).id : c);
+  assert.deepEqual(H.cnLeaders(mass, 'pn', 'p', unit).map((x) => [x.key, x.n, x.nc]), [['dal d', 2, 7]]);  // one group and one case
+  assert.deepEqual(H.cnAcross(mass, 'pn', 'cro c', 'pn', false, unit), [{ key: 'dal d', n: 2 }]);
+  assert.deepEqual(H.cnMatchups(mass, 'fn', 60, unit), [{ p: 'dal firm', d: 'gm firm', n: 2 }]);
 });
 
 test('firm pairs count cases with one firm on each side, plaintiff side first', () => {
