@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-19i1">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19i1">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-19i2">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-19i2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -39,7 +39,7 @@
   <p class="status" id="status" role="status"></p>
 
   <!-- ============================================================ Today (filled by assets/js/today.js) -->
-  <section class="page" id="page-today" aria-label="Today" hidden></section>
+  <section class="page" id="page-today" aria-labelledby="td-title" hidden></section>
 
   <!-- ============================================================ Library (filled by assets/js/shell.js) -->
   <section class="page" id="page-library" aria-label="Library" hidden></section>
@@ -360,72 +360,9 @@
   </section>
 
   <!-- ============================================================ One case -->
-  <section class="page" id="page-case" aria-labelledby="c-title" hidden>
-    <div class="jhead">
-      <div>
-        <p class="eyebrow"><a href="#cases">My cases</a> <span aria-hidden="true">/</span> <span id="c-crumb"></span></p>
-        <div class="jtitle"><h1 id="c-title">Case</h1><span class="code" id="c-num"></span></div>
-        <p class="fullname" id="c-judge"></p>
-        <p class="meta" id="c-facts" hidden></p>
-        <p class="meta" id="c-ts" hidden></p>
-        <p class="meta" id="c-trial" hidden></p>
-        <p class="meta" id="c-conf" hidden></p>
-        <p class="meta" id="c-cjra" hidden></p>
-        <p class="meta" id="c-reassigned" hidden></p>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn watch" id="c-watch" aria-pressed="false">☆ Watch this case</button>
-        <button type="button" class="btn" id="c-copy">Copy link</button>
-        <button type="button" class="btn" id="c-print">Print</button>
-        <a class="btn" id="c-cl" target="_blank" rel="noopener noreferrer">CourtListener ↗</a>
-      </div>
-    </div>
-    <p class="notice" id="c-empty" hidden></p>
-    <div class="kpis five" id="c-kpis" aria-label="Case at a glance"></div>
-    <section class="panel" id="c-time-panel" aria-labelledby="h-ctime" hidden>
-      <div class="ph"><h2 id="h-ctime">Case timeline</h2><div class="legend" id="c-time-legend"></div></div>
-      <div class="pb"><div class="chart" id="c-timeline"></div></div>
-    </section>
-    <div class="jgrid">
-      <div class="stack">
-        <section class="panel" id="c-motions" aria-labelledby="h-cm">
-          <div class="ph"><h2 id="h-cm">Motions</h2><span class="count" id="c-mcount"></span></div>
-          <ol class="mcs" id="c-motion-list"></ol>
-          <p class="foot-note pad" id="c-motion-note"></p>
-        </section>
-        <section class="panel" id="c-docket" aria-labelledby="h-cd">
-          <div class="ph"><h2 id="h-cd">Docket entries on file</h2><span class="count" id="c-dcount"></span></div>
-          <ol class="act incase" id="c-docket-list"></ol>
-          <button type="button" class="btn more" id="c-more" hidden></button>
-          <p class="foot-note pad" id="c-docket-note"></p>
-        </section>
-      </div>
-      <aside class="stack">
-        <section class="panel" id="c-cal" aria-labelledby="h-ccal">
-          <div class="ph"><h2 id="h-ccal">Upcoming settings</h2><div class="actions"><button type="button" class="btn ghost" id="c-ics" title="Download a calendar file (.ics) for Outlook, Google, or Apple Calendar">Add all to calendar</button><a class="more-link" id="c-cal-all" href="#calendar">Judge's calendar →</a></div></div>
-          <ol class="cal-list" id="c-cal-list"></ol>
-        </section>
-        <section class="panel" id="c-appeals-panel" aria-labelledby="h-cap" hidden>
-          <div class="ph"><h2 id="h-cap">Fifth Circuit</h2></div>
-          <ol class="feed" id="c-appeals"></ol>
-        </section>
-        <section class="panel" id="c-counsel-panel" aria-labelledby="h-ccn">
-          <div class="ph"><h2 id="h-ccn">Parties and counsel</h2><a class="more-link" id="c-cl2" target="_blank" rel="noopener noreferrer"></a></div>
-          <div class="pb counsel" id="c-counsel"></div>
-        </section>
-        <section class="panel" id="c-req-panel" aria-labelledby="h-creq">
-          <div class="ph"><h2 id="h-creq">Chambers and requirements</h2><a class="more-link" id="c-req-src" target="_blank" rel="noopener noreferrer">Court's page ↗</a></div>
-          <div class="pb creq" id="c-req"></div>
-        </section>
-        <section class="panel latest" id="c-cmp-panel" aria-labelledby="c-cmp-h">
-          <div class="ph"><h2 id="c-cmp-h">Written rulings on similar motions</h2></div>
-          <div class="pb tight"><div class="chips" id="c-cmp-kinds"></div></div>
-          <ol class="feed" id="c-cmp"></ol>
-          <a class="feed-more" id="c-cmp-all" href="#opinions">Open in the opinion search →</a>
-        </section>
-      </aside>
-    </div>
-  </section>
+  <section class="page" id="page-case" aria-labelledby="c-title" hidden></section>
+
+  <!-- ============================================================ Today -->
 
   <!-- ============================================================ Compare -->
   <section class="page" id="page-compare" aria-labelledby="h-compare" hidden>
@@ -1012,7 +949,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19i1","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19i1","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19i1","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19i1","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19i1","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19i1","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19i1","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19i1","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19i1","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19i1","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19i1","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19i1","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19i1","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19i1","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19i1","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19i1","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19i1","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19i1","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19i1","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19i1"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-19i1"></script>
+<script type="importmap">{"imports":{"./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-19i2","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-19i2","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-19i2","./assets/js/command.js":"./assets/js/command.js?v=2026-12-19i2","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-19i2","./assets/js/components.js":"./assets/js/components.js?v=2026-12-19i2","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-19i2","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-19i2","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-19i2","./assets/js/home.js":"./assets/js/home.js?v=2026-12-19i2","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-19i2","./assets/js/kit-local.js":"./assets/js/kit-local.js?v=2026-12-19i2","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-19i2","./assets/js/main.js":"./assets/js/main.js?v=2026-12-19i2","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-19i2","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-19i2","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-19i2","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-19i2","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-19i2","./assets/js/today.js":"./assets/js/today.js?v=2026-12-19i2","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-19i2"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-19i2"></script>
 </body>
 </html>
