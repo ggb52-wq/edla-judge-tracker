@@ -6,6 +6,7 @@ import { caseHref } from './cases.js';
 import { docketOf } from './notices.js';
 import { countBars } from './magistrates.js';
 import { render } from './main.js';
+import { chip, drawer, infoPop } from './components.js';
 // ------------------------------------------------------------ counsel of record
 // scripts/counsel.py writes three kinds of file, and the site reads each the first time a page needs it.
 // data/counsel_index.json: every relationship of high or medium confidence (attorney, case, party, side, status, the
@@ -527,7 +528,7 @@ const CN_VIEWS = [['attorneys', 'Attorneys'], ['firms', 'Firms'], ['cases', 'Cas
 const cnNow = { atty: [], firm: [], case: [], dcase: [] };
 // Up to three attorneys, each linked; a relationship of medium confidence names its source beside the name.
 const cnNames = (list) => { const span = el('span', { className: 'cn-names' }); const shown = list.slice(0, 3);
-  shown.forEach((x, i) => span.append(i ? ', ' : '', el('a', { href: cnAttyHref(x.key), textContent: x.name }),
+  shown.forEach((x, i) => span.append(i ? ' ' : '', chip('attorney', { id: x.key, label: x.name, href: cnAttyHref(x.key) }),
     x.med ? el('span', { className: 'cn-med', textContent: ' (' + cnMedTag(x) + ')', title: cnMedTip(x) }) : ''));
   if (list.length > 3) span.append(' and ' + fmt.int(list.length - 3) + ' more'); if (!list.length) span.append(el('span', { className: 'dim', textContent: '—' })); return span; };
 const cnDateCell = (r) => el('span', { textContent: r.last ? fmtMDY(r.last) : '—' });
@@ -571,7 +572,7 @@ TABLES['cn-t-dcase'] = { rows: () => cnNow.dcase, sort: { k: 'last', dir: -1 }, 
   { k: 'jn', label: 'Judge', cls: 'txt', render: cnJudgeCell },
   { k: 'year', label: 'Filed', num: true, f: (v) => (v ? String(v) : '\u2014') },
   { k: 'atts', label: 'Attorneys', cls: 'wrap', render: (r) => cnNames(r.atts), sortVal: (r) => r.atts.length, hide: () => !state.cn.firm },
-  { k: 'party', label: 'Party represented', cls: 'wrap cn-pcol', render: cnText('party') },
+  { k: 'party', label: 'Party represented', cls: 'wrap cn-pcol', render: (r) => el('span', { textContent: r.party || '' }) },
   { k: 'sideL', label: 'Side', cls: 'txt', render: (r) => el('span', { className: 'cn-side ' + r.sideK, textContent: r.sideL }) },
   { k: 'statusL', label: 'Status', cls: 'txt', sortVal: (r) => r.rank, render: (r) => el('span', { className: 'cn-stat' + (r.ended ? ' ended' : ''), textContent: r.ended ? r.statusL : '' }), hide: (all) => !all.some((r) => r.ended) }] };
 function cnSelect(sel, opts, v) {
@@ -673,8 +674,8 @@ function drawCnBoard() {
     b.addEventListener('click', () => { cnLB.open = !cnLB.open; drawCnBoard(); }); box.append(el('div', { className: 'cn-lb-foot' }, b, el('a', { className: 'more-link', href: cnHref({ q: F.q, side, view: isA ? 'attorneys' : 'firms' }), textContent: 'Full directory' }))); }
   const sideCases = new Set(rows.filter((r) => r.side === side).map((r) => r.case));
   const firmCases = new Set(rows.filter((r) => r.side === side && r.fn).map((r) => r.case));
-  $('cn-lb-i').dataset.tip = 'A matter is one case, or one group of mass filings: five or more cases with the same plaintiff-side attorneys against the same defendant, counted once.'
-    + (isA ? '' : `\nA firm is on file for ${fmt.int(firmCases.size)} of the ${plural(sideCases.size, 'case')} with ${side === 'p' ? 'plaintiff' : 'defense'}-side counsel. Where a case\u2019s source does not name the firm, the attorney\u2019s firm in other filings is used.`);
+  cnInfo('cn-lb-i', 'A matter is one case, or one group of mass filings: five or more cases with the same plaintiff-side attorneys against the same defendant, counted once.'
+    + (isA ? '' : `\nA firm is on file for ${fmt.int(firmCases.size)} of the ${plural(sideCases.size, 'case')} with ${side === 'p' ? 'plaintiff' : 'defense'}-side counsel. Where a case\u2019s source does not name the firm, the attorney\u2019s firm in other filings is used.`));
 }
 function drawCnHome() {
   const X = cnIndex(); const F = state.cn; const rows = cnFiltered(X);
@@ -698,7 +699,7 @@ function drawCnHome() {
     return el('li', { className: 'cn-mv ' + m.kind },
       el('span', { className: 'cn-mv-d', textContent: fmtShort(m.date) }),
       el('span', { className: 'cn-mv-k', textContent: VERB[m.kind] }),
-      el('span', { className: 'cn-mv-b' }, el('a', { className: 'cn-mv-a', href: cnAttyHref(m.pn), textContent: P.name }),
+      el('span', { className: 'cn-mv-b' }, chip('attorney', { id: m.pn, label: P.name, href: cnAttyHref(m.pn) }),
         m.kind === 'moved' ? ' ' + m.firm + (m.from ? ' (earlier ' + m.from + ')' : '') : ' ' + (m.side === 'p' ? 'for the plaintiff side' : 'for the defense side') + (m.party ? ', ' + m.party : ''),
         m.case ? el('span', { className: 'cn-mv-c' }, ' in ', el('a', { href: caseHref(m.case), textContent: t ? capShort(t) : m.case })) : null)); })),
     moves.length > 8 ? el('p', { className: 'foot-note', textContent: plural(moves.length - 8, 'earlier move') + ' in the last 30 days.' }) : '']
@@ -713,7 +714,10 @@ const CN_RIV_N = 8;
 function cnRivals(pairs, k = CN_RIV_N) {
   const tot = (side) => { const m = new Map(); pairs.forEach((x) => m.set(x[side], (m.get(x[side]) || 0) + x.n)); return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, k).map(([key, n]) => ({ key, n })); };
   const L = tot('p'); const R = tot('d'); const lk = new Set(L.map((x) => x.key)); const rk = new Set(R.map((x) => x.key));
-  return { L, R, links: pairs.filter((x) => lk.has(x.p) && rk.has(x.d)) };
+  const links = pairs.filter((x) => lk.has(x.p) && rk.has(x.d));
+  // Each bar's height is its matters against the firms drawn on the other side, so the ribbons fill it exactly.
+  const drawn = (list, side) => list.map((f) => ({ ...f, all: f.n, n: links.filter((x) => x[side] === f.key).reduce((t, x) => t + x.n, 0) }));
+  return { L: drawn(L, 'p'), R: drawn(R, 'd'), links };
 }
 function drawCnRivals(X, rows, Fm) {
   const box = $('cn-vs'); const fname = (k) => (Fm.get(k) || { name: k }).name;
@@ -722,12 +726,13 @@ function drawCnRivals(X, rows, Fm) {
   const best = links[0];
   if (best && best.n > 1 && (links.length < 2 || links[1].n < best.n)) setHead('h-cn-vs', `${fname(best.p)} and ${fname(best.d)} face each other in ${fmt.int(best.n)} matters, more than any other pair of firms.`);
   else setPlain('h-cn-vs', 'Firms that most often face each other');
-  $('cn-vs-i').dataset.tip = 'Each ribbon joins a plaintiff-side firm and a defense-side firm in the same cases; its width is the matters they share (a group of mass filings counts once). The eight firms on each side with the most such matters are drawn. A case with more than 60 pairs of firms is left out.';
+  cnInfo('cn-vs-i', 'Each ribbon joins a plaintiff-side firm and a defense-side firm in the same cases; its width is the matters they share (a group of mass filings counts once). The eight firms on each side with the most such matters are drawn. A case with more than 60 pairs of firms is left out.');
   if (!links.length) { box.replaceChildren(el('p', { className: 'empty', textContent: 'No firms face each other under these filters.' })); return; }
-  const W = 1000; const rowH = 44; const H = Math.max(L.length, R.length) * rowH + 24; const lx = 300; const rx = W - 300; const nodeW = 8;
-  const totL = d3.sum(L, (x) => x.n); const totR = d3.sum(R, (x) => x.n);
-  const scale = Math.min((rowH - 6) / d3.max([...L, ...R], (x) => x.n), 9999);
-  const place = (list) => { const m = new Map(); list.forEach((x, i) => m.set(x.key, { y: 18 + i * rowH + rowH / 2, off: -(x.n * scale) / 2, h: x.n * scale })); return m; };
+  const W = 1000; const rowH = 64; const H = Math.max(L.length, R.length) * rowH + 24; const lx = 300; const rx = W - 300; const nodeW = 8;
+  // A firm's bar is as tall as its matters against the other side's drawn firms; a ribbon is as wide as the matters the
+  // pair shares, on the same scale, so a 17 reads as 17 times a 1.
+  const maxNode = d3.max([...L, ...R], (x) => x.n) || 1; const unitH = (rowH - 6) / maxNode;
+  const place = (list) => { const m = new Map(); list.forEach((x, i) => { const h = Math.max(2, x.n * unitH); m.set(x.key, { y: 18 + i * rowH + rowH / 2, top: 18 + i * rowH + rowH / 2 - h / 2, h, off: 0 }); }); return m; };
   const PL = place(L); const PR = place(R);
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'cn-riv').attr('role', 'img')
     .attr('aria-label', 'Plaintiff-side firms on the left and defense-side firms on the right, joined by the matters they share');
@@ -735,22 +740,26 @@ function drawCnRivals(X, rows, Fm) {
   svg.append('text').attr('class', 'hd df').attr('x', rx).attr('y', 10).text('DEFENSE SIDE');
   const gr = svg.append('defs').append('linearGradient').attr('id', 'cn-riv-g').attr('gradientUnits', 'userSpaceOnUse').attr('x1', lx).attr('x2', rx).attr('y1', 0).attr('y2', 0);
   gr.append('stop').attr('offset', '0%').attr('class', 'sp'); gr.append('stop').attr('offset', '100%').attr('class', 'sd');
-  const g = svg.append('g');
-  links.slice().sort((a, b) => b.n - a.n).forEach((x) => { const a = PL.get(x.p); const b = PR.get(x.d); const w = x.n * scale;
-    const y0 = a.y + a.off + w / 2; const y1 = b.y + b.off + w / 2; a.off += w; b.off += w; const mx = (lx + rx) / 2;
-    const path = g.append('path').attr('class', 'rb').attr('d', `M${lx + nodeW},${y0} C${mx},${y0} ${mx},${y1} ${rx - nodeW},${y1}`).attr('stroke', 'url(#cn-riv-g)').attr('stroke-width', Math.max(1.5, w - 1));
-    path.attr('data-tip', `${fname(x.p)}\nv. ${fname(x.d)}\n${plural(x.n, 'matter')}`).attr('data-p', x.p).attr('data-d', x.d).attr('tabindex', 0);
+  const g = svg.append('g'); const lab = svg.append('text').attr('class', 'rl').attr('text-anchor', 'middle');
+  const ordered = links.slice().sort((a, b) => PL.get(a.p).y - PL.get(b.p).y || PR.get(a.d).y - PR.get(b.d).y);
+  // Ribbons leave each bar in the order of the bars on the other side, so they cross as little as they can.
+  const outL = new Map(); ordered.forEach((x) => { const a = PL.get(x.p); outL.set(x, a.top + a.off + (x.n * unitH) / 2); a.off += x.n * unitH; });
+  ordered.slice().sort((a, b) => PR.get(a.d).y - PR.get(b.d).y || PL.get(a.p).y - PL.get(b.p).y).forEach((x) => { const b = PR.get(x.d); x.y1 = b.top + b.off + (x.n * unitH) / 2; b.off += x.n * unitH; });
+  ordered.forEach((x) => { const w = Math.max(1.2, x.n * unitH - 0.6); const y0 = outL.get(x); const y1 = x.y1; const mx = (lx + rx) / 2;
+    const path = g.append('path').attr('class', 'rb').attr('d', `M${lx + nodeW},${y0} C${mx},${y0} ${mx},${y1} ${rx - nodeW},${y1}`).attr('stroke', 'url(#cn-riv-g)').attr('stroke-width', w);
+    path.attr('data-tip', `${fname(x.p)}\nv. ${fname(x.d)}\n${plural(x.n, 'matter')}`).attr('data-p', x.p).attr('data-d', x.d).attr('tabindex', 0).attr('aria-label', `${fname(x.p)} and ${fname(x.d)}: ${plural(x.n, 'matter')}`);
+    const show = () => { lab.attr('x', mx).attr('y', (y0 + y1) / 2 - w / 2 - 4).text(fmt.int(x.n)); svg.classed('focus', true); path.classed('on', true); };
+    const hide = () => { lab.text(''); svg.classed('focus', false); path.classed('on', false); };
+    path.on('mouseenter', show).on('focus', show).on('mouseleave', hide).on('blur', hide);
     path.on('click', () => { location.hash = cnHref({ firm: x.p, vs: x.d }); });
     path.on('keydown', (e) => { if (e.key === 'Enter') location.hash = cnHref({ firm: x.p, vs: x.d }); }); });
   const node = (list, P, x, anchor, cls, side) => list.forEach((f) => { const p = P.get(f.key); const a = svg.append('a').attr('href', cnHref({ firm: f.key })).attr('class', 'nd ' + cls).attr('data-k', f.key);
-    a.append('rect').attr('x', side === 'p' ? x : x - nodeW).attr('y', p.y - p.h / 2).attr('width', nodeW).attr('height', Math.max(2, p.h)).attr('rx', 2);
+    a.append('rect').attr('x', side === 'p' ? x : x - nodeW).attr('y', p.top).attr('width', nodeW).attr('height', p.h).attr('rx', 1.5);
     a.append('text').attr('x', side === 'p' ? x - 8 : x + 8).attr('y', p.y + 4).attr('text-anchor', anchor).text(fname(f.key).length > 38 ? fname(f.key).slice(0, 36) + '\u2026' : fname(f.key));
-    a.attr('data-tip', `${fname(f.key)}\n${plural(f.n, 'matter')} against the other side's top firms`);
+    a.attr('data-tip', `${fname(f.key)}\n${plural(f.n, 'matter')} against the firms drawn on the other side`);
     a.on('mouseenter', () => svg.classed('focus', true).selectAll('path.rb').classed('on', function () { return this.dataset[side] === f.key; }));
     a.on('mouseleave', () => svg.classed('focus', false).selectAll('path.rb').classed('on', false)); });
   node(L, PL, lx, 'end', 'pl', 'p'); node(R, PR, rx, 'start', 'df', 'd');
-  g.selectAll('path.rb').on('mouseenter', function () { svg.classed('focus', true); d3.select(this).classed('on', true); }).on('mouseleave', function () { svg.classed('focus', false); d3.select(this).classed('on', false); });
-  void totL; void totR;
   box.replaceChildren(svg.node());
 }
 function drawCnFilters() {
@@ -801,41 +810,23 @@ function drawCnList() {
   if (!list.length) $(view === 'attorneys' ? 'cn-t-atty' : view === 'firms' ? 'cn-t-firm' : 'cn-t-case').replaceChildren(el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: 'No counsel on file matches these filters.' }))));
   $('cn-more').hidden = list.length <= F.limit; $('cn-more').textContent = 'Show more (' + fmt.int(Math.min(F.limit, list.length)) + ' of ' + fmt.int(list.length) + ')';
 }
-// The judge page's counsel panel: the attorneys with the most cases before the judge, on each side. The counsel index
-// loads the first time a judge page needs it.
-function drawJudgeCounsel(code, name) {
-  const box = $('j-cn'); $('j-cn-all').href = hashFor('counsel', { cn: { judge: code } });
-  if ((!CNS || cnsGen !== cnGen) && !cnsFailed) counselLoad().then(() => { if (state.page === 'judge' && state.judge === code) drawJudgeCounsel(code, name); });
-  const X = cnIndex();
-  if (!X) { box.replaceChildren(el('p', { className: 'empty', textContent: cnsFailed ? 'The counsel data did not load.' : 'Reading the counsel records\u2026' })); return; }
-  const rows = X.rows.filter((r) => r.judge === code && r.atty);
-  const agg = new Map(cnAgg(rows, 'pn').map((a) => [a.key, a]));
-  const col = (side, label) => { const L = cnLeaders(rows, 'pn', side).slice(0, 8).map((x) => { const a = agg.get(x.key); return { ...x, name: a.name, sub: a.firm || '', href: hashFor('counsel', { cn: { atty: x.key, judge: code } }) }; });
-    const w = el('div', { className: 'cn-board ' + (side === 'p' ? 'pl' : 'df') }, el('h3', { textContent: label }),
-      L.length ? countBars(L.map((x) => ({ label: x.name, n: x.n, href: x.href }))) : el('p', { className: 'empty', textContent: 'None on file.' })); return { w, L }; };
-  const P = col('p', 'Plaintiff side'); const Dd = col('d', 'Defense side');
-  const top = [...P.L, ...Dd.L].sort((x, y) => y.n - x.n)[0];
-  if (top && top.n > 1) setHead('h-jcn', `${top.name} has appeared before Judge ${name} in ${fmt.int(top.n)} cases, more than any other attorney.`);
-  else setPlain('h-jcn', 'Counsel who appear most often before this judge');
-  box.replaceChildren(P.w, Dd.w);
+// For the judge page: the attorneys (by 'pn') or firms ('fn') with the most matters before one judge, on one side.
+// [{ key, name, firm, n (matters, mass filings once), cases, href }]. null until the index is loaded (await counselReady()).
+function judgeCounselTop(code, side, by = 'pn', k = 8) {
+  const X = cnIndex(); if (!X) return null;
+  const rows = X.rows.filter((r) => r.judge === code && (by === 'fn' ? r.fn : r.atty));
+  return cnLeaders(rows, by, side, X.unit).slice(0, k).map((x) => { const T = (by === 'pn' ? X.persons : X.firms).get(x.key) || {};
+    return { key: x.key, name: T.name || x.key, firm: T.firm || '', n: x.n, cases: x.nc, href: hashFor('counsel', { cn: by === 'pn' ? { atty: x.key, judge: code } : { firm: x.key, judge: code } }) }; });
 }
 // ---- an attorney's or a firm's page: a scouting report. Who the attorney is, where the cases are, who sits across the
 // aisle, the clients, the judges, the rulings in these cases, the trials and appeals, then every case.
 const cnNone = (t) => el('p', { className: 'empty', textContent: t });
-// A list that shows `shown` items and a button for the rest.
-function cnCapList(items, shown = 5) {
-  const ol = el('ol', { className: 'cn-list2' }, ...items.slice(0, shown)); const box = el('div', {}, ol);
-  if (items.length > shown) { const b = el('button', { type: 'button', className: 'linklike cn-all', textContent: 'Show all ' + fmt.int(items.length) });
-    b.addEventListener('click', () => { ol.append(...items.slice(shown)); b.remove(); }); box.append(b); }
-  return box;
-}
-// A list of bars that shows five rows and a button for the rest.
-function cnBars(rows, shown = 5) {
-  const box = el('div', { className: 'cn-bars' }, countBars(rows.slice(0, shown)));
-  if (rows.length > shown) { const b = el('button', { type: 'button', className: 'linklike cn-all', textContent: 'Show all ' + fmt.int(rows.length) });
-    b.addEventListener('click', () => { box.replaceChildren(countBars(rows)); }); box.append(b); }
-  return box;
-}
+// The info mark beside a heading: the foundation's infoPop, keeping the element's id so later draws find it.
+function cnInfo(id, text) { const old = $(id); if (!old) return; const b = infoPop(text.split('\n'), { label: old.getAttribute('aria-label') || 'About these counts' }); b.id = id; b.classList.add('cn-ip'); old.replaceWith(b); }
+// A list that shows `shown` items and the foundation's drawer for the rest.
+function cnCapList(items, shown = 5) { return drawer(items, { limit: shown, className: 'cn-list2' }); }
+// Bars on one scale, five shown, the rest in the drawer.
+function cnBars(rows, shown = 5) { return drawer([...countBars(rows).children], { limit: shown, className: 'sbars cn-dbars' }); }
 function cnRuleRows(list, cases, side, sideOf) {
   // Motion rulings in the cases where the attorney or firm is on `side`, by kind of motion.
   const R = list.filter((o) => isMotion(o) && cases.has(o.case) && sideOf.get(o.case) && sideOf.get(o.case).has(side));
@@ -987,7 +978,7 @@ function drawCnDetail() {
     const inM = d3.sum(mass, (g) => g.n);
     setHead('cn-h-dmass', mass.length === 1 ? `${fmt.int(inM)} of these cases are mass filings against ${mass[0].name}, counted as one matter in the rankings.`
       : `${fmt.int(inM)} of these cases fall in ${fmt.int(mass.length)} groups of mass filings, each counted as one matter in the rankings.`);
-    $('cn-d-mass-i').dataset.tip = 'A group of mass filings is five or more cases with the same plaintiff-side attorneys against the same defendant.';
+    cnInfo('cn-d-mass-i', 'A group of mass filings is five or more cases with the same plaintiff-side attorneys against the same defendant.');
     $('cn-d-mass').replaceChildren(el('ol', { className: 'cn-list2 cn-mass' }, ...mass.map((g) => el('li', {},
       el('a', { href: cnHref({ party: g.name }), textContent: (g.side === 'p' ? 'Against ' : 'For ') + g.name }),
       el('span', { className: 'dim', textContent: ' \u00b7 ' + [plural(g.n, 'case'), g.from ? 'filed ' + (g.from === g.to ? fmtDate(g.from) : fmtDate(g.from) + ' to ' + fmtDate(g.to)) : ''].filter(Boolean).join(' \u00b7 ') })))));
@@ -1126,4 +1117,4 @@ function cnCsv() {
     ...agg.map((a) => [a.name, view === 'firms' ? a.people.size : a.firm, a.cases.size, a.side.p.size, a.side.d.size, a.side.o.size, a.side.u.size, a.judges.size, a.first, a.last])];
 }
 
-export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, drawJudgeCounsel, renderCounsel };
+export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, judgeCounselTop, renderCounsel };
