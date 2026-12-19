@@ -753,4 +753,4 @@ function drawJudgeAppeals(code, name) {
     : [el('li', {}, el('span', { className: 'empty', textContent: 'None on file.' }))]));
 }
 
-export { binColumns, caseIndex, drawFeed, factCard, holidays, hourHeat, renderJudge, shareBars, topOf };
+export { binColumns, capKids, caseIndex, drawFeed, factCard, holidays, hourHeat, noteMark, renderJudge, shareBars, topOf };

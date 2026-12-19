@@ -441,99 +441,119 @@
   </section>
 
   <!-- ============================================================ Motions -->
-  <section class="page" id="page-trials" aria-labelledby="h-trials" hidden>
-    <div class="jhead">
-      <div>
-        <h1 id="h-trials">Trials</h1>
-        <p class="sub">Civil trials in this court: what is on the calendar now, every trial in a case closed since 2020, and bench-trial decisions with the witnesses each names. Pick a judge to see that judge's trials. <a href="methodology.html#trials">How we find them</a></p>
-      </div>
-      <div class="actions filters"><label>Judge<select id="tr-judge"></select></label></div>
+  <section class="page jd trd" id="page-trials" aria-labelledby="h-trials" hidden>
+    <div class="jx-head">
+      <h1 id="h-trials">Trials <span id="tr-rule-i"></span></h1>
+      <p class="jx-lede" id="tr-lede"></p>
     </div>
-    <div class="kpis five" id="tr-kpis" aria-label="Trial figures, all judges"></div>
+    <div class="jx-tools">
+      <label class="tr-pick">Judge<select id="tr-judge"></select></label>
+    </div>
 
     <section class="panel" id="tr-now-wrap" aria-labelledby="h-tr-now">
       <div class="ph"><h2 id="h-tr-now">Trials under way and set</h2><span class="count" id="tr-now-count"></span></div>
       <div class="tnow" id="tr-now"></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-tr-time">
+    <section class="panel tr-sig" aria-labelledby="h-tr-time">
       <div class="ph"><h2 id="h-tr-time">Every trial since 2020</h2><div class="jlegend" id="tr-legend"></div></div>
-      <div class="pb"><div class="chart" id="tr-timeline"></div></div>
+      <div class="pb"><div class="chart" id="tr-timeline"></div>
+        <div class="tiles tr-tiles" id="tr-kpis" aria-label="Trial figures"></div></div>
     </section>
 
-    <div class="vgrid">
-      <section class="panel span2" aria-labelledby="h-tr-byjudge">
+    <div class="jd-tabbar" id="tr-ctabs"></div>
+    <div class="tr-pane jd-pane" data-tab="judges">
+      <section class="panel" aria-labelledby="h-tr-byjudge">
         <div class="ph"><h2 id="h-tr-byjudge">Trials by judge</h2><span class="count" id="tr-byjudge-n"></span></div>
         <div class="pb"><div id="tr-byjudge"></div></div>
       </section>
-      <section class="panel" aria-labelledby="h-tr-judgment">
-        <div class="ph"><h2 id="h-tr-judgment">Judgment for, by trial type</h2></div>
-        <div class="pb"><div id="tr-judgment"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-wait">
-        <div class="ph"><h2 id="h-tr-wait">Months from filing to trial</h2><span class="count" id="tr-wait-n"></span></div>
-        <div class="pb"><div class="chart" id="tr-wait"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-length">
-        <div class="ph"><h2 id="h-tr-length">Trial length in days</h2><span class="count" id="tr-length-n"></span></div>
-        <div class="pb"><div class="chart" id="tr-length"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-nos">
-        <div class="ph"><h2 id="h-tr-nos">Trials by type of case</h2></div>
-        <div class="pb"><div id="tr-nos"></div></div>
-      </section>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="judgment" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-tr-judgment">
+          <div class="ph"><h2 id="h-tr-judgment">Judgment for, by trial type</h2></div>
+          <div class="pb"><div id="tr-judgment"></div></div>
+        </section>
+        <section class="panel" aria-labelledby="h-tr-jnos">
+          <div class="ph"><h2 id="h-tr-jnos">Judgment for, by type of case</h2></div>
+          <div class="pb"><div id="tr-jnos"></div></div>
+        </section>
+      </div>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="time" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-tr-wait">
+          <div class="ph"><h2 id="h-tr-wait">Months from filing to trial</h2><span class="count" id="tr-wait-n"></span></div>
+          <div class="pb"><div class="chart" id="tr-wait"></div></div>
+        </section>
+        <section class="panel" aria-labelledby="h-tr-length">
+          <div class="ph"><h2 id="h-tr-length">Trial length in days</h2><span class="count" id="tr-length-n"></span></div>
+          <div class="pb"><div class="chart" id="tr-length"></div></div>
+        </section>
+      </div>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="cases" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-tr-nos">
+          <div class="ph"><h2 id="h-tr-nos">Trials by type of case</h2></div>
+          <div class="pb"><div id="tr-nos"></div></div>
+        </section>
+        <section class="panel" aria-labelledby="tr-h-juris">
+          <div class="ph"><h2 id="tr-h-juris">Basis of jurisdiction</h2></div>
+          <div class="pb"><div id="tr-juris"></div><p class="foot-note" id="tr-juris-note"></p></div>
+        </section>
+      </div>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="awards" hidden>
       <section class="panel" aria-labelledby="h-tr-awards">
         <div class="ph"><h2 id="h-tr-awards">Award amounts</h2><span class="count" id="tr-awards-n"></span></div>
-        <div class="pb"><div class="chart" id="tr-awards"></div>
-          <h3 class="mt" id="tr-h-juris">Basis of jurisdiction</h3><div id="tr-juris"></div><p class="foot-note" id="tr-juris-note"></p></div>
+        <div class="pb"><div class="chart" id="tr-awards"></div></div>
       </section>
-      <section class="panel" aria-labelledby="h-tr-jnos">
-        <div class="ph"><h2 id="h-tr-jnos">Judgment for, by type of case</h2></div>
-        <div class="pb"><div id="tr-jnos"></div></div>
-      </section>
+    </div>
+    <div class="tr-pane jd-pane" data-tab="decisions" hidden>
       <section class="panel" aria-labelledby="h-tr-decyears">
         <div class="ph"><h2 id="h-tr-decyears">Bench-trial decisions by year</h2></div>
         <div class="pb"><div class="chart" id="tr-decyears"></div></div>
       </section>
     </div>
-
-    <div class="vgrid" id="tr-ao" hidden>
-      <section class="panel" aria-labelledby="h-tr-ao1">
-        <div class="ph"><h2 id="h-tr-ao1">Trials and evidentiary hearings, this court among the districts</h2><span class="count" id="tr-ao-period"></span></div>
-        <div class="pb"><div class="facts two" id="tr-ao-rank"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-ao2">
-        <div class="ph"><h2 id="h-tr-ao2">Median months from filing to civil trial</h2><span class="count" id="tr-ao-n"></span></div>
-        <div class="pb"><div id="tr-ao-wait"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tr-ao3">
-        <div class="ph"><h2 id="h-tr-ao3">Civil trial length in days, share of trials</h2><div class="jlegend" id="tr-ao-legend"></div></div>
-        <div class="pb"><div class="chart" id="tr-ao-length"></div></div>
-      </section>
+    <div class="tr-pane jd-pane" data-tab="districts" hidden>
+      <p class="cap" id="tr-ao-none" hidden>The Administrative Office's trial tables have not been read yet.</p>
+      <div class="jd-duo" id="tr-ao" hidden>
+        <section class="panel" aria-labelledby="h-tr-ao1">
+          <div class="ph"><h2 id="h-tr-ao1">Trials and evidentiary hearings, this court among the districts</h2><span class="count" id="tr-ao-period"></span></div>
+          <div class="pb"><div class="facts two" id="tr-ao-rank"></div></div>
+        </section>
+        <div class="stack">
+          <section class="panel" aria-labelledby="h-tr-ao2">
+            <div class="ph"><h2 id="h-tr-ao2">Median months from filing to civil trial</h2><span class="count" id="tr-ao-n"></span></div>
+            <div class="pb"><div id="tr-ao-wait"></div></div>
+          </section>
+          <section class="panel" aria-labelledby="h-tr-ao3">
+            <div class="ph"><h2 id="h-tr-ao3">Civil trial length in days, share of trials</h2><div class="jlegend" id="tr-ao-legend"></div></div>
+            <div class="pb"><div class="chart" id="tr-ao-length"></div></div>
+          </section>
+        </div>
+      </div>
     </div>
 
     <section class="panel" id="tr-lists" aria-labelledby="h-tr-lists">
-      <div class="ph"><h2 id="h-tr-lists">Cases</h2><span class="count" id="tr-count"></span>
+      <div class="ph"><h2 id="h-tr-lists">Tried cases</h2><span class="count" id="tr-count"></span>
         <button type="button" class="btn sm" id="tr-csv">Export CSV</button></div>
-      <div class="rtabs" id="tr-tabs" role="tablist" aria-label="Lists of trials"></div>
+      <div class="tr-ltabs" id="tr-tabs"></div>
       <div class="filters pad">
         <label class="grow">Search<input id="tr-q" type="search" placeholder="Party, case number, witness, or law firm" autocomplete="off"></label>
       </div>
       <p class="cap pad" id="tr-cap" hidden></p>
       <div id="trv-closed">
-        <div class="scroll tall"><table class="t" id="trh-table"></table></div>
+        <div class="scroll"><table class="t" id="trh-table"></table></div>
         <details class="explain" id="trh-other-wrap">
           <summary id="trh-other-sum"></summary>
           <div class="scroll"><table class="t" id="trh-other"></table></div>
         </details>
       </div>
-      <div id="trv-feed" hidden><div class="scroll tall"><table class="t" id="tr-table"></table></div></div>
-      <div id="trv-decisions" hidden><div class="scroll tall"><table class="t" id="trd-table"></table></div></div>
+      <div id="trv-feed" hidden><div class="scroll"><table class="t" id="tr-table"></table></div></div>
+      <div id="trv-decisions" hidden><div class="scroll"><table class="t" id="trd-table"></table></div></div>
     </section>
-    <details class="explain">
-      <summary>What is and is not here</summary>
-      <p>Trials in closed cases come from the Federal Judicial Center's public database, which the clerk's closing codes feed and which runs months behind. Trial days come from the court's seven-day calendar, and trial entries ("Jury Trial - Held", "Jury Verdict Form") from its RSS feed, both read every 15 minutes since Oct. 2026. Witnesses come from the text of findings of fact and conclusions of law after a bench trial, read automatically, so a name can be missed or misread; each name shows the sentence it came from. Jury-trial witnesses, minute entries, and verdicts are PACER documents and are not shown. Counsel appears where CourtListener lists it. <a href="methodology.html#trials">How we find them</a></p>
-    </details>
   </section>
 
   <!-- ============================================================ Counsel of record -->
@@ -644,23 +664,23 @@
   </section>
 
   <!-- ============================================================ Magistrate judges -->
-  <section class="page" id="page-magistrates" aria-labelledby="h-mags" hidden>
-    <div class="jhead">
-      <div>
-        <h1 id="h-mags">Magistrate judges</h1>
-        <p class="sub">Settlement conferences, referred cases, and written opinions for each magistrate judge. The page shows counts and case lists. <a href="methodology.html#magistrates">How we count</a></p>
-      </div>
-      <div class="actions"><button type="button" class="btn" data-csv="mg">Export CSV</button></div>
+  <section class="page jd mgd" id="page-magistrates" aria-labelledby="h-mags" hidden>
+    <div class="jx-head">
+      <h1 id="h-mags">Magistrate judges <span id="m-rule-i"></span></h1>
+      <p class="jx-lede" id="m-lede"></p>
     </div>
-    <div class="jlegend" id="mlegend"></div>
-    <div class="cards mcards" id="mcards" aria-labelledby="h-mags"></div>
+    <div class="jx-tools">
+      <div class="jlegend" id="mlegend"></div>
+      <span class="jx-tools-end"><button type="button" class="btn" data-csv="mg">Export CSV</button></span>
+    </div>
+    <div class="jx-grid" id="mcards" aria-labelledby="h-mags"></div>
     <p class="foot-note" id="m-former"></p>
     <section class="panel" aria-labelledby="h-m-court">
       <div class="ph"><h2 id="h-m-court">Settlement conferences, all magistrate judges</h2><span class="count" id="m-conf-count"></span>
         <button type="button" class="btn sm" data-csv="mgc">CSV</button></div>
       <div class="pb">
-        <div class="kpis four" id="m-court-kpis" aria-label="Court-wide settlement conference figures"></div>
-        <p class="foot-note" id="m-court-cap"></p>
+        <div class="tiles mg-tiles" id="m-court-kpis" aria-label="Court-wide settlement conference figures"></div>
+        <p class="foot-note" id="m-court-cap" hidden></p>
       </div>
       <div class="scroll"><table class="t" id="m-conf-table"></table></div>
     </section>
@@ -671,52 +691,36 @@
     </section>
   </section>
 
-  <section class="page" id="page-magistrate" aria-labelledby="mg-name" hidden>
-    <div class="jhead">
+  <section class="page jd mgd" id="page-magistrate" aria-labelledby="mg-name" hidden>
+    <div class="jhead jd-top">
       <div>
-        <p class="eyebrow"><a href="#magistrates">Magistrates</a> <span aria-hidden="true">/</span> <span id="mg-crumb"></span></p>
-        <div class="jtitle"><h1 id="mg-name">Magistrate judge</h1><span class="code" id="mg-div" hidden></span><span class="code" id="mg-code"></span></div>
+        <p class="eyebrow"><a href="#magistrates">Magistrate judges</a> <span aria-hidden="true">/</span> <span id="mg-crumb"></span></p>
+        <div class="jtitle"><h1 id="mg-name">Magistrate judge</h1><span class="code" id="mg-div" hidden></span><span class="code" id="mg-code"></span><span id="mg-meta-i"></span></div>
         <p class="fullname" id="mg-full"></p>
-        <p class="meta" id="mg-meta"></p>
+        <p class="meta" id="mg-meta" hidden></p>
       </div>
       <div class="actions">
         <select id="mg-pick" aria-label="Switch magistrate judge"></select>
         <button type="button" class="btn" data-csv="mgo">Export CSV</button>
       </div>
     </div>
-    <div class="kpis five" id="mg-kpis" aria-label="Key figures"></div>
-    <div class="jgrid">
-      <div class="stack">
-        <section class="panel rules" id="mg-rules" aria-labelledby="h-mg-rules">
-          <div class="ph"><h2 id="h-mg-rules">Chambers and settlement-conference requirements</h2><a class="more-link" id="mg-rules-src" target="_blank" rel="noopener noreferrer">Court's page ↗</a></div>
-          <div class="contact" id="mg-contact"></div>
-          <div class="rtabs" id="mg-rtabs" role="tablist" aria-label="The magistrate judge's requirements"></div>
-          <div class="rbody" id="mg-rbody" role="tabpanel"></div>
-          <div class="docs" id="mg-docs"></div>
-          <p class="foot-note pad" id="mg-rules-note"></p>
-        </section>
-        <section class="panel" aria-labelledby="h-mg-conf">
-          <div class="ph"><h2 id="h-mg-conf">Settlement conferences</h2><span class="count" id="mg-conf-count"></span></div>
-          <div class="pb tight"><p class="cap" id="mg-conf-cap"></p></div>
-          <div class="scroll"><table class="t" id="mg-conf-table"></table></div>
-        </section>
-        <section class="panel" aria-labelledby="h-mg-ops">
-          <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
-          <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
-          <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
-        </section>
-        <section class="panel" aria-labelledby="h-mg-active">
-          <div class="ph"><h2 id="h-mg-active">Active referred cases</h2><span class="count" id="mg-active-count"></span></div>
-          <div class="pb tight"><p class="cap" id="mg-active-cap"></p></div>
-          <div class="scroll"><table class="t" id="mg-active-table"></table></div>
-          <button type="button" class="btn more" id="mg-active-more" hidden>Show all</button>
-        </section>
+    <section class="jd-intro">
+      <p class="jd-lede" id="mg-lede"></p>
+      <div class="jd-fpwrap">
+        <div class="jd-fphead"><h2 id="h-mg-years">Written opinions by year</h2><div class="jlegend" id="mg-years-legend"></div></div>
+        <div id="mg-years"></div><p class="foot-note" id="mg-years-note" hidden></p>
       </div>
-      <div class="stack">
-        <section class="panel" aria-labelledby="h-mg-years">
-          <div class="ph"><h2 id="h-mg-years">Written opinions by year</h2><a class="more-link" href="methodology.html#magistrates">Method</a></div>
-          <div class="pb"><div class="jlegend" id="mg-years-legend"></div><div id="mg-years"></div><p class="foot-note" id="mg-years-note"></p></div>
-        </section>
+      <div class="tiles jd-stand" id="mg-kpis" aria-label="Key figures"></div>
+    </section>
+    <div class="jd-tabbar" id="mg-tabs"></div>
+
+    <div class="mg-pane jd-pane" data-tab="opinions" role="tabpanel">
+      <section class="panel" aria-labelledby="h-mg-ops">
+        <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
+        <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
+        <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
+      </section>
+      <div class="jd-duo">
         <section class="panel" aria-labelledby="h-mg-types">
           <div class="ph"><h2 id="h-mg-types">Motion types decided by order</h2></div>
           <div class="pb"><div id="mg-types"></div></div>
@@ -725,11 +729,38 @@
           <div class="ph"><h2 id="h-mg-rr">Reports and recommendations, by subject</h2></div>
           <div class="pb"><div id="mg-rr"></div></div>
         </section>
+      </div>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="referred" role="tabpanel" hidden>
+      <div class="jd-duo">
+        <section class="panel" aria-labelledby="h-mg-active">
+          <div class="ph"><h2 id="h-mg-active">Active referred cases</h2><span class="count" id="mg-active-count"></span></div>
+          <div class="pb tight"><p class="cap" id="mg-active-cap" hidden></p></div>
+          <div class="scroll"><table class="t" id="mg-active-table"></table></div>
+          <button type="button" class="btn more" id="mg-active-more" hidden>Show all</button>
+        </section>
         <section class="panel" aria-labelledby="h-mg-dj">
           <div class="ph"><h2 id="h-mg-dj">Referred cases, by district judge</h2></div>
-          <div class="pb"><p class="cap" id="mg-dj-cap"></p><div id="mg-dj"></div></div>
+          <div class="pb"><p class="cap" id="mg-dj-cap" hidden></p><div id="mg-dj"></div></div>
         </section>
       </div>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="conferences" role="tabpanel" hidden>
+      <section class="panel" aria-labelledby="h-mg-conf">
+        <div class="ph"><h2 id="h-mg-conf">Settlement conferences</h2><span class="count" id="mg-conf-count"></span></div>
+        <div class="pb tight"><p class="cap" id="mg-conf-cap" hidden></p></div>
+        <div class="scroll"><table class="t" id="mg-conf-table"></table></div>
+      </section>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="requirements" role="tabpanel" hidden>
+      <section class="panel rules" id="mg-rules" aria-labelledby="h-mg-rules">
+        <div class="ph"><h2 id="h-mg-rules">Chambers and settlement-conference requirements</h2><a class="more-link" id="mg-rules-src" target="_blank" rel="noopener noreferrer">Court's page ↗</a></div>
+        <div class="contact" id="mg-contact"></div>
+        <div class="rtabs" id="mg-rtabs" role="tablist" aria-label="The magistrate judge's requirements"></div>
+        <div class="rbody" id="mg-rbody" role="tabpanel"></div>
+        <div class="docs" id="mg-docs"></div>
+        <p class="foot-note pad" id="mg-rules-note"></p>
+      </section>
     </div>
   </section>
 
