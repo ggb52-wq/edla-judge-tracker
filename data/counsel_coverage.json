@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-18T19:14-06:00",
+ "updated": "2026-12-18T19:28-06:00",
  "tracked": {
   "total": 4900,
   "with_attorney": 2468,
@@ -59,7 +59,7 @@
     "cases": 67
    },
    "westlaw_docket": {
-    "relationships": 12184,
+    "relationships": 12185,
     "cases": 1126
    }
   },
@@ -70,7 +70,7 @@
   "pro_se_only": 21,
   "no_information": 0,
   "awaiting": 2411,
-  "relationships": 16085,
+  "relationships": 16086,
   "relationships_low": 248
  },
  "all": {
@@ -131,7 +131,7 @@
     "cases": 67
    },
    "westlaw_docket": {
-    "relationships": 12184,
+    "relationships": 12185,
     "cases": 1126
    }
   },
@@ -142,7 +142,7 @@
   "pro_se_only": 26,
   "no_information": 1105,
   "awaiting": 2424,
-  "relationships": 20823,
+  "relationships": 20824,
   "relationships_low": 703
  },
  "sweeps": {
