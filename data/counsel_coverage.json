@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-18T20:58-06:00",
+ "updated": "2026-12-19T00:11-06:00",
  "tracked": {
   "total": 6203,
   "with_attorney": 3714,
@@ -179,16 +179,16 @@
   }
  },
  "ia": {
-  "mapped": 4234,
-  "verified": 1927,
+  "mapped": 4236,
+  "verified": 1929,
   "rejected": 0,
-  "listed": 4234,
+  "listed": 4236,
   "docket_json": 513,
   "pdfs_read": 2548,
   "storage_pdfs": 0,
   "ocr_pages": 794,
   "full_list": "2026-12-17",
-  "new_items": "2026-12-18"
+  "new_items": "2026-12-19"
  },
  "opinion_texts_read": 8724,
  "cl_calls_24h": 0
