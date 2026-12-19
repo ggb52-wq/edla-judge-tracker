@@ -573,9 +573,10 @@ function renderCases() {
     : cap([nNew ? `${count(nNew, 'case')} ${nNew === 1 ? 'has' : 'have'} new entries` : 'The cases you follow do not have a new entry', nWait ? `${count(nWait, 'motion')} ${nWait === 1 ? 'awaits' : 'await'} a ruling` : ''].filter(Boolean).join('; ') + '.');
   const head = el('header', { className: 'mc-hero' },
     el('div', {}, el('p', { className: 'td-date', textContent: 'My cases' }), el('h1', { id: 'h-cases', textContent: finding }),
-      W.length ? el('p', { className: 'mc-actions' }, ...[ics, share, seen].filter(Boolean).flatMap((n, i) => (i ? [' · ', n] : [n]))) : null),
+      W.length ? el('p', { className: 'mc-actions' }, ...[ics, share, seen].filter(Boolean).flatMap((n, i) => (i ? [' · ', n] : [n]))) : null,
+      W.length ? el('p', { className: 'mc-keep' }, keepNote()) : null),
     lookBox);
-  const empty = !W.length ? el('div', { className: 'td-empty' }, el('p', { textContent: 'Look up a case above, open it, and press Follow. The list is kept in this browser only. Cases busy this week:' }),
+  const empty = !W.length ? el('div', { className: 'td-empty' }, el('p', {}, 'Look up a case above, open it, and press Follow. ', keepNote(), ' Cases busy this week:'),
     el('div', { className: 'td-chips' }, ...state.cases.filter((c) => S.names[c.judge] && /-cv-/.test(c.case) && c.title && c.last >= addDays(today, -7)).sort((a, b) => (b.orders + b.opinions) - (a.orders + a.opinions)).slice(0, 4)
       .map((c) => chip('case', { id: c.case, label: capShort(c.title), href: caseHref(c.case), note: 'Judge ' + S.names[c.judge] })))) : null;
   // New entries across the list, newest first.
@@ -587,6 +588,13 @@ function renderCases() {
   drawLookup();
 }
 let lookBox = null;
+// Where the list is kept: the account once the reader signs in (account.js), else this browser.
+function keepNote() {
+  let s = null; try { s = JSON.parse(store.get('edla-session') || 'null'); } catch (e) { /* none */ }
+  if (s && s.email) return el('span', { textContent: 'The list is kept in your account.' });
+  if (!$('acct') || $('acct').hidden) return el('span', { textContent: 'The list is kept in this browser only.' });
+  return el('span', {}, 'The list is kept in this browser only. ', el('button', { type: 'button', className: 'cd-link', textContent: 'Sign in', onclick: () => document.dispatchEvent(new Event('edla-account')) }), ' to keep the list on every device.');
+}
 function buildLookup() {
   const input = el('input', { id: 'cl-q', type: 'search', placeholder: 'Case number (24-1933) or a party\'s name', autocomplete: 'off', spellcheck: false });
   input.setAttribute('aria-label', 'Look up a case by number or party name'); input.setAttribute('aria-controls', 'cl-results');

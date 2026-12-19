@@ -16,6 +16,7 @@ import { downloadCsv } from './csv.js';
 import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrates.js';
 import { CNS, counselStale, drawCnDetail, drawCnList, drawCnSugg, renderCounsel } from './counsel.js';
 import { askWire, omnibox, omnis } from './command.js';
+import { initAccount } from './account.js';
 // ------------------------------------------------------------ render
 const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
 function render() {
@@ -228,5 +229,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitShell);
 readHash();
 fitShell();
 load();
+initAccount(() => { if (state.stats) render(); });  // a sync that brings saved cases from another device redraws the page
 
 export { recal, render };

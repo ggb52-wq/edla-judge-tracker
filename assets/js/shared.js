@@ -17,7 +17,11 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props, ...kids) => { const n = document.createElement(tag); Object.assign(n, props || {}); n.append(...kids.flat().filter((k) => k != null && k !== false)); return n; };
 // Where the browser blocks storage, settings and the watchlist last until the tab closes instead of not at all.
 const mem = new Map();
-const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return mem.has(k) ? mem.get(k) : null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem.set(k, v); } } };
+// store.watch(f) calls f(key) after each write, which is how a signed-in reader's saved cases reach the account (account.js).
+const storeWatchers = new Set();
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return mem.has(k) ? mem.get(k) : null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem.set(k, v); } storeWatchers.forEach((f) => { try { f(k); } catch (e) { /* a watcher's error does not stop the write */ } }); },
+  watch: (f) => { storeWatchers.add(f); return () => storeWatchers.delete(f); } };
 // Headings state a finding as a sentence computed from the data; the label already in the page is the fallback.
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const sinceWhen = (from) => (state.period ? 'in the last ' + state.period + ' days' : 'since ' + fmtDate(from));
@@ -890,7 +894,7 @@ function drawRules(code, name) {
 // A case page gathers what the site has on one civil case: its judge and the judge's posted requirements, its motions
 // with how long past rulings on that kind of motion took, its settings on the calendar, the judge's written rulings on
 // the same kinds of motion, and every docket entry on file. The watchlist, the last look at each case, and judges
-// picked by hand stay in this browser (localStorage); nothing about them leaves it.
+// picked by hand stay in this browser (localStorage); a reader who signs in also keeps them in the account (account.js).
 // "2:24-cv-01933", "24-cv-1933", "24-1933", "24cv1933", and "2:24-cv-01933-WBV-DPC" all give "2:24-cv-01933".
 function normCase(raw) {
   const s = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');

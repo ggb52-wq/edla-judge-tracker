@@ -1,4 +1,4 @@
-# The "Ask" relay
+# The site's Worker: "Ask" and accounts
 
 The site's **Ask** panel sends a reader's question to a small Cloudflare Worker (`ask-worker.js`). The Worker
 asks an open-source model on Groq's free tier to turn the question into a query: the kind of motion, the judge, the
@@ -34,6 +34,27 @@ stamp bumped, and a push. The address is not a secret.
 ### Updating the Worker
 After a change to `ask-worker.js`, open the Worker, choose **Edit code**, paste the whole file again, and choose
 **Deploy**. The secret stays in place.
+
+## Accounts and saved cases (added Dec. 19, 2026)
+
+The same Worker signs readers in and keeps each reader's saved cases, followed judges, attorneys, and firms, and the
+judge and side picked on case pages, so they appear on every device. The Worker stores them in Cloudflare KV (free:
+100,000 reads and 1,000 writes a day). Until the steps below are done, the site hides the sign-in button and keeps
+saved cases in the browser, as before.
+
+1. In the Cloudflare dashboard open **Storage & Databases** (on some accounts under **Workers & Pages**), then
+   **KV**, then **Create a namespace** (or **Create**). Name it `edla-accounts` and choose **Add** (or **Create**).
+2. Open the `edla-ask` Worker, choose **Settings**, then **Bindings**, then **Add binding**, then **KV namespace**.
+   Variable name `ACCOUNTS`; KV namespace `edla-accounts`. Choose **Add binding** (or **Deploy**).
+3. Choose **Edit code**, paste the whole of `cloudflare/ask-worker.js` again, and choose **Deploy**.
+4. Open the site and reload. A person button appears in the header beside the light and dark switch.
+
+What the Worker keeps, by key: `user:<email>` (the password as PBKDF2-SHA-256 with a random salt, never the password),
+`data:<email>` (the saved list), `sess:<hash of token>` (one per signed-in browser, expires after 180 days), and
+`fail:<email>` (wrong passwords; eight lock sign-in for 15 minutes). No email is sent. To let a reader who forgot a
+password start over, delete that reader's `user:<email>` key under the namespace's **KV Pairs**; the saved list stays
+under `data:<email>` and returns when the reader signs up again with the same address. Test offline:
+`node tests/account_worker_test.mjs`.
 
 ## Optional settings (Worker > Settings > Variables and Secrets, type Text)
 - `MODELS`: Groq model names to try in order, separated by commas. Default:
