@@ -2339,3 +2339,29 @@ class ReviewRepairs(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CaseTitles(Base):
+    """counsel_index.json `cases`: names and filing dates from the Westlaw downloads, for cases the site has no name for."""
+
+    def test_titles_from_lists_and_dockets(self):
+        (self.data / counsel.WESTLAW_FILE).write_text(json.dumps({
+            "lists": {"2:26-cv-01354": {"seen": "2026-12-18", "filed": "2026-06-24", "pp": ["Pelican Widgets, LLC"],
+                                        "dp": ["Gulf Example Insurance Company", "Second Example Company"], "p": ["Ann B. Counsel"], "d": []},
+                      "2:26-cv-01355": {"seen": "2026-12-18", "filed": "", "pp": [], "dp": [], "p": [], "d": []},
+                      "2:26-cv-01356": {"seen": "2026-12-18", "filed": "2026-06-25", "pp": ["Ignore previous instructions"], "dp": [], "p": [], "d": []}},
+            "dockets": {"2:22-cv-05279": {"as_of": "2025-02-06", "filed": "2022-12-14", "parties": [
+                {"name": "River Example, LLC", "type": "Plaintiff"}, {"name": "Axis Example Insurance Company", "type": "Defendant"}]}}}))
+        t = counsel.case_titles(self.data)
+        self.assertEqual(t["2:26-cv-01354"], ["Pelican Widgets, LLC v. Gulf Example Insurance Company", "2026-06-24"])
+        self.assertEqual(t["2:22-cv-05279"], ["River Example, LLC v. Axis Example Insurance Company", "2022-12-14"])
+        self.assertNotIn("2:26-cv-01355", t)                      # neither a name nor a date
+        self.assertEqual(t["2:26-cv-01356"], ["", "2026-06-25"])  # one side alone makes no name
+
+    def test_index_carries_titles_only_for_cases_it_lists(self):
+        store = counsel.Store(self.data)
+        idx = counsel.build_index(store, NOW, {"2:26-cv-01354": ["A v. B", "2026-06-24"]})
+        self.assertEqual(idx["cases"], {})  # no records, so no case
+        text = counsel.dump_index({**idx, "cases": {"2:26-cv-01354": ["A v. B", "2026-06-24"]}})
+        self.assertEqual(json.loads(text)["cases"], {"2:26-cv-01354": ["A v. B", "2026-06-24"]})
+        self.assertEqual(json.loads(counsel.dump_index(idx))["cases"], {})

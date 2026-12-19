@@ -30,12 +30,14 @@ function lift(name) {
 }
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
-  'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf'];
+  'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
+  'cnYear', 'cnIsAtty', 'cnLeaders', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
 const fmt = { int: (v) => Math.round(v).toLocaleString('en-US'), pct0: (v) => Math.round(v * 100) + '%' };
-const H = new Function('d3', 'fmt', 'let CNS = null;\n' + body)(d3, fmt);
+const todayIso = () => '2026-12-19';
+const H = new Function('d3', 'fmt', 'todayIso', 'let CNS = null;\n' + body)(d3, fmt, todayIso);
 
 let n = 0;
 const test = (name, f) => { f(); n += 1; console.log('ok -', name); };
@@ -125,6 +127,50 @@ test('the person key falls back to the normalized name for records written befor
 test('shares of cases', () => {
   assert.equal(H.cnPct(1, 4846), '<1%'); assert.equal(H.cnPct(4845, 4846), '>99%');
   assert.equal(H.cnPct(25, 4846), '1%'); assert.equal(H.cnPct(0, 0), '\u2014');
+});
+
+// ---- the Counsel page's rankings (rows as cnIndex() gives them; names made up)
+const R = (c, pn, fn, side, judge) => ({ case: c, pn, fn, side, judge, atty: H.cnIsAtty(pn) });
+const rows = [
+  R('2:26-cv-00001', 'ann a', 'firm x', 'p', 'AAA'), R('2:26-cv-00001', 'bob b', 'firm y', 'd', 'AAA'), R('2:26-cv-00001', 'cat c', 'firm y', 'd', 'AAA'),
+  R('2:26-cv-00002', 'ann a', 'firm x', 'p', 'BBB'), R('2:26-cv-00002', 'ann a', 'firm x', 'p', 'BBB'), R('2:26-cv-00002', 'bob b', 'firm y', 'd', 'BBB'),
+  R('2:26-cv-00003', 'dan d', '', 'p', ''), R('2:26-cv-00003', 'ann a', 'firm x', 'd', ''), R('2:26-cv-00003', 'pro se', '', 'p', ''),
+  R('2:26-cv-00004', 'eve e', 'firm z', 'o', 'AAA')];
+
+test('the rankings leave out "Pro se" and names that are not names', () => {
+  for (const w of ['Pro se', 'pro se', 'Pro. Se', '1,000.', '2:26-Cv-00785', '', null]) assert.equal(H.cnIsAtty(w), false, String(w));
+  for (const w of ['Ann A. Example', 'Jane Prosella', 'J. Doe']) assert.equal(H.cnIsAtty(w), true, w);
+});
+
+test('leaders count distinct cases on one side, most first, ties by key', () => {
+  assert.deepEqual(H.cnLeaders(rows, 'pn', 'p').map((x) => [x.key, x.n]), [['ann a', 2], ['dan d', 1]]);
+  assert.deepEqual(H.cnLeaders(rows, 'pn', 'd').map((x) => [x.key, x.n]), [['bob b', 2], ['ann a', 1], ['cat c', 1]]);
+  assert.deepEqual(H.cnLeaders(rows, 'fn', 'd').map((x) => [x.key, x.n]), [['firm y', 2], ['firm x', 1]]);
+  assert.deepEqual(H.cnPlaces([{ n: 5 }, { n: 3 }, { n: 3 }, { n: 1 }]), [1, 2, 2, 4]);
+});
+
+test('firm pairs count cases with one firm on each side, plaintiff side first', () => {
+  assert.deepEqual(H.cnMatchups(rows, 'fn'), [{ p: 'firm x', d: 'firm y', n: 2 }]);
+  assert.deepEqual(H.cnMatchups(rows, 'fn', 0), []);  // every case over the cap
+});
+
+test('opposing counsel and co-counsel come from the other side and the same side of the same cases', () => {
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'ann a', 'pn', false), [{ key: 'bob b', n: 2 }, { key: 'cat c', n: 1 }, { key: 'dan d', n: 1 }]);
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'bob b', 'pn', true), [{ key: 'cat c', n: 1 }]);
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'dan d', 'pn', true), []);  // "Pro se" is not co-counsel
+  assert.deepEqual(H.cnAcross(rows, 'fn', 'firm y', 'fn', false), [{ key: 'firm x', n: 2 }]);
+  assert.deepEqual(H.cnAcross(rows, 'pn', 'eve e', 'pn', false), []);  // another party is on neither side
+});
+
+test('the judge grid counts each attorney\u2019s distinct cases before each judge', () => {
+  const g = H.cnJudgeGrid(rows, ['ann a', 'bob b']);
+  assert.deepEqual([...g.get('ann a')], [['AAA', 1], ['BBB', 1]]);
+  assert.deepEqual([...g.get('bob b')], [['AAA', 1], ['BBB', 1]]);
+});
+
+test('case numbers sort in filing order across years', () => {
+  const ids = ['2:25-cv-09000', '2:26-cv-00785', '2:26-cv-02563', '2:99-cv-00001'];
+  assert.deepEqual(ids.slice().sort((a, b) => H.cnCaseOrder(b) - H.cnCaseOrder(a)), ['2:26-cv-02563', '2:26-cv-00785', '2:25-cv-09000', '2:99-cv-00001']);
 });
 
 console.log(`${n} tests passed`);

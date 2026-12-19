@@ -1294,6 +1294,34 @@ def westlaw_lists(data_dir: Path) -> dict[str, dict]:
     return out
 
 
+def case_titles(data_dir: Path) -> dict[str, list]:
+    """Each case's name and filing date from the Westlaw downloads, for cases the site has no other name for: the first
+    plaintiff and the first defendant the download lists ("Ana Mari De Dios Mejia v. United States Citizenship and
+    Immigration Services"), and the filing date. [title, filed]; either may be ""."""
+    obj = _load_json(Path(data_dir) / WESTLAW_FILE, {})
+    if not isinstance(obj, dict):
+        return {}
+    out: dict[str, list] = {}
+
+    def title(pp: list, dp: list) -> str:
+        p = next((t for t in (_private(x) for x in pp if isinstance(x, str)) if t), "")
+        d = next((t for t in (_private(x) for x in dp if isinstance(x, str)) if t), "")
+        return f"{p} v. {d}"[:160] if p and d else ""
+    for case, e in (obj.get("lists") or {}).items():
+        c = norm_cv(case)
+        if c and isinstance(e, dict):
+            out[c] = [title(e.get("pp") or [], e.get("dp") or []), _iso(e.get("filed"))]
+    for case, d in (obj.get("dockets") or {}).items():
+        c = norm_cv(case)
+        if not c or not isinstance(d, dict) or not isinstance(d.get("parties"), list):
+            continue
+        side = lambda w: [x.get("name") for x in d["parties"] if isinstance(x, dict) and w in str(x.get("type") or "").lower()]
+        t = title(side("plaintiff"), side("defendant"))
+        old = out.get(c, ["", ""])
+        out[c] = [t or old[0], _iso(d.get("filed")) or old[1]]
+    return {c: v for c, v in out.items() if v[0] or v[1]}
+
+
 def report_quote(row: dict) -> str:
     d = dt.date.fromisoformat(row["date"])
     paper = "complaint" if row["side"] == "plaintiff" else "notice of removal"
@@ -2894,7 +2922,7 @@ def assign_person_keys(store: Store) -> dict[str, str]:
     return pkey_of
 
 
-def build_index(store: Store, now: dt.datetime) -> dict:
+def build_index(store: Store, now: dt.datetime, titles: dict | None = None) -> dict:
     people: dict[str, dict] = {}
     firms: dict[str, dict] = {}
     rows = []
@@ -2935,7 +2963,8 @@ def build_index(store: Store, now: dt.datetime) -> dict:
     return {"v": 1, "updated": now.isoformat(timespec="minutes"),
             "people": [[top_name(people[k]["names"]), k, top(people[k]["bars"]) if people[k]["bars"] else None] for k in pkeys],
             "firms": [[top(firms[k]), k] for k in fkeys],
-            "rows": rows, "pro_se": sorted(pro_se), "codes": CODES}
+            "rows": rows, "pro_se": sorted(pro_se), "codes": CODES,
+            "cases": {c: (titles or {})[c] for c in sorted({r[0] for r in rows} | pro_se) if c in (titles or {})}}
 
 
 def dump_index(idx: dict) -> str:
@@ -2946,7 +2975,10 @@ def dump_index(idx: dict) -> str:
         parts.append(json.dumps(k) + ":[" + ("\n" if vals else "") + ",\n".join(json_line(v) for v in vals)
                      + ("\n" if vals else "") + "],")
     parts.append('"pro_se":' + json_line(idx["pro_se"]) + ",")
-    parts.append('"codes":' + json_line(idx["codes"]) + "}")
+    parts.append('"codes":' + json_line(idx["codes"]) + ",")
+    cases = idx.get("cases") or {}
+    parts.append('"cases":{' + ("\n" if cases else "") + ",\n".join(json.dumps(c) + ":" + json_line(v) for c, v in cases.items())
+                 + ("\n" if cases else "") + "}}")
     return "\n".join(parts) + "\n"
 
 
@@ -2960,7 +2992,7 @@ def _same_but_updated(path: Path, obj: dict) -> bool:
 
 
 def write_index(data_dir: Path, store: Store, now: dt.datetime) -> bool:
-    idx = build_index(store, now)
+    idx = build_index(store, now, case_titles(data_dir))
     path = Path(data_dir) / "counsel_index.json"
     if _same_but_updated(path, idx):
         return False
