@@ -3535,7 +3535,7 @@
 "2:25-cv-00900":{"checked":"2026-12-18","ia":{"did":70201932,"done":[],"how":"title","id":273257,"listed":"2026-12-18"},"slug":"diab-v-ochsner-clinic-foundation"},
 "2:25-cv-00907":{"checked":"2026-12-18","docket_id":70220829,"ia":{"done":[],"how":"docket_id","id":273263,"listed":"2026-12-18","verified":true},"slug":"barker-v-dysart"},
 "2:25-cv-00914":{"checked":"2026-12-17","docket_id":70235923,"ia":{"done":["21.0.pdf"],"how":"docket_id","id":273295,"listed":"2026-12-17","pdf":"2026-12-17","verified":true},"slug":"hammette-v-ochsner-clinic-foundation"},
-"2:25-cv-00922":{"checked":"2026-12-18","docket_id":70238190,"ia":{"done":["29.0.pdf","112.0.pdf","227.0.pdf"],"how":"docket_id","id":273299,"listed":"2026-12-18","pdf":"2026-12-18","verified":true},"slug":"hotard-v-taylor-seidenbach-inc"},
+"2:25-cv-00922":{"checked":"2026-12-18","cl":{"need":8,"tried":"2026-12-19"},"docket_id":70238190,"ia":{"done":["29.0.pdf","112.0.pdf","227.0.pdf"],"how":"docket_id","id":273299,"listed":"2026-12-18","pdf":"2026-12-18","verified":true},"slug":"hotard-v-taylor-seidenbach-inc"},
 "2:25-cv-00924":{"checked":"2026-12-17","docket_id":70238836,"ia":{"done":["13.0.pdf"],"how":"docket_id","id":273305,"listed":"2026-12-17","pdf":"2026-12-17","verified":true},"pacer_id":273305,"slug":"hamilton-v-national-collegiate-athletic-association"},
 "2:25-cv-00931":{"checked":"2026-12-18","docket_id":70240985,"ia":{"done":[],"how":"docket_id","id":273309,"listed":"2026-12-18","verified":true},"slug":"exactdistribution-llc-v-bergeron-freight-service-inc"},
 "2:25-cv-00939":{"checked":"2026-12-18","docket_id":70251709,"ia":{"done":[],"how":"docket_id","id":273332,"listed":"2026-12-18","verified":true},"slug":"aucoin-v-baio"},
