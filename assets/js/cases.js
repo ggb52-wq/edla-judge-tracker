@@ -6,7 +6,7 @@ import { KIND_LABEL, actRowsEl, cleanEvent, mergeEntries } from './activity.js';
 import { CAL_SRC, calEvents, capShort, fmtTime, whatLabel } from './calendar.js';
 import { appealsOf, docketOf, subDatesItem } from './notices.js';
 import { SIGN_LABEL, magHref, magIndex, magOf } from './magistrates.js';
-import { cnxArgued, drawCaseCounsel } from './counsel.js';
+import { caseCounsel, cnxArgued, counselBrief, drawCaseCounsel } from './counsel.js';
 import { caseQuery } from './command.js';
 import { chip, drawer, factTile, findingHead, stripChart, tabs } from './kit-local.js';
 const caseHref = (id) => '#case/' + id;
@@ -279,6 +279,7 @@ function caseLede(C, pending, today, name) {
 }
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const numWord = (n) => NUMW[n] || fmt.int(n);
+const count = (n, one, many) => (n <= 10 ? numWord(n) + ' ' + (n === 1 ? one : many || one + 's') : plural(n, one, many));
 
 // The judge as this case meets the judge: the measures that bear on the case's motions, each placed among the 16.
 function judgeSection(C, kinds) {
@@ -394,11 +395,7 @@ function renderCase() {
   pending.length ? el('ol', { className: 'cd-motions' }, ...pending.map((m) => motionCard(m, C, today))) : null,
   decided.length ? el('details', { className: 'cd-decided' }, el('summary', { textContent: plural(decided.length, 'motion') + ' with a ruling' }), el('ol', { className: 'cd-motions' }, ...decided.map((m) => motionCard(m, C, today)))) : null);
 
-  // Opposing counsel: the counsel module draws the sides into #c-counsel.
-  const att = (K.attorneys || []).length;
-  const counsel = sect('cd-counsel', findingHead({ eyebrow: 'Counsel', finding: att ? `CourtListener lists ${plural(att, 'attorney')} in this case.` : 'Counsel of record, by side', id: 'cd-counsel-h' }),
-    el('div', { className: 'cd-counsel counsel', id: 'c-counsel' }),
-    el('p', { className: 'cd-go' }, el('a', { href: hashFor('counsel', { cn: { q: id } }), textContent: 'Counsel in cases like this →' })));
+  const counsel = counselSection(C, id);
 
   // Settings and dates
   const settings = sect('cd-settings', findingHead({ eyebrow: 'Calendar', finding: C.upcoming.length ? plural(C.upcoming.length, 'setting') + ' ahead; the first is ' + fmtDate(C.upcoming[0].date) + '.' : 'The docket does not show any upcoming setting.', id: 'cd-settings-h' }),
@@ -451,6 +448,47 @@ function renderCase() {
       el('aside', { className: 'cd-side' }, judgeSection(C, kinds), counsel, settings, req, record))));
   caseTimeline(C, K, today);
   drawCaseCounsel(id);
+}
+
+// Counsel: the reader says which side the reader represents, and the other side reads as opposing counsel. Each
+// attorney carries one line from the Counsel index (matters in this court, cases before this judge) linked to the
+// attorney's page; the full record stays on the Counsel page.
+const sidePicks = () => readJson('edla-case-side', {});
+function counselSection(C, id) {
+  const S = state.stats; const name = S.names[C.judge] || ''; const mine = sidePicks()[id] || '';
+  const body = el('div', { className: 'cd-cn' }, el('p', { className: 'dim', textContent: 'Reading counsel of record…' }));
+  const pick = el('div', { className: 'cd-mine', role: 'group' }, el('span', { textContent: 'I represent the' }),
+    ...[['p', 'plaintiff'], ['d', 'defense'], ['', 'neither side']].map(([k, l]) => { const b = el('button', { type: 'button', className: 'cd-seg', textContent: l });
+      b.setAttribute('aria-pressed', String(mine === k)); b.addEventListener('click', () => { const P = sidePicks(); if (k) P[id] = k; else delete P[id]; store.set('edla-case-side', JSON.stringify(P)); renderCase(); }); return b; }));
+  pick.setAttribute('aria-label', 'The side you represent');
+  const head = el('div', { id: 'cd-counsel-hd' }, findingHead({ eyebrow: 'Counsel', finding: 'Counsel of record, by side', id: 'cd-counsel-h' }));
+  const full = el('details', { className: 'cd-decided' }, el('summary', { textContent: 'Every entry with its source' }), el('div', { className: 'cd-counsel counsel', id: 'c-counsel' }));
+  const sec = sect('cd-counsel', head, pick, body, full, el('p', { className: 'cd-go' }, el('a', { href: hashFor('counsel', {}), textContent: 'The Counsel page →' })));
+  caseCounsel(id).then((R) => {
+    if (state.page !== 'case' || state.caseId !== id || !body.isConnected) return;
+    const sides = (R && R.sides) || [];
+    if (!sides.length) { body.replaceChildren(el('p', { className: 'dim', textContent: R ? 'The site does not have counsel of record for this case yet.' : 'The counsel index did not load. Reload the page to try again.' })); return; }
+    const opp = mine === 'p' ? 'd' : mine === 'd' ? 'p' : '';
+    const order = sides.slice().sort((a, b) => (b.side === opp) - (a.side === opp));
+    const firmsOf = (s) => new Set(s.attorneys.filter((a) => !a.ended && a.firm).map((a) => a.firm));
+    const O = sides.find((s) => s.side === opp);
+    const finding = O ? `${count(O.attorneys.filter((a) => !a.ended).length, 'attorney')}${firmsOf(O).size ? ' from ' + count(firmsOf(O).size, 'firm') : ''} appear${O.attorneys.filter((a) => !a.ended).length === 1 ? 's' : ''} for the ${opp === 'p' ? 'plaintiffs' : 'defendants'}.`
+      : opp ? `The site does not have counsel of record for the ${opp === 'p' ? 'plaintiffs' : 'defendants'}.` : sides.map((s) => count(s.attorneys.length, 'attorney') + ' for the ' + s.label.toLowerCase()).join('; ') + '.';
+    head.replaceChildren(findingHead({ eyebrow: opp ? 'Opposing counsel' : 'Counsel', finding: cap(finding), id: 'cd-counsel-h',
+      info: ['An entry shows that the attorney appeared for the party on the date given. It does not show who represents the party today; the docket controls. ', el('a', { href: 'methodology.html#counsel', textContent: 'How we find counsel' })] }));
+    body.replaceChildren(...order.map((s) => {
+      const rows = s.attorneys.map((a) => { const B = counselBrief('attorney', a.key, C.judge);
+        const others = B && C.judge ? Math.max(0, B.before - 1) : 0;
+        const line = B ? `${plural(B.matters, 'matter')} in this court${C.judge ? (others ? '; ' + plural(others, 'other case') + ' before Judge ' + name : '; this is the only case before Judge ' + name) : ''}` : '';
+        return el('li', { className: a.ended ? 'ended' : '' }, el('div', { className: 'cd-cn-who' }, chip('attorney', { id: a.key, label: a.name, href: B ? B.href : hashFor('counsel', { cn: { atty: a.key } }) }),
+          a.firm ? el('span', { className: 'cd-cn-firm', textContent: a.firm }) : null),
+        el('div', { className: 'cd-cn-line' }, line ? el('a', { href: B.href, textContent: line }) : null, a.ended ? el('span', { className: 'dim', textContent: (line ? ' · ' : '') + (a.status || 'Withdrawn') }) : null)); });
+      return el('div', { className: 'cd-cn-side' + (s.side === opp ? ' opp' : s.side === mine ? ' mine' : '') },
+        el('h3', {}, s.side === opp ? 'Opposing: ' + s.label.toLowerCase() : s.side === mine ? 'Your side' : s.label, el('span', { className: 'n', textContent: ' · ' + plural(s.attorneys.length, 'attorney') + (s.proSe ? ' · ' + fmt.int(s.proSe) + ' pro se' : '') })),
+        drawer(rows, { limit: s.side === opp || !opp ? 5 : 3, tag: 'ul', className: 'cd-cn-list', more: 'All ' + rows.length + ' attorneys' }));
+    }));
+  });
+  return sec;
 }
 
 function recordNotes(C, K, id, mj) {
