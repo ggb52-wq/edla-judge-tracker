@@ -3,6 +3,7 @@
 // at five rows with a drawer for the rest, tabs, fact tiles, and the strip chart that places one judge among the 16.
 // Styles: assets/foundation.css. Nothing here reads the data files; page modules pass in what to show.
 import { el, median, tipHide, tipShow } from './shared.js';
+import { followStar } from './follow.js';
 
 let uid = 0; const nextId = (p) => p + '-' + (uid += 1);
 
@@ -51,12 +52,17 @@ addEventListener('resize', popClose);
 // firm, party. A kind without a provider is a plain chip.
 const CARDS = {};
 const registerCard = (kind, fn) => { CARDS[kind] = fn; };
+const FOLLOWABLE = ['case', 'judge', 'attorney', 'firm'];  // the kinds follow.js keeps
+const CASE_NO = /^\d:\d\d-[a-z]{2}-\d+(?:-[A-Z]+)*$/;
 const INITIAL = { judge: 'J', magistrate: 'M', case: '#', attorney: 'A', firm: 'F', party: 'P' };
 function chip(kind, { id, label, href, note } = {}) {
   const n = el(href ? 'a' : 'span', { className: 'chip chip-' + kind });
   if (href) n.href = href;
   n.dataset.chip = kind; n.dataset.id = id == null ? '' : String(id);
-  n.append(el('i', { className: 'chip-k', textContent: INITIAL[kind] || '·' }), el(kind === 'case' ? 'code' : 'span', { className: 'chip-l', textContent: label || id || '' }));
+  // A kind without an initial ('tag', for a nature of suit or a date) is a plain chip; only a case number is set in mono.
+  const text = label || id || '';
+  if (INITIAL[kind]) n.append(el('i', { className: 'chip-k', textContent: INITIAL[kind] }));
+  n.append(el(CASE_NO.test(text) ? 'code' : 'span', { className: 'chip-l', textContent: text }));
   if (note) n.append(el('span', { className: 'chip-n', textContent: note }));
   return n;
 }
@@ -72,7 +78,8 @@ function cardShow(c) {
     el('div', { className: 'hc-k', textContent: d.kicker || '' }),
     el('div', { className: 'hc-t', textContent: d.title || '' }),
     facts.length ? el('dl', { className: 'hc-f' }, ...facts.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', {}, v)))) : null,
-    d.href || c.getAttribute('href') ? el('a', { className: 'hc-go', href: d.href || c.getAttribute('href'), textContent: d.cta || 'Open' }) : null].filter(Boolean));
+    el('div', { className: 'hc-foot' }, d.href || c.getAttribute('href') ? el('a', { className: 'hc-go', href: d.href || c.getAttribute('href'), textContent: d.cta || 'Open' }) : null,
+      FOLLOWABLE.includes(c.dataset.chip) && c.dataset.id ? followStar(c.dataset.chip, c.dataset.id, { label: d.title }) : null)].filter(Boolean));
   card.hidden = false; cardFrom = c; c.setAttribute('aria-describedby', 'hcard');
   placeFloat(card, c, 6);
 }
@@ -150,10 +157,13 @@ function factTile({ value, unit, label, count, place, info, href, few } = {}) {
 // The judges as dots on one line, the subject in blue and labeled, the median marked. rows: [{ code, name, v, few }];
 // a row with few: true (fewer than five rulings behind it) is drawn in outline. lowFirst puts the lowest value at the
 // right end, for measures where less reads as more (days to ruling).
-function stripChart(rows, { subject, fmt = (v) => String(v), label = '', lowFirst = false, info } = {}) {
+// place (a string or node) is shown after the subject's value, for a builder that words or links the place itself;
+// without it no place is printed. placeOf() gives the tie-aware place: equal values share a place.
+function stripChart(rows, { subject, fmt = (v) => String(v), label = '', lowFirst = false, info, place: placeNote } = {}) {
   const pts = rows.filter((r) => r.v != null && Number.isFinite(r.v));
   const box = el('div', { className: 'sc' });
-  const head = (subjV) => el('div', { className: 'sc-h' }, el('span', { className: 'sc-l', textContent: label }), info ? infoPop(info) : null, subjV != null ? el('b', { className: 'sc-v', textContent: fmt(subjV) }) : null);
+  const head = (subjV) => el('div', { className: 'sc-h' }, el('span', { className: 'sc-l', textContent: label }), info ? infoPop(info) : null,
+    subjV != null ? el('b', { className: 'sc-v', textContent: fmt(subjV) }) : null, subjV != null && placeNote ? el('span', { className: 'sc-p' }, placeNote) : null);
   if (!pts.length) { box.append(head(null), el('div', { className: 'sc-empty', textContent: 'Not enough rulings on file.' })); return box; }
   const lo = Math.min(...pts.map((r) => r.v)); const hi = Math.max(...pts.map((r) => r.v));
   const pct = (v) => (hi === lo ? 50 : ((lowFirst ? hi - v : v - lo) / (hi - lo)) * 100);
@@ -169,16 +179,31 @@ function stripChart(rows, { subject, fmt = (v) => String(v), label = '', lowFirs
   };
   track.append(...pts.filter((r) => r !== subj).map((r) => dot(r, 'sc-dot')));
   if (subj) track.append(dot(subj, 'sc-subj'));
-  const sorted = pts.slice().sort((a, b) => (lowFirst ? a.v - b.v : b.v - a.v));
-  const place = subj ? sorted.indexOf(subj) + 1 : 0;
-  track.setAttribute('aria-label', (label ? label + ': ' : '') + (subj ? subj.name + ' ' + fmt(subj.v) + ', ' + place + ' of ' + pts.length + '; ' : '') + 'median ' + fmt(med));
+  const pl = subj ? placeOf(pts, subj.v, lowFirst) : null;
+  track.setAttribute('aria-label', (label ? label + ': ' : '') + (subj ? subj.name + ' ' + fmt(subj.v) + ', ' + (pl.tied ? 'tied for ' : '') + pl.rank + ' of ' + pts.length + '; ' : '') + 'median ' + fmt(med));
   box.append(head(subj ? subj.v : null), track,
     el('div', { className: 'sc-ends' }, el('span', { textContent: fmt(lowFirst ? hi : lo) }), el('span', { textContent: 'Median ' + fmt(med) }), el('span', { textContent: fmt(lowFirst ? lo : hi) })));
   return box;
 }
+// The place of value v among rows (rank 1 is the highest, or the lowest with lowFirst); equal values share a place.
+function placeOf(rows, v, lowFirst = false) {
+  const vals = rows.map((r) => r.v).filter((x) => x != null && Number.isFinite(x));
+  return { rank: 1 + vals.filter((x) => (lowFirst ? x < v : x > v)).length, tied: vals.filter((x) => x === v).length > 1, n: vals.length };
+}
 // One strip per measure, stacked: the judge's fingerprint among the 16. measures: [{ label, rows, fmt, lowFirst, info }].
 function stripStack(measures, subject) {
-  return el('div', { className: 'sc-stack' }, ...measures.map((m) => stripChart(m.rows, { subject, fmt: m.fmt, label: m.label, lowFirst: m.lowFirst, info: m.info })));
+  return el('div', { className: 'sc-stack' }, ...measures.map((m) => stripChart(m.rows, { subject, fmt: m.fmt, label: m.label, lowFirst: m.lowFirst, info: m.info, place: m.place })));
 }
 
-export { chip, drawer, factTile, findingHead, infoPop, registerCard, stripChart, stripStack, tabs };
+// ------------------------------------------------------------ spark columns
+// A small column chart for a card: values oldest first, the last column in blue. label says what each column counts,
+// for screen readers and the hover ("Written opinions by month").
+function sparkCols(values, { label = '', names = [], fmt = (v) => String(v) } = {}) {
+  const max = Math.max(1, ...values); const box = el('div', { className: 'spark' }); box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', label + (values.length ? ': latest ' + fmt(values[values.length - 1]) : ''));
+  values.forEach((v, i) => { const b = el('i'); b.style.height = Math.max(v ? 6 : 2, (v / max) * 100) + '%'; if (i === values.length - 1) b.className = 'last';
+    b.addEventListener('pointerenter', (e) => tipShow([names[i] || '', fmt(v) + (label ? ' · ' + label.toLowerCase() : '')], e.clientX, e.clientY)); b.addEventListener('pointerleave', tipHide); box.append(b); });
+  return box;
+}
+
+export { placeOf, sparkCols, chip, drawer, factTile, findingHead, infoPop, registerCard, stripChart, stripStack, tabs };

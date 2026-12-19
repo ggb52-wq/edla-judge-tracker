@@ -172,9 +172,10 @@ h1.fd-finding { font-size: var(--fs-3xl); max-width: 26ch; }
 @keyframes float-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 
 /* ---------------------------------------------------------------- entity chips and hover cards */
-.chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 28px; padding: 0 11px 0 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--raise);
+.chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--raise);
   color: var(--ink); text-decoration: none; font: 500 var(--fs-sm)/1 var(--font); white-space: nowrap; vertical-align: middle; transition: border-color var(--dur-1), background var(--dur-1); }
 a.chip:hover { border-color: var(--line-2); background: var(--hover); }
+.chip:has(.chip-k) { padding-left: 3px; }
 .chip-k { display: grid; place-items: center; flex: none; width: 21px; height: 21px; border-radius: 50%; font: 600 10.5px/1 var(--mono); font-style: normal; background: var(--hover); color: var(--ink-2); }
 .chip-judge .chip-k, .chip-magistrate .chip-k { background: color-mix(in srgb, var(--judge) 22%, transparent); color: var(--judge); }
 .chip-attorney .chip-k, .chip-firm .chip-k { background: color-mix(in srgb, var(--side-d) 20%, transparent); color: var(--side-d); }
@@ -190,7 +191,9 @@ code.chip-l { font: 500 12.5px var(--mono); }
 .hc-f div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-sm); }
 .hc-f dt { color: var(--ink-3); }
 .hc-f dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
-.hc-go { display: inline-block; margin-top: 12px; font-size: var(--fs-sm); font-weight: 500; text-decoration: none; }
+.hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.hc-foot .star { height: 26px; padding: 0 10px; font-size: var(--fs-xs); }
+.hc-go { display: inline-block; font-size: var(--fs-sm); font-weight: 500; text-decoration: none; }
 .hc-go::after { content: " →"; }
 
 /* ---------------------------------------------------------------- follow star */
@@ -231,6 +234,7 @@ a.tile:hover { border-color: var(--line-2); transform: translateY(-1px); }
 /* ---------------------------------------------------------------- strip chart (class names sc-, apart from style.css's .strip) */
 .sc-stack { display: grid; gap: var(--sp-5); }
 .sc-h { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--ink-2); }
+.sc-p { font-size: var(--fs-xs); color: var(--ink-3); }
 .sc-v { margin-left: auto; font: 600 var(--fs-base) var(--mono); color: var(--judge); }
 .sc-track { position: relative; height: 30px; margin: 4px 7px 2px; }
 .sc-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line-2); }
@@ -246,12 +250,17 @@ a.tile:hover { border-color: var(--line-2); transform: translateY(-1px); }
 
 /* ---------------------------------------------------------------- Library */
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-4); }
-.lib-card { display: flex; flex-direction: column; gap: 8px; min-height: 168px; padding: 22px 22px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); color: var(--ink);
+.lib-card { display: flex; flex-direction: column; gap: 8px; min-height: 210px; padding: 22px 22px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); color: var(--ink);
   text-decoration: none; transition: border-color var(--dur-1), transform var(--dur-2) var(--ease-out), background var(--dur-1); }
 .lib-card:hover { border-color: var(--line-2); background: var(--raise); transform: translateY(-2px); }
 .lib-t { font: 600 var(--fs-lg)/1.2 var(--font); letter-spacing: -.012em; }
-.lib-s { flex: 1; color: var(--ink-2); font-size: var(--fs-base); line-height: 1.45; }
-.lib-go { color: var(--link); font-size: var(--fs-sm); font-weight: 500; }
+.lib-s { color: var(--ink-2); font-size: var(--fs-base); line-height: 1.45; }
+.lib-s .lib-n { display: block; margin-bottom: 6px; }
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 38px; margin-top: auto; padding-top: 10px; }
+.spark i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: var(--court); opacity: .7; transition: opacity var(--dur-1); }
+.spark i.last { background: var(--judge); opacity: 1; }
+.spark i:hover { opacity: 1; }
+.lib-n { font: 500 var(--fs-xl)/1 var(--mono); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .lib-judges { margin: var(--sp-7) 0 var(--sp-6); }
 .lib-h { font: 600 var(--fs-md) var(--font); margin: 0 0 var(--sp-3); }
 
