@@ -110,8 +110,7 @@ ul.drawer-list.facts > li { display: contents; }
 }
 @media print { .jd-tabbar { display: none; } .jd-pane[hidden] { display: flex !important; } .jd .info { display: none; } }
 .jd [hidden] { display: none !important; }
-/* The judges index takes the page: Today carries the court chart, the motion strip, and the side panels. */
-#page-judges > .hero, #page-judges > #home-mo, #page-judges .home-side { display: none; }
+/* The judges index takes the page (the court chart, the motion strip, and the side panels moved to Today). */
 #page-judges .home { grid-template-columns: minmax(0, 1fr); }
 .jx-head h1 { margin: 0; font: 600 clamp(26px, 3vw, 36px)/1.1 var(--font); letter-spacing: -.015em; }
 .jx-lede { max-width: 70ch; margin: 8px 0 14px; font: 400 17px/1.45 var(--font); color: var(--ink-2); }
@@ -141,3 +140,26 @@ ul.drawer-list.facts > li { display: contents; }
 .sc-place { order: 9; margin-left: 10px; font-size: 12px; color: var(--ink-3); text-decoration: none; }
 .sc-place:hover { color: var(--link); text-decoration: underline; }
 .jd-stand .tile-v { font-family: var(--font); font-weight: 600; }
+
+/* Index tiles: one link stretched over the tile; the follow star and the rank badge. */
+.jx-grid .jcard.jx { cursor: pointer; }
+.jx-name { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.jx-name::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.jx-name:focus-visible { outline: none; }
+.jx:has(.jx-name:focus-visible) { box-shadow: 0 0 0 2px var(--amber); }
+.jx-badge { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 11px; background: color-mix(in srgb, var(--judge) 22%, transparent);
+  color: var(--judge); font: 600 11.5px/1 var(--mono); filter: brightness(1.2); }
+.jx-badge.few { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-3); filter: none; }
+.jx .star { position: absolute; z-index: 2; right: 10px; bottom: 10px; height: 26px; padding: 0 8px; }
+.jx .star .star-t { display: none; }
+.jx-figs { padding-right: 38px; }
+.jx-rank small { display: block; max-width: 120px; line-height: 1.25; }
+
+/* Judge page headings: findings in sentence case, the formal noun phrase where a finding cannot be computed. */
+.jd .ph { padding: 14px 18px 12px; }
+.jd .ph h2 { font: 600 16px/1.35 var(--font); text-transform: none; letter-spacing: -.005em; color: var(--ink); max-width: 72ch; }
+.jd .ph h2::before { display: none; }
+.jd .duo h3, .jd .trio h3, .jd .pb > h3 { font: 500 14px/1.4 var(--font); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.jd .ph .count { font: 12px var(--font); color: var(--ink-3); }
+.jd .jtitle .star { margin-left: 6px; }
+.jd-crow .chip { max-width: 100%; }
