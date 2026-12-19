@@ -11,9 +11,10 @@ import { caseData, caseHref, drawLookup, markSeen, renderCase, renderCases, togg
 import { downloadCsv } from './csv.js';
 import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrates.js';
 import { counselStale, drawCnDetail, drawCnList, renderCounsel } from './counsel.js';
+import { renderToday } from './today.js';
 import { askWire, omnibox, omnis } from './command.js';
 // ------------------------------------------------------------ render
-const RENDER = { judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
+const RENDER = { today: renderToday, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
 function render() {
   const S = state.stats;
   if (state.page === 'judge' && !S.names[state.judge]) state.page = 'judges';
@@ -179,7 +180,7 @@ async function refreshData() {
     }
     state.data.status = st;
     if (fresh) update();  // new data: recount and redraw the page in place
-    else { drawLive(); if (['judges', 'activity', 'log', 'cases', 'notices'].includes(state.page)) RENDER[state.page](); }  // the check time only
+    else { drawLive(); if (['today', 'judges', 'activity', 'log', 'cases', 'notices'].includes(state.page)) RENDER[state.page](); }  // the check time only
   } finally { refreshing = false; }
 }
 setInterval(refreshData, 5 * 60 * 1000);
@@ -199,13 +200,6 @@ $('cw-share').addEventListener('click', (e) => {
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url)); else window.prompt('Copy this link:', url);
 });
 $('cw-seen').addEventListener('click', () => { watchList().forEach((w) => markSeen(w.case, caseData(w.case).latest)); renderCases(); });
-$('c-watch').addEventListener('click', () => { toggleWatch(state.caseId); state.caseSeen = null; renderCase(); });
-$('c-copy').addEventListener('click', (e) => {
-  const b = e.currentTarget; const done = () => { b.textContent = 'Link copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy link'; b.classList.remove('done'); }, 1600); };
-  if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, () => window.prompt('Copy this link:', location.href)); else window.prompt('Copy this link:', location.href);
-});
-$('c-print').addEventListener('click', () => window.print());
-$('c-more').addEventListener('click', () => { state.caseAll = true; renderCase(); });
 $('mg-pick').addEventListener('change', (e) => { location.hash = magHref(e.target.value); });
 $('mg-ops-more').addEventListener('click', () => { state.mgLimit += 100; renderMagistrate(); });
 $('mg-active-more').addEventListener('click', () => { state.mgAll = true; renderMagistrate(); });
