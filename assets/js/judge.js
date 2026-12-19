@@ -83,7 +83,11 @@ function capKids(box, limit, label, after = box, keep = () => false) {
 }
 
 // An info mark after a heading the finding sentence has replaced (setHead keeps the heading's first text node).
-function noteMark(id, note) { const h = $(id); if (!h) return; h.querySelectorAll('button.info').forEach((n) => n.remove()); h.append(' ', infoPop(note)); }
+// Each mark ends with a link to the definition on the methodology page: the anchor given, else the page's own section.
+const NOTE_ANCHOR = { judge: 'profile', judges: 'home', trials: 'trials', magistrates: 'magistrates', magistrate: 'magistrates', compare: 'compare' };
+function noteMark(id, note, anchor) { const h = $(id); if (!h) return; h.querySelectorAll('button.info').forEach((n) => n.remove());
+  const a = anchor || NOTE_ANCHOR[state.page] || 'definitions';
+  h.append(' ', infoPop([...(Array.isArray(note) ? note : [note]), ' ', el('a', { href: 'methodology.html#' + a, textContent: 'How we count' })])); }
 
 // Counsel who appear before the judge: from the counsel index (data/counsel_index.json), distinct cases per attorney
 // and per firm on each side, in the judge's civil cases. Read the first time the tab opens.
@@ -120,7 +124,7 @@ function drawJudgeCounselTab(code, name) {
   const unit = typeof CN.judgeCounselTop === 'function' ? 'matter' : 'case';  // judgeCounselTop counts a mass filing once
   const lead = [pf[0] && `${pf[0].name} appears for plaintiffs in ${plural(pf[0].n, unit)}`, df[0] && `${df[0].name} appears for defendants in ${plural(df[0].n, unit)}`].filter(Boolean);
   setHead('h-jcn', lead.length ? `In Judge ${name}'s cases with counsel on file, ${joinAnd(lead)}.` : `Counsel who appear before Judge ${name}`);
-  noteMark('h-jcn', `Distinct civil cases assigned to Judge ${name} in which the counsel records name the attorney or the firm on that side: ${fmt.int(cases.size)} of the ${fmt.int(mine.size)} cases of Judge ${name}'s with any counsel on file. Figures come from available public records; the Counsel page gives the sources.`);
+  noteMark('h-jcn', `Distinct civil cases assigned to Judge ${name} in which the counsel records name the attorney or the firm on that side: ${fmt.int(cases.size)} of the ${fmt.int(mine.size)} cases of Judge ${name}'s with any counsel on file. Figures come from available public records; the Counsel page gives the sources.`, 'counsel');
   box.replaceChildren(
     el('div', { className: 'jd-cfacts' }, factTile({ value: fmt.int(cases.size), label: 'Cases with counsel on either side' }), factTile({ value: fmt.int(sideCases('p')), label: 'with plaintiff-side counsel' }),
       factTile({ value: fmt.int(sideCases('d')), label: 'with defense-side counsel' }), factTile({ value: fmt.int(new Set(rows.map((r) => r.pn)).size), label: 'Attorneys named' })),

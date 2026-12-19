@@ -1,0 +1,50 @@
+/* How we count (methodology.html), in the redesign's language: a sticky contents column, one group per page of the
+   site, each section a panel, and each defined term a card. Tokens come from foundation.css. */
+.mdocpage { grid-template-columns: 236px minmax(0, 1fr); gap: var(--sp-7, 40px); padding-top: var(--sp-6, 28px); }
+.mtoc { top: calc(var(--header-h, 52px) + 16px); max-height: calc(100vh - var(--header-h, 52px) - 32px); overflow-y: auto; padding-right: 6px; gap: 0; scrollbar-width: thin; }
+.mtoc a { border-left: 1px solid var(--line); padding: 3px 0 3px 12px; transition: color var(--dur-1, .12s), border-color var(--dur-1, .12s); }
+.mtoc a.mtoc-g { margin-top: 14px; font-weight: 600; color: var(--ink); font-size: var(--fs-sm, 13px); }
+.mtoc a.mtoc-g:first-child { margin-top: 0; }
+.mtoc a.mtoc-s { padding-left: 22px; font-size: 12.5px; color: var(--ink-3); }
+.mtoc a:hover, .mtoc a[aria-current="true"] { color: var(--ink); border-left-color: var(--judge, #3987e5); }
+.mtoc a[aria-current="true"] { border-left-width: 2px; padding-left: 11px; }
+.mtoc a.mtoc-s[aria-current="true"] { padding-left: 21px; }
+
+.prose.mdoc { max-width: 1040px; }
+.mdoc > h1 { font-size: var(--fs-3xl, 36px); letter-spacing: var(--track-tight, -.01em); line-height: var(--lh-tight, 1.1); }
+.mdoc > .notice { max-width: 72ch; }
+.mgroup { margin-top: var(--sp-8, 56px); scroll-margin-top: 72px; }
+.mdoc .mgroup > h2 { font: 600 var(--fs-2xl, 26px)/1.2 var(--sans, 'IBM Plex Sans', sans-serif); text-transform: none; letter-spacing: var(--track-tight, -.01em);
+  color: var(--ink); margin: 0; padding: 0; border: 0; }
+.mg-sub { margin: 6px 0 var(--sp-4, 16px); color: var(--ink-3) !important; font-size: var(--fs-base, 14px) !important; }
+
+.msec { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg, 12px); padding: 20px 24px 22px; margin-top: var(--sp-3, 12px); }
+.mdoc .msec > h3 { text-transform: none; letter-spacing: normal; border: 0; padding: 0; font: 600 var(--fs-lg, 18px)/1.3 var(--sans, 'IBM Plex Sans', sans-serif); color: var(--ink); margin: 0 0 10px; scroll-margin-top: 76px; }
+.mdoc .msec h4 { text-transform: none; letter-spacing: normal; font: 600 var(--fs-md, 15px)/1.3 var(--sans, 'IBM Plex Sans', sans-serif); color: var(--ink); margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); scroll-margin-top: 76px; }
+.msec > p, .msec > table, .msec > ul:not(.defs), .msec > ol { max-width: 78ch; }
+
+.mdoc ul.defs { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.mdoc ul.defs > li { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md, 8px); background: var(--raise, var(--bg));
+  font-size: 13.5px; line-height: 1.6; scroll-margin-top: 76px; }
+.mdoc ul.defs > li > strong:first-child { display: inline; color: var(--ink); }
+.mdoc p.def { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md, 8px); background: var(--raise, var(--bg)); font-size: 14px; scroll-margin-top: 76px; }
+.mdoc p.def + p.def, .mdoc p + p.def, .mdoc p.def + p { margin-top: 10px; }
+
+/* A link from an info mark lands here: the target is lit for a moment. */
+.mdoc :target { box-shadow: 0 0 0 2px var(--judge, #3987e5); border-radius: var(--r-md, 8px); }
+.mdoc h3:target, .mdoc h4:target { box-shadow: none; color: var(--judge, #3987e5); }
+@media (prefers-reduced-motion: no-preference) { .mdoc :target { animation: m-lit 1.6s ease-out both; } @keyframes m-lit { from { box-shadow: 0 0 0 6px color-mix(in srgb, var(--judge, #3987e5) 45%, transparent); } } }
+
+@media (max-width: 900px) {
+  .mdocpage { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mdocpage .mtoc { display: flex; position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; max-height: none; padding: 8px 0; margin: 0 calc(-1 * var(--side-p, 16px));
+    padding-left: var(--side-p, 16px); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .mtoc a.mtoc-s { display: none; }
+  .mtoc a.mtoc-g { margin: 0; border: 0; padding: 4px 12px; white-space: nowrap; border-radius: var(--r-pill, 999px); }
+  .mtoc a.mtoc-g[aria-current="true"] { background: var(--hover); padding: 4px 12px; }
+  .msec { padding: 16px; }
+  .mgroup, .mdoc .msec > h3, .mdoc .msec h4, .mdoc ul.defs > li, .mdoc p.def { scroll-margin-top: 64px; }
+  .mdoc ul.defs { grid-template-columns: minmax(0, 1fr); }
+  .mdoc .msec { overflow-x: auto; }
+}
+@media print { .mtoc { display: none; } .mdocpage { grid-template-columns: 1fr; } .msec, .mdoc ul.defs > li, .mdoc p.def { background: none; break-inside: avoid; } }

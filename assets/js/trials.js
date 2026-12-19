@@ -440,8 +440,8 @@ function renderTrials() {
   drawAoTrials();
   showTrPane();
   noteMark('h-tr-time', 'One square per trial, by the month the trial began. Filled squares are trials in cases closed since 2020, from the Federal Judicial Center\'s database; open squares are trials from the court\'s calendar and feed in cases not yet closed. A directed verdict counts as a jury trial.');
-  noteMark('h-tr-awards', 'Amounts come from the clerk\'s closing entry or, where an opinion after trial states one, from the opinion. A sentence can state one part of an award, so amounts are never summed. Amounts at $9,999,000 or more are the database\'s ceiling.');
-  noteMark('h-tr-ao1', 'The Administrative Office counts every contested evidentiary proceeding as a trial, so its figures run above the site\'s own trial counts. These tables cover the whole court and do not follow the judge picker.');
+  noteMark('h-tr-awards', 'Amounts come from the clerk\'s closing entry or, where an opinion after trial states one, from the opinion. A sentence can state one part of an award, so amounts are never summed. Amounts at $9,999,000 or more are the database\'s ceiling.', 'trials');
+  noteMark('h-tr-ao1', 'The Administrative Office counts every contested evidentiary proceeding as a trial, so its figures run above the site\'s own trial counts. These tables cover the whole court and do not follow the judge picker.', 'trials');
   drawTrialLists();
 }
 function drawTrialLists() {
