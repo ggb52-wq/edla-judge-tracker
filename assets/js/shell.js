@@ -2,10 +2,12 @@
 // search and the Ask panel (/ or Ctrl+K), the Library page, and the hover cards behind entity chips. Page modules own
 // their pages; this module owns what sits around them.
 import { $, FEW, addDays, el, fmt, fmtDate, hashFor, judgeHref, judgesAlpha, plural, sectionOf, state, todayIso } from './shared.js';
-import { chip, drawer, factTile, findingHead, infoPop, registerCard, stripStack, tabs } from './components.js';
+import { chip, drawer, sparkCols, factTile, findingHead, infoPop, registerCard, stripStack, tabs } from './components.js';
 import { followStar, follows } from './follow.js';
 import { ASK_EXAMPLES, askSend, askUrl, caseQuery, omniResults } from './command.js';
 import { CNS, cnGen, cnIndex, cnsFailed, cnsGen, counselLoad } from './counsel.js';
+// counselBrief (the Counsel builder's one-line summary of an attorney, firm, or party) is read when the counsel module has it.
+import * as CN from './counsel.js';
 import { caseHref } from './cases.js';
 import { magHref, magOf } from './magistrates.js';
 import { lastCheck } from './home.js';
@@ -48,7 +50,7 @@ function magCard(code) {
 // One box for every lookup: judges, magistrate judges, cases by number or party, attorneys and firms, motion types,
 // opinion text, and questions in plain words, which go to the Ask service and are answered in the same box.
 const GROUPS = [['Ask', 'Ask'], ['Go', 'Go to'], ['Judge', 'Judges'], ['Section', 'Judges'], ['Magistrate', 'Magistrate judges'], ['Case', 'Cases'], ['Attorney', 'Attorneys'],
-  ['Firm', 'Firms'], ['Motions', 'Motions'], ['Full text', 'Opinions'], ['Search', 'Opinions'], ['Following', 'Following']];
+  ['Firm', 'Firms'], ['Party', 'Clients and parties'], ['Motions', 'Motions'], ['Full text', 'Opinions'], ['Search', 'Opinions'], ['Following', 'Following']];
 const PLACES = [['Today', '#today', 'What changed in the court and in what you follow'], ['Judges', '#judges', 'Every district judge'], ['Counsel', '#counsel', 'Attorneys and firms of record'],
   ['My cases', '#cases', 'Your watchlist and case lookup'], ['Motions', '#motions/r12', 'Outcomes and time to ruling by kind of motion'], ['Library', '#library', 'Opinions, calendar, activity, trials, magistrate judges, notices'],
   ['Opinions', '#opinions', 'Search every written opinion'], ['Calendar', '#calendar', 'Trials, hearings, and conferences by day'], ['Activity', '#activity', 'Every civil docket entry from the feed'],
@@ -66,7 +68,10 @@ function cmdOpen(prefill) {
   document.documentElement.classList.add('cmdk-open');
   const q = $('cmdk-q'); if (typeof prefill === 'string') q.value = prefill;
   q.focus(); q.select(); cmdDraw();
+  // The counsel index (about 5 MB) starts loading when the box opens, so attorneys and firms are ready by the first word.
+  if ((!CNS || cnsGen !== cnGen) && !cnsFailed && state.stats) counselLoad().then((C) => { if (C && !C.none && d.open) cmdRefresh(); });
 }
+function cmdRefresh() { const q = $('cmdk-q').value; cmdItems = cmdResults(q); if (cmdActive >= cmdItems.length) cmdActive = 0; cmdPaint(); }
 function cmdClose() {
   const d = dlg(); if (!d || !d.open) return;
   if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
@@ -90,9 +95,21 @@ function cmdResults(raw) {
       if (code) { const c = judgeCard(code); const f = c && c.facts.find((x) => x[1]); it.sub = (c && c.kicker) + (f ? ' · ' + f[0].toLowerCase() + ' ' + f[1] : ''); it.chip = 'judge'; it.id = code; }
     }
     if (r.kind === 'Case') { const id = (r.href.match(/^#case\/(.+)$/) || [])[1]; if (id) { it.chip = 'case'; it.id = id; it.mono = true; } }
-    if (r.kind === 'Attorney' || r.kind === 'Firm') it.chip = r.kind.toLowerCase();
+    if (r.kind === 'Attorney' || r.kind === 'Firm') {
+      it.chip = r.kind.toLowerCase(); const key = new URLSearchParams(r.href.split('?')[1] || '').get(r.kind === 'Firm' ? 'firm' : 'atty'); it.id = key;
+      const b = key && CN.counselBrief ? CN.counselBrief(it.chip, key) : null;
+      if (b) it.sub = plural(b.cases, 'case') + (b.judges && b.judges.length ? ' · most before Judge ' + judgeName(b.judges[0][0]) : '') + (r.kind === 'Attorney' && r.sub.includes(' · ') ? ' · ' + r.sub.split(' · ').slice(1).join(' · ') : '');
+    }
     out.push(it);
   });
+  // Clients and other parties, where the counsel index lists them.
+  const X = state.stats && lc.length >= 3 && !caseQuery(q) ? cnIndex() : null;
+  if (X && X.parties && CN.counselBrief) {
+    const words = lc.split(/\s+/).filter(Boolean);
+    [...X.parties.values()].filter((a) => words.every((w) => a.lname.includes(w))).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 3).forEach((a) => {
+      const b = CN.counselBrief('party', a.name); if (b) out.push({ kind: 'Party', label: a.name, sub: plural(b.cases, 'case') + ' · ' + plural(a.people.size, 'attorney') + ' of record', href: b.href, chip: 'party' });
+    });
+  }
   PLACES.filter(([l, , s]) => lc.length >= 2 && (l.toLowerCase().startsWith(lc) || s.toLowerCase().split(/\W+/).some((w) => w.length > 3 && w.startsWith(lc))))
     .slice(0, 3).forEach(([l, h, s]) => out.push({ kind: 'Go', label: l, sub: s, href: h }));
   if (ask && !looksAsked(q)) out.push({ kind: 'Ask', label: q, sub: 'Ask this as a question', ask: q });
@@ -101,12 +118,12 @@ function cmdResults(raw) {
   const asks = out.filter((r) => r.kind === 'Ask'); const rest = out.map((r, i) => [r, i]).filter(([r]) => r.kind !== 'Ask').sort((a, b) => rank(a[0].kind) - rank(b[0].kind) || a[1] - b[1]).map(([r]) => r);
   return looksAsked(q) ? [...asks, ...rest] : [...rest, ...asks];
 }
-const ICONS = { Ask: '?', Go: '→', Judge: 'J', Section: 'J', Magistrate: 'M', Case: '#', Attorney: 'A', Firm: 'F', Motions: '≡', 'Full text': '¶', Search: '¶', Following: '★' };
+const ICONS = { Ask: '?', Go: '→', Judge: 'J', Section: 'J', Magistrate: 'M', Case: '#', Attorney: 'A', Firm: 'F', Party: 'P', Motions: '≡', 'Full text': '¶', Search: '¶', Following: '★' };
 function cmdDraw() {
   const q = $('cmdk-q').value; cmdItems = cmdResults(q); cmdActive = 0;
   // The counsel index loads the first time three letters are typed that are not a case number.
   const v = q.trim();
-  if ((!CNS || cnsGen !== cnGen) && !cnsFailed && state.stats && v.length >= 3 && !caseQuery(v)) counselLoad().then((C) => { if (C && !C.none && dlg().open && $('cmdk-q').value === q) cmdPaint(); });
+  if ((!CNS || cnsGen !== cnGen) && !cnsFailed && state.stats && v.length >= 3 && !caseQuery(v)) counselLoad().then((C) => { if (C && !C.none && dlg().open && $('cmdk-q').value === q) cmdRefresh(); });
   cmdPaint();
 }
 function cmdPaint() {
@@ -145,25 +162,43 @@ function cmdChoose(i) {
 function renderLibrary() {
   const D = state.data; const S = state.stats; const page = $('page-library');
   const today = todayIso(); const wk = addDays(today, 7);
+  // Counting helpers: the last n months or days, oldest first, with their labels for the hover.
+  const months = (n) => { const out = []; const d = new Date(today + 'T00:00:00Z'); d.setUTCDate(1); for (let i = 0; i < n; i += 1) { out.unshift(d.toISOString().slice(0, 7)); d.setUTCMonth(d.getUTCMonth() - 1); } return out; };
+  const days = (from, n) => Array.from({ length: n }, (_, i) => addDays(from, i));
+  const count = (keys, list, keyOf) => { const m = new Map(keys.map((k) => [k, 0])); list.forEach((r) => { const k = keyOf(r); if (m.has(k)) m.set(k, m.get(k) + 1); }); return keys.map((k) => m.get(k)); };
+  const mLabel = (m) => fmtDate(m + '-01').replace(/ 1,/, '');
+  const M12 = months(12);
   // As the Calendar shows them: trials, hearings, and conferences (settlement conferences left off), one row a proceeding.
-  const hear = calEvents().events.filter((e) => e.date >= today && e.date < wk && ['trial', 'hearing', 'conf'].includes(e.cat)).length;
-  const trials = ((D.trials || {}).trials || []).length; const idb = ((D.idb_trials || {}).rows || []).filter((r) => r.trial).length;
-  const mags = ((D.magistrates || {}).judges || []).filter((m) => !m.former && !m.pending).length;
-  const notices = ((D.notices || {}).orders || []).length;
+  const E = calEvents().events.filter((e) => ['trial', 'hearing', 'conf'].includes(e.cat));
+  const D14 = days(today, 14); const hearN = E.filter((e) => e.date >= today && e.date < wk).length;
+  const feed = D.feed || []; const F14 = days(addDays(today, -13), 14);
+  const idb = ((D.idb_trials || {}).rows || []).filter((r) => r.trial && r.term); const Y = d3.range(2020, +today.slice(0, 4) + 1).map(String);
+  const trials = ((D.trials || {}).trials || []).length;
+  const magOps = ((D.magistrates || {}).opinions || []); const mags = ((D.magistrates || {}).judges || []).filter((m) => !m.former && !m.pending).length;
+  const orders = ((D.notices || {}).orders || []); const OY = d3.range(+today.slice(0, 4) - 9, +today.slice(0, 4) + 1).map(String);
+  const runs = D.runs || []; const R14 = days(addDays(today, -13), 14);
   const c = lastCheck();
   const cards = [
-    ['Written opinions', '#opinions', fmt.int(S.allOpinions.length) + ' written opinions on file, searchable by judge, ruling type, outcome, and full text.'],
-    ['Calendar', '#calendar', hear ? plural(hear, 'trial, hearing, or conference', 'trials, hearings, and conferences') + ' set in the next seven days.' : 'Trials, hearings, and conferences by day.'],
-    ['Docket activity', '#activity', plural((D.feed || []).length, 'civil docket entry', 'civil docket entries') + ' from the court\'s feed in the last 14 days.'],
-    ['Trials', '#trials', plural(idb, 'civil trial') + ' in cases closed since 2020, and ' + plural(trials, 'trial') + ' under way or set from the docket.'],
-    ['Magistrate judges', '#magistrates', plural(mags, 'magistrate judge') + ': referrals, written opinions, and settlement conferences.'],
-    ['Court notices', '#notices', plural(notices, 'General Order') + ' by category, court news, and Fifth Circuit decisions.'],
-    ['Compare judges', '#compare', 'Up to four district judges side by side on shared scales.'],
-    ['Update log', '#log', c ? 'The feed is checked every 15 minutes; ' + c.stamp + ' CT was the latest check.' : 'Each data update and what it added.'],
+    ['Written opinions', '#opinions', fmt.int(S.allOpinions.length), 'written opinions on file, searchable by judge, ruling type, outcome, and full text.',
+      sparkCols(count(M12, S.allOpinions, (o) => String(o.date).slice(0, 7)), { label: 'Written opinions by month', names: M12.map(mLabel), fmt: fmt.int })],
+    ['Calendar', '#calendar', fmt.int(hearN), 'trials, hearings, and conferences set in the next seven days.',
+      sparkCols(count(D14, E, (e) => e.date), { label: 'Proceedings by day, next 14 days', names: D14.map(fmtDate), fmt: fmt.int })],
+    ['Docket activity', '#activity', fmt.int(feed.length), 'civil docket entries from the court\'s feed in the last 14 days.',
+      sparkCols(count(F14, feed, (f) => String(f.at).slice(0, 10)), { label: 'Docket entries by day', names: F14.map(fmtDate), fmt: fmt.int })],
+    ['Trials', '#trials', fmt.int(idb.length), 'civil trials in cases closed since 2020' + (trials ? ', and ' + plural(trials, 'trial') + ' under way or set.' : '.'),
+      sparkCols(count(Y, idb, (r) => String(r.term).slice(0, 4)), { label: 'Trials by year the case closed', names: Y, fmt: fmt.int })],
+    ['Magistrate judges', '#magistrates', fmt.int(mags), 'magistrate judges: referrals, written opinions, and settlement conferences.',
+      sparkCols(count(M12, magOps, (o) => String(o.date).slice(0, 7)), { label: 'Magistrate judges\' written opinions by month', names: M12.map(mLabel), fmt: fmt.int })],
+    ['Court notices', '#notices', fmt.int(orders.length), 'General Orders by category, court news, and Fifth Circuit decisions.',
+      sparkCols(count(OY, orders, (o) => String(o.date || '').slice(0, 4)), { label: 'General Orders by year', names: OY, fmt: fmt.int })],
+    ['Update log', '#log', c ? c.stamp : '–', c ? 'Central time, the latest check of the court\'s feed, run every 15 minutes.' : 'Each data update and what it added.',
+      sparkCols(count(R14, runs, (r) => String(r.at).slice(0, 10)), { label: 'Data updates by day', names: R14.map(fmtDate), fmt: fmt.int })],
+    ['Compare judges', '#compare', '4', 'district judges at most, side by side on shared scales.', null],
   ];
   page.replaceChildren(
-    findingHead({ eyebrow: 'Library', finding: 'Every record behind the figures, by kind.', sub: 'The reference pages: full lists you can search, filter, and export.', level: 1 }),
-    el('div', { className: 'lib-grid' }, ...cards.map(([t, h, s]) => el('a', { className: 'lib-card', href: h }, el('span', { className: 'lib-t', textContent: t }), el('span', { className: 'lib-s', textContent: s }), el('span', { className: 'lib-go', textContent: 'Open →' })))),
+    findingHead({ eyebrow: 'Library', finding: 'Every record behind the figures, by kind.', sub: 'Full lists you can search, filter, and export.', level: 1 }),
+    el('div', { className: 'lib-grid' }, ...cards.map(([t, h, n, s, sp]) => el('a', { className: 'lib-card', href: h },
+      el('span', { className: 'lib-t', textContent: t }), el('span', { className: 'lib-s' }, el('b', { className: 'lib-n', textContent: n }), ' ' + s), sp))),
     el('section', { className: 'lib-judges' }, el('h2', { className: 'lib-h', textContent: 'District judges' }),
       el('div', { className: 'chips-row' }, ...judgesAlpha().map((j) => chip('judge', { id: j.code, label: 'Judge ' + j.name, href: judgeHref(j.code) })))));
 }

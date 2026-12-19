@@ -3,6 +3,7 @@
 // at five rows with a drawer for the rest, tabs, fact tiles, and the strip chart that places one judge among the 16.
 // Styles: assets/foundation.css. Nothing here reads the data files; page modules pass in what to show.
 import { el, median, tipHide, tipShow } from './shared.js';
+import { followStar } from './follow.js';
 
 let uid = 0; const nextId = (p) => p + '-' + (uid += 1);
 
@@ -51,6 +52,7 @@ addEventListener('resize', popClose);
 // firm, party. A kind without a provider is a plain chip.
 const CARDS = {};
 const registerCard = (kind, fn) => { CARDS[kind] = fn; };
+const FOLLOWABLE = ['case', 'judge', 'attorney', 'firm'];  // the kinds follow.js keeps
 const INITIAL = { judge: 'J', magistrate: 'M', case: '#', attorney: 'A', firm: 'F', party: 'P' };
 function chip(kind, { id, label, href, note } = {}) {
   const n = el(href ? 'a' : 'span', { className: 'chip chip-' + kind });
@@ -72,7 +74,8 @@ function cardShow(c) {
     el('div', { className: 'hc-k', textContent: d.kicker || '' }),
     el('div', { className: 'hc-t', textContent: d.title || '' }),
     facts.length ? el('dl', { className: 'hc-f' }, ...facts.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', {}, v)))) : null,
-    d.href || c.getAttribute('href') ? el('a', { className: 'hc-go', href: d.href || c.getAttribute('href'), textContent: d.cta || 'Open' }) : null].filter(Boolean));
+    el('div', { className: 'hc-foot' }, d.href || c.getAttribute('href') ? el('a', { className: 'hc-go', href: d.href || c.getAttribute('href'), textContent: d.cta || 'Open' }) : null,
+      FOLLOWABLE.includes(c.dataset.chip) && c.dataset.id ? followStar(c.dataset.chip, c.dataset.id, { label: d.title }) : null)].filter(Boolean));
   card.hidden = false; cardFrom = c; c.setAttribute('aria-describedby', 'hcard');
   placeFloat(card, c, 6);
 }
@@ -181,4 +184,15 @@ function stripStack(measures, subject) {
   return el('div', { className: 'sc-stack' }, ...measures.map((m) => stripChart(m.rows, { subject, fmt: m.fmt, label: m.label, lowFirst: m.lowFirst, info: m.info })));
 }
 
-export { chip, drawer, factTile, findingHead, infoPop, registerCard, stripChart, stripStack, tabs };
+// ------------------------------------------------------------ spark columns
+// A small column chart for a card: values oldest first, the last column in blue. label says what each column counts,
+// for screen readers and the hover ("Written opinions by month").
+function sparkCols(values, { label = '', names = [], fmt = (v) => String(v) } = {}) {
+  const max = Math.max(1, ...values); const box = el('div', { className: 'spark' }); box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', label + (values.length ? ': latest ' + fmt(values[values.length - 1]) : ''));
+  values.forEach((v, i) => { const b = el('i'); b.style.height = Math.max(v ? 6 : 2, (v / max) * 100) + '%'; if (i === values.length - 1) b.className = 'last';
+    b.addEventListener('pointerenter', (e) => tipShow([names[i] || '', fmt(v) + (label ? ' · ' + label.toLowerCase() : '')], e.clientX, e.clientY)); b.addEventListener('pointerleave', tipHide); box.append(b); });
+  return box;
+}
+
+export { sparkCols, chip, drawer, factTile, findingHead, infoPop, registerCard, stripChart, stripStack, tabs };
