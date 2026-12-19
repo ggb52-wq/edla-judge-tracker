@@ -881,9 +881,11 @@ function pendKindNoun(k, n) {
 }
 function drawPendingX() {
   const S = state.stats; const T = state.mt; pendShell();
-  if (state.mtKind === undefined) state.mtKind = state.moLastType || '';
+  // The kind comes from the address (kind=), so a shared link keeps it; an address without one shows every kind.
+  const hk = new URLSearchParams(location.hash.split('?')[1] || '').get('kind') || '';
+  state.mtKind = PEND_KINDS.some(([k]) => k === hk) ? hk : '';
   const kind = state.mtKind; const code = S.names[T.judge] ? T.judge : '';
-  const rerender = () => { renderMotions(); writeHash(); };
+  const rerender = () => { writeHash(); renderMotions(); };
   const parts = [sentSelect('mt-s-kind', PEND_KINDS, kind, (v) => { state.mtKind = v; rerender(); }, 'Kind of motion'), ' before ',
     el('span', { className: 'mo-seg' }, sentSelect('mt-s-judge', [['', 'any judge'], ...judgesAlpha().map((j) => [j.code, 'Judge ' + j.name])], code, (v) => { T.judge = v; rerender(); }, 'Judge')), ' ',
     el('span', { className: 'mo-seg' }, sentSelect('mt-s-view', MT_VIEWS, T.view, (v) => { T.view = v; rerender(); }, 'Which motions'), '.')];

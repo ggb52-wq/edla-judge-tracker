@@ -208,7 +208,7 @@ function opSentence() {
   const pdf = el('label', { className: 'op-check' }, el('input', { type: 'checkbox', checked: !!F.pdf, onchange: (e) => opSet({ pdf: e.target.checked }) }), ' PDF on file');
   const chips = [];
   if (F.month) chips.push(['Month: ' + fmtMonth(F.month), { month: '' }]);
-  if (F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.text || F.by || F.year) chips.push(['Clear all', { ...emptyFinder(), year: '' }]);
+  if (F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.text || F.by || F.year) chips.push(['Clear all', emptyFinder()]);
   sh.foot.replaceChildren(q, pdf, ...chips.map(([label, patch]) => el('button', { type: 'button', className: 'op-chip', textContent: label + (label === 'Clear all' ? '' : ' ×'), onclick: () => { if (patch.text === '') sh.input.value = ''; opSet(patch); } })),
     el('button', { type: 'button', className: 'op-csv', textContent: 'Export CSV', onclick: () => downloadCsv('op') }));
   $('op-x-sub').textContent = `${fmt.int(S.recent.length)} written opinions since ${fmtDate(S.since.opinions)}, through ${fmtDate(S.opThrough)}`;
