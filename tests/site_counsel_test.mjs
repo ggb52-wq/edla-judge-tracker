@@ -30,9 +30,9 @@ function lift(name) {
   throw new Error(`${name}: end of statement not found`);
 }
 
-const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
+const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
   'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
-  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth', 'CN_RIV_N', 'cnRivals', 'CN_TOPIC_GROUPS', 'cnTopicGroup', 'cnGroupOf'];
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth', 'CN_RIV_N', 'cnRivals', 'CN_TOPIC_GROUPS', 'cnTopicGroup', 'cnGroupOf'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -125,11 +125,6 @@ test('the person key falls back to the normalized name for records written befor
   assert.equal(H.cnPersonKey({ attorney_normalized: 'jane roman doe' }), 'jane roman doe');
 });
 
-test('shares of cases', () => {
-  assert.equal(H.cnPct(1, 4846), '<1%'); assert.equal(H.cnPct(4845, 4846), '>99%');
-  assert.equal(H.cnPct(25, 4846), '1%'); assert.equal(H.cnPct(0, 0), '\u2014');
-});
-
 // ---- the Counsel page's rankings (rows as cnIndex() gives them; names made up)
 const R = (c, pn, fn, side, judge) => ({ case: c, pn, fn, side, judge, atty: H.cnIsAtty(pn) });
 const rows = [
@@ -176,12 +171,6 @@ test('opposing counsel and co-counsel come from the other side and the same side
   assert.deepEqual(H.cnAcross(rows, 'pn', 'dan d', 'pn', true), []);  // "Pro se" is not co-counsel
   assert.deepEqual(H.cnAcross(rows, 'fn', 'firm y', 'fn', false), [{ key: 'firm x', n: 2 }]);
   assert.deepEqual(H.cnAcross(rows, 'pn', 'eve e', 'pn', false), []);  // another party is on neither side
-});
-
-test('the judge grid counts each attorney\u2019s distinct cases before each judge', () => {
-  const g = H.cnJudgeGrid(rows, ['ann a', 'bob b']);
-  assert.deepEqual([...g.get('ann a')], [['AAA', 1], ['BBB', 1]]);
-  assert.deepEqual([...g.get('bob b')], [['AAA', 1], ['BBB', 1]]);
 });
 
 test('case numbers sort in filing order across years', () => {

@@ -1,4 +1,4 @@
-import { $, ACTIVE_DAYS, activeByJudge, cap, joinAnd, placeText, CL, FEW, JUDGE_LIST, KNOWN, LOCAL_RULES, OC_SEGS, OUTCOMES, addDays, axisStyle, blockEl, caseLink, ctToday, daysBetween, el, family, findHref, fmt, fmtDate, fmtShort, frame, hashFor, isDate, isMotion, judgeHref, judgesAlpha, kpi, legendItem, linkKind, magData, mcatLabel, normCase, nowStamp, ocColor, ocVar, outcomePill, plural, readJson, saveWatch, sectionOf, segText, setHead, slug, state, store, tipHide, tipShow, todayIso, utc, watchList, wordPattern, words } from './shared.js';
+import { $, ACTIVE_DAYS, activeByJudge, cap, joinAnd, placeText, CL, FEW, KNOWN, LOCAL_RULES, OC_SEGS, OUTCOMES, addDays, axisStyle, blockEl, ctToday, daysBetween, el, family, findHref, fmt, fmtDate, fmtShort, frame, hashFor, isDate, isMotion, judgeHref, judgesAlpha, legendItem, linkKind, magData, mcatLabel, normCase, nowStamp, ocColor, ocVar, outcomePill, plural, readJson, saveWatch, sectionOf, segText, setHead, slug, state, store, tipHide, tipShow, todayIso, utc, watchList, wordPattern, words } from './shared.js';
 import { ctStamp } from './home.js';
 import { MO_NOUN } from './motions.js';
 import { IDB_FOR, IDB_KIND, TR_KIND, TR_STATUS, awardNodes, awardsOf, cjraData, cjraMotion, idbData, idbDates, idbMoney, idbTip, trData, trialStatus, trialWhen, tsCases, tsSignal } from './trials.js';
@@ -13,7 +13,6 @@ import { followStar } from './follow.js';
 const caseHref = (id) => '#case/' + id;
 const caseNumLink = (id, doc, cls) => el('a', { className: cls || 'case', href: caseHref(id), textContent: id + (doc ? ' · ' + doc : ''), title: 'Open the case page' });
 const clCase = (id) => CL + '?type=r&court=laed&docket_number=' + encodeURIComponent(id);
-const isWatched = (id) => watchList().some((x) => x.case === id);
 const judgePicks = () => readJson('edla-case-judge', {});
 function setJudgePick(id, code) { const p = judgePicks(); if (code) p[id] = code; else delete p[id]; store.set('edla-case-judge', JSON.stringify(p)); caseCache = null; }
 const stampOf = (r) => r.date + 'T' + (r.time || '00:00');
@@ -646,14 +645,5 @@ function miniWait(age, w) {
   const bar = el('span', { className: 'mw', title: `Middle half of past rulings ${fmt.int(Math.round(w.p25))} to ${dayWord(w.p75)}; median ${fmt.med(w.med)} days; this motion ${dayWord(age)}.` }, band, med, now);
   return bar;
 }
-// On the home page, the watched cases with something new.
-function drawHomeCases() {
-  const W = watchList(); const box = $('home-cases');
-  box.hidden = !W.length; if (!W.length) return;
-  const rows = W.map((w) => { const C = caseData(w.case); return { C, n: seenOf(w) ? C.entries.filter((e) => stampOf(e) > seenOf(w)).length : 0 }; })
-    .sort((a, b) => b.n - a.n || b.C.latest.localeCompare(a.C.latest)).slice(0, 6);
-  $('home-cases-list').replaceChildren(...rows.map(({ C, n }) => el('li', {}, caseNumLink(C.id, '', 'case'), el('span', { className: 'nm', textContent: C.title || '' }),
-    n ? el('span', { className: 'badge', textContent: n + ' new' }) : el('span', { className: 'dim', textContent: C.entries.length ? fmtShort(C.entries[0].date) : '' }))));
-}
 
-export { REQ_TERMS, caseData, caseHref, caseNumLink, dayWord, drawHomeCases, drawLookup, icsFile, markSeen, renderCase, renderCases, reqPassages, toggleWatch, waitSamples };
+export { REQ_TERMS, caseData, caseHref, caseNumLink, dayWord, drawLookup, ensureCss, stampOf, icsFile, markSeen, renderCase, renderCases, reqPassages, toggleWatch, waitSamples };

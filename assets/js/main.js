@@ -1,7 +1,7 @@
 import { cmdOpen, fitShell, initShell, renderKit, renderLibrary } from './shell.js';
 import { renderToday } from './today.js';
-import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, findHref, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, watchList, wireTable, writeHash } from './shared.js';
-import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, renderJudges, spotlight } from './home.js';
+import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, findHref, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, wireTable, writeHash } from './shared.js';
+import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, renderJudges, spotlight } from './home.js';
 import { renderNotices } from './notices.js';
 import { renderLog } from './log.js';
 import { drawFeed, renderJudge } from './judge.js';
@@ -11,7 +11,7 @@ import { remo, renderMotions } from './motions.js';
 import { drawTrialLists, renderTrials } from './trials.js';
 import { renderActivity, resetActCache } from './activity.js';
 import { renderCalendar, resetCalCache } from './calendar.js';
-import { caseData, caseHref, drawLookup, markSeen, renderCase, renderCases, toggleWatch } from './cases.js';
+import { renderCase, renderCases } from './cases.js';
 import { downloadCsv } from './csv.js';
 import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrates.js';
 import { CNS, counselStale, drawCnDetail, drawCnList, drawCnSugg, renderCounsel } from './counsel.js';

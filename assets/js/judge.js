@@ -1,4 +1,4 @@
-import { $, CATS, cap, ord, writeHash, FEW, MCATS, MCAT_LONG, PAGE_BINS, SAFE_URL, addDays, axisStyle, caseLink, drawRules, el, emptyChart, fact, fillTypeSelect, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, isWorkday, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, outcomePill, pageCount, pctOf, placeText, plural, setHead, sinceWhen, state, strip, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, zeroCats } from './shared.js';
+import { $, CATS, cap, ord, writeHash, FEW, MCATS, MCAT_LONG, PAGE_BINS, SAFE_URL, addDays, axisStyle, drawRules, el, emptyChart, fact, fillTypeSelect, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, isWorkday, joinAnd, judgesAlpha, later, legendItem, lineChart, linkKind, magData, mcatLabel, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, outcomePill, pageCount, pctOf, plural, setHead, sinceWhen, state, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, zeroCats } from './shared.js';
 import { ca5Mix, ca5Rows, ca5Since, judgePlaces, rateNote } from './home.js';
 import { chip, drawer, factTile, infoPop, stripChart, tabs } from './components.js';
 import { followStar } from './follow.js';
@@ -8,7 +8,7 @@ import { motionTable } from './motions.js';
 import { drawJudgeCjra, drawJudgeTrials, idbAll } from './trials.js';
 import { ACT_DAYS, actItems, activity, cleanEvent } from './activity.js';
 import { CAL_SRC, calEvents, drawJudgeCal, fmtTime, mondayOf } from './calendar.js';
-import { caseHref, caseNumLink, dayWord, waitSamples } from './cases.js';
+import { caseHref, dayWord, waitSamples } from './cases.js';
 import { magHref, magJudges } from './magistrates.js';
 // ------------------------------------------------------------ page: one judge
 // ------------------------------------------------------------ judge dossier (redesign, Dec. 19, 2026)

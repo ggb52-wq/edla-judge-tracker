@@ -264,16 +264,12 @@ a.tile:hover { border-color: var(--line-2); transform: translateY(-1px); }
 .kit-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: var(--ink-2); }
 
 /* ---------------------------------------------------------------- Today (stub; the Today builder replaces it) */
-.td-sec { margin: var(--sp-6) 0; padding: var(--sp-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
-.td-h { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--sp-3); font: 600 var(--fs-md) var(--font); }
 .td-row { display: grid; grid-template-columns: 76px auto 1fr auto; align-items: center; gap: 14px; padding: 11px 0; }
-.td-time { color: var(--ink-3); font-size: var(--fs-sm); }
 .td-what { display: flex; flex-direction: column; min-width: 0; }
 .td-what b { font-weight: 500; }
 .td-title { color: var(--ink-3); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) {
   .td-row { grid-template-columns: auto 1fr; }
-  .td-time { display: none; }
   .td-row > .chip:last-child { grid-column: 2; justify-self: start; }
 }
 

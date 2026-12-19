@@ -1,4 +1,4 @@
-import { $, ACTIVE_DAYS, CL, CL_PDF, GOV_PDF, MCATS, MCAT_LONG, SAFE_URL, TABLES, addDays, blockEl, daysBetween, docKind, drawTable, el, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, hashFor, iso, judgeHref, judgesAlpha, kpi, legendItem, magData, motionCategory, pctOf, plural, setHead, slug, state, todayIso, utc } from './shared.js';
+import { $, ACTIVE_DAYS, CL, CL_PDF, GOV_PDF, MCATS, MCAT_LONG, SAFE_URL, TABLES, addDays, blockEl, daysBetween, docKind, drawTable, el, fmt, fmtDate, fmtMDY, fmtShort, hashFor, iso, judgeHref, judgesAlpha, legendItem, magData, motionCategory, pctOf, plural, setHead, slug, state, todayIso, utc } from './shared.js';
 import { capKids, noteMark, shareBars } from './judge.js';
 import { factTile, infoPop, tabs } from './components.js';
 import { cleanEvent } from './activity.js';
@@ -95,21 +95,6 @@ TABLES['t-mags'] = { rows: magRows, sort: { k: 'name', dir: 1 }, foot: [['All ma
   { k: 'rr', label: 'R&Rs', f: fmt.int, num: true, sum: true, title: 'Reports and recommendations' },
   { k: 'orders', label: 'Orders', f: fmt.int, num: true, sum: true, title: 'Orders and reasons and other written orders' },
 ] };
-// A card's chart: written opinions by month, orders below and reports and recommendations above, on one scale for all cards.
-function magCardChart(m, months, top, today) {
-  const W = 220; const H = 92; const bw = W / 12; const y = (v) => (v / top) * H;
-  const svg = d3.create('svg').attr('class', 'jc-chart').attr('viewBox', `0 0 ${W} ${H + 16}`).attr('aria-hidden', 'true');
-  svg.append('line').attr('class', 'base').attr('x1', 0).attr('x2', W).attr('y1', H + 0.5).attr('y2', H + 0.5);
-  months.forEach((mo, i) => {
-    const c = m.get(mo) || { n: 0, rr: 0 }; const x = i * bw + 1.5; const w = bw - 3; const ho = y(c.n - c.rr); const hr = y(c.rr);
-    if (c.n - c.rr) svg.append('rect').attr('class', 'mer').attr('x', x).attr('width', w).attr('y', H - ho).attr('height', ho);
-    if (c.rr) svg.append('rect').attr('class', 'oth').attr('x', x).attr('width', w).attr('y', H - ho - hr).attr('height', Math.max(0, hr - 1));
-    svg.append('rect').attr('class', 'hit').attr('x', i * bw).attr('width', bw).attr('y', 0).attr('height', H + 16)
-      .attr('data-tip', [fmtMonth(mo) + (mo === today.slice(0, 7) ? ' (to date)' : ''), plural(c.n, 'written opinion'), fmt.int(c.n - c.rr) + ' orders · ' + fmt.int(c.rr) + ' reports and recommendations'].join('\n'));
-    svg.append('text').attr('class', mo.slice(5) === '01' ? 'yr' : null).attr('x', x + w / 2).attr('y', H + 12).attr('text-anchor', 'middle').text(d3.utcFormat('%b')(utc(mo + '-01'))[0]);
-  });
-  return svg.node();
-}
 function renderMagistrates() {
   document.title = 'Magistrate judges · EDLA Analyzer';
   const M = magData(); const X = magIndex(); const today = todayIso(); const rows = magRows();

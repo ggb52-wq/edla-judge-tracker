@@ -1,4 +1,4 @@
-import { $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, caseLink, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, sinceWhen, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
+import { $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, caseLink, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
 import { caseIndex, factCard } from './judge.js';
 import { binCount, stackCols } from './trials.js';
 import { REQ_TERMS, caseHref, caseNumLink, dayWord, reqPassages } from './cases.js';
@@ -18,7 +18,6 @@ const MO_MAIN = ['r12', 'r56', 'discovery'];
 const MO_NOUN = { r12: 'Rule 12 motions', r56: 'Rule 56 motions', discovery: 'discovery motions', daubert: 'Daubert and expert motions', limine: 'motions in limine',
   injunction: 'motions for an injunction or a restraining order', remand: 'motions to remand', arbitration: 'motions concerning arbitration', reconsideration: 'motions for reconsideration',
   stay: 'motions to stay', default: 'motions for default judgment', fees: 'motions for attorney fees', othermotion: 'other motions' };
-const MO_LONG = { r12: 'Motions to dismiss and for judgment on the pleadings', r56: 'Motions for summary judgment', discovery: 'Motions to compel, to quash, and for protective orders' };
 const subsOf = (o) => {
   const defs = MO_SUBS[o.mcat]; if (!defs) return [];
   const hit = defs.filter(([, , , f]) => f && f(o.event || '')).map(([k]) => k); const rest = defs.find(([, , , f]) => !f);
@@ -111,38 +110,6 @@ function moClean(M = state.mo) {
   if (M.who && M.who !== 'dj' && M.who !== 'mj' && !S.names[M.who] && !magOf(M.who)) M.who = '';
 }
 
-// A card for one kind of motion: the share granted in full, the outcome bar, and the time to ruling, for the rulings
-// given. Used at the top of the Motions page (where it picks the kind) and on Home.
-function moCard(k, R, { on, href, countsOnly, noteDwh }) {
-  const S = state.stats; const t = S.tally(R);
-  const a = el('a', { className: 'mtc' + (on ? ' on' : ''), href });
-  if (on) a.setAttribute('aria-current', 'true');
-  const fig = countsOnly || t.known < FEW ? el('span', { className: 'mtc-fig' }, el('b', { textContent: fmt.int(t.n) }), t.n === 1 ? ' written ruling' : ' written rulings')
-    : el('span', { className: 'mtc-fig' }, el('b', { textContent: fmt.pct0(t.granted / t.known) }), ' granted in full');
-  const facts = [];
-  if (!countsOnly && t.known >= FEW) facts.push(plural(t.known, 'ruling') + ' with a known outcome');
-  if (!countsOnly && t.nDays >= FEW) facts.push('median ' + dayWord(t.medDays) + ' from filing to ruling');
-  a.append(el('span', { className: 'mtc-k', textContent: mcatLabel[k] }), el('span', { className: 'mtc-long', textContent: MO_LONG[k] || cap(MO_NOUN[k]) }), fig);
-  if (!countsOnly && t.known >= FEW) a.append(ocBar(t, { thin: true }));
-  a.append(el('span', { className: 'mtc-sub', textContent: facts.join(' · ') || (countsOnly ? 'Counts and the list of rulings' : 'Fewer than ' + FEW + ' rulings with a known outcome') }));
-  if (noteDwh && !countsOnly) {
-    const dwh = R.filter((o) => o.grp === 'dwh'); const rest = S.tally(R.filter((o) => o.grp !== 'dwh'));
-    if (dwh.length >= 0.1 * R.length && rest.known >= FEW) a.append(el('span', { className: 'mtc-note', textContent: `${fmt.pct0(rest.granted / rest.known)} outside the ${fmt.int(dwh.length)} Deepwater Horizon rulings` }));
-  }
-  return a;
-}
-function drawMoCards() {
-  const S = state.stats; const M = state.mo; const pending = M.type === 'pending';
-  const sel = moSel(pending ? { who: '' } : M); const scope = pending ? { sub: '', grp: '', span: '' } : { ...M, sub: '' };
-  const base = moBase(); const of = (k) => moFilter(base, { ...scope, type: k }).filter(sel.test);
-  const to = (k) => hashFor('motions', { mo: pending ? { type: k } : { ...M, type: k, sub: '', by: '', oc: '', sort: '' } });
-  $('mo-cards').replaceChildren(...MO_MAIN.map((k) => moCard(k, of(k), { on: M.type === k, href: to(k), countsOnly: sel.countsOnly, noteDwh: !scope.grp })));
-  const awaiting = S.motions.filter((m) => !m.ruled).length;
-  const chip = (label, n, href, on) => { const a = el('a', { className: 'quick' + (on ? ' on' : ''), href }, label, el('b', { textContent: fmt.int(n) })); if (on) a.setAttribute('aria-current', 'true'); return a; };
-  $('mo-more').replaceChildren(el('span', { className: 'mo-more-l', textContent: 'Other motions' }),
-    ...MCATS.filter(([k]) => !MO_MAIN.includes(k)).map(([k, l]) => chip(l, of(k).length, to(k), M.type === k)),
-    el('span', { className: 'mo-more-l gap', textContent: 'On the docket now' }), chip('Motions awaiting a ruling', awaiting, hashFor('motions', { mo: { type: 'pending' }, mt: { view: 'pending' } }), pending));
-}
 
 // The filter row: who decided, the motion, the type of case, and the period. Every figure below follows it.
 function drawMoFilters() {
@@ -559,7 +526,6 @@ function citeCounts(rows) {
 const AUTH_SCOTUS = / (?:U\.S\.|S\. Ct\.|L\. Ed\. 2d) /;
 const authName = (a) => a[1] || a[0];
 const authCite = (a) => { const court = AUTH_SCOTUS.test(' ' + a[0] + ' ') ? '' : a[2]; return a[0] + (court || a[3] ? ' (' + [court, a[3]].filter(Boolean).join(' ') + ')' : ''); };
-const authFull = (a) => (a[1] ? a[1] + ', ' : '') + authCite(a);
 // CourtListener finds a case by its reporter citation; a Westlaw number is searched as text.
 const authHref = (a) => { const m = a[0].match(/^(\d+) (.+) (\d+)$/); return m && !/ WL /.test(a[0]) ? CL + 'c/' + encodeURIComponent(m[2]) + '/' + m[1] + '/' + m[3] + '/' : CL + '?q=' + encodeURIComponent('"' + a[0] + '"'); };
 function authRow(e, total, k, max) {
@@ -993,13 +959,6 @@ function renderMotions() {
   drawMoCites(rows, sel);
   drawMoRead(rows, sel);
 }
-// Home: the three main kinds of motion, each a link to its section of the Motions page.
-function drawHomeMotions() {
-  const S = state.stats; const base = moBase(); const of = (k) => base.filter((o) => o.mcat === k);
-  $('home-motions').replaceChildren(...MO_MAIN.map((k) => moCard(k, of(k), { href: hashFor('motions', { mo: { type: k } }), noteDwh: true })));
-  const t12 = S.tally(of('r12')); const t56 = S.tally(of('r56'));
-  if (t12.known >= FEW && t56.known >= FEW) setHead('h-home-motions', `${cap(sinceWhen(S.since.opinions))}, the court granted ${fmt.pct0(t12.granted / t12.known)} of Rule 12 motions and ${fmt.pct0(t56.granted / t56.known)} of Rule 56 motions in full.`);
-}
 
 // ------------------------------------------------------------ motions awaiting a ruling (the Motions page's last tab)
 function motionTable(rows, withJudge) {
@@ -1077,4 +1036,4 @@ function drawPending() {
   if (S.motions.length) drawTable('mj-table');
 }
 
-export { AU_NOTE, CITES, MO_MAIN, MO_NOUN, MO_RANKS, authCite, authHref, authName, caseGroup, caseLabel, caseNoun, citeCounts, citesLoad, drawHomeMotions, moBase, moCases, moClean, moFilter, moNoun, moOutcomeText, moRankCalc, moReadRows, moSel, moTimeText, moWhen, moWindow, motionRows, motionTable, remo, renderMotions, setPlain, signedTag, signerName };
+export { AU_NOTE, CITES, MO_MAIN, MO_NOUN, MO_RANKS, authCite, authHref, authName, caseGroup, caseLabel, caseNoun, citeCounts, citesLoad, moBase, moCases, moClean, moFilter, moNoun, moOutcomeText, moRankCalc, moReadRows, moSel, moTimeText, moWhen, moWindow, motionRows, motionTable, remo, renderMotions, setPlain, signedTag, signerName };

@@ -3,7 +3,7 @@
 // trials and hearings of the next seven days; then the written opinions worth reading; the court's pace as a strip.
 import { $, addDays, ctToday, el, family, fmt, fmtDate, fmtShort, hashFor, isWorkday, judgeHref, nowStamp, outcomePill, linkKind, plural, sectionOf, state, store, utc } from './shared.js';
 import { ctStamp } from './home.js';
-import { caseData, caseHref } from './cases.js';
+import { caseData, caseHref, ensureCss, stampOf } from './cases.js';
 import { cleanEvent } from './activity.js';
 import { calEvents, capShort, fmtTime } from './calendar.js';
 import { chip, drawer, factTile, findingHead, infoPop } from './components.js';
@@ -11,9 +11,7 @@ import { follows } from './follow.js';
 
 const NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const count = (n, one, many) => (n <= 10 ? NUMW[n] + ' ' + (n === 1 ? one : many || one + 's') : plural(n, one, many));
-const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const since = (st) => ctStamp(st).replace(/\.$/, '');
-const stampOf = (r) => r.date + 'T' + (r.time || '00:00');
 
 // The last visit: read once per page load, then moved to now, so a reload within the visit keeps the same "since".
 let visit = null;
@@ -210,7 +208,5 @@ function renderToday() {
     el('div', { className: 'td-grid' }, el('div', { className: 'td-main' }, ...(anyFollow ? [followSect, weekSect] : [weekSect, followSect]), opSect), el('aside', { className: 'td-aside' }, figs, ...sideNotes()))));
 }
 
-let cssDone = false;
-function ensureCss() { if (cssDone) return; cssDone = true; const href = new URL('../dossier.css', import.meta.url); href.search = new URL(import.meta.url).search; document.head.append(el('link', { rel: 'stylesheet', href: href.href })); }
 
 export { renderToday };

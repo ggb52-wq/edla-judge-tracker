@@ -290,8 +290,9 @@ function opResults(rows, F, settled) {
   const pager = () => (pages > 1 ? el('nav', { className: 'op-pager', 'aria-label': 'Pages of results' },
     el('button', { type: 'button', textContent: '← Newer', disabled: pg === 0, onclick: to(pg - 1) }), el('span', { textContent: `${fmt.int(pg * OP_PER + 1)}–${fmt.int(pg * OP_PER + shown.length)} of ${fmt.int(rows.length)}` }),
     el('button', { type: 'button', textContent: 'Older →', disabled: pg >= pages - 1, onclick: to(pg + 1) })) : null);
-  box.replaceChildren(el('div', { className: 'op-res-h' }, el('h2', { textContent: rows.length ? plural(rows.length, 'result') + ', newest first' : settled ? 'No results' : 'Searching…' }), pager()),
-    el('div', { className: 'op-cards' }, ...shown.map((o) => opCard(o, ftOn))), pager());
+  // The native call prints "null" for a missing pager, so the list drops it first.
+  box.replaceChildren(...[el('div', { className: 'op-res-h' }, el('h2', { textContent: rows.length ? plural(rows.length, 'result') + ', newest first' : settled ? 'No results' : 'Searching…' }), pager()),
+    el('div', { className: 'op-cards' }, ...shown.map((o) => opCard(o, ftOn))), pager()].filter(Boolean));
   if (ftOn) opFillPassages(box);
 }
 function renderOpinions() {

@@ -1,10 +1,6 @@
-import { $, ACTIVE_DAYS, DAYS_LONG, FEW, GROUPS, JRANKS, TABLES, VIEWS, activeByJudge, addDays, axisStyle, cap, category, css, ctToday, drawTable, el, emptyChart, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, inkOn, isWorkday, iso, joinAnd, judgeHref, judgesAlpha, kpi, legendItem, medFoot, median, meritsOf, monthColumns, ocBar, ord, plural, sectionOf, setHead, sinceWhen, sparkline, state, sumFoot, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
-import { caseIndex, holidays } from './judge.js';
-import { TR_KIND, TR_RANK, cjraData, cjraJudge, fmtDays, idbAll, stackCols, trData, trialStatus } from './trials.js';
-import { actItems, activity } from './activity.js';
-import { caseHref, caseNumLink } from './cases.js';
-import { noticeItem, noticeRows, yearTag } from './notices.js';
-import { magOf } from './magistrates.js';
+import { $, ACTIVE_DAYS, DAYS_LONG, FEW, GROUPS, JRANKS, TABLES, VIEWS, activeByJudge, cap, category, css, ctToday, drawTable, el, emptyChart, findHref, fmt, fmtDate, fmtShort, groupedColumns, hashFor, hourClock, inkOn, iso, joinAnd, judgeHref, judgesAlpha, legendItem, medFoot, median, meritsOf, monthColumns, ocBar, ord, plural, sectionOf, setHead, sinceWhen, sparkline, state, sumFoot, utc, writeHash } from './shared.js';
+import { caseIndex } from './judge.js';
+import { cjraData, cjraJudge, idbAll } from './trials.js';
 import { followStar } from './follow.js';
 function renderJudges() {
   const S = state.stats; const T = S.totals;
@@ -28,11 +24,6 @@ function gapText() {
     if (g.orders && g.orders >= g.to) return head + ` Orders entered on those days come from ${src}. Motions entered on those days are being read${g.motions ? ' (read through ' + fmtDate(g.motions) + ')' : ''}.` + rest;
     return head + ` Orders and motions entered on those days are being read from ${src}${g.orders ? ' (orders read through ' + fmtDate(g.orders) + ')' : ''}. The site leaves each day out of orders per working day until the day\u2019s orders have been read.`;
   }).join(' ');
-}
-// Orders per working day stop at the last complete day (compute(), rateThrough); these say so while a later day's orders are in the totals.
-function rateText() {
-  const S = state.stats;
-  return S.rateThrough < S.through ? ` Orders per working day run through ${fmtDate(S.rateThrough)}. Orders entered since that day are in the totals.` : '';
 }
 const rateNote = (S) => (S.rateThrough < S.through ? '; orders per working day through ' + fmtDate(S.rateThrough) : '');
 // One card per judge: name and section, written opinions by month for the last 12 months (merits rulings and the
@@ -115,10 +106,6 @@ function lastCheck() {
   if (!at) return null;
   return { at, stamp: ctStamp(at), stale: (Date.now() - Date.parse(at)) / 60000 > STALE_MINUTES, paused: st.cl_paused_until || '', rss: st.rss_items,
     refused: st.checked === at && st.rss_ok === false };   // the check ran and the court's feed did not answer it
-}
-function lastRunText() {
-  const c = lastCheck();
-  return c ? (c.stale ? 'last feed check ' : c.refused ? 'feed did not answer at ' : 'feed checked ') + c.stamp + ' CT' : '';
 }
 // Every tab in the header stays in view. On a wide screen the tabs share one row with the search box and the switches;
 // when they do not fit, the words beside the logo go first, and then the tabs take a row of their own below the
@@ -304,7 +291,6 @@ const ca5Since = () => d3.min(ca5Rows(), (a) => a.date) || '';
 // "2 affirmed, 1 reversed or vacated, and 1 dismissed": the results in a list of decisions, in the order of CA5_CLASSES.
 const CA5_WORDS = { affirmed: 'affirmed', part: 'affirmed in part', reversed: 'reversed or vacated', dismissed: 'dismissed', other: 'with another disposition or none read' };
 const ca5Mix = (list) => joinAnd(CA5_CLASSES.map(([k]) => [k, list.filter((a) => a.cls === k).length]).filter(([, n]) => n).map(([k, n]) => fmt.int(n) + ' ' + CA5_WORDS[k]));
-const ca5Who = (a) => { const S = state.stats; if (a.mj) { const m = magOf(a.signer); return 'Magistrate Judge ' + (m ? m.short : a.signer) + ', by consent'; } return S.names[a.signer] ? 'Judge ' + S.names[a.signer] : ''; };
 const ca5Count = (list) => Object.fromEntries(CA5_CLASSES.map(([k]) => [k, list.filter((a) => a.cls === k).length]));
 TABLES['t-ca5'] = { rows: () => { const R = ca5Rows(); return judgesAlpha().map((j) => { const L = R.filter((a) => !a.mj && a.signer === j.code); return { code: j.code, name: j.name, n: L.length, ...ca5Count(L) }; }); },
   sort: { k: 'name', dir: 1 },

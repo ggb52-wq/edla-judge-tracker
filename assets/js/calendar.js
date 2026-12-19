@@ -21,7 +21,6 @@ const mondayOf = (d) => { const x = utc(d); x.setUTCDate(x.getUTCDate() - ((x.ge
 const sundayOf = (d) => addDays(d, -utc(d).getUTCDay());
 const shortOf = (c) => { const m = (c || '').match(/:(\d\d)-[a-z]+-0*(\d+)/i); return m ? m[1] + '-' + m[2] : ''; };
 const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); };
-const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(utc(s)) && iso(utc(s)) === s;
 // A case name as a lawyer says it: "Tran, et al v Gulf Coast Bank, et al" reads "Tran v. Gulf Coast Bank".
 const capShort = (t) => String(t || '').replace(/,?\s*\bet\.?\s*al\b\.?,?/gi, ' ').replace(/\s+(?:v|vs)\.?\s+/i, ' v. ').replace(/\s+/g, ' ').replace(/[\s,;]+$/, '').trim();
 // "Jury Trial - Held" reads "Jury trial"; "Rule 16 Conference" keeps its capital.

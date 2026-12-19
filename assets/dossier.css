@@ -20,15 +20,12 @@
 .cd-crumb { font: 12.5px var(--font); color: var(--ink-3); margin-bottom: 10px; }
 .cd-crumb a { color: var(--ink-3); }
 .cd-hero h1 { font: 650 var(--fs-3xl, 40px)/1.08 var(--font); letter-spacing: -.025em; margin: 0; text-wrap: balance; }
-.cd-full { color: var(--ink-3); font-size: 13.5px; margin-top: 8px; }
 .cd-lede { font: 400 var(--fs-md, 18px)/1.5 var(--font); color: var(--ink-2); margin-top: 14px; max-width: 72ch; }
 .cd-chips, .td-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
 .cd-chips .pick select { background: var(--raise); color: var(--ink); border: 1px solid var(--amber); border-radius: 999px; padding: 4px 10px; font: 500 13px var(--font); }
 .cd-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; flex: none; padding-top: 26px; }
 .cd-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--raise); color: var(--ink) !important; font: 500 13px var(--font); cursor: pointer; white-space: nowrap; }
 .cd-btn:hover { border-color: var(--ink-3); text-decoration: none !important; }
-.cd-star { border-color: var(--judge); color: var(--judge) !important; }
-.cd-star[aria-pressed="true"] { background: var(--judge); color: #fff !important; }
 .cd-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .cd-time { border: 1px solid var(--line); border-radius: var(--rad); background: var(--card); padding: 18px 20px 10px; margin-bottom: 8px; }
 .cd-timehead { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
@@ -56,7 +53,6 @@
 .cd-decided { margin-top: 14px; }
 .cd-decided summary { cursor: pointer; color: var(--ink-2); font-size: 13.5px; }
 .cd-decided[open] summary { margin-bottom: 10px; }
-.cd-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
 
 .cd-pad { margin-top: 8px; }
@@ -154,7 +150,6 @@ a.td-go { display: inline-block; margin-top: 10px; font-size: 13px; }
   .td-hero h1 { font-size: 27px; }
   .cd-lede { font-size: 16px; }
   .cd-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .cd-tiles { grid-template-columns: minmax(0, 1fr); }
   .cd-op, .td-op { grid-template-columns: minmax(0, 1fr); }
   .cd-opr, .td-opr { justify-content: flex-start; }
   .td-row { grid-template-columns: minmax(0, 1fr); }

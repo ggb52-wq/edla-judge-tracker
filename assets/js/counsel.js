@@ -38,12 +38,9 @@ const CN_METHODS = [[1, 'docket_text', 'Docket text', 'Docket text names'], [2, 
   [64, 'contribution', 'Contributions checked by the site\u2019s owner', 'Contributions checked by the site\u2019s owner name'], [128, 'mdl_page', 'Multidistrict litigation pages', 'Multidistrict litigation pages name'],
   [256, 'case_report', 'Courthouse News Service new-filing reports', 'Courthouse News Service new-filing reports name'],
   [512, 'westlaw_docket', 'Westlaw docket party lists', 'Westlaw docket party lists name']];
-const cnMethodOf = (k) => CN_METHODS.find(([b, name]) => name === k || String(b) === String(k)) || null;
-const cnMethodLabel = (k) => { const m = cnMethodOf(k); return m ? m[2] : cnStr(k).replace(/_/g, ' '); };
 const cnMethods = (bits) => CN_METHODS.filter(([b]) => bits & b).map(([, , l]) => l);
 const CN_SRC = { docket_text: 'Docket entry', courtlistener_parties: 'CourtListener party list', ia_docket_json: 'Archived docket', document_signature: 'Filing',
   civil_cover_sheet: 'Civil cover sheet', opinion_text: 'Opinion', contribution: 'Contribution', mdl_page: 'MDL page', case_report: 'Courthouse News report', westlaw_docket: 'Westlaw docket' };
-const CN_SWEEPS = { recent: 'Attorneys added to a party in new entries, searched daily', added: 'Attorneys added to a party', withdraw: 'Withdrawals, substitutions, and terminations', phv: 'Pro hac vice', enroll: 'Motions to enroll' };
 // Links go only to the public copies the updater records: CourtListener and its file storage, the Internet Archive,
 // GovInfo, the court's website, the Fifth Circuit's website (argument recordings), and the repository.
 const CN_HOST = /^https:\/\/(?:www\.courtlistener\.com|storage\.courtlistener\.com|archive\.org|www\.govinfo\.gov|www\.laed\.uscourts\.gov|www\.ca5\.uscourts\.gov|github\.com)\//;
@@ -57,8 +54,6 @@ const CN_TRACKED_FROM = 2022;  // "tracked" cases: filed since 2022, by the year
 const cnYear = (id) => { const m = String(id).match(/:(\d\d)-/); if (!m) return 0; const y = 2000 + +m[1]; return y > +todayIso().slice(0, 4) + 1 ? y - 100 : y; };
 // A tracked case: the year in the case number runs from 2022 through this year (2:86-cv and 2:99-cv are 1986 and 1999).
 const cnTracked = (id) => { const y = cnYear(id); return y >= CN_TRACKED_FROM && y <= +todayIso().slice(0, 4); };
-// A share of cases: "<1%" for a share above zero that rounds to 0%, and ">99%" for one short of all that rounds to 100%.
-const cnPct = (n, d) => (!d ? '\u2014' : n > 0 && n / d < 0.005 ? '<1%' : n < d && n / d >= 0.995 ? '>99%' : fmt.pct0(n / d));
 const cnIsProSe = (r) => !cnStr(r.attorney_name).trim() || r.pro_se === true || (Array.isArray(r.roles) && r.roles.some((x) => /pro[\s_]?se/i.test(cnStr(x))));
 const cnShown = (r) => r && typeof r === 'object' && r.published !== false && (r.confidence === 'high' || r.confidence === 'medium');
 // The person a record names, as counsel_index.json keys people: person_key on the record, else (records written before
@@ -252,13 +247,6 @@ function cnAcross(rows, by, key, out, same, unit = (c) => c) {
     if (same ? !s.has(r.side) : !s.has(r.side === 'p' ? 'd' : 'p')) return;
     let x = m.get(r[out]); if (!x) m.set(r[out], (x = new Set())); x.add(unit(r.case)); });
   return [...m].map(([k, c]) => ({ key: k, n: c.size })).sort((x, y) => y.n - x.n || (x.key < y.key ? -1 : 1));
-}
-// Distinct cases of each listed attorney before each judge: Map(pn -> Map(judge -> n)).
-function cnJudgeGrid(rows, keys) {
-  const m = new Map(keys.map((k) => [k, new Map()]));
-  rows.forEach((r) => { const g = m.get(r.pn); if (!g || !r.judge) return; let s = g.get(r.judge); if (!s) g.set(r.judge, (s = new Set())); s.add(r.case); });
-  m.forEach((g) => g.forEach((s, j) => g.set(j, s.size)));
-  return m;
 }
 // A case number's place in filing order: the year, then the number (2:26-cv-02563 after 2:26-cv-00785 and 2:25-cv-09000).
 const cnCaseOrder = (id) => { const m = String(id).match(/^\d:(\d\d)-cv-(\d+)/); return m ? cnYear(id) * 100000 + +m[2] : 0; };
@@ -585,11 +573,6 @@ TABLES['cn-t-dcase'] = { rows: () => cnNow.dcase, sort: { k: 'last', dir: -1 }, 
   { k: 'party', label: 'Party represented', cls: 'wrap cn-pcol', render: (r) => el('span', { textContent: r.party || '' }) },
   { k: 'sideL', label: 'Side', cls: 'txt', render: (r) => el('span', { className: 'cn-side ' + r.sideK, textContent: r.sideL }) },
   { k: 'statusL', label: 'Status', cls: 'txt', sortVal: (r) => r.rank, render: (r) => el('span', { className: 'cn-stat' + (r.ended ? ' ended' : ''), textContent: r.ended ? r.statusL : '' }), hide: (all) => !all.some((r) => r.ended) }] };
-function cnSelect(sel, opts, v) {
-  const sig = opts.map((o) => o[0] + '=' + o[1]).join('|');
-  if (sel.dataset.sig !== sig) { sel.replaceChildren(...opts.map(([k, l]) => new Option(l, k))); sel.dataset.sig = sig; }
-  sel.value = v; if (sel.value !== v) sel.value = '';
-}
 // The filters in words, for the line under each heading.
 function cnScope() {
   const F = state.cn; const S = state.stats;
@@ -836,21 +819,6 @@ function drawCnList() {
   [['attorneys', 'cn-w-atty', 'cn-t-atty'], ['firms', 'cn-w-firm', 'cn-t-firm'], ['cases', 'cn-w-case', 'cn-t-case']].forEach(([k, w, t]) => { $(w).hidden = k !== view; if (k === view) drawTable(t); });
   if (!list.length) $(view === 'attorneys' ? 'cn-t-atty' : view === 'firms' ? 'cn-t-firm' : 'cn-t-case').replaceChildren(el('tbody', {}, el('tr', {}, el('td', { className: 'txt dim', textContent: 'No counsel on file matches these filters.' }))));
   $('cn-more').hidden = list.length <= F.limit; $('cn-more').textContent = 'Show more (' + fmt.int(Math.min(F.limit, list.length)) + ' of ' + fmt.int(list.length) + ')';
-}
-// For the judge page: the attorneys (by 'pn') or firms ('fn') with the most matters before one judge, on one side.
-// [{ key, name, firm, n (matters, mass filings once), cases, href }]. null until the index is loaded (await counselReady()).
-function judgeCounselTop(code, side, by = 'pn', k = 8) {
-  const X = cnIndex(); if (!X) return null;
-  const rows = X.rows.filter((r) => r.judge === code && (by === 'fn' ? r.fn : r.atty));
-  return cnLeaders(rows, by, side, X.unit).slice(0, k).map((x) => { const T = (by === 'pn' ? X.persons : X.firms).get(x.key) || {};
-    return { key: x.key, name: T.name || x.key, firm: T.firm || '', n: x.n, cases: x.nc, href: hashFor('counsel', { cn: by === 'pn' ? { atty: x.key, judge: code } : { firm: x.key, judge: code } }) }; });
-}
-// The judge page's counsel tab: { p: { attorneys, firms }, d: { attorneys, firms } }, each a judgeCounselTop() list of up
-// to k entries counted by matters. null until the index is loaded.
-function judgeCounsel(code, k = 25) {
-  if (!cnIndex()) return null;
-  const side = (sd) => ({ attorneys: judgeCounselTop(code, sd, 'pn', k), firms: judgeCounselTop(code, sd, 'fn', k) });
-  return { p: side('p'), d: side('d') };
 }
 // ---- an attorney's or a firm's page: a scouting report. Who the attorney is, where the cases are, who sits across the
 // aisle, the clients, the judges, the rulings in these cases, the trials and appeals, then every case.
@@ -1153,4 +1121,4 @@ function cnCsv() {
     ...agg.map((a) => [a.name, view === 'firms' ? a.people.size : a.firm, a.cases.size, a.side.p.size, a.side.d.size, a.side.o.size, a.side.u.size, a.judges.size, a.first, a.last])];
 }
 
-export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, judgeCounsel, judgeCounselTop, renderCounsel };
+export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, renderCounsel };

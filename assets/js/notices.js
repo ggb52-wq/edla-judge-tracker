@@ -1,5 +1,5 @@
 import { $, addDays, ctToday, el, fmt, fmtDate, fmtShort, isFresh, joinAnd, judgeHref, judgesAlpha, plural, state, todayIso, utc } from './shared.js';
-import { caseHref, caseNumLink } from './cases.js';
+import { caseHref } from './cases.js';
 import { chip, drawer, factTile, findingHead, sparkCols, tabs } from './components.js';
 import { CA5_CLASSES, ca5Rows, ca5Since, ctStamp } from './home.js';
 import { magOf } from './magistrates.js';
@@ -36,23 +36,8 @@ function drawSubTable() {
 const docketOf = (id) => (state.data.dockets || []).find((r) => r.case === id) || null;
 const appealsOf = (id) => ((state.data.appeals || {}).appeals || []).filter((a) => a.case === id);
 
-// Court notices: news, general orders, and Fifth Circuit decisions, newest first.
-function noticeRows() {
-  const N = state.data.notices || {};
-  const rows = (N.news || []).map((n) => ({ date: n.date, kind: 'News', title: n.title, url: n.url, sub: n.summary, fresh: n.first_seen }))
-    .concat((N.orders || []).map((o) => ({ date: o.date, kind: 'General order', title: o.title, url: o.url, sub: o.category, fresh: o.first_seen })))
-    .concat(((state.data.appeals || {}).appeals || []).map((a) => ({ date: a.date, kind: 'Fifth Circuit', title: (a.disposition || 'Decided') + ' · ' + a.caption, url: a.pdf,
-      sub: 'No. ' + a.ca5 + ' · ' + (a.kind || 'Opinion') + ' · from ', caseId: a.case })));
-  return rows.filter((r) => r.date).sort((a, b) => b.date.localeCompare(a.date) || a.kind.localeCompare(b.kind));
-}
 // Notices run back decades (General Orders from 1987), so a date outside this year carries its year.
 const yearTag = (d) => (d.slice(0, 4) !== todayIso().slice(0, 4) ? el('small', { textContent: d.slice(0, 4) }) : null);
-function noticeItem(r) {
-  return el('li', {}, el('span', { className: 'd', textContent: fmtShort(r.date), title: fmtDate(r.date) }, yearTag(r.date)),
-    el('span', { className: 'h' }, el('span', { className: 'kind k-notice', textContent: r.kind }),
-      el('a', { className: 'nt', href: r.url, target: '_blank', rel: 'noopener noreferrer', textContent: r.title }), isFresh(r.fresh) ? el('span', { className: 'badge', textContent: 'New' }) : null),
-    r.sub ? el('span', { className: 'c' }, (r.sub || '').slice(0, 220), r.caseId ? caseNumLink(r.caseId, '', 'case') : null) : null);
-}
 
 // ------------------------------------------------------------ page: Court notices (redesign, Dec. 19, 2026)
 // One finding for the last 90 days, three tabs (court news, General Orders, Fifth Circuit), each list five rows with a
@@ -124,4 +109,4 @@ function renderNotices() {
   page.replaceChildren(head, wrap);
 }
 
-export { appealsOf, docketOf, drawSubTable, nextSubDates, noticeItem, noticeRows, subDates, renderNotices, subDatesItem, to24, yearTag };
+export { appealsOf, docketOf, drawSubTable, nextSubDates, subDates, renderNotices, subDatesItem, to24, yearTag };
