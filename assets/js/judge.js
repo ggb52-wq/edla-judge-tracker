@@ -1,6 +1,6 @@
 import { $, CATS, cap, writeHash, FEW, MCATS, MCAT_LONG, PAGE_BINS, SAFE_URL, addDays, axisStyle, caseLink, drawRules, el, emptyChart, fact, fillTypeSelect, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, isWorkday, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, outcomePill, pageCount, pctOf, placeText, plural, setHead, sinceWhen, state, strip, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, zeroCats } from './shared.js';
 import { ca5Mix, ca5Rows, ca5Since, judgePlaces, rateNote } from './home.js';
-import { drawer, factTile, infoPop, stripStack, tabs } from './judgekit.js';
+import { drawer, factTile, infoPop, stripChart, tabs } from './components.js';
 import { cnIndex, counselLoad } from './counsel.js';
 import { motionTable } from './motions.js';
 import { drawJudgeCjra, drawJudgeTrials } from './trials.js';
@@ -40,7 +40,8 @@ function renderJudge() {
 
   // Tabs. A render (new judge, new period, new data) clears what was drawn; the tab shown is drawn now.
   jdCtx = { code, name, or, op }; jdDrawn = new Set();
-  if (!jdTabs) { jdTabs = tabs({ items: JTABS, active: jtabKey(), label: 'Sections of the judge page', onChange: (k) => { state.jtab = k === 'rulings' ? '' : k; showJudgeTab(); writeHash(); } }); $('j-tabs').replaceChildren(jdTabs.el); }
+  if (!jdTabs) { jdTabs = tabs({ items: JTABS, active: jtabKey(), label: 'Sections of the judge page', onChange: (k) => { state.jtab = k === 'rulings' ? '' : k; showJudgeTab(); writeHash(); } }); $('j-tabs').replaceChildren(jdTabs.el);
+    document.querySelectorAll('#page-judge .jd-pane').forEach((p) => p.setAttribute('aria-labelledby', jdTabs.panelId(p.dataset.tab))); }
   showJudgeTab();
 }
 function showJudgeTab() {
@@ -76,7 +77,7 @@ function capKids(box, limit, label, after = box, keep = () => false) {
 }
 
 // An info mark after a heading the finding sentence has replaced (setHead keeps the heading's first text node).
-function noteMark(id, note) { const h = $(id); if (!h) return; h.querySelectorAll('.jk-info').forEach((n) => n.remove()); h.append(' ', infoPop(note)); }
+function noteMark(id, note) { const h = $(id); if (!h) return; h.querySelectorAll('button.info').forEach((n) => n.remove()); h.append(' ', infoPop(note)); }
 
 // Counsel who appear before the judge: from the counsel index (data/counsel_index.json), distinct cases per attorney
 // and per firm on each side, in the judge's civil cases. Read the first time the tab opens.
@@ -103,7 +104,7 @@ function drawJudgeCounsel(code, name) {
     const items = list.slice(0, 25).map((a) => { const bar = el('span', { className: 'jd-cbar' }, el('i')); bar.firstChild.style.width = Math.max(4, (a.n / top) * 100) + '%';
       bar.firstChild.style.background = side === 'p' ? 'var(--side-p, var(--judge))' : 'var(--side-d, var(--series-2))';
       return el('a', { className: 'jd-crow', href: a.href }, el('span', { className: 'jd-cn', textContent: a.name }), bar, el('b', { textContent: fmt.int(a.n) })); });
-    return el('div', { className: 'jd-ccol' }, el('h3', { textContent: title }), items.length ? drawer(items, { limit: 5, more: list.length > 5 ? 'Show ' + Math.min(25, list.length) : '' }) : el('p', { className: 'cap', textContent: 'None on file.' }));
+    return el('div', { className: 'jd-ccol' }, el('h3', { textContent: title }), items.length ? drawer(items, { limit: 5, more: (n) => 'Show ' + n }) : el('p', { className: 'cap', textContent: 'None on file.' }));
   };
   const pp = people('p'); const dp = people('d'); const pf = firms('p'); const df = firms('d');
   const lead = [pf[0] && `${pf[0].name} appears for plaintiffs in ${plural(pf[0].n, 'case')}`, df[0] && `${df[0].name} appears for defendants in ${plural(df[0].n, 'case')}`].filter(Boolean);
@@ -138,8 +139,12 @@ function drawJudgeIntro(code, name) {
   $('h-fp').textContent = `Where Judge ${name} stands among the ${M[0].rows.length} district judges`;
   $('j-fp-i').replaceChildren(infoPop(['Each row places every district judge on one figure. The large blue dot is Judge ' + name + '; the tick is the median judge. A dot in outline rests on fewer than ' + FEW + ' rulings and takes no place. A dot opens that judge\'s page. ',
     el('a', { href: 'methodology.html#fingerprint', textContent: 'Definitions' })], { label: 'How to read the fingerprint' }));
-  $('j-fp').replaceChildren(stripStack(M.map((m) => ({ label: m.label, rows: m.rows, fmt: m.fmt, lowFirst: m.lowFirst, info: m.cap, href: m.href,
-    value: m.value == null ? (m.few ? 'Too few' : '—') : m.text, place: m.place ? cap(m.place) : m.few ? 'Fewer than ' + FEW + ' rulings' : '', few: m.value == null })), code));
+  $('j-fp').replaceChildren(el('div', { className: 'sc-stack jd-fp' }, ...M.map((m) => {
+    const c = stripChart(m.rows, { subject: code, fmt: m.fmt, label: m.label, lowFirst: m.lowFirst, info: m.cap });
+    const h = c.querySelector('.sc-h');
+    if (h) h.append(el('a', { className: 'sc-place', href: m.href, textContent: m.place ? cap(m.place) : m.few ? 'Fewer than ' + FEW + ' rulings' : 'Not placed' }));
+    return c;
+  })));
   $('j-stand').replaceChildren(...stand.map((m) => factTile({ value: m.num, unit: m.unit, label: m.label, place: cap(m.place),
     count: 'Median judge ' + m.medText + (m.count ? ' · ' + m.count : ''), info: m.cap, href: m.href })));
 }
@@ -255,7 +260,7 @@ function drawFeed() {
     el('span', { className: 'h' }, el('span', {}, ...caseLink(o)), outcomePill(o)),
     el('span', { className: 'e', textContent: o.event }),
     el('span', { className: 'c', textContent: o.title, title: o.title })))
-    : [el('li', {}, el('span', { className: 'empty', textContent: q || J.type ? 'No written opinions match this filter.' : 'No written opinions in this period.' }))], { tag: 'ol', className: 'feed', limit: 5, more: rows.length > 5 ? 'Show ' + Math.min(25, rows.length) + ' latest' : '' }));
+    : [el('li', {}, el('span', { className: 'empty', textContent: q || J.type ? 'No written opinions match this filter.' : 'No written opinions in this period.' }))], { tag: 'ol', className: 'feed', limit: 5, more: (n) => 'Show the ' + n + ' latest' }));
   $('j-op-all').href = findHref({ judge: code, q: J.q, type: J.type });
   $('j-op-all').textContent = rows.length > shown.length ? 'All ' + fmt.int(rows.length) + ' in the opinion search →' : 'Open in the opinion search →';
 }
@@ -590,7 +595,7 @@ function drawJudgePace(code, name, or, op) {
   const S = state.stats; const D = state.data; const CI = caseIndex();
   const ords = D.orders.filter((o) => o.judge === code && o.date >= or.start && o.date <= S.through);
   const facts = judgeFacts(code, name, or, op, ords);
-  $('j-facts').replaceChildren(facts.length ? drawer(facts.map(factCard), { className: 'facts many', limit: 6, more: 'Show all ' + facts.length + ' records' }) : el('p', { className: 'cap pad', textContent: 'Nothing in this period.' }));
+  $('j-facts').replaceChildren(facts.length ? drawer(facts.map(factCard), { tag: 'ul', className: 'facts many', limit: 6, more: (n) => 'Show all ' + n + ' records' }) : el('p', { className: 'cap pad', textContent: 'Nothing in this period.' }));
   noteMark('h-facts', `Opinions since ${fmtDate(op.start)}; orders since ${fmtDate(or.start)}. Ties go to the most recent.`);
 
   // Written opinions by day.

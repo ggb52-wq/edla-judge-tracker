@@ -1,6 +1,6 @@
 import { $, ACTIVE_DAYS, MCATS, PAGE_BINS, activeByJudge, el, findHref, fmt, fmtDate, fmtShort, hashFor, joinAnd, judgeHref, judgesAlpha, legendItem, lineChart, magData, median, meritsOf, monthColumns, ocBar, pageCount, pctOf, plural, sectionOf, setHead, state, utc, zeroCats } from './shared.js';
 import { ca5Mix, ca5Rows, ca5Since, judgePlaces } from './home.js';
-import { infoPop } from './judgekit.js';
+import { infoPop } from './components.js';
 import { binColumns, caseIndex, topOf } from './judge.js';
 import { cjraData, cjraJudge, idbAll, judgmentBar, seriesOf, trialFigures } from './trials.js';
 import { nextSubDates, subDates } from './notices.js';

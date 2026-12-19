@@ -1,36 +1,7 @@
 /* Judge pages (redesign, Dec. 19, 2026): the judge dossier, the judges index grid, and Compare. Loaded after
    style.css. Uses the foundation's tokens where they exist (assets/foundation.css) with fallbacks until it lands. */
 
-/* ---------- shared bits: info mark, drawer, tabs, fact tile, strip chart (stand-ins for components.js) */
-.jk-info { position: relative; display: inline-flex; vertical-align: middle; }
-.jk-info-btn { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: transparent;
-  color: var(--ink-3); font: italic 600 10px/1 Georgia, serif; cursor: pointer; text-transform: none; letter-spacing: 0; }
-.jk-info-btn:hover, .jk-info-btn[aria-expanded="true"] { color: var(--ink); border-color: var(--ink-3); }
-.jk-pop { position: absolute; z-index: 40; top: calc(100% + 8px); left: -8px; width: min(340px, 80vw); padding: 10px 12px; border-radius: var(--r-md, 6px);
-  background: var(--raise); border: 1px solid var(--line-2); box-shadow: var(--shadow); color: var(--ink-2);
-  font: 400 12.5px/1.5 var(--font); text-transform: none; letter-spacing: 0; white-space: normal; text-align: left; }
-.jk-pop a { color: var(--link); }
-.jk-drawer > [hidden] { display: none !important; }
-.jk-more { display: block; width: 100%; margin: 0; padding: 9px 14px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--link);
-  font: 500 12.5px var(--font); text-align: left; cursor: pointer; }
-.jk-more:hover { background: var(--hover); }
-
-.jk-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
-.jk-tab { flex: none; padding: 12px 14px 11px; border: 0; background: none; color: var(--ink-2); font: 500 14px var(--font); cursor: pointer;
-  border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--ease), border-color var(--ease); }
-.jk-tab:hover { color: var(--ink); }
-.jk-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--judge); }
-
-.jk-tile { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 16px 18px; border-radius: var(--r-lg, 8px);
-  background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color var(--ease), background var(--ease); }
-a.jk-tile:hover { border-color: var(--line-2); background: var(--raise); }
-.jk-tv { font: 600 32px/1.05 var(--font); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.jk-tv small { margin-left: 5px; font: 500 14px var(--font); color: var(--ink-2); letter-spacing: 0; }
-.jk-tl { font: 500 13.5px/1.35 var(--font); color: var(--ink); }
-.jk-tp { font: 500 12.5px/1.35 var(--font); color: var(--judge); filter: brightness(1.25); }
-.jk-tc { font: 12px/1.35 var(--font); color: var(--ink-3); }
-.jk-tile .jk-info { position: absolute; top: 12px; right: 12px; }
-
+/* ---------- Compare's lettered strip rows (the judge page uses components.js's strip chart) */
 .jk-stack { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) minmax(140px, 190px); column-gap: 20px; }
 .jk-srow { display: contents; }
 .jk-srow > * { padding: 9px 0; border-top: 1px solid var(--line); }
@@ -38,7 +9,6 @@ a.jk-tile:hover { border-color: var(--line-2); background: var(--raise); }
 .jk-sl { display: flex; align-items: center; gap: 6px; font: 500 13px/1.3 var(--font); color: var(--ink-2); }
 .jk-sl a { color: inherit; text-decoration: none; }
 .jk-sl a:hover { color: var(--ink); text-decoration: underline; }
-.jk-sl .jk-pop { left: 0; }
 .jk-sv { display: flex; flex-direction: column; justify-content: center; text-align: right; }
 .jk-sv b { font: 600 15px/1.2 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
 .jk-sv b.few { color: var(--ink-3); font-weight: 500; }
@@ -73,17 +43,20 @@ a.jk-tile:hover { border-color: var(--line-2); background: var(--raise); }
 @media (prefers-reduced-motion: no-preference) { .jd-pane:not([hidden]) { animation: jd-fade .18s ease-out both; } @keyframes jd-fade { from { opacity: 0; transform: translateY(4px); } } }
 .jd-duo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .jd-duo > .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.jd .ph h2 .jk-info, .jd .ph > .jk-info { margin-left: 2px; }
+.jd .ph h2 .info { margin-left: 2px; }
 .jd .ph h2.finding { text-transform: none; }
 .jd .jfacts .facts.many { border: 0; }
 
 /* Counsel tab */
 .jd-cfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.jd-cfacts .jk-tile { padding: 12px 14px; }
-.jd-cfacts .jk-tv { font-size: 24px; }
+.jd-cfacts .tile { padding: 12px 14px; }
+.jd-cfacts .tile-v { font-size: 24px; }
 .jd-cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
 .jd-ccol h3 { margin: 0 0 6px; font: 600 13px var(--font); color: var(--ink-2); }
-.jd-ccol .jk-more { border-top: 0; padding: 6px 0; }
+.jd-ccol .drawer-list > li { border-top: 0; }
+.jd .drawer-more { margin: 10px 0 4px; }
+#j-feed-box .drawer-more, #j-act-box .drawer-more { margin: 10px 14px 12px; }
+ul.drawer-list.facts > li { display: contents; }
 .jd-crow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 34px; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line);
   color: var(--ink); text-decoration: none; font: 13px/1.3 var(--font); }
 .jd-crow:hover .jd-cn { text-decoration: underline; }
@@ -126,14 +99,8 @@ a.jk-tile:hover { border-color: var(--line-2); background: var(--raise); }
   .jd-lede { font-size: 19px; }
   .jd-fpwrap { padding: 12px 12px 6px; }
   .jd-fphead .legend { margin-left: 0; }
-  .jk-stack { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
-  .jk-srow > .jk-sl { grid-column: 1; padding-bottom: 0; }
-  .jk-srow > .jk-sv { grid-column: 2; grid-row: span 2; }
-  .jk-srow > .jk-track { grid-column: 1; border-top: 0; padding: 0; margin-bottom: 4px; }
-  .jk-sv small { max-width: 120px; }
+  .jd-fp.sc-stack { grid-template-columns: minmax(0, 1fr); }
   .jd-stand { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .jk-tile { padding: 12px 12px; }
-  .jk-tv { font-size: 24px; }
   .jx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .jx { padding: 12px; }
   .jx-name { font-size: 16px; }
@@ -141,7 +108,7 @@ a.jk-tile:hover { border-color: var(--line-2); background: var(--raise); }
   .jx-figs .jx-fig:nth-child(3) { display: none; }
   .jx-sec { display: none; }
 }
-@media print { .jd-tabbar { display: none; } .jd-pane[hidden] { display: flex !important; } .jk-info { display: none; } }
+@media print { .jd-tabbar { display: none; } .jd-pane[hidden] { display: flex !important; } .jd .info { display: none; } }
 .jd [hidden] { display: none !important; }
 /* The judges index takes the page: Today carries the court chart, the motion strip, and the side panels. */
 #page-judges > .hero, #page-judges > #home-mo, #page-judges .home-side { display: none; }
@@ -166,3 +133,11 @@ a.jk-tile:hover { border-color: var(--line-2); background: var(--raise); }
 .cmp-vals > span { display: inline-flex; align-items: center; gap: 5px; font: 600 13px var(--font); font-variant-numeric: tabular-nums; }
 .cmp-vals .cmp-pin { width: 15px; height: 15px; font-size: 9px; }
 @media (max-width: 640px) { .cmp-stack { grid-template-columns: minmax(0, 1fr); } .cmp-stack .jk-srow > * { grid-column: 1 !important; grid-row: auto !important; border-top: 0; padding: 2px 0; } .cmp-stack .jk-sl { padding-top: 10px; border-top: 1px solid var(--line); } .cmp-vals { justify-content: flex-start; } }
+
+/* The fingerprint: the foundation's strip charts in two columns, each with the judge's place beside the figure. */
+.jd-fp.sc-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 44px; padding: 6px 0 8px; }
+.jd-fp .sc-h { flex-wrap: wrap; row-gap: 2px; }
+.jd-fp .sc-l { font-weight: 500; color: var(--ink); }
+.sc-place { order: 9; margin-left: 10px; font-size: 12px; color: var(--ink-3); text-decoration: none; }
+.sc-place:hover { color: var(--link); text-decoration: underline; }
+.jd-stand .tile-v { font-family: var(--font); font-weight: 600; }
