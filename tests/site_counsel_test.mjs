@@ -32,7 +32,7 @@ function lift(name) {
 
 const NAMES = ['joinAnd', 'CN_METHODS', 'cnStr', 'cnPct', 'cnPersonKey', 'CN_MED_FROM', 'cnMedNote', 'CN_MED_SHORT', 'cnMedShort',
   'CN_SIDE_PARTY', 'cnPeopleOf', 'cnMedTag', 'cnMedTip', 'cnNameOf', 'CN_SIDE_CODE', 'cnSideOf',
-  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth', 'CN_RIV_N', 'cnRivals'];
+  'cnYear', 'CN_ENTITY', 'cnPartyKey', 'cnNameKey', 'CN_ENDED', 'CN_DATED_FIRST', 'cnMoves', 'cnIsAtty', 'cnLeaders', 'CN_CLUSTER_MIN', 'cnClusters', 'cnPlaces', 'cnMatchups', 'cnAcross', 'cnJudgeGrid', 'cnCaseOrder', 'CN_CHART_MONTHS', 'cnMonths', 'cnByMonth', 'CN_RIV_N', 'cnRivals', 'CN_TOPIC_GROUPS', 'cnTopicGroup', 'cnGroupOf'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')}, setCNS: (c) => { CNS = c; } };`;
 // Stand-ins: d3.group as a Map of arrays, fmt as the site's integer and share formats, CNS set per test.
 const d3 = { group: (list, key) => { const m = new Map(); list.forEach((r) => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; } };
@@ -236,6 +236,14 @@ test('rivalry chart: the top firms on each side by shared matters, and only the 
   assert.deepEqual(R.L.map((x) => [x.key, x.n]), [['a', 7], ['b', 3]]);
   assert.deepEqual(R.R.map((x) => [x.key, x.n]), [['x', 8], ['y', 2]]);
   assert.deepEqual(R.links.map((x) => x.p + x.d), ['ax', 'ay', 'bx']);
+});
+
+test('practice group from Westlaw practice areas when the site does not hold the nature of suit', () => {
+  assert.equal(H.cnTopicGroup('Contracts, Insurance'), 'insurance');
+  assert.equal(H.cnTopicGroup('Torts/Negligence, Personal Injury'), 'pi');
+  assert.equal(H.cnTopicGroup('Labor & Employment, FLSA'), 'employment');
+  assert.equal(H.cnTopicGroup('Social Security'), 'other'); assert.equal(H.cnTopicGroup(''), '');
+  assert.equal(H.cnGroupOf('maritime', 'Insurance'), 'maritime'); assert.equal(H.cnGroupOf('other', 'Contracts'), 'contract'); assert.equal(H.cnGroupOf('', ''), '');
 });
 
 console.log(`${n} tests passed`);
