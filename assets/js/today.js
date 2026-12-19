@@ -6,7 +6,8 @@ import { ctStamp } from './home.js';
 import { caseData, caseHref } from './cases.js';
 import { cleanEvent } from './activity.js';
 import { calEvents, capShort, fmtTime } from './calendar.js';
-import { chip, drawer, factTile, findingHead, follows, infoPop } from './kit-local.js';
+import { chip, drawer, factTile, findingHead, infoPop } from './components.js';
+import { follows } from './follow.js';
 
 const NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const count = (n, one, many) => (n <= 10 ? NUMW[n] + ' ' + (n === 1 ? one : many || one + 's') : plural(n, one, many));
@@ -172,7 +173,7 @@ function renderToday() {
   // Following
   const followSect = el('section', { className: 'td-sect', id: 'td-follow' },
     findingHead({ eyebrow: 'Following', finding: anyFollow ? plural(fc.length, 'case') + (fj.length ? ', ' + plural(fj.length, 'judge') : '') + (fn.length ? ', ' + plural(fn.length, 'attorney or firm', 'attorneys and firms') : '') + ' you follow.' : 'Follow a case, a judge, or an attorney to see what changed here first.', id: 'td-follow-h' }),
-    fc.length ? drawer(fc, { limit: 5, tag: 'ol', className: 'td-rows', more: 'All ' + fc.length + ' cases' }) : null,
+    fc.length ? drawer(fc, { limit: 5, tag: 'ol', className: 'td-rows', more: () => 'All ' + fc.length + ' cases' }) : null,
     fj.length ? drawer(fj, { limit: 5, tag: 'ol', className: 'td-rows' }) : null,
     fn.length ? drawer(fn, { limit: 5, tag: 'ol', className: 'td-rows' }) : null,
     !anyFollow ? el('div', { className: 'td-empty' }, el('p', { textContent: 'The star on a case, judge, or attorney page adds it here. Cases busy this week:' }), el('div', { className: 'td-chips' }, ...suggestions())) : null,
@@ -185,7 +186,7 @@ function renderToday() {
     findingHead({ eyebrow: 'The next seven days', finding: W.rows.length ? `${trialCases ? count(trialCases, 'civil trial') : 'No civil trial'} and ${hearings.length ? count(hearings.length, 'hearing').toLowerCase() : 'no hearing'} ${trialCases + hearings.length === 1 ? 'is' : 'are'} set through ${fmtDate(addDays(W.end, -1))}.` : 'The court\'s calendar does not show a civil trial or hearing in the next seven days.', id: 'td-week-h',
       info: 'From the court\'s seven-day calendar and settings stated in docket text. Settlement conferences and criminal matters are left off.' }),
     W.rows.length >= 3 ? weekRibbon(W.rows, W.today) : null,
-    W.rows.length ? drawer([...trials, ...hearings].sort((a, b) => (a.cat === 'trial') === (b.cat === 'trial') ? (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')) : a.cat === 'trial' ? -1 : 1).map(eventRow), { limit: 5, tag: 'ol', className: 'td-evs', more: 'All ' + W.rows.length + ' settings' }) : null,
+    W.rows.length ? drawer([...trials, ...hearings].sort((a, b) => (a.cat === 'trial') === (b.cat === 'trial') ? (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')) : a.cat === 'trial' ? -1 : 1).map(eventRow), { limit: 5, tag: 'ol', className: 'td-evs', more: () => 'All ' + W.rows.length + ' settings' }) : null,
     el('p', { className: 'td-go' }, el('a', { href: '#calendar', textContent: 'The calendar →' })));
 
   // Opinions worth reading
@@ -193,15 +194,15 @@ function renderToday() {
   const opSect = el('section', { className: 'td-sect', id: 'td-read' },
     findingHead({ eyebrow: 'Worth reading', finding: O.all.length ? `The judges issued ${plural(O.all.length, 'written opinion')} since ${fmtDate(O.from)}; ${merits === 1 ? 'one decides' : fmt.int(merits) + ' decide'} a Rule 12 or Rule 56 motion or follow a trial.` : 'The site does not have a written opinion from the last 14 days yet.', id: 'td-read-h',
       info: 'Ordered by weight: rulings on Rule 12 and Rule 56 motions and after trial first, then other motion rulings, then length. Reports and recommendations are left out.' }),
-    O.rows.length ? drawer(O.rows.slice(0, 40).map(opinionRow), { limit: 5, tag: 'ol', className: 'td-ops', more: 'More opinions' }) : null,
+    O.rows.length ? drawer(O.rows.slice(0, 40).map(opinionRow), { limit: 5, tag: 'ol', className: 'td-ops', more: () => 'More opinions' }) : null,
     el('p', { className: 'td-go' }, el('a', { href: '#opinions', textContent: 'Search every opinion →' })));
 
   // Court figures
-  const figs = el('section', { className: 'td-card td-figs' }, findingHead({ eyebrow: 'The court', finding: 'Since ' + fmtDate(S.since.orders) + '.', level: 3 }),
+  const perJudge = S.totals.perDay / Math.max(1, state.data.judges.length);
+  const figs = el('section', { className: 'td-card td-figs' }, findingHead({ eyebrow: 'The court', finding: `The average district judge has entered ${fmt.d1(perJudge)} civil orders per working day since ${fmtDate(S.since.orders)}.`, level: 3 }),
     el('div', { className: 'td-figgrid' },
-      factTile({ value: fmt.d1(S.totals.perDay / Math.max(1, state.data.judges.length)), label: 'Civil orders per judge per working day', href: '#judges/ranked' }),
       factTile({ value: fmt.int(S.totals.opinions), label: 'Written opinions', count: 'since ' + fmtDate(S.since.opinions), href: '#opinions' }),
-      factTile({ value: fmt.int(S.allMotions.filter((m) => !m.ruled && m.past).length), label: 'Motions under submission without a ruling found', href: '#motions/pending' })));
+      factTile({ value: fmt.int(S.allMotions.filter((m) => !m.ruled && m.past).length), label: 'Motions under submission without a ruling found', count: 'filed since ' + fmtDate(S.motionsSince), href: '#motions/pending' })));
 
   $('page-today').replaceChildren(el('div', { className: 'td' }, hero,
     el('div', { className: 'td-grid' }, el('div', { className: 'td-main' }, followSect, weekSect, opSect), el('aside', { className: 'td-aside' }, figs, ...sideNotes()))));

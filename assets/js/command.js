@@ -324,4 +324,4 @@ function askWire() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ask').hidden) askOpen(false); });
 }
 
-export { askWire, caseQuery, omnibox, omnis };
+export { ASK_EXAMPLES, askSend, askUrl, askWire, caseQuery, omniResults, omnibox, omnis };
