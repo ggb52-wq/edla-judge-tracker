@@ -818,6 +818,13 @@ function judgeCounselTop(code, side, by = 'pn', k = 8) {
   return cnLeaders(rows, by, side, X.unit).slice(0, k).map((x) => { const T = (by === 'pn' ? X.persons : X.firms).get(x.key) || {};
     return { key: x.key, name: T.name || x.key, firm: T.firm || '', n: x.n, cases: x.nc, href: hashFor('counsel', { cn: by === 'pn' ? { atty: x.key, judge: code } : { firm: x.key, judge: code } }) }; });
 }
+// The judge page's counsel tab: { p: { attorneys, firms }, d: { attorneys, firms } }, each a judgeCounselTop() list of up
+// to k entries counted by matters. null until the index is loaded.
+function judgeCounsel(code, k = 25) {
+  if (!cnIndex()) return null;
+  const side = (sd) => ({ attorneys: judgeCounselTop(code, sd, 'pn', k), firms: judgeCounselTop(code, sd, 'fn', k) });
+  return { p: side('p'), d: side('d') };
+}
 // ---- an attorney's or a firm's page: a scouting report. Who the attorney is, where the cases are, who sits across the
 // aisle, the clients, the judges, the rulings in these cases, the trials and appeals, then every case.
 const cnNone = (t) => el('p', { className: 'empty', textContent: t });
@@ -1117,4 +1124,4 @@ function cnCsv() {
     ...agg.map((a) => [a.name, view === 'firms' ? a.people.size : a.firm, a.cases.size, a.side.p.size, a.side.d.size, a.side.o.size, a.side.u.size, a.judges.size, a.first, a.last])];
 }
 
-export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, judgeCounselTop, renderCounsel };
+export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, judgeCounsel, judgeCounselTop, renderCounsel };
