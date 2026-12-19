@@ -829,7 +829,7 @@ function judgeCounsel(code, k = 25) {
 // aisle, the clients, the judges, the rulings in these cases, the trials and appeals, then every case.
 const cnNone = (t) => el('p', { className: 'empty', textContent: t });
 // The info mark beside a heading: the foundation's infoPop, keeping the element's id so later draws find it.
-function cnInfo(id, text) { const old = $(id); if (!old) return; const b = infoPop(text.split('\n'), { label: old.getAttribute('aria-label') || 'About these counts' }); b.id = id; b.classList.add('cn-ip'); old.replaceWith(b); }
+function cnInfo(id, text) { const old = $(id); if (!old) return; const b = infoPop([...text.split('\n'), el('p', {}, el('a', { href: 'methodology.html#counsel', textContent: 'How we count' }))], { label: old.getAttribute('aria-label') || 'About these counts' }); b.id = id; b.classList.add('cn-ip'); old.replaceWith(b); }
 // A list that shows `shown` items and the foundation's drawer for the rest.
 function cnCapList(items, shown = 5) { return drawer(items, { limit: shown, className: 'cn-list2' }); }
 // Bars on one scale, five shown, the rest in the drawer.
