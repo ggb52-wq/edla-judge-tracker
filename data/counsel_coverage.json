@@ -1,17 +1,17 @@
 {
  "v": 1,
- "updated": "2026-12-19T15:07-06:00",
+ "updated": "2026-12-19T17:21-06:00",
  "tracked": {
   "total": 6227,
-  "with_attorney": 3764,
-  "with_plaintiff_counsel": 3284,
+  "with_attorney": 3765,
+  "with_plaintiff_counsel": 3285,
   "with_defense_counsel": 2798,
   "with_both": 2334,
-  "with_firm": 1406,
+  "with_firm": 1407,
   "pro_se_cases": 84,
   "by_method": {
    "docket_text": 104,
-   "courtlistener_parties": 3,
+   "courtlistener_parties": 4,
    "ia_docket_json": 0,
    "document_signature": 659,
    "civil_cover_sheet": 7,
@@ -27,8 +27,8 @@
     "cases": 47
    },
    "courtlistener_parties": {
-    "relationships": 193,
-    "cases": 0
+    "relationships": 194,
+    "cases": 1
    },
    "ia_docket_json": {
     "relationships": 0,
@@ -63,27 +63,27 @@
     "cases": 2219
    }
   },
-  "structured_cases": 3271,
+  "structured_cases": 3272,
   "docket_text_cases": 104,
   "signature_cases": 659,
   "supplemental_cases": 902,
   "pro_se_only": 37,
   "no_information": 0,
-  "awaiting": 2426,
-  "relationships": 23243,
+  "awaiting": 2425,
+  "relationships": 23244,
   "relationships_low": 277
  },
  "all": {
   "total": 7611,
-  "with_attorney": 4026,
-  "with_plaintiff_counsel": 3503,
+  "with_attorney": 4027,
+  "with_plaintiff_counsel": 3504,
   "with_defense_counsel": 2949,
   "with_both": 2443,
-  "with_firm": 1645,
+  "with_firm": 1646,
   "pro_se_cases": 96,
   "by_method": {
    "docket_text": 207,
-   "courtlistener_parties": 3,
+   "courtlistener_parties": 4,
    "ia_docket_json": 101,
    "document_signature": 876,
    "civil_cover_sheet": 8,
@@ -99,8 +99,8 @@
     "cases": 49
    },
    "courtlistener_parties": {
-    "relationships": 193,
-    "cases": 0
+    "relationships": 194,
+    "cases": 1
    },
    "ia_docket_json": {
     "relationships": 1600,
@@ -135,14 +135,14 @@
     "cases": 2219
    }
   },
-  "structured_cases": 3372,
+  "structured_cases": 3373,
   "docket_text_cases": 207,
   "signature_cases": 876,
   "supplemental_cases": 904,
   "pro_se_only": 42,
   "no_information": 1104,
-  "awaiting": 2439,
-  "relationships": 27951,
+  "awaiting": 2438,
+  "relationships": 27952,
   "relationships_low": 736
  },
  "sweeps": {
@@ -191,5 +191,5 @@
   "new_items": "2026-12-19"
  },
  "opinion_texts_read": 8729,
- "cl_calls_24h": 21
+ "cl_calls_24h": 23
 }
