@@ -244,3 +244,10 @@ a.td-go { display: inline-block; margin-top: 10px; font-size: 13px; }
 .mc .mc-feed li { grid-template-columns: 96px 74px minmax(0, 1.25fr) 196px minmax(0, 1fr) 92px; }
 .mc-look .omni.big input[type="search"] { padding-left: 16px; }
 @media (max-width: 720px) { .mc .mc-feed li { grid-template-columns: auto auto minmax(0, 1fr); } }
+
+/* Side cards: the card's own padding sets the top; the foundation's section margin does not apply. */
+.td-card > .fd:first-child { margin-top: 0; }
+/* Following, for a reader who follows nothing yet: one line of chips. */
+.td-follow-new { padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.td-follow-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.td-follow-k { color: var(--ink-2); font-size: 13.5px; margin-right: 4px; }
