@@ -2983,13 +2983,14 @@ def _same_but_updated(path: Path, obj: dict) -> bool:
 
 
 def case_info(data_dir: Path) -> dict:
-    """Judge code and title for cases a Westlaw list names, for cases the site's other data does not place."""
+    """Judge code, title, and filing date for cases a Westlaw list names: [judge, title, filed]."""
     obj = _load_json(Path(data_dir) / WESTLAW_FILE, {})
     out = {}
     for case, e in ((obj.get("lists") if isinstance(obj, dict) else None) or {}).items():
         c = norm_cv(case)
         if c and isinstance(e, dict) and (e.get("judge") or e.get("title")):
-            out[c] = [str(e.get("judge") or ""), _private(str(e.get("title") or ""))[:200]]
+            filed = str(e.get("filed") or "")
+            out[c] = [str(e.get("judge") or ""), _private(str(e.get("title") or ""))[:200], filed if re.match(r"^\d{4}-\d\d-\d\d$", filed) else ""]
     return dict(sorted(out.items()))
 
 

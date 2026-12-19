@@ -282,6 +282,7 @@ class ResultList(unittest.TestCase):
             self.assertEqual(recs["Lee R. Roe"]["side"], "defendant")
             info = json.loads(Path(d, "counsel_index.json").read_text())["info"]
             self.assertEqual(info["2:26-cv-01354"][0], "LMA")
+            self.assertRegex(info["2:26-cv-01354"][2], r"^2026-\d\d-\d\d$")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import { ACT_DAYS, actItems, activity, cleanEvent } from './activity.js';
 import { CAL_SRC, calEvents, drawJudgeCal, fmtTime, mondayOf } from './calendar.js';
 import { caseHref, caseNumLink, dayWord, waitSamples } from './cases.js';
 import { magHref, magJudges } from './magistrates.js';
+import { drawJudgeCounsel } from './counsel.js';
 // ------------------------------------------------------------ page: one judge
 function renderJudge() {
   const S = state.stats; const T = S.totals; const code = state.judge;
@@ -54,6 +55,7 @@ function renderJudge() {
   drawJudgeMotions(code);
   drawJudgeCal(code, name);
   drawJudgeTrials(code, name);
+  drawJudgeCounsel(code, name);
   drawJudgeCjra(code, name);
   drawJudgeProfile(code, name, or, op);
   $('j-act').replaceChildren(...actItems(activity().rows.filter((r) => r.judge === code).slice(0, 12), { empty: 'Nothing in the last ' + ACT_DAYS + ' days.' }));
