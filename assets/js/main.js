@@ -1,3 +1,5 @@
+import { cmdOpen, fitShell, initShell, renderKit, renderLibrary } from './shell.js';
+import { renderToday } from './today.js';
 import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, findHref, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, watchList, wireTable, writeHash } from './shared.js';
 import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, renderJudges, renderLog, renderNotices, spotlight } from './home.js';
 import { drawFeed, renderJudge } from './judge.js';
@@ -13,16 +15,16 @@ import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrat
 import { CNS, counselStale, drawCnDetail, drawCnList, drawCnSugg, renderCounsel } from './counsel.js';
 import { askWire, omnibox, omnis } from './command.js';
 // ------------------------------------------------------------ render
-const RENDER = { judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
+const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
 function render() {
   const S = state.stats;
   if (state.page === 'judge' && !S.names[state.judge]) state.page = 'judges';
   if (state.page === 'magistrate' && !magOf(state.mag)) state.page = 'magistrates';
   document.body.dataset.page = state.page;
   if (state.page !== 'case' || (state.caseSeen && state.caseSeen.id !== state.caseId)) { state.caseSeen = null; state.caseAll = false; state.caseAllDecided = false; }
-  PAGES.forEach((p) => { $('page-' + p).hidden = p !== state.page; });
+  PAGES.forEach((p) => { const s = $('page-' + p); if (s) s.hidden = p !== state.page; });
   document.querySelectorAll('[data-nav]').forEach((a) => {
-    const k = a.dataset.nav; a.href = hashFor(k, { f: emptyFinder(), mo: { type: 'r12' } });
+    const k = a.dataset.nav; a.href = k === 'judges' ? '#judges' : hashFor(k, { f: emptyFinder(), mo: { type: 'r12' } });
     if (NAV[state.page] === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   document.querySelectorAll('.period button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === state.period)));
@@ -67,6 +69,7 @@ document.querySelectorAll('[data-legend="outcomes"]').forEach((n) => n.replaceCh
 document.querySelectorAll('[data-legend="types"]').forEach((n) => n.replaceChildren(legendItem('var(--judge)', 'Dispositive rulings'), legendItem('var(--court)', 'Other opinions and R&Rs')));
 omnibox($('omni-top'));
 askWire();
+initShell();
 $('jfind').addEventListener('input', findJudges);
 $('jfind').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.target.value = ''; findJudges(); }
@@ -231,7 +234,7 @@ document.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
   if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) {
     const o = omnis.find((x) => x.root.offsetParent !== null && getComputedStyle(x.root).visibility !== 'hidden');
-    if (o) { e.preventDefault(); o.input.focus(); }
+    e.preventDefault(); if (o && o.root.id !== 'omni-top') o.input.focus(); else cmdOpen();
   } else if ((e.key === '[' || e.key === ']') && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && state.page === 'judge') {
     location.hash = $(e.key === '[' ? 'j-prev' : 'j-next').getAttribute('href');
   } else if (e.key === 'Escape' && typing) document.activeElement.blur();
@@ -243,11 +246,11 @@ window.addEventListener('hashchange', () => {
   if (target) { writeHash(); target.scrollIntoView(); if (target.hasAttribute('tabindex')) target.focus({ preventScroll: true }); return; }
   readHash(); update();
 });
-let rt; window.addEventListener('resize', () => { fitNav(); clearTimeout(rt); rt = setTimeout(() => state.stats && render(), 150); });
+let rt; window.addEventListener('resize', () => { fitShell(); clearTimeout(rt); rt = setTimeout(() => state.stats && render(), 150); });
 
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);  // the tabs' width changes once IBM Plex Sans loads
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitShell);  // the tabs' width changes once IBM Plex Sans loads
 readHash();
-fitNav();
+fitShell();
 load();
 
 export { recal, render };

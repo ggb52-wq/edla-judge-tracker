@@ -1398,3 +1398,8 @@ a.rk-row:hover { background: var(--hover); }
 .cn-riv .nd:hover text { text-decoration: underline; }
 .cn-dir-link { text-align: right; }
 @media (max-width: 760px) { .cn-riv .nd text { font-size: 18px; } }
+/* Counsel on the foundation components */
+.cn-dbars > li { border-top: 0; }
+.cn-ip { margin-left: auto; margin-right: 8px; }
+.cn-names .chip { margin: 2px 4px 2px 0; }
+.cn-mv-b .chip { vertical-align: middle; margin-right: 4px; }
