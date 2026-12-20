@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-19T18:37-06:00",
+ "updated": "2026-12-19T18:52-06:00",
  "tracked": {
   "total": 6243,
   "with_attorney": 3790,
@@ -27,7 +27,7 @@
     "cases": 72
    },
    "courtlistener_parties": {
-    "relationships": 136,
+    "relationships": 134,
     "cases": 1
    },
    "ia_docket_json": {
@@ -35,7 +35,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2288,
+    "relationships": 2289,
     "cases": 396
    },
    "civil_cover_sheet": {
@@ -70,7 +70,7 @@
   "pro_se_only": 37,
   "no_information": 0,
   "awaiting": 2416,
-  "relationships": 23529,
+  "relationships": 23530,
   "relationships_low": 282
  },
  "all": {
@@ -99,7 +99,7 @@
     "cases": 74
    },
    "courtlistener_parties": {
-    "relationships": 136,
+    "relationships": 134,
     "cases": 1
    },
    "ia_docket_json": {
@@ -107,7 +107,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3506,
+    "relationships": 3507,
     "cases": 554
    },
    "civil_cover_sheet": {
@@ -142,7 +142,7 @@
   "pro_se_only": 42,
   "no_information": 1104,
   "awaiting": 2429,
-  "relationships": 28237,
+  "relationships": 28238,
   "relationships_low": 741
  },
  "sweeps": {
@@ -185,7 +185,7 @@
   "listed": 4237,
   "docket_json": 513,
   "pdfs_read": 2551,
-  "storage_pdfs": 17,
+  "storage_pdfs": 20,
   "ocr_pages": 799,
   "full_list": "2026-12-17",
   "new_items": "2026-12-19"
