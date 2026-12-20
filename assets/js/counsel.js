@@ -7,6 +7,7 @@ import { docketOf } from './notices.js';
 import { countBars } from './magistrates.js';
 import { render } from './main.js';
 import { chip, drawer, infoPop } from './components.js';
+import { drawTrialCounsel } from './trialcounsel.js';
 // The page's own styles: assets/counsel.css, loaded here so the stamp on this module carries to the sheet.
 document.head.append(el('link', { rel: 'stylesheet', href: new URL('../counsel.css' + new URL(import.meta.url).search, import.meta.url).href }));
 // ------------------------------------------------------------ counsel of record
@@ -684,6 +685,8 @@ function drawCnHome() {
   $('cn-dir-go').href = cnHref({ q: F.q, view: 'attorneys' });
   const keepSide = F.side; F.side = ''; const all = cnFiltered(X); F.side = keepSide;
   drawCnRivals(X, all, new Map(cnAgg(all, 'fn').map((a) => [a.key, a])));
+  const tcRedraw = () => { if (state.page === 'counsel') drawTrialCounsel($('cn-tc'), { judge: state.cn.judge, side: state.cn.side, lock: !!state.cn.side, redraw: tcRedraw }); };
+  tcRedraw();
 }
 // The rivalry chart: the plaintiff-side firms (left) and defense-side firms (right) that face each other in the most
 // matters, the top CN_RIV_N on each side, joined by ribbons as wide as the matters the two share. A ribbon opens the

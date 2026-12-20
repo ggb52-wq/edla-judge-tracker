@@ -4,6 +4,7 @@ import { factTile, infoPop, tabs } from './components.js';
 import { cleanEvent } from './activity.js';
 import { caseHref, caseNumLink } from './cases.js';
 import { docketOf } from './notices.js';
+import { drawTrialCounsel, trialCaseCounsel } from './trialcounsel.js';
 // ------------------------------------------------------------ trade secrets and noncompetes (case page line only)
 // data/trade_secrets.json, written by the updater (scripts/trade_secrets.py): civil cases with a trade-secret or
 // noncompete signal, noted on the case's page. The Trade secrets page was removed Nov. 6, 2026.
@@ -48,7 +49,7 @@ const trialWhen = (t) => (t.days || []).length ? fmtDays(t.days) + ' (' + plural
 const counselOf = (id) => { const K = docketOf(id) || {}; return { firms: K.firms || [], attorneys: K.attorneys || [] }; };
 function trRows() {
   const T = state.tr; const q = T.q.trim().toLowerCase(); const S = state.stats; const D = trData();
-  const hit = (r, extra) => (!T.judge || r.judge === T.judge) && (!q || [r.case, r.title, S.names[r.judge], ...extra, ...counselOf(r.case).firms, ...counselOf(r.case).attorneys]
+  const hit = (r, extra) => (!T.judge || r.judge === T.judge) && (!q || [r.case, r.title, S.names[r.judge], ...extra, ...counselOf(r.case).firms, ...counselOf(r.case).attorneys, ...counselNames(r.case)]
     .join(' ').toLowerCase().includes(q));
   const today = todayIso();
   const key = (t) => { const st = trialStatus(t, today); const next = [...(t.days || []), ...(t.set_for || []).map((x) => x.date)].filter((d) => d >= today).sort()[0];
@@ -58,9 +59,19 @@ function trRows() {
   const decisions = D.decisions.filter((d) => hit(d, (d.witnesses || []).map((w) => w.name))).slice().sort((a, b) => b.date.localeCompare(a.date) || b.case.localeCompare(a.case));
   return { trials, decisions };
 }
+// Attorneys of record from the counsel data (trialcounsel.js), by side, linked to their Counsel pages; the attorneys
+// and firms CourtListener lists for the case (dockets.json) when the counsel data has none or has not been read.
+const counselNames = (id) => { const c = trialCaseCounsel(id); return c ? [...c.p, ...c.d].map(([, n]) => n) : []; };
 function counselCell(id) {
+  const k = trialCaseCounsel(id);
+  if (k && (k.p.length || k.d.length)) {
+    const side = (label, list) => (list.length ? el('div', { className: 'tc-side' }, el('span', { className: 'dim', textContent: label + ' ' }),
+      ...list.slice(0, 3).flatMap(([key, name], i) => [i ? ', ' : '', el('a', { href: hashFor('counsel', { cn: { atty: key } }), textContent: name })]),
+      list.length > 3 ? el('span', { className: 'dim', textContent: ' +' + (list.length - 3) + ' more' }) : null) : null);
+    return el('td', { className: 'wrap tc-cell' }, side('Plaintiff:', k.p), side('Defense:', k.d));
+  }
   const c = counselOf(id);
-  if (!c.firms.length && !c.attorneys.length) return el('td', { className: 'txt dim', textContent: 'Not on CourtListener' });
+  if (!c.firms.length && !c.attorneys.length) return el('td', { className: 'txt dim', textContent: k ? 'Not on file' : '—' });
   const list = c.firms.length ? c.firms : c.attorneys;
   return el('td', { className: 'wrap', title: c.attorneys.length ? 'Attorneys: ' + c.attorneys.join(', ') : '' }, list.slice(0, 6).join('; ') + (list.length > 6 ? '; +' + (list.length - 6) + ' more' : ''));
 }
@@ -124,12 +135,12 @@ function idbAll() {
 function idbRows() {
   idbAll();
   const T = state.tr; const q = T.q.trim().toLowerCase(); const S = state.stats;
-  return idbMemo.rows.filter((r) => (!T.judge || r.judge === T.judge) && (!q || [r.case, r.plt, r.def, r.title, S.names[r.judge] || r.jname, r.nosText, IDB_KIND[r.kind]].join(' ').toLowerCase().includes(q)))
+  return idbMemo.rows.filter((r) => (!T.judge || r.judge === T.judge) && (!q || [r.case, r.plt, r.def, r.title, S.names[r.judge] || r.jname, r.nosText, IDB_KIND[r.kind], ...counselNames(r.case)].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => b.term.localeCompare(a.term) || a.case.localeCompare(b.case));
 }
 function drawIdb() {
   const D = idbData(); const S = state.stats; const rows = idbRows(); const tried = rows.filter((r) => r.trial); const other = rows.filter((r) => !r.trial);
-  const cols = ['Closed', 'Case', 'Parties', 'Judge', 'Disposition', 'Trial', 'Judgment for', 'Award', 'Nature of suit', 'Jury demand'];
+  const cols = ['Closed', 'Case', 'Parties', 'Judge', 'Disposition', 'Trial', 'Judgment for', 'Award', 'Counsel', 'Nature of suit', 'Jury demand'];
   const head = () => el('thead', {}, el('tr', {}, ...cols.map((h) => el('th', { textContent: h }))));
   const tr = (r) => el('tr', {},
     el('td', { className: 'mono', textContent: fmtMDY(r.term) }),
@@ -145,6 +156,7 @@ function drawIdb() {
       return el('td', { className: 'wrap award' }, ...fromOps,
         blank && fromOps.length ? null : el('div', { className: blank ? 'dim' : '', title: blank ? 'Neither the clerk\'s closing entry nor a written opinion on file states an amount. That does not mean nothing was awarded; see the judgment on PACER.' : 'The clerk\'s closing entry' },
           fromOps.length ? el('span', { className: 'dim', textContent: 'Clerk\'s entry ' }) : null, blank && r.judgment === 2 ? '—' : idbAward(r))); })(),
+    counselCell(r.case),
     el('td', { className: 'wrap', textContent: r.nosText || '—' }),
     el('td', { className: 'txt', textContent: IDB_JURY[r.jury] || '—' }));
   const none = (msg) => [el('tr', {}, el('td', { className: 'txt dim', colSpan: cols.length, textContent: msg }))];
@@ -438,6 +450,8 @@ function renderTrials() {
   document.querySelectorAll('#page-trials .tr-pane').forEach((p) => { p.hidden = false; });
   drawTrialCharts();
   drawAoTrials();
+  const tcRedraw = () => { if (state.page !== 'trials') return; drawTrialCounsel($('tr-counsel'), { judge: state.tr.judge, redraw: tcRedraw }); drawTrialLists(); };
+  drawTrialCounsel($('tr-counsel'), { judge: state.tr.judge, redraw: tcRedraw });
   showTrPane();
   noteMark('h-tr-time', 'One square per trial, by the month the trial began. Filled squares are trials in cases closed since 2020, from the Federal Judicial Center\'s database; open squares are trials from the court\'s calendar and feed in cases not yet closed. A directed verdict counts as a jury trial.');
   noteMark('h-tr-awards', 'Amounts come from the clerk\'s closing entry or, where an opinion after trial states one, from the opinion. A sentence can state one part of an award, so amounts are never summed. Amounts at $9,999,000 or more are the database\'s ceiling.', 'trials');

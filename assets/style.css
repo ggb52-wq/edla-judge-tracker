@@ -1125,6 +1125,21 @@ a.rk-row:hover { background: var(--hover); }
 .cn-br { display: block; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .cn-br i { display: block; height: 100%; background: var(--cn-p); border-radius: 4px; }
 .cn-board.df .cn-br i { background: var(--cn-d); }
+/* Trial counsel board (trialcounsel.js): Trials page and Counsel page. Bar segments: plaintiff side, defense side. */
+.tc-panel .cn-fd { margin-bottom: 4px; }
+.tc-sw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 8px; padding: 0 16px; }
+#page-trials .tc-panel > .fd { padding: 16px 16px 6px; }
+#page-trials .tc-panel .fd-finding { font-size: clamp(20px, 2.2vw, 26px); }
+.tc-sw .tc-legend { margin-left: auto; }
+.tc-br { display: flex; }
+.tc-br i { border-radius: 0; }
+.tc-br i:first-child { border-radius: 4px 0 0 4px; }
+.tc-br i:last-child { border-radius: 0 4px 4px 0; }
+.tc-br i:only-child { border-radius: 4px; }
+.cn-br.tc-br i.tc-p { background: var(--judge); }
+.cn-br.tc-br i.tc-d { background: var(--series-2); }
+.tc-cover { margin: 10px 6px 0; }
+.tc-cell .tc-side + .tc-side { margin-top: 2px; }
 .cn-v { font: 600 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
 .cn-board .foot-note { margin: 8px 6px 0; }
 .cn-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
