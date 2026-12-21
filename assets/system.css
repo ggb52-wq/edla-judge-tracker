@@ -665,3 +665,4 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
   .panel, .jm-wrap, .tb-kpis { box-shadow: none !important; break-inside: avoid; }
   a { color: inherit !important; }
 }
+@media (max-width: 640px) { h1.fd-finding, .cx-hero h1.fd-finding { font-size: 18px !important; line-height: 1.3; } }
