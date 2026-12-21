@@ -1,4 +1,4 @@
-import { $, ACTIVE_DAYS, activeByJudge, cap, joinAnd, placeText, CL, FEW, KNOWN, LOCAL_RULES, OC_SEGS, OUTCOMES, addDays, axisStyle, blockEl, ctToday, daysBetween, el, family, findHref, fmt, fmtDate, fmtShort, frame, hashFor, isDate, isMotion, judgeHref, judgesAlpha, legendItem, linkKind, magData, mcatLabel, normCase, nowStamp, ocColor, ocVar, outcomePill, plural, readJson, saveWatch, sectionOf, segText, setHead, slug, state, store, tipHide, tipShow, todayIso, utc, watchList, wordPattern, words } from './shared.js';
+import { cssIn, $, ACTIVE_DAYS, activeByJudge, cap, joinAnd, placeText, CL, FEW, KNOWN, LOCAL_RULES, OC_SEGS, OUTCOMES, addDays, axisStyle, blockEl, ctToday, daysBetween, el, family, findHref, fmt, fmtDate, fmtShort, frame, hashFor, isDate, isMotion, judgeHref, judgesAlpha, legendItem, linkKind, magData, mcatLabel, normCase, nowStamp, ocColor, ocVar, outcomePill, plural, readJson, saveWatch, sectionOf, segText, setHead, slug, state, store, tipHide, tipShow, todayIso, utc, watchList, wordPattern, words } from './shared.js';
 import { ctStamp } from './home.js';
 import { MO_NOUN } from './motions.js';
 import { IDB_FOR, IDB_KIND, TR_KIND, TR_STATUS, awardNodes, awardsOf, cjraData, cjraMotion, idbData, idbDates, idbMoney, idbTip, trData, trialStatus, trialWhen, tsCases, tsSignal } from './trials.js';
@@ -518,7 +518,7 @@ function recordNotes(C, K, id, mj) {
 }
 // The dossier's styles load with the module, so the shell does not need to know about them.
 let cssDone = false;
-function ensureCss() { if (cssDone) return; cssDone = true; const href = new URL('../dossier.css', import.meta.url); href.search = new URL(import.meta.url).search; document.head.append(el('link', { rel: 'stylesheet', href: href.href })); }
+function ensureCss() { if (cssDone) return; cssDone = true; const href = new URL('../dossier.css', import.meta.url); href.search = new URL(import.meta.url).search; cssIn(el('link', { rel: 'stylesheet', href: href.href })); }
 function judgePicker(id) {
   const sel = el('select', {}, new Option('Judge not yet known: pick one', ''), ...judgesAlpha().map((j) => new Option('Judge ' + j.name, j.code)));
   sel.setAttribute('aria-label', 'Pick the judge');

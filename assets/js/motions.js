@@ -1,4 +1,4 @@
-import { $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
+import { cssIn, $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
 import { caseIndex } from './judge.js';
 import { binCount, stackCols } from './trials.js';
 import { REQ_TERMS, caseHref, caseNumLink, dayWord, reqPassages } from './cases.js';
@@ -518,7 +518,7 @@ function remo(patch) { state.moCiteLimit = 15; Object.assign(state.mo, { limit: 
 // ids; its own styles are assets/motions.css, loaded here so the stamp on this module carries to the sheet.
 const MO_CSS = (() => {
   const l = el('link', { rel: 'stylesheet', href: new URL('../motions.css' + new URL(import.meta.url).search, import.meta.url).href });
-  document.head.append(l); return l;
+  cssIn(l); return l;
 })();
 const SUB_PHRASE = { '12b6': 'for failure to state a claim', juris: 'for lack of jurisdiction', '12c': 'for judgment on the pleadings', plain: 'on a ground the docket entry does not name',
   full: 'for summary judgment', partial: 'for partial summary judgment', expert: 'decided with a motion to exclude an expert',

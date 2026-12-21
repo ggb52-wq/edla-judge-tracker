@@ -1,7 +1,7 @@
 // The app shell of the redesign (Dec. 19, 2026): the five-item menu plus Library, the command bar that merges site
 // search and the Ask panel (/ or Ctrl+K), the Library page, and the hover cards behind entity chips. Page modules own
 // their pages; this module owns what sits around them.
-import { $, FEW, addDays, el, fmt, fmtDate, hashFor, judgeHref, judgesAlpha, plural, sectionOf, state, todayIso } from './shared.js';
+import { $, FEW, addDays, cap, el, fmt, fmtDate, hashFor, judgeHref, judgesAlpha, plural, sectionOf, state, todayIso } from './shared.js';
 import { chip, drawer, sparkCols, factTile, findingHead, infoPop, registerCard, stripStack, tabs } from './components.js';
 import { followStar, follows } from './follow.js';
 import { ASK_EXAMPLES, askSend, askUrl, caseQuery, omniResults } from './command.js';
@@ -179,26 +179,30 @@ function renderLibrary() {
   const runs = D.runs || []; const R14 = days(addDays(today, -13), 14);
   const c = lastCheck();
   const cards = [
-    ['Written opinions', '#opinions', fmt.int(S.allOpinions.length), 'written opinions on file, searchable by judge, ruling type, outcome, and full text.',
+    ['Written opinions', '#opinions', fmt.int(S.allOpinions.length), 'written opinions on file, searchable by judge, ruling type, outcome, and full text.', 'by month, 12 months',
       sparkCols(count(M12, S.allOpinions, (o) => String(o.date).slice(0, 7)), { label: 'Written opinions by month', names: M12.map(mLabel), fmt: fmt.int })],
-    ['Calendar', '#calendar', fmt.int(hearN), 'trials, hearings, and conferences set in the next seven days.',
+    ['Calendar', '#calendar', fmt.int(hearN), 'trials, hearings, and conferences set in the next seven days.', 'by day, next 14 days',
       sparkCols(count(D14, E, (e) => e.date), { label: 'Proceedings by day, next 14 days', names: D14.map(fmtDate), fmt: fmt.int })],
-    ['Docket activity', '#activity', fmt.int(feed.length), 'civil docket entries from the court\'s feed in the last 14 days.',
+    ['Docket activity', '#activity', fmt.int(feed.length), 'civil docket entries from the court\'s feed in the last 14 days.', 'by day, 14 days',
       sparkCols(count(F14, feed, (f) => String(f.at).slice(0, 10)), { label: 'Docket entries by day', names: F14.map(fmtDate), fmt: fmt.int })],
-    ['Trials', '#trials', fmt.int(idb.length), 'civil trials in cases closed since 2020' + (trials ? ', and ' + plural(trials, 'trial') + ' under way or set.' : '.'),
+    ['Trials', '#trials', fmt.int(idb.length), 'civil trials in cases closed since 2020' + (trials ? ', and ' + plural(trials, 'trial') + ' under way or set.' : '.'), 'by year closed',
       sparkCols(count(Y, idb, (r) => String(r.term).slice(0, 4)), { label: 'Trials by year the case closed', names: Y, fmt: fmt.int })],
-    ['Magistrate judges', '#magistrates', fmt.int(mags), 'magistrate judges: referrals, written opinions, and settlement conferences.',
+    ['Magistrate judges', '#magistrates', fmt.int(mags), 'magistrate judges: referrals, written opinions, and settlement conferences.', 'opinions by month',
       sparkCols(count(M12, magOps, (o) => String(o.date).slice(0, 7)), { label: 'Magistrate judges\' written opinions by month', names: M12.map(mLabel), fmt: fmt.int })],
-    ['Court notices', '#notices', fmt.int(orders.length), 'General Orders by category, court news, and Fifth Circuit decisions.',
+    ['Court notices', '#notices', fmt.int(orders.length), 'General Orders by category, court news, and Fifth Circuit decisions.', 'General Orders by year',
       sparkCols(count(OY, orders, (o) => String(o.date || '').slice(0, 4)), { label: 'General Orders by year', names: OY, fmt: fmt.int })],
-    ['Update log', '#log', c ? c.stamp : '–', c ? 'Central time, the latest check of the court\'s feed, run every 15 minutes.' : 'Each data update and what it added.',
+    ['Update log', '#log', c ? c.stamp : '–', c ? 'Central time, the latest check of the court\'s feed, run every 15 minutes.' : 'Each data update and what it added.', 'updates by day, 14 days',
       sparkCols(count(R14, runs, (r) => String(r.at).slice(0, 10)), { label: 'Data updates by day', names: R14.map(fmtDate), fmt: fmt.int })],
-    ['Compare judges', '#compare', '4', 'district judges at most, side by side on shared scales.', null],
+    ['Compare judges', '#compare', '4', 'district judges at most, side by side on shared scales.', '', null],
   ];
+  // A catalog (Dec. 21, 2026): one row per collection with its count, what it holds, and its recent activity, labeled.
   page.replaceChildren(
-    findingHead({ eyebrow: 'Library', finding: 'Every record behind the figures, by kind.', sub: 'Full lists you can search, filter, and export.', level: 1 }),
-    el('div', { className: 'lib-grid' }, ...cards.map(([t, h, n, s, sp]) => el('a', { className: 'lib-card', href: h },
-      el('span', { className: 'lib-t', textContent: t }), el('span', { className: 'lib-s' }, el('b', { className: 'lib-n', textContent: n }), ' ' + s), sp))),
+    el('header', { className: 'mast' }, el('div', {}, el('h1', { textContent: 'Library' }), el('p', { className: 'mast-sub', textContent: 'Every record behind the figures, by collection. Each list can be searched, filtered, and exported.' }))),
+    el('table', { className: 'lib-t2' }, el('thead', {}, el('tr', {}, ...['Collection', 'On file', 'Holds', 'Recent activity', ''].map((t, i) => el('th', { className: i === 1 ? 'r' : '', textContent: t })))),
+      el('tbody', {}, ...cards.map(([t, h, n, d, sl, sp]) => { const tr = el('tr', {},
+        el('td', { className: 'lt' }, el('a', { href: h, textContent: t })), el('td', { className: 'ln', textContent: n }), el('td', { className: 'ld', textContent: cap(d) }),
+        el('td', { className: 'ls' }, sp ? el('div', { className: 'ls-in' }, sp, el('small', { textContent: sl })) : null), el('td', { className: 'lg' }, el('a', { href: h, textContent: 'Open →', ariaLabel: 'Open ' + t })));
+        tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = h; }); return tr; }))),
     el('section', { className: 'lib-judges' }, el('h2', { className: 'lib-h', textContent: 'District judges' }),
       el('div', { className: 'chips-row' }, ...judgesAlpha().map((j) => chip('judge', { id: j.code, label: 'Judge ' + j.name, href: judgeHref(j.code) })))));
 }
