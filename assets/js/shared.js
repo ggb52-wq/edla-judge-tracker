@@ -464,7 +464,9 @@ document.addEventListener('scroll', tipHide, { passive: true });
 // ------------------------------------------------------------ small components
 const pctOf = (n, d) => (d ? fmt.pct0(n / d) : '—');
 // Readable label ink for a fill color.
-const inkOn = (c) => { const l = d3.lab(c).l; return l > 62 ? '#0a0d12' : '#ffffff'; };
+// Label ink on a filled shape: white or near-black, whichever reads at the higher WCAG contrast ratio.
+const inkOn = (c) => { const r = d3.rgb(c); const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(r.r) + 0.7152 * lin(r.g) + 0.0722 * lin(r.b); return (L + 0.05) / 0.0546 > 1.05 / (L + 0.05) ? '#0a0d12' : '#ffffff'; };
 
 // A 100% bar of coded outcomes. opts: { href(k) for links, labels: true to print shares inside wide segments, thin, few }
 function ocBar(t, opts = {}) {

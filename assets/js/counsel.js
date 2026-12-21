@@ -722,7 +722,7 @@ function drawCnRivals(X, rows, Fm) {
   const body = L.map((f) => el('tr', {}, el('th', { className: 'rv-row', title: fname(f.key) }, el('a', { href: cnHref({ firm: f.key }), textContent: short(f.key) })),
     ...R.map((g) => { const v = n.get(f.key + '\u0000' + g.key) || 0; const td = el('td', { className: 'rv-c' + (v ? '' : ' z') });
       if (v) { const a = el('a', { href: cnHref({ firm: f.key, vs: g.key }), textContent: fmt.int(v), title: fname(f.key) + ' v. ' + fname(g.key) + ': ' + plural(v, 'matter') });
-        const t = Math.sqrt(v / max); td.style.background = `color-mix(in srgb, var(--judge) ${Math.round(8 + t * 72)}%, var(--panel))`; if (t > 0.62) td.classList.add('dk'); td.append(a); }
+        const t = Math.sqrt(v / max); td.style.background = `color-mix(in srgb, var(--judge) ${Math.round(8 + t * 50)}%, var(--panel))`; td.append(a); }
       return td; }), el('td', { className: 'rv-tot', textContent: fmt.int(f.n) })));
   const foot = el('tr', { className: 'rv-f' }, el('th', { className: 'rv-row', textContent: 'Shown' }), ...R.map((g) => el('td', { className: 'rv-tot', textContent: fmt.int(g.n) })), el('td'));
   box.replaceChildren(el('div', { className: 'rv-wrap' }, el('table', { className: 'rv' }, el('thead', {}, head), el('tbody', {}, ...body, foot))));
