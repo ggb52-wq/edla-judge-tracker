@@ -21,7 +21,7 @@
   --line-2: #cfcbc3;
   --ink: #16181b;
   --ink-2: #4b5059;
-  --ink-3: #6c717a;
+  --ink-3: #60656d;
   --link: #1a4f97;
   --amber: #a85f00;
   --accent: #a85f00;
@@ -33,7 +33,7 @@
   --tick: #d5d2cc;
   --o-granted: #2463c7;
   --o-partial: #9aa1ab;
-  --o-denied: #d2581f;
+  --o-denied: #c04f17;
   --o-other: #dcd9d3;
   --heat-hi: #2463c7;
   --cal-trial: #2463c7; --cal-trial-ink: #ffffff;
@@ -59,7 +59,7 @@
   --line-2: #333841;
   --ink: #e9ebee;
   --ink-2: #a8aeb7;
-  --ink-3: #80868f;
+  --ink-3: #8b919a;
   --link: #8cb6f5;
   --amber: #e6a23c;
   --accent: #e6a23c;
@@ -651,3 +651,9 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
   linear-gradient(to left, rgba(0,0,0,.10), transparent) right / 10px 100% no-repeat scroll, var(--panel); }
 .jm td { background: transparent; }
 @media (min-width: 761px) and (max-width: 900px) { .jm td.nm small { display: none; } }
+/* Past calendar days: set apart by the cell, not by fading the text below readable contrast. */
+.cday.past .cchip, .cday.past .cwk, .cx-ev.past { opacity: 1; }
+.cday.past .cchip.cat-trial, .cday.past .cwk.cat-trial { background: color-mix(in srgb, var(--cal-trial) 78%, var(--ink)); border-left-color: transparent; }
+.cday.today .cd-n { color: #fff; }
+:root[data-theme="dark"] .cday.today .cd-n { color: #0a0d12; }
+.cday.past .cmore { opacity: 1; color: var(--ink-3); }
