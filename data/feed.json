@@ -1,4 +1,15 @@
 [
+{"at":"2026-12-21T10:14-06:00","case":"2:26-cv-02873","doc":"7","event":"Summons Issued","title":"Doe v. Hartford Life and Accident Insurance Company","judge":""},
+{"at":"2026-12-21T10:14-06:00","case":"2:25-cv-02251","doc":"34","event":"Compel","title":"Chamale Cove Condominium Association, Inc. v. Certain Underwriters at Lloyd's London","judge":"NJB"},
+{"at":"2026-12-21T10:08-06:00","case":"2:26-cv-02887","doc":"1","event":"Notice of Removal","title":"Williams v. University Medical Center Management Corporation d/b/a LCMC Health","judge":""},
+{"at":"2026-12-21T10:08-06:00","case":"2:26-cv-02695","doc":"9","event":"Extension of Time to File Response/Reply","title":"Reyes v. Lewis et al","judge":""},
+{"at":"2026-12-21T10:08-06:00","case":"2:25-cv-01409","doc":"93","event":"Reply to Response to Motion","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
+{"at":"2026-12-21T10:07-06:00","case":"2:26-cv-02876","doc":"2","event":"1 - Notice of Deficient Filing","title":"Eldridge v. Bickham et al","judge":""},
+{"at":"2026-12-21T09:59-06:00","case":"2:26-cv-02885","doc":"","event":"Initial Case Assignment","title":"Intracoastal Tug and Barge Company, LLC","judge":""},
+{"at":"2026-12-21T09:44-06:00","case":"2:26-cv-00724","doc":"18","event":"Witness and Exhibit List","title":"Gibson v. Walmart Inc.","judge":"SM"},
+{"at":"2026-12-21T09:30-06:00","case":"2:26-cv-00801","doc":"46","event":"Protective Order","title":"Baudier v. American Health Companies, LLC et al","judge":"ASJ"},
+{"at":"2026-12-21T09:29-06:00","case":"2:26-cv-01479","doc":"16","event":"Temporary Restraining Order","title":"Green v. Louisiana Department of Safety and Corrections et al","judge":"GGG"},
+{"at":"2026-12-21T09:19-06:00","case":"2:26-cv-02534","doc":"","event":"Correction of Docket Entry by Clerk","title":"KD Services LLC v. Rivet et al","judge":""},
 {"at":"2026-12-21T09:08-06:00","case":"2:26-cv-02863","doc":"3","event":"Summons Issued","title":"Nelson v. Nelson","judge":""},
 {"at":"2026-12-21T08:59-06:00","case":"2:26-cv-00021","doc":"12","event":"Summary Judgment","title":"Duplantis v. Circle K #2706627","judge":""},
 {"at":"2026-12-21T08:31-06:00","case":"2:26-cv-00522","doc":"10","event":"Order Dismissing Case","title":"Deroche v. General Motors, LLC","judge":""},
@@ -2197,11 +2208,5 @@
 {"at":"2026-12-07T10:30-06:00","case":"2:26-cv-02489","doc":"9","event":"Response/Memorandum in Support of Motion","title":"Toliver v. US Corrections, LLC et al","judge":"NJB"},
 {"at":"2026-12-07T10:29-06:00","case":"2:26-cv-01889","doc":"","event":"Text Order","title":"Scott III v. Southwest Airlines Co. et al","judge":"SM"},
 {"at":"2026-12-07T10:27-06:00","case":"2:26-cv-02620","doc":"7","event":"Notice of Change of Address","title":"Verdin v. Comcast","judge":"EEF"},
-{"at":"2026-12-07T10:25-06:00","case":"2:26-cv-02776","doc":"","event":"Initial Case Assignment","title":"New Branch Ranch, LLC et al v. Cargill, Inc.","judge":""},
-{"at":"2026-12-07T10:20-06:00","case":"2:26-cv-02226","doc":"8","event":"Scheduling Order","title":"Reed v. Moore","judge":"JTM"},
-{"at":"2026-12-07T10:12-06:00","case":"2:26-cv-02767","doc":"3","event":"Order","title":"Smith et al v. Shields","judge":""},
-{"at":"2026-12-07T10:12-06:00","case":"2:26-cv-01488","doc":"21","event":"Request for Summons Issued","title":"Daniels et al v. Ascend Transport Holdings, Inc.","judge":"SM"},
-{"at":"2026-12-07T10:10-06:00","case":"2:26-cv-02776","doc":"2","event":"Notice of Removal","title":"New Branch Ranch, LLC et al v. Cargill, Inc.","judge":""},
-{"at":"2026-12-07T10:06-06:00","case":"2:26-cv-02575","doc":"9","event":"Statement of Corporate Disclosure","title":"Lacour v. Equifax Information Services LLC et al","judge":"SM"},
-{"at":"2026-12-07T10:06-06:00","case":"2:26-cv-02063","doc":"","event":"Correction of Docket Entry by Clerk","title":"Eason v. Alexander et al","judge":"LMA"}
+{"at":"2026-12-07T10:25-06:00","case":"2:26-cv-02776","doc":"","event":"Initial Case Assignment","title":"New Branch Ranch, LLC et al v. Cargill, Inc.","judge":""}
 ]
