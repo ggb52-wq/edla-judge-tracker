@@ -657,3 +657,11 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
 .cday.today .cd-n { color: #fff; }
 :root[data-theme="dark"] .cday.today .cd-n { color: #0a0d12; }
 .cday.past .cmore { opacity: 1; color: var(--ink-3); }
+/* Print: white paper, no controls. */
+@media print {
+  :root, :root[data-theme] { --bg: #fff; --panel: #fff; --raise: #fff; --hover: transparent; }
+  html, body, main, .page, .wrap { background: #fff !important; }
+  .star, .btn, button, .seg, .jd-tabbar, .cmd-trigger, .mast-tools, .jm-tools, .live, .theme { display: none !important; }
+  .panel, .jm-wrap, .tb-kpis { box-shadow: none !important; break-inside: avoid; }
+  a { color: inherit !important; }
+}
