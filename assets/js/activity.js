@@ -69,6 +69,8 @@ function activity() {
   actCache = { stats: S, feed, rows: out, latest, floor, feedStart };
   return actCache;
 }
+// "16:54" reads "4:54 p.m." (site style).
+const clock = (t) => { const m = /^(\d\d):(\d\d)/.exec(t || ''); return m ? (+m[1] % 12 || 12) + ':' + m[2] + (+m[1] < 12 ? ' a.m.' : ' p.m.') : (t || ''); };
 function actRowsEl(rows, opts = {}) {
   if (!rows.length) return [el('li', { className: 'none' }, el('span', { className: 'empty', textContent: opts.empty || 'No docket activity matches.' }))];
   const S = state.stats;
@@ -77,7 +79,7 @@ function actRowsEl(rows, opts = {}) {
     if (r.opinion) { const p = outcomePill(r.opinion); if (p) ev.append(p); }
     const pdf = r.opinion && linkKind(r.opinion) === 'pdf' ? el('a', { className: 'tag', href: r.opinion.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF', title: 'Open the opinion (PDF)' }) : null;
     return el('li', {},
-      el('span', { className: 'tm', textContent: opts.dates ? r.date.slice(5, 7) + '/' + r.date.slice(8, 10) + (r.time ? ' ' + r.time : '') : (r.time || '—'), title: fmtDate(r.date) }),
+      el('span', { className: 'tm', textContent: opts.dates ? fmtShort(r.date) + (r.time ? ', ' + clock(r.time) : '') : (clock(r.time) || '—'), title: fmtDate(r.date) }),
       el('span', { className: 'kind k-' + r.kind, textContent: ACT_LABEL[r.kind] }),
       ev, el('span', { className: 'cs' }, opts.noCase ? el('span', { className: 'docn', textContent: r.doc ? 'doc ' + r.doc : '' }) : caseNumLink(r.case, r.doc), pdf),
       opts.noCase ? null : el('span', { className: 'nm', textContent: r.title || '', title: r.title || '' }),
