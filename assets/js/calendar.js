@@ -1,4 +1,4 @@
-import { $, MON, addDays, el, fmt, fmtDate, fmtShort, hashFor, iso, judgeHref, judgesAlpha, plural, sectionOf, setHead, slug, splitEvents, state, todayIso, utc } from './shared.js';
+import { cssIn, $, MON, addDays, el, fmt, fmtDate, fmtShort, hashFor, iso, judgeHref, judgesAlpha, plural, sectionOf, setHead, slug, splitEvents, state, todayIso, utc } from './shared.js';
 import { holidays } from './judge.js';
 import { actItems, activity, cleanEvent } from './activity.js';
 import { caseHref, icsFile } from './cases.js';
@@ -171,7 +171,7 @@ function calSummary(R) {
 // calendar.css is the page's own; it loads with the module and carries the module's stamp.
 const CAL_CSS = (() => {
   const l = el('link', { rel: 'stylesheet', href: new URL('../calendar.css' + new URL(import.meta.url).search, import.meta.url).href });
-  document.head.append(l); return l;
+  cssIn(l); return l;
 })();
 const CAL_KIND = { trial: 'Trial', hearing: 'Hearing', conf: 'Conference', sub: 'Submission', other: 'Other' };
 // Caveats behind the info marks: nodes kept so each render can rewrite them in place.

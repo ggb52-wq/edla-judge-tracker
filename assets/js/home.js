@@ -26,15 +26,15 @@ function gapText() {
   }).join(' ');
 }
 const rateNote = (S) => (S.rateThrough < S.through ? '; orders per working day through ' + fmtDate(S.rateThrough) : '');
-// One card per judge: name and section, written opinions by month for the last 12 months (merits rulings and the
-// rest), three figures, and the latest opinion. Every chart shares one scale, so a bar's height means the same count
-// on every card.
-// The judges index (redesign, Dec. 19, 2026): one compact tile per judge, alphabetical or in order on any measure
-// of the "Judges in order" view. Each tile: name, section, written opinions by month for 12 months (dispositive rulings
-// blue), and three figures; ordered by a measure, the tile leads with the judge's figure and place on it.
-const JX_FIGS = ['days', 'r12', 'perday'];
-const JX_LABEL = { days: 'days to rule', r12: 'Rule 12 granted', perday: 'orders a day' };
-let jxBy = '';
+// The judges index (Dec. 21, 2026): one comparison table, a row per district judge and a column per measure. Each figure
+// sits beside a bar on the column's shared scale with a tick at the median judge; a figure resting on fewer than FEW
+// rulings is gray, with an outline bar, and has no place. A header sorts the table (jxBy, "" for name); the sorted
+// column's bars turn blue. A checkbox on each row picks up to four judges for Compare. The row opens the judge's page.
+const JM_COLS = [
+  ['days', 'Median days', 'to ruling'], ['r12', 'Rule 12', 'granted in full'], ['r56', 'Rule 56', 'granted in full'], ['granted', 'All motions', 'granted in full'],
+  ['perday', 'Civil orders', 'per working day'], ['perweek', 'Opinions', 'per week'], ['active', 'Active', 'civil cases'], ['awaiting', 'Motions', 'awaiting ruling'],
+];
+let jxBy = ''; let jxDir = 0; const jmPick = new Set();
 function drawJudgeCards() {
   const today = ctToday(); const judges = judgesAlpha();
   const months = d3.range(11, -1, -1).map((i) => { const d = utc(today.slice(0, 8) + '01'); d.setUTCMonth(d.getUTCMonth() - i); return iso(d).slice(0, 7); });
@@ -42,56 +42,81 @@ function drawJudgeCards() {
   const byMonth = d3.rollup(ops, (v) => ({ n: v.length, merits: v.filter((o) => category(o) !== 'other').length }), (o) => o.judge, (o) => o.date.slice(0, 7));
   const top = d3.max([...byMonth.values()].flatMap((m) => [...m.values()].map((x) => x.n))) || 1;
   const fullName = (code) => ((state.pages[code] || {}).title || '').replace(/^The Honorable\s+/i, '').replace(/,\s*Chief Judge$/i, '');
-  const sel = $('jx-by');
-  if (!sel.options.length) { sel.append(new Option('Name', ''), ...[['r12', 'Rule 12 motions granted in full'], ['r56', 'Rule 56 motions granted in full'], ...JRANKS].map(([v, l]) => new Option(l, v)));
-    sel.addEventListener('change', () => { jxBy = sel.value; drawJudgeCards(); }); }
-  sel.value = jxBy;
-  const calc = Object.fromEntries([...new Set([...JX_FIGS, jxBy].filter(Boolean))].map((k) => [k, jrankCalc(k)]));
-  const figOf = (k, code) => { const R = calc[k]; const r = R.rows.find((x) => x.code === code) || {}; return { R, r, text: r.few || r.val == null ? null : R.f(r.val) }; };
+  const calc = Object.fromEntries(JM_COLS.map(([k]) => [k, jrankCalc(k)]));
   const spark = (code) => {
-    const W = 120; const H = 34; const bw = W / 12; const m = byMonth.get(code) || new Map();
-    const svg = d3.create('svg').attr('class', 'jx-spark').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
-    months.forEach((mo, i) => { const c = m.get(mo) || { n: 0, merits: 0 }; const h = (c.n / top) * (H - 2); const hm = (c.merits / top) * (H - 2);
-      svg.append('rect').attr('x', i * bw + 1).attr('width', bw - 2).attr('y', H - h).attr('height', Math.max(0, h - hm));
-      svg.append('rect').attr('class', 'm').attr('x', i * bw + 1).attr('width', bw - 2).attr('y', H - hm).attr('height', hm); });
+    const W = 100; const H = 24; const bw = W / 12; const m = byMonth.get(code) || new Map();
+    const svg = d3.create('svg').attr('class', 'jm-spark').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+    months.forEach((mo, i) => { const c = m.get(mo) || { n: 0, merits: 0 }; const h = (c.n / top) * (H - 1); const hm = (c.merits / top) * (H - 1);
+      svg.append('rect').attr('x', i * bw + 0.8).attr('width', bw - 1.6).attr('y', H - h).attr('height', Math.max(0, h - hm));
+      svg.append('rect').attr('class', 'm').attr('x', i * bw + 0.8).attr('width', bw - 1.6).attr('y', H - hm).attr('height', hm); });
     return svg.node();
   };
-  let order = judges;
-  if (jxBy) { const R = calc[jxBy]; const rank = new Map(R.ranked.map((r, i) => [r.code, i])); order = judges.slice().sort((x, y) => (rank.has(x.code) ? rank.get(x.code) : 99) - (rank.has(y.code) ? rank.get(y.code) : 99) || x.name.localeCompare(y.name)); }
-  const tiles = order.map((j) => {
-    const sec = sectionOf(j.code); const n12 = d3.sum([...(byMonth.get(j.code) || new Map()).values()], (x) => x.n);
-    const lead = jxBy ? figOf(jxBy, j.code) : null;
-    const corner = lead ? el('div', { className: 'jx-rank' }, el('b', { textContent: lead.text == null ? '—' : lead.text }))
-      : sec ? el('span', { className: 'jx-sec', title: 'Section ' + sec, textContent: sec }) : null;
-    const badge = lead ? el('span', { className: 'jx-badge' + (lead.r.rank ? '' : ' few'), textContent: lead.r.rank ? ord(lead.r.rank) : '—', title: lead.r.rank ? ord(lead.r.rank) + ' of ' + lead.R.ranked.length + ' judges' : 'Fewer than ' + FEW + ' rulings' }) : null;
-    const figs = JX_FIGS.map((k) => { const f = figOf(k, j.code); return el('div', { className: 'jx-fig' + (k === jxBy ? ' on' : '') }, el('b', { className: f.text == null ? 'few' : '', textContent: f.text == null ? 'Too few' : f.text.replace(/ days$/, '') }), el('span', { textContent: JX_LABEL[k] })); });
-    // The tile is a box with one link stretched over it, so the follow star can sit inside as its own button.
-    const card = el('div', { className: 'jcard jx', id: 'card-' + j.code },
-      el('a', { className: 'jx-name', href: judgeHref(j.code) }, badge, j.name), corner, el('span', { className: 'jx-full', textContent: fullName(j.code) || 'Judge ' + j.name }),
-      spark(j.code), el('div', { className: 'jx-figs' }, ...figs), followStar('judge', j.code, { label: 'Judge ' + j.name }));
-    card.setAttribute('href', judgeHref(j.code));  // "Find a judge" opens the first match on Enter
-    card.dataset.tip = 'Judge ' + j.name + '\n' + plural(n12, 'written opinion') + ' in the last 12 months';
-    card.dataset.code = j.code; card.dataset.find = (j.name + ' ' + fullName(j.code)).toLowerCase();
-    return card;
+  const cell = (k, code) => {
+    const R = calc[k]; const r = R.rows.find((x) => x.code === code) || {};
+    const few = !!r.few || r.val == null; const top2 = R.share ? 1 : R.max;
+    const bar = el('span', { className: 'jm-bar' });
+    if (r.val != null && Number.isFinite(r.val)) { const i = el('i', { className: k === jxBy ? 'hi' : '' }); i.style.width = Math.min(100, (r.val / top2) * 100) + '%'; bar.append(i); }
+    if (R.med != null) { const t = el('s'); t.style.left = Math.min(100, (R.med / top2) * 100) + '%'; bar.append(t); }
+    const v = el('span', { className: 'jm-v' + (few ? ' few' : '') }, el('b', { textContent: r.val == null ? '—' : R.d.f(r.val) }), bar);
+    v.title = r.val == null ? 'No figure on file' : (R.d.f(r.val) + (R.d.unit || '') + (r.n ? ' (' + r.n + ')' : '') + (r.rank ? ' · ' + ord(r.rank) + ' of ' + R.ranked.length : '') + (few ? ' · fewer than ' + FEW + ' rulings behind this figure' : '') + ' · median judge ' + R.f(R.med));
+    return v;
+  };
+  // order
+  let order = judges.slice();
+  if (jxBy) {
+    const R = calc[jxBy] || jrankCalc(jxBy); const val = new Map(R.rows.map((r) => [r.code, r.few || r.val == null ? null : r.val]));
+    const dir = jxDir || (R.d.asc ? 1 : -1);
+    order.sort((x, y) => { const a = val.get(x.code); const b = val.get(y.code); if (a == null && b == null) return x.name.localeCompare(y.name); if (a == null) return 1; if (b == null) return -1; return (a - b) * dir || x.name.localeCompare(y.name); });
+  } else if (jxDir < 0) order.reverse();
+  const sortState = (k) => (k === jxBy ? ((jxDir || (k && calc[k] && calc[k].d.asc ? 1 : k ? -1 : 1)) > 0 ? 'ascending' : 'descending') : 'none');
+  const th = (k, label, sub, cls = '') => { const t = el('th', { className: cls }); if (k != null) { t.setAttribute('aria-sort', sortState(k)); const b = el('button', { type: 'button' }, label, sub ? el('small', { textContent: sub }) : null); b.dataset.k = k; t.append(b); } else t.append(label, sub ? el('small', { textContent: sub }) : null); return t; };
+  const head = el('thead', {}, el('tr', {}, el('th', { className: 'l', title: 'Pick up to four judges to compare' }), th('', 'Judge', 'section', 'l nmh'), th(null, 'Written opinions', 'by month, 12 months', 'l sp'),
+    ...JM_COLS.map(([k, l, sub]) => th(k, l, sub)), el('th', { className: 'fl', title: 'Follow' })));
+  const body = el('tbody', {}, ...order.map((j) => {
+    const sec = sectionOf(j.code);
+    const box = el('input', { type: 'checkbox', checked: jmPick.has(j.code), title: 'Compare Judge ' + j.name });
+    box.setAttribute('aria-label', 'Pick Judge ' + j.name + ' to compare');
+    const tr = el('tr', { className: jmPick.has(j.code) ? 'sel' : '' },
+      el('td', { className: 'pick' }, box),
+      el('td', { className: 'nm' }, el('a', { href: judgeHref(j.code), textContent: j.name }), el('small', { textContent: (fullName(j.code) || 'Judge ' + j.name) + (sec ? ' · Section ' + sec : '') })),
+      el('td', { className: 'sp' }, spark(j.code)),
+      ...JM_COLS.map(([k]) => el('td', {}, cell(k, j.code))),
+      el('td', { className: 'fl' }, followStar('judge', j.code, { label: 'Judge ' + j.name })));
+    tr.dataset.code = j.code; tr.dataset.find = (j.name + ' ' + fullName(j.code) + ' ' + (sec ? 'section ' + sec : '')).toLowerCase(); tr.setAttribute('href', judgeHref(j.code));
+    return tr;
+  }));
+  const foot = el('tfoot', {}, el('tr', {}, el('td'), el('td', { className: 'nm', textContent: 'Median judge' }), el('td', { className: 'sp' }),
+    ...JM_COLS.map(([k]) => el('td', {}, el('b', { textContent: calc[k].med == null ? '—' : calc[k].d.f(calc[k].med) }))), el('td')));
+  const table = el('table', { className: 'jm', id: 'jm' }, head, body, foot);
+  const wrap = el('div', { className: 'jm-wrap' }, table);
+  $('cards').replaceChildren(wrap, el('div', { className: 'jm-key' },
+    el('span', {}, el('i', { style: 'background:var(--judge)' }), 'Dispositive rulings'), el('span', {}, el('i', { style: 'background:var(--judge-2)' }), 'Other written opinions, by month'),
+    el('span', {}, el('s'), 'Median judge'), el('span', {}, el('i', { style: 'box-shadow:inset 0 0 0 1px var(--court)' }), 'Fewer than ' + FEW + ' rulings: no place'),
+    el('span', {}, 'Days to ruling and grant rates come from written opinions; ', el('a', { href: 'methodology.html#order', textContent: 'how each measure is counted' }))));
+  table.addEventListener('click', (e) => {
+    const b = e.target.closest('th button');
+    if (b) { const k = b.dataset.k; if (k === jxBy) jxDir = -(jxDir || (k && calc[k].d.asc ? 1 : k ? -1 : 1)); else { jxBy = k; jxDir = 0; } drawJudgeCards(); return; }
+    const box = e.target.closest('td.pick input');
+    if (box) { const code = box.closest('tr').dataset.code; if (box.checked) { if (jmPick.size >= 4) { box.checked = false; return; } jmPick.add(code); } else jmPick.delete(code); box.closest('tr').classList.toggle('sel', box.checked); drawCompareBtn(); return; }
+    const tr = e.target.closest('tbody tr');
+    if (tr && !e.target.closest('a,button,input,td.pick')) location.hash = tr.getAttribute('href');
   });
-  $('cards').replaceChildren(...tiles);
-  const R = jxBy ? calc[jxBy] : calc.days;
+  const R = calc[jxBy] || calc.days;
   $('jx-lede').textContent = R.head || '';
-  $('jlegend').replaceChildren(legendItem('var(--judge)', 'Dispositive rulings'), legendItem('var(--judge-2)', 'Other written opinions, last 12 months'), el('a', { href: 'methodology.html#home', textContent: 'How we count' }));
+  drawCompareBtn();
   findJudges();
+}
+function drawCompareBtn() {
+  const b = $('jm-cmp'); if (!b) return; const n = jmPick.size;
+  b.textContent = n >= 2 ? 'Compare ' + n + ' judges' : 'Compare judges';
+  b.classList.toggle('primary', n >= 2);
+  b.href = n >= 2 ? '#compare/' + [...jmPick].join(',') : '#compare';
+  $('jm-hint').textContent = n === 0 ? 'Tick up to four rows to compare them.' : n === 1 ? 'Tick at least one more.' : n === 4 ? 'Four is the most Compare shows.' : '';
 }
 // "Find a judge" fades the cards that do not match.
 function findJudges() {
   const q = $('jfind').value.trim().toLowerCase();
-  $('cards').querySelectorAll('.jcard').forEach((c) => c.classList.toggle('miss', !!q && !c.dataset.find.includes(q)));
-}
-// The card under the pointer stays lit until the pointer reaches another card or leaves the grid, so crossing the
-// gaps between cards never flashes the whole grid back to full brightness.
-const spot = { code: '' };
-function spotlight(card) {
-  const grid = $('cards'); grid.querySelectorAll('.jcard.lit').forEach((c) => { if (c !== card) c.classList.remove('lit'); });
-  if (card) card.classList.add('lit');
-  grid.classList.toggle('spot', !!card); spot.code = card ? card.dataset.code : '';
+  $('cards').querySelectorAll('tbody tr[data-find]').forEach((c) => c.classList.toggle('miss', !!q && !c.dataset.find.includes(q)));
 }
 // When the updater last read the court's feed: data/status.json, rewritten on every check (every 15 minutes), or
 // failing that the latest run in the log. Times are Central, as written by the updater.
@@ -404,4 +429,4 @@ function drawJudgeOrder() {
   const h = $('h-t-ranked'); if (R.head) setHead('h-t-ranked', R.head); else { h.classList.remove('finding'); if (h.firstChild && h.firstChild.nodeType === 3) h.firstChild.nodeValue = 'District judges in order'; }
 }
 
-export { CA5_CLASSES, FINGERPRINT, judgePlaces, ca5Mix, ca5Rows, ca5Since, ctStamp, drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, gapText, jrankCalc, lastCheck, rateNote, renderJudges, spotlight };
+export { CA5_CLASSES, FINGERPRINT, judgePlaces, ca5Mix, ca5Rows, ca5Since, ctStamp, drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, fitNav, gapText, jrankCalc, lastCheck, rateNote, renderJudges };

@@ -1,4 +1,4 @@
-import { $, catLabel, el, emptyFinder, fmt, fmtDate, fmtMonth, frame, hashFor, isMotion, judgeHref, judgesAlpha, linkKind, MCATS, median, ocBar, ocMatch, opinionLink, outcomePill, pctOf, plural, recordLink, state, textMatch, typeMatch, writeHash } from './shared.js';
+import { cssIn, $, catLabel, el, emptyFinder, fmt, fmtDate, fmtMonth, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, linkKind, MCATS, median, ocBar, ocMatch, opinionLink, outcomePill, pctOf, plural, recordLink, state, textMatch, typeMatch, writeHash } from './shared.js';
 import { MO_NOUN, signedTag } from './motions.js';
 import { chip, drawer, infoPop } from './components.js';
 import { downloadCsv } from './csv.js';
@@ -151,8 +151,8 @@ function finderRows(F = state.f, anyPhrase = false) {
 // blue, the others in gray) and the count by judge, then the results as reading cards, ten to a page, each with
 // the passage where the words occur. The index, the phrase check, the CSV, and the address filters are unchanged;
 // the period (year=) is kept for the visit only until the address carries it. Styles: assets/opinions.css.
-const OP_CSS = (() => { const l = el('link', { rel: 'stylesheet', href: new URL('../opinions.css' + new URL(import.meta.url).search, import.meta.url).href }); document.head.append(l); return l; })();
-const OP_PER = 10;
+const OP_CSS = (() => { const l = el('link', { rel: 'stylesheet', href: new URL('../opinions.css' + new URL(import.meta.url).search, import.meta.url).href }); cssIn(l); return l; })();
+const OP_PER = 25;
 const TYPE_PHRASE = { '': 'Written opinions of every kind', merits: 'Dispositive rulings', r12: 'Rulings on Rule 12 motions', r56: 'Rulings on Rule 56 motions', trial: 'Trial and post-trial rulings',
   rr: 'Magistrate judges\' reports and recommendations', other: 'Other written opinions', motion: 'Rulings on any motion' };
 const OC_PHRASE = [['', 'with any outcome'], ['granted', 'granting the motion'], ['granted_leave', 'granting the motion with leave to amend'], ['partial', 'granting the motion in part'], ['denied', 'denying the motion'],
@@ -265,13 +265,16 @@ function opCard(o, ftOn) {
   const title = el('a', { className: 'op-c-t', href, target: '_blank', rel: 'noopener noreferrer', textContent: o.title || o.case }); title.dataset.chip = 'case'; title.dataset.id = o.case;
   const passage = ftOn ? el('div', { className: 'op-c-p' }, el('span', { className: 'dim', textContent: 'Reading the opinion…' })) : null;
   if (passage) passage.dataset.ft = ftKey(o);
-  return el('article', { className: 'op-c' },
-    el('div', { className: 'op-c-m' }, el('span', { className: 'op-c-d', textContent: fmtDate(o.date) }), chip('case', { id: o.case, label: o.case, href: caseHref(o.case), note: 'doc ' + o.doc }),
-      S.names[o.judge] ? chip('judge', { id: o.judge, label: 'Judge ' + S.names[o.judge], href: judgeHref(o.judge) }) : null, o.mj ? signedTag(o) : null, outcomePill(o),
-      o.pages != null ? el('span', { className: 'op-c-x', textContent: plural(o.pages, 'page') }) : null, o.days != null && o.days >= 0 ? el('span', { className: 'op-c-x', textContent: plural(o.days, 'day') + ' from filing' }) : null),
-    title, el('p', { className: 'op-c-e', textContent: o.event || '' }), passage,
-    el('div', { className: 'op-c-go' }, el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Read the opinion ↗' }), el('a', { href: caseHref(o.case), textContent: 'Case page' }),
-      state.editor ? el('a', { href: recordLink(o), target: '_blank', rel: 'noopener noreferrer', textContent: o.oc ? 'Correct the outcome' : 'Record the outcome' }) : null));
+  // A result row (Dec. 21, 2026): date; title, case, and the ruling; judge; outcome and time from filing; length and links.
+  return el('article', { className: 'op-r' },
+    el('div', { className: 'op-r-d' }, el('b', { textContent: fmtShort(o.date) }), el('span', { textContent: o.date.slice(0, 4) })),
+    el('div', { className: 'op-r-m' }, title,
+      el('p', { className: 'op-r-e' }, el('a', { className: 'op-r-c', href: caseHref(o.case), textContent: o.case, title: 'Case page' }), el('span', { className: 'op-r-doc', textContent: ' · doc ' + o.doc + ' · ' }), o.event || 'Order'), passage),
+    el('div', { className: 'op-r-j' }, S.names[o.judge] ? el('a', { href: judgeHref(o.judge), textContent: S.names[o.judge] }) : el('span', { className: 'dim', textContent: o.judge || '—' }), o.mj ? signedTag(o) : null),
+    el('div', { className: 'op-r-o' }, outcomePill(o), o.days != null && o.days >= 0 ? el('span', { className: 'op-r-x', textContent: plural(o.days, 'day') + ' from filing' }) : null),
+    el('div', { className: 'op-r-p' }, o.pages != null ? el('span', { className: 'op-r-x', textContent: o.pages ? plural(o.pages, 'page') : '' }) : null,
+      el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: linkKind(o) === 'pdf' ? 'PDF ↗' : 'Open ↗' }),
+      state.editor ? el('a', { href: recordLink(o), target: '_blank', rel: 'noopener noreferrer', textContent: o.oc ? 'Correct' : 'Record' }) : null));
 }
 async function opFillPassages(box) {
   const token = FT.token; const re = ftPattern();
@@ -291,7 +294,7 @@ function opResults(rows, F, settled) {
     el('button', { type: 'button', textContent: 'Older →', disabled: pg >= pages - 1, onclick: to(pg + 1) })) : null);
   // The native call prints "null" for a missing pager, so the list drops it first.
   box.replaceChildren(...[el('div', { className: 'op-res-h' }, el('h2', { textContent: rows.length ? plural(rows.length, 'result') + ', newest first' : settled ? 'No results' : 'Searching…' }), pager()),
-    el('div', { className: 'op-cards' }, ...shown.map((o) => opCard(o, ftOn))), pager()].filter(Boolean));
+    el('div', { className: 'op-cards op-rows' }, el('div', { className: 'op-r op-r-h', ariaHidden: 'true' }, ...['Date', 'Opinion', 'Judge', 'Outcome', 'Length'].map((t) => el('span', { textContent: t }))), ...shown.map((o) => opCard(o, ftOn))), pager()].filter(Boolean));
   if (ftOn) opFillPassages(box);
 }
 function renderOpinions() {

@@ -1,4 +1,4 @@
-import { $, CASE_GROUPS, CN_SIDE_CODE, FEW, RAW, TABLES, cap, drawTable, el, fmt, fmtDate, fmtMDY, fmtShort, hashFor, isDate, isMotion, joinAnd, judgeHref, judgesAlpha, kpi, mcatLabel, normCase, ocBar, plural, setHead, state, todayIso, writeHash } from './shared.js';
+import { cssIn, $, CASE_GROUPS, CN_SIDE_CODE, FEW, RAW, TABLES, cap, drawTable, el, fmt, fmtDate, fmtMDY, fmtShort, hashFor, isDate, isMotion, joinAnd, judgeHref, judgesAlpha, kpi, mcatLabel, normCase, ocBar, plural, setHead, state, todayIso, writeHash } from './shared.js';
 import { caseIndex } from './judge.js';
 import { caseGroup, caseNoun, setPlain } from './motions.js';
 import { capShort } from './calendar.js';
@@ -9,7 +9,7 @@ import { render } from './main.js';
 import { chip, drawer, infoPop } from './components.js';
 import { drawTrialCounsel } from './trialcounsel.js';
 // The page's own styles: assets/counsel.css, loaded here so the stamp on this module carries to the sheet.
-document.head.append(el('link', { rel: 'stylesheet', href: new URL('../counsel.css' + new URL(import.meta.url).search, import.meta.url).href }));
+cssIn(el('link', { rel: 'stylesheet', href: new URL('../counsel.css' + new URL(import.meta.url).search, import.meta.url).href }));
 // ------------------------------------------------------------ counsel of record
 // scripts/counsel.py writes three kinds of file, and the site reads each the first time a page needs it.
 // data/counsel_index.json: every relationship of high or medium confidence (attorney, case, party, side, status, the

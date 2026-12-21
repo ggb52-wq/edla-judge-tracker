@@ -2,7 +2,7 @@
 // What changed since the reader's last visit: the cases, judges, attorneys, and firms the reader follows first; then the
 // trials and hearings of the next seven days; then the written opinions worth reading; the court's pace as a strip.
 import { $, addDays, ctToday, el, family, fmt, fmtDate, fmtShort, hashFor, isWorkday, judgeHref, nowStamp, outcomePill, linkKind, plural, sectionOf, state, store, utc } from './shared.js';
-import { ctStamp } from './home.js';
+import { ctStamp, lastCheck } from './home.js';
 import { caseData, caseHref, ensureCss, stampOf } from './cases.js';
 import { cleanEvent } from './activity.js';
 import { calEvents, capShort, fmtTime } from './calendar.js';
@@ -34,18 +34,10 @@ function pulse() {
   const vals = days.map((d) => by.get(d) / judges);
   const max = Math.max(...vals, 1);
   const last = days[days.length - 1]; const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
-  const bars = el('div', { className: 'td-pulse-bars' }, ...days.map((d, i) => {
-    const b = el('i', { title: d3.utcFormat('%a, %b %-d')(utc(d)) + ': ' + fmt.d1(vals[i]) + ' civil orders per judge (' + fmt.int(by.get(d)) + ' in all)' });
-    b.style.height = Math.max(4, (vals[i] / max) * 100) + '%'; if (d === last) b.className = 'last'; return b;
-  }));
-  bars.setAttribute('role', 'img'); bars.setAttribute('aria-label', 'Civil orders per judge on each of the last ' + days.length + ' working days');
-  const avgLine = el('span', { className: 'td-pulse-avg' }); avgLine.style.bottom = (avg / max) * 100 + '%';
-  bars.append(avgLine);
-  return { el: el('div', { className: 'td-pulse' }, bars, el('div', { className: 'td-pulse-axis' }, el('span', { textContent: fmtShort(days[0]) }), el('span', { textContent: fmtShort(last) }))),
-    last, lastVal: by.get(last), avg, days: days.length, perJudgeLast: vals[vals.length - 1] };
+  return { last, lastVal: by.get(last), avg, days: days.length, days_: days, vals, max, by, perJudgeLast: vals[vals.length - 1] };
 }
 
-// ---- following: cases, judges, attorneys, firms
+// ---- following: cases, judges, attorneys, firms, as table rows
 function followCases(since) {
   const S = state.stats;
   return follows('case').map((f) => { const C = caseData(f.id); const seen = f.seen || (f.added ? f.added + 'T00:00' : '');
@@ -53,13 +45,13 @@ function followCases(since) {
     return { C, fresh, pending: C.motions.filter((m) => !m.ruled).length, next: C.upcoming[0], since };
   }).sort((a, b) => b.fresh.length - a.fresh.length || b.C.latest.localeCompare(a.C.latest)).map((x) => {
     const { C, fresh, pending, next } = x;
-    const bits = [fresh.length ? el('span', { className: 'td-new', textContent: fresh.length + ' new' }) : null,
-      el('span', { className: 'td-what', textContent: fresh.length ? cleanEvent(fresh[0].event) + ', ' + fmtShort(fresh[0].date) : C.entries.length ? 'Latest: ' + cleanEvent(C.entries[0].event) + ', ' + fmtShort(C.entries[0].date) : 'Nothing on file yet' })];
+    const what = fresh.length ? cleanEvent(fresh[0].event) + ', ' + fmtShort(fresh[0].date) : C.entries.length ? cleanEvent(C.entries[0].event) + ', ' + fmtShort(C.entries[0].date) : 'Nothing on file yet';
     const side = [pending ? count(pending, 'motion') + ' awaiting a ruling' : '', next ? 'Next: ' + next.what.toLowerCase() + ', ' + fmtShort(next.date) + (next.time ? ' ' + fmtTime(next.time) : '') : ''].filter(Boolean).join(' · ');
-    return el('li', { className: 'td-row' + (fresh.length ? ' hot' : '') },
-      el('div', { className: 'td-row-main' }, chip('case', { id: C.id, label: C.title ? capShort(C.title) : C.id, href: caseHref(C.id) }),
-        el('span', { className: 'td-sub' }, el('span', { className: 'mono', textContent: C.id }), S.names[C.judge] ? ' · Judge ' + S.names[C.judge] : '')),
-      el('div', { className: 'td-row-body' }, ...bits, side ? el('span', { className: 'td-side', textContent: side }) : null));
+    x.node = el('tr', { className: fresh.length ? 'hot' : '' },
+      el('td', {}, el('a', { className: 'ttl', href: caseHref(C.id), textContent: C.title ? capShort(C.title) : C.id }),
+        el('span', { className: 's' }, el('span', { className: 'mono', textContent: C.id }), S.names[C.judge] ? ' · Judge ' + S.names[C.judge] : '')),
+      el('td', {}, fresh.length ? el('span', { className: 'tb-tag new', textContent: fresh.length + ' new' }) : null, (fresh.length ? '' : 'Latest: ') + what, side ? el('span', { className: 's', textContent: side }) : null));
+    return x;
   });
 }
 function followJudges(since) {
@@ -68,23 +60,23 @@ function followJudges(since) {
     const from = (f.seen || since || '').slice(0, 10) || addDays(ctToday(), -7);
     const ops = S.allOpinions.filter((o) => o.judge === f.id && o.date > from);
     const ords = state.data.orders.filter((o) => o.judge === f.id && o.date > from).length;
-    return el('li', { className: 'td-row' + (ops.length ? ' hot' : '') },
-      el('div', { className: 'td-row-main' }, chip('judge', { id: f.id, label: 'Judge ' + S.names[f.id], href: judgeHref(f.id) }), el('span', { className: 'td-sub', textContent: sectionOf(f.id) ? 'Section ' + sectionOf(f.id) : '' })),
-      el('div', { className: 'td-row-body' }, ops.length ? el('span', { className: 'td-new', textContent: count(ops.length, 'written opinion') }) : null,
-        el('span', { className: 'td-what', textContent: (ops.length ? 'and ' : '') + plural(ords, 'civil order') + ' since ' + fmtShort(from) }),
-        ops[0] ? el('a', { className: 'td-side', href: caseHref(ops[0].case), textContent: 'Latest: ' + cleanEvent(ops[0].event) + ' in ' + capShort(ops[0].title || ops[0].case) }) : null));
+    return el('tr', { className: ops.length ? 'hot' : '' },
+      el('td', {}, el('a', { className: 'ttl', href: judgeHref(f.id), textContent: 'Judge ' + S.names[f.id] }), el('span', { className: 's', textContent: sectionOf(f.id) ? 'Section ' + sectionOf(f.id) : '' })),
+      el('td', {}, (ops.length ? count(ops.length, 'written opinion') + ' and ' : '') + plural(ords, 'civil order') + ' since ' + fmtShort(from),
+        ops[0] ? el('span', { className: 's' }, 'Latest: ', el('a', { href: caseHref(ops[0].case), textContent: cleanEvent(ops[0].event) + ' in ' + capShort(ops[0].title || ops[0].case) })) : null));
   });
 }
 function followCounsel() {
-  return ['attorney', 'firm'].flatMap((k) => follows(k).map((f) => el('li', { className: 'td-row' },
-    el('div', { className: 'td-row-main' }, chip(k, { id: f.id, label: f.label || f.id, href: hashFor('counsel', { cn: k === 'attorney' ? { atty: f.id } : { firm: f.id } }) }), el('span', { className: 'td-sub', textContent: k === 'attorney' ? 'Attorney' : 'Firm' })))));
+  return ['attorney', 'firm'].flatMap((k) => follows(k).map((f) => el('tr', {},
+    el('td', {}, el('a', { className: 'ttl', href: hashFor('counsel', { cn: k === 'attorney' ? { atty: f.id } : { firm: f.id } }), textContent: f.label || f.id }), el('span', { className: 's', textContent: k === 'attorney' ? 'Attorney' : 'Firm' })),
+    el('td', { textContent: 'Open the ' + (k === 'attorney' ? 'attorney' : 'firm') + '\u2019s cases on the Counsel page' }))));
 }
 
 // Busy civil cases this week, offered to a reader who follows nothing yet.
-function suggestions() {
+function suggestionRows() {
   const S = state.stats; const from = addDays(ctToday(), -7);
-  return state.cases.filter((c) => S.names[c.judge] && /-cv-/.test(c.case) && c.last >= from && c.title).sort((a, b) => (b.orders + b.opinions) - (a.orders + a.opinions)).slice(0, 4)
-    .map((c) => chip('case', { id: c.case, label: capShort(c.title), href: caseHref(c.case), note: 'Judge ' + S.names[c.judge] }));
+  return state.cases.filter((c) => S.names[c.judge] && /-cv-/.test(c.case) && c.last >= from && c.title).sort((a, b) => (b.orders + b.opinions) - (a.orders + a.opinions)).slice(0, 6)
+    .map((c) => el('li', {}, el('a', { href: caseHref(c.case), textContent: capShort(c.title) }), el('span', { textContent: 'Judge ' + S.names[c.judge] })));
 }
 
 // ---- the next seven days in court
@@ -97,25 +89,6 @@ function weekAhead() {
     .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
   return { rows, today, end };
 }
-function weekRibbon(rows, today) {
-  const days = []; for (let i = 0; i < 7; i += 1) days.push(addDays(today, i));
-  return el('ol', { className: 'td-week' }, ...days.map((d) => {
-    const R = rows.filter((e) => e.date === d); const t = R.filter((e) => e.cat === 'trial').length; const h = R.length - t;
-    const w = utc(d).getUTCDay(); const off = w === 0 || w === 6;
-    return el('li', { className: (off ? 'off' : '') + (d === today ? ' now' : '') },
-      el('a', { href: hashFor('calendar', { cal: { date: d, judge: '' } }), title: d3.utcFormat('%A, %B %-d')(utc(d)) + ': ' + plural(t, 'trial') + ', ' + plural(h, 'hearing') },
-        el('span', { className: 'td-wd', textContent: d3.utcFormat('%a')(utc(d)) }), el('span', { className: 'td-wn', textContent: d3.utcFormat('%-d')(utc(d)) }),
-        el('span', { className: 'td-wmarks' }, ...Array.from({ length: Math.min(t, 6) }, () => el('i', { className: 't' })), ...Array.from({ length: Math.min(h, 12) }, () => el('i', { className: 'h' })))));
-  }));
-}
-function eventRow(e) {
-  const S = state.stats;
-  return el('li', { className: 'td-ev ' + e.cat },
-    el('span', { className: 'td-evd' }, el('b', { textContent: d3.utcFormat('%a %-d')(utc(e.date)) }), el('small', { textContent: e.time ? fmtTime(e.time) : '' })),
-    el('span', { className: 'td-evm' }, el('span', { className: 'td-kind', textContent: KIND[e.cat] || 'Setting' }), chip('case', { id: e.case, label: e.name || capShort(e.title || e.case), href: caseHref(e.case) }),
-      el('span', { className: 'td-sub', textContent: [e.what !== KIND[e.cat] ? e.what : '', S.names[e.judge] ? 'Judge ' + S.names[e.judge] : '', e.room ? 'Courtroom ' + e.room : ''].filter(Boolean).join(' · ') })));
-}
-
 // ---- written opinions worth reading: dispositive rulings, long opinions, and the newest of each judge's
 function worthReading() {
   const S = state.stats; const from = addDays(S.opThrough || ctToday(), -14);
@@ -123,90 +96,165 @@ function worthReading() {
   const score = (o) => (o.merits ? 3 : 0) + (o.mcat && o.mcat !== 'othermotion' ? 1 : 0) + Math.min(3, (o.pages || 0) / 10) + (family(o.oc) === 'granted' && o.merits ? 0.5 : 0);
   return { rows: pool.slice().sort((a, b) => score(b) - score(a) || b.date.localeCompare(a.date)), all: pool, from };
 }
-function opinionRow(o) {
+// ---- the daily briefing (Dec. 21, 2026): a masthead that separates today's date from the last day on file, five
+// figures with their change against a stated baseline, then the reader's cases, the new written opinions as a table,
+// and a side column of the week ahead, the court's pace, the Fifth Circuit, notices, and court figures.
+const wd = (d) => d3.utcFormat('%a')(utc(d)) + '., ' + fmtShort(d);
+const pctChange = (v, base) => (base > 0 ? (v - base) / base : null);
+function delta(v, base, label) {
+  const c = pctChange(v, base); if (c == null) return null;
+  const cls = Math.abs(c) < 0.05 ? 'flat' : c > 0 ? 'up' : 'down';
+  const word = cls === 'flat' ? 'about the same as' : (c > 0 ? '+' : '−') + Math.round(Math.abs(c) * 100) + '% against';
+  return el('span', { className: 'tb-ks' }, el('span', { className: 'tb-delta ' + cls, textContent: word }), ' ' + label);
+}
+function kpi({ label, value, unit, sub, href, spark, title }) {
+  const n = el(href ? 'a' : 'div', { className: 'tb-kpi' });
+  if (href) n.href = href; if (title) n.title = title;
+  n.append(el('span', { className: 'tb-kl', textContent: label }), el('span', { className: 'tb-kv' }, value, unit ? el('small', { textContent: unit }) : null), ...[].concat(sub || []).filter(Boolean));
+  if (spark) n.append(spark);
+  return n;
+}
+// Written opinions on file in the seven days through d, and the mean of the eight weeks before.
+function opinionWeeks() {
+  const S = state.stats; const end = S.opThrough || ctToday();
+  const ops = state.data.opinions.filter((o) => !Number(o.rr) && S.names[o.judge]);
+  const inWin = (a, b) => ops.filter((o) => o.date > a && o.date <= b).length;
+  const now = inWin(addDays(end, -7), end);
+  const prior = d3.range(1, 9).map((i) => inWin(addDays(end, -7 * (i + 1)), addDays(end, -7 * i)));
+  return { now, base: d3.mean(prior), end };
+}
+function opTable(rows) {
   const S = state.stats;
-  const why = o.merits ? (o.r12 ? 'Rule 12' : o.r56 ? 'Rule 56' : 'Dispositive') : o.pages >= 20 ? 'Long opinion' : o.mcat ? 'Motion ruling' : 'Opinion';
-  return el('li', { className: 'td-op' },
-    el('span', { className: 'td-opwhy', textContent: why }),
-    el('div', { className: 'td-opm' }, el('a', { className: 'td-optitle', href: caseHref(o.case), textContent: capShort(o.title || o.case) }),
-      el('span', { className: 'td-sub' }, cleanEvent(o.event) + ' · ', el('a', { href: judgeHref(o.judge), textContent: 'Judge ' + (S.names[o.judge] || o.judge) }), ' · ' + fmtShort(o.date))),
-    el('span', { className: 'td-opr' }, outcomePill(o), o.pages ? el('span', { className: 'td-pages', textContent: plural(o.pages, 'page') }) : null,
-      linkKind(o) === 'pdf' ? el('a', { className: 'td-pdf', href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' }) : null));
+  const tr = (o) => {
+    const kind = o.merits ? (o.r12 ? 'Rule 12' : o.r56 ? 'Rule 56' : 'After trial') : o.mcat ? 'Motion' : 'Order';
+    return el('tr', {},
+      el('td', { className: 'd', textContent: fmtShort(o.date) }),
+      el('td', { className: 'k' }, el('span', { className: 'tb-k' + (o.merits ? ' m' : o.mcat ? '' : ' o'), textContent: kind })),
+      el('td', { className: 'c' }, el('a', { className: 'ttl', href: caseHref(o.case), textContent: capShort(o.title || o.case) }), el('span', { className: 'ev', textContent: cleanEvent(o.event) })),
+      el('td', { className: 'j' }, el('a', { href: judgeHref(o.judge), textContent: S.names[o.judge] || o.judge })),
+      el('td', { className: 'o' }, outcomePill(o) || el('span', { className: 'dim', textContent: '—' })),
+      el('td', { className: 'p r' }, o.pages ? plural(o.pages, 'p.', 'pp.') : '', linkKind(o) === 'pdf' ? el('a', { href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF', title: 'Open the opinion (PDF)' }) : null));
+  };
+  const body = el('tbody', {}, ...rows.slice(0, 10).map(tr));
+  const t = el('table', { className: 'tb-ops' }, el('thead', {}, el('tr', {}, ...['Date', 'Ruling', 'Case', 'Judge', 'Outcome', ''].map((h, i) => el('th', { className: i === 5 ? 'r' : '', textContent: h })))), body);
+  const box = el('div', {}, t);
+  if (rows.length > 10) {
+    const b = el('button', { type: 'button', className: 'drawer-more tb-show', textContent: 'Show all ' + rows.length });
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; body.replaceChildren(...(open ? rows : rows.slice(0, 10)).map(tr)); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show fewer' : 'Show all ' + rows.length; });
+    box.append(b);
+  }
+  return box;
 }
-
-// ---- the side column: Fifth Circuit decisions and court notices
-function sideNotes() {
-  const D = state.data; const from = addDays(ctToday(), -60);
-  const ap = ((D.appeals || {}).appeals || []).filter((a) => a.date >= from).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-  const N = D.notices || {};
-  const notes = [...(N.news || []).map((n) => ({ ...n, kind: 'News' })), ...(N.orders || []).map((n) => ({ ...n, kind: 'General Order' }))]
-    .filter((n) => (n.first_seen || n.date || '') >= addDays(ctToday(), -30)).sort((a, b) => (b.first_seen || b.date || '').localeCompare(a.first_seen || a.date || '')).slice(0, 4);
-  return [ap.length ? el('section', { className: 'td-card' }, findingHead({ eyebrow: 'Fifth Circuit', finding: count(ap.length, 'decision') + ' in appeals from this court since ' + fmtShort(from) + '.', level: 3 }),
-    el('ol', { className: 'td-mini' }, ...ap.map((a) => el('li', {}, el('b', { textContent: a.disposition || 'Decided' }), ' ', a.case ? el('a', { href: caseHref(a.case), textContent: capShort(a.caption || a.case) }) : capShort(a.caption || ''), el('span', { className: 'td-sub', textContent: ' · ' + fmtShort(a.date) })))),
-    el('a', { className: 'td-go', href: '#notices', textContent: 'All decisions and notices →' })) : null,
-  notes.length ? el('section', { className: 'td-card' }, findingHead({ eyebrow: 'Court notices', finding: count(notes.length, 'notice') + ' in the last 30 days.', level: 3 }),
-    el('ol', { className: 'td-mini' }, ...notes.map((n) => el('li', {}, n.url ? el('a', { href: n.url, target: '_blank', rel: 'noopener noreferrer', textContent: n.title }) : n.title, el('span', { className: 'td-sub', textContent: ' · ' + n.kind + (n.date ? ', ' + fmtShort(n.date) : '') }))))) : null].filter(Boolean);
+function sect(title, n, more, ...body) {
+  return el('section', { className: 'tb-sec' }, el('header', {}, el('h2', {}, title, n != null && n !== '' ? el('span', { className: 'n', textContent: n }) : null), more || null), ...body.filter(Boolean));
 }
+const moreLink = (href, text) => el('a', { className: 'tb-more', href, textContent: text });
 
 function renderToday() {
   const S = state.stats; const V = lastVisit(); const today = ctToday();
   document.title = 'Today · EDLA Analyzer';
   ensureCss();
   const P = pulse();
-  const fc = followCases(V.prev); const fj = followJudges(V.prev); const fn = followCounsel();
-  const newEntries = fc.filter((li) => li.classList.contains('hot')).length;
-  const anyFollow = fc.length + fj.length + fn.length;
+  const judges = state.data.judges.length;
+  const chk = lastCheck();
 
-  // Hero: the date, one sentence on what changed, the pace strip.
-  const lede = anyFollow ? (newEntries ? `${count(newEntries, 'case')} you follow ${newEntries === 1 ? 'has' : 'have'} new docket entries${V.prev ? ' since your last visit, ' + since(V.prev) : ''}.` : `The cases you follow do not have a new entry${V.prev ? ' since your last visit, ' + since(V.prev) : ''}.`)
-    : `The court's 16 district judges entered ${plural(P.lastVal, 'civil order')} on ${fmtDate(P.last)}.`;
-  const hero = el('header', { className: 'td-hero' },
-    el('div', { className: 'td-hero-main' },
-      el('p', { className: 'td-date', textContent: d3.utcFormat('%A, %B %-d, %Y')(utc(today)) }),
-      el('h1', { id: 'td-title', textContent: lede })),
-    el('div', { className: 'td-hero-pulse' },
-      el('p', { className: 'td-pulse-label' }, el('b', { textContent: fmt.d1(P.avg) }), ' civil orders per judge per working day over the last ' + P.days + ' working days ', infoPop(['Civil orders the court\'s RSS feed showed for the 16 district judges, divided by 16, for each working day through ' + fmtDate(S.rateThrough) + '. Days the feed was not read are left out. ', el('a', { href: 'methodology.html#rates', textContent: 'How we count' })])),
-      P.el));
+  // Masthead: today's date apart from the last full day on file and the last check of the feed.
+  const mast = el('header', { className: 'tb-mast' },
+    el('div', {}, el('h1', { id: 'td-title', textContent: 'Daily briefing' }),
+      el('p', { className: 'tb-dates' },
+        el('span', {}, el('b', { textContent: d3.utcFormat('%A')(utc(today)) + ', ' + fmtDate(today) })),
+        el('span', {}, 'Last full day of orders: ', el('b', { textContent: wd(P.last) })),
+        el('span', {}, 'Written opinions on file through ', el('b', { textContent: fmtShort(S.opThrough) })),
+        chk ? el('span', { className: chk.stale ? 'warn' : '' }, 'Feed checked ' + chk.stamp) : null)),
+    el('p', { className: 'tb-mast-r' }, el('a', { href: 'methodology.html#today-page', textContent: 'How this page is built' })));
 
-  // Following
-  const followSect = anyFollow ? el('section', { className: 'td-sect', id: 'td-follow' },
-    findingHead({ eyebrow: 'Following', finding: plural(fc.length, 'case') + (fj.length ? ', ' + plural(fj.length, 'judge') : '') + (fn.length ? ', ' + plural(fn.length, 'attorney or firm', 'attorneys and firms') : '') + ' you follow.', id: 'td-follow-h' }),
-    fc.length ? drawer(fc, { limit: 5, tag: 'ol', className: 'td-rows', more: () => 'All ' + fc.length + ' cases' }) : null,
-    fj.length ? drawer(fj, { limit: 5, tag: 'ol', className: 'td-rows' }) : null,
-    fn.length ? drawer(fn, { limit: 5, tag: 'ol', className: 'td-rows' }) : null,
-    el('p', { className: 'td-go' }, el('a', { href: '#cases', textContent: 'My cases: look up a case and manage the list →' })))
-    // A new reader: one line of busy cases, below the court's own news.
-    : el('section', { className: 'td-sect td-follow-new', id: 'td-follow' },
-      el('div', { className: 'td-follow-line' }, el('span', { className: 'td-follow-k', textContent: 'Follow a case, judge, or attorney with the star. Busy this week:' }), ...suggestions()));
-
-  // The next seven days
+  // Five figures, each against a stated baseline.
   const W = weekAhead(); const trials = W.rows.filter((e) => e.cat === 'trial'); const hearings = W.rows.filter((e) => e.cat === 'hearing');
   const trialCases = new Set(trials.map((e) => e.case)).size;
-  const weekSect = el('section', { className: 'td-sect', id: 'td-week' },
-    findingHead({ eyebrow: 'The next seven days', finding: W.rows.length ? `${trialCases ? count(trialCases, 'civil trial') : 'No civil trial'} and ${hearings.length ? count(hearings.length, 'hearing').toLowerCase() : 'no hearing'} ${trialCases + hearings.length === 1 ? 'is' : 'are'} set through ${fmtDate(addDays(W.end, -1))}.` : 'The court\'s calendar does not show a civil trial or hearing in the next seven days.', id: 'td-week-h',
-      info: ['From the court\'s seven-day calendar and settings stated in docket text. Settlement conferences and criminal matters are left off. ', el('a', { href: 'methodology.html#calendar', textContent: 'How we count' })] }),
-    W.rows.length >= 3 ? weekRibbon(W.rows, W.today) : null,
-    W.rows.length ? drawer([...trials, ...hearings].sort((a, b) => (a.cat === 'trial') === (b.cat === 'trial') ? (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')) : a.cat === 'trial' ? -1 : 1).map(eventRow), { limit: 5, tag: 'ol', className: 'td-evs', more: () => 'All ' + W.rows.length + ' settings' }) : null,
-    el('p', { className: 'td-go' }, el('a', { href: '#calendar', textContent: 'The calendar →' })));
+  const OW = opinionWeeks();
+  const awaiting = S.allMotions.filter((m) => !m.ruled && m.past).length;
+  const fc = followCases(V.prev); const fj = followJudges(V.prev); const fn = followCounsel();
+  const anyFollow = fc.length + fj.length + fn.length;
+  const hot = fc.filter((r) => r.fresh.length).length;
+  const sparkEl = el('div', { className: 'tb-kspark', ariaHidden: 'true' }, ...P.vals.map((v, i) => { const b = el('i'); b.style.height = Math.max(6, (v / P.max) * 100) + '%'; if (i === P.vals.length - 1) b.className = 'last'; return b; }));
+  const ap = ((state.data.appeals || {}).appeals || []).filter((a) => a.date >= addDays(today, -60));
+  const kpis = el('div', { className: 'tb-kpis' },
+    kpi({ label: 'Civil orders, ' + wd(P.last), value: fmt.int(P.lastVal), sub: delta(P.lastVal, P.avg * judges, P.days + '-day average of ' + fmt.int(Math.round(P.avg * judges))), spark: sparkEl, href: hashFor('activity', { act: { judge: '', kind: 'order', days: 7 } }),
+      title: 'Civil orders the court\'s feed showed for the ' + judges + ' district judges' }),
+    kpi({ label: 'Written opinions, 7 days to ' + fmtShort(OW.end), value: fmt.int(OW.now), sub: delta(OW.now, OW.base, '8-week average of ' + fmt.d1(OW.base || 0)), href: '#opinions' }),
+    kpi({ label: 'Motions under submission, no ruling found', value: fmt.int(awaiting), sub: el('span', { className: 'tb-ks', textContent: 'filed since ' + fmtDate(S.motionsSince) }), href: '#motions/pending' }),
+    kpi({ label: 'Civil trials and hearings, next 7 days', value: fmt.int(trialCases + hearings.length), sub: el('span', { className: 'tb-ks', textContent: plural(trialCases, 'trial') + ' · ' + plural(hearings.length, 'hearing') + ' through ' + fmtShort(addDays(W.end, -1)) }), href: '#calendar' }),
+    anyFollow ? kpi({ label: 'Your cases with new entries', value: fmt.int(hot), unit: 'of ' + fmt.int(fc.length), sub: el('span', { className: 'tb-ks', textContent: V.prev ? 'since your last visit, ' + since(V.prev) : 'since you started following' }), href: '#cases' })
+      : kpi({ label: 'Fifth Circuit decisions, 60 days', value: fmt.int(ap.length), sub: el('span', { className: 'tb-ks', textContent: 'in appeals from this court' }), href: '#notices' }));
 
-  // Opinions worth reading
+  // Main column: the reader's cases, then the new written opinions.
+  const main = [];
+  if (anyFollow) {
+    const rows = [...fc.map((r) => r.node), ...fj, ...fn];
+    main.push(sect('Following', plural(fc.length, 'case') + (fj.length ? ' · ' + plural(fj.length, 'judge') : '') + (fn.length ? ' · ' + fmt.int(fn.length) + ' counsel' : ''), moreLink('#cases', 'My cases'),
+      el('table', { className: 'tb-follow' }, el('tbody', {}, ...rows))));
+  }
   const O = worthReading(); const merits = O.all.filter((o) => o.merits).length;
-  const opSect = el('section', { className: 'td-sect', id: 'td-read' },
-    findingHead({ eyebrow: 'Worth reading', finding: O.all.length ? `The judges issued ${plural(O.all.length, 'written opinion')} since ${fmtDate(O.from)}; ${merits === 1 ? 'one decides' : fmt.int(merits) + ' decide'} a Rule 12 or Rule 56 motion or follow a trial.` : 'The site does not have a written opinion from the last 14 days yet.', id: 'td-read-h',
-      info: ['Ordered by weight: rulings on Rule 12 and Rule 56 motions and after trial first, then other motion rulings, then length. Reports and recommendations are left out. ', el('a', { href: 'methodology.html#today-page', textContent: 'How we count' })] }),
-    O.rows.length ? drawer(O.rows.slice(0, 40).map(opinionRow), { limit: 5, tag: 'ol', className: 'td-ops', more: () => 'More opinions' }) : null,
-    el('p', { className: 'td-go' }, el('a', { href: '#opinions', textContent: 'Search every opinion →' })));
+  let opFilter = 'all';
+  const opBox = el('div');
+  const drawOps = () => { const rows = (opFilter === 'merits' ? O.all.filter((o) => o.merits) : O.all); opBox.replaceChildren(rows.length ? opTable(rows) : el('p', { className: 'tb-empty', textContent: 'The site does not have a written opinion of this kind from the last 14 days.' })); };
+  const seg = el('div', { className: 'seg', role: 'group', ariaLabel: 'Which opinions' }, ...[['all', 'All ' + O.all.length], ['merits', 'Dispositive ' + merits]].map(([k, t]) => {
+    const b = el('button', { type: 'button', textContent: t }); b.setAttribute('aria-pressed', String(k === opFilter));
+    b.addEventListener('click', () => { opFilter = k; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawOps(); }); return b; }));
+  drawOps();
+  main.push(sect('Written opinions since ' + fmtShort(addDays(O.from, 1)), '', el('span', { style: 'display:flex;gap:12px;align-items:center' }, seg, moreLink('#opinions', 'Search all opinions')),
+    el('p', { className: 'tb-sub' }, `${plural(O.all.length, 'written opinion')} by the district judges in the last 14 days, newest first; ${merits === 1 ? 'one decides' : fmt.int(merits) + ' decide'} a Rule 12 or Rule 56 motion or follow a trial. Reports and recommendations are left out.`),
+    opBox));
 
-  // Court figures
-  const perJudge = S.totals.perDay / Math.max(1, state.data.judges.length);
-  const figs = el('section', { className: 'td-card td-figs' }, findingHead({ eyebrow: 'The court', finding: `The average district judge has entered ${fmt.d1(perJudge)} civil orders per working day since ${fmtDate(S.since.orders)}, and ${fmt.d1(P.avg)} over the last ${P.days} working days.`, level: 3 }),
-    el('div', { className: 'td-figgrid' },
-      factTile({ value: fmt.int(S.totals.opinions), label: 'Written opinions', count: 'since ' + fmtDate(S.since.opinions), href: '#opinions' }),
-      factTile({ value: fmt.int(S.allMotions.filter((m) => !m.ruled && m.past).length), label: 'Motions under submission without a ruling found', count: 'filed since ' + fmtDate(S.motionsSince), href: '#motions/pending' })));
+  // Side column.
+  const side = [];
+  const days = []; for (let i = 0; i < 7; i += 1) days.push(addDays(today, i));
+  const KINDTAG = (e) => el('span', { className: 'tb-tag ' + e.cat, textContent: e.cat === 'trial' ? 'Trial' : 'Hearing' });
+  side.push(sect('Next seven days', plural(W.rows.length, 'setting'), moreLink('#calendar', 'Calendar'),
+    el('ol', { className: 'tb-days' }, ...days.filter((d) => W.rows.some((e) => e.date === d)).map((d) => {
+      const R = W.rows.filter((e) => e.date === d);
+      return el('li', { className: 'tb-day' + (d === today ? ' now' : '') },
+        el('span', { className: 'tb-dl' }, d === today ? 'Today' : d3.utcFormat('%a')(utc(d)), el('small', { textContent: fmtShort(d) })),
+        el('ol', { className: 'tb-evs' }, ...R.slice(0, 6).map((e) => el('li', { className: 'tb-ev' },
+          el('span', { className: 't', textContent: e.time ? fmtTime(e.time) : '' }),
+          el('span', { className: 'w' }, KINDTAG(e), el('a', { href: caseHref(e.case), textContent: e.name || capShort(e.title || e.case) }),
+            el('span', { className: 's', textContent: [state.stats.names[e.judge] ? 'Judge ' + state.stats.names[e.judge] : '', e.room ? 'Courtroom ' + e.room : '', e.what && e.what !== KIND[e.cat] ? e.what : ''].filter(Boolean).join(' · ') })))),
+        R.length > 6 ? el('li', {}, el('a', { href: hashFor('calendar', { cal: { date: d, judge: '' } }), textContent: (R.length - 6) + ' more' })) : null));
+    })),
+    el('p', { className: 'tb-sub' }, W.rows.length ? 'The calendar does not show another civil trial or hearing through ' + fmtShort(addDays(W.end, -1)) + '. Settlement conferences and criminal matters are left off.' : 'The court\'s calendar does not show a civil trial or hearing through ' + fmtShort(addDays(W.end, -1)) + '.')));
 
-  $('page-today').replaceChildren(el('div', { className: 'td' }, hero,
-    el('div', { className: 'td-grid' }, el('div', { className: 'td-main' }, ...(anyFollow ? [followSect, weekSect] : [weekSect, followSect]), opSect), el('aside', { className: 'td-aside' }, figs, ...sideNotes()))));
+  // The court's pace
+  const bars = el('div', { className: 'tb-pace-bars', role: 'img', ariaLabel: 'Civil orders per judge on each of the last ' + P.days + ' working days' },
+    ...P.days_.map((d, i) => { const b = el('i', { title: wd(d) + ': ' + fmt.d1(P.vals[i]) + ' per judge, ' + fmt.int(P.by.get(d)) + ' in all' }); b.style.height = Math.max(3, (P.vals[i] / P.max) * 100) + '%'; if (d === P.last) b.className = 'last'; return b; }));
+  const avgLine = el('span', { className: 'tb-pace-avg' }, el('span', { textContent: 'avg ' + fmt.d1(P.avg) })); avgLine.style.bottom = (P.avg / P.max) * 100 + '%'; bars.append(avgLine);
+  side.push(sect('Civil orders per judge, by working day', '', moreLink('#judges', 'Judges'),
+    el('p', { className: 'tb-sub' }, `${fmt.d1(P.perJudgeLast)} per judge on ${wd(P.last)}; ${fmt.d1(P.avg)} on average over the last ${P.days} working days and ${fmt.d1(S.totals.perDay / Math.max(1, judges))} since ${fmtDate(S.since.orders)}.`),
+    el('div', { className: 'tb-pace' }, bars, el('div', { className: 'tb-pace-axis' }, el('span', { textContent: fmtShort(P.days_[0]) }), el('span', { textContent: fmtShort(P.last) })))));
+
+  // Fifth Circuit and notices
+  const apList = ap.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  if (apList.length) side.push(sect('Fifth Circuit', plural(ap.length, 'decision') + ', 60 days', moreLink('#notices', 'All'),
+    el('ol', { className: 'tb-list' }, ...apList.map((a) => el('li', {}, el('b', { textContent: a.disposition || 'Decided' }), ' ', a.case ? el('a', { href: caseHref(a.case), textContent: capShort(a.caption || a.case) }) : capShort(a.caption || ''), el('span', { className: 's', textContent: fmtShort(a.date) + (a.number ? ' · No. ' + a.number : '') }))))));
+  const N = state.data.notices || {};
+  const notes = [...(N.news || []).map((n) => ({ ...n, kind: 'News' })), ...(N.orders || []).map((n) => ({ ...n, kind: 'General Order' }))]
+    .filter((n) => (n.first_seen || n.date || '') >= addDays(today, -30)).sort((a, b) => (b.first_seen || b.date || '').localeCompare(a.first_seen || a.date || '')).slice(0, 4);
+  if (notes.length) side.push(sect('Court notices', '30 days', moreLink('#notices', 'All'),
+    el('ol', { className: 'tb-list' }, ...notes.map((n) => el('li', {}, n.url ? el('a', { href: n.url, target: '_blank', rel: 'noopener noreferrer', textContent: n.title }) : n.title, el('span', { className: 's', textContent: n.kind + (n.date ? ', ' + fmtShort(n.date) : '') }))))));
+  if (!anyFollow) {
+    const sug = suggestionRows();
+    side.push(sect('Busiest civil cases this week', '', moreLink('#cases', 'My cases'),
+      el('p', { className: 'tb-sub' }, 'Follow a case, judge, or attorney with its star; its new entries then lead this page.'),
+      sug.length ? el('ol', { className: 'tb-sugg' }, ...sug) : null));
+  }
+  side.push(sect('On file', '', moreLink('methodology.html', 'How we count'),
+    el('dl', { className: 'tb-dl2' },
+      el('dt', { textContent: 'Written opinions since ' + fmtDate(S.since.opinions) }), el('dd', {}, el('a', { href: '#opinions', textContent: fmt.int(S.totals.opinions) })),
+      el('dt', { textContent: 'Civil orders since ' + fmtDate(S.since.orders) }), el('dd', {}, el('a', { href: '#judges', textContent: fmt.int(d3.sum(S.orders, (r) => r.orders)) })),
+      el('dt', { textContent: 'District judges' }), el('dd', {}, el('a', { href: '#judges', textContent: fmt.int(judges) })))));
+
+  $('page-today').replaceChildren(el('div', { className: 'tb' }, mast, kpis,
+    el('div', { className: 'tb-grid' }, el('div', { className: 'tb-main' }, ...main), el('aside', { className: 'tb-side' }, ...side))));
 }
-
 
 export { renderToday };

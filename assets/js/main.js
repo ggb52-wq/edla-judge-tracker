@@ -1,7 +1,7 @@
 import { cmdOpen, fitShell, initShell, renderKit, renderLibrary } from './shell.js';
 import { renderToday } from './today.js';
 import { $, FEW, LEGACY, NAV, OC_SEGS, PAGES, RAW, TABLES, addDays, buildCases, compute, emptyFinder, fmtDate, hashFor, judgeHref, legendItem, ocVar, readHash, state, store, todayIso, wireTable, writeHash } from './shared.js';
-import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, renderJudges, spotlight } from './home.js';
+import { drawCourt, drawHours, drawJudgeOrder, drawLive, findJudges, renderJudges } from './home.js';
 import { renderNotices } from './notices.js';
 import { renderLog } from './log.js';
 import { drawFeed, renderJudge } from './judge.js';
@@ -76,12 +76,8 @@ initShell();
 $('jfind').addEventListener('input', findJudges);
 $('jfind').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.target.value = ''; findJudges(); }
-  if (e.key === 'Enter') { const c = $('cards').querySelector('.jcard:not(.miss)'); if (c) location.hash = c.getAttribute('href'); }
+  if (e.key === 'Enter') { const c = $('cards').querySelector('tbody tr[data-find]:not(.miss)'); if (c) location.hash = c.getAttribute('href'); }
 });
-$('cards').addEventListener('pointerover', (e) => { const c = e.target.closest('.jcard'); if (c && e.pointerType === 'mouse') spotlight(c); });
-$('cards').addEventListener('pointerleave', () => spotlight(null));
-$('cards').addEventListener('focusin', (e) => spotlight(e.target.closest('.jcard')));
-$('cards').addEventListener('focusout', (e) => { if (!$('cards').contains(e.relatedTarget)) spotlight(null); });
 Object.keys(TABLES).forEach(wireTable);
 document.querySelectorAll('.period button').forEach((b) => b.addEventListener('click', () => { state.period = b.dataset.period; update(); }));
 $('theme').addEventListener('click', () => {
