@@ -618,3 +618,36 @@ ol.mc-board { display: block; list-style: none; margin: 0; padding: 0; border: 1
 /* methodology.html: the menu carries the class "doc", which style.css also uses for document links */
 .mainnav.doc { display: flex; align-self: stretch; padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; max-width: none; gap: 2px; }
 h1.fd-finding { max-width: 62ch; }
+
+/* Pass 2: finding headlines stay readable at report size; wide tables show that they scroll. */
+h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
+.scroll { scrollbar-width: thin; scrollbar-color: var(--line-2, var(--line)) transparent;
+  background: linear-gradient(to right, var(--panel) 30%, transparent) left / 24px 100% no-repeat local,
+              linear-gradient(to left, var(--panel) 30%, transparent) right / 24px 100% no-repeat local,
+              linear-gradient(to right, rgba(0,0,0,.10), transparent) left / 10px 100% no-repeat scroll,
+              linear-gradient(to left, rgba(0,0,0,.10), transparent) right / 10px 100% no-repeat scroll; }
+/* Entry times read "4:54 p.m."; dated rows read "Dec. 18, 4:54 p.m.". */
+@media (min-width: 761px) {
+  .act li { grid-template-columns: 72px 74px minmax(0, 1.25fr) 196px minmax(0, 1fr) 92px; }
+  .act.compact li { grid-template-columns: 118px 70px minmax(0, 1.3fr) 196px minmax(0, 1fr); }
+  .act.compact.withjudge li { grid-template-columns: 118px 70px minmax(0, 1.3fr) 196px minmax(0, 1fr) 92px; }
+}
+@media (min-width: 761px) { .act.incase li { grid-template-columns: 72px 74px minmax(0, 1fr) 110px; } .mc .mc-feed li { grid-template-columns: 124px 74px minmax(0, 1.25fr) 196px minmax(0, 1fr) 92px; } }
+@media (max-width: 760px) { .act.incase li { grid-template-columns: 72px 74px minmax(0, 1fr); } }
+/* The case column takes the room left and cuts long docket text, so the briefing table never widens the page. */
+@media (min-width: 641px) { .tb-ops td.c { width: 100%; max-width: 0; } }
+.tb-ops .ev { max-width: none; }
+/* Judges table between phone and desktop: drop the monthly sparkline, shorten the bars, keep every measure in view. */
+.jm-v b { min-width: 4.5ch; }
+@media (min-width: 761px) and (max-width: 1240px) {
+  .jm td.sp, .jm th.sp { display: none; }
+  .jm-v { grid-template-columns: auto 36px; gap: 6px; }
+  .jm td, .jm th { padding-left: 7px; padding-right: 7px; }
+  .jm td.nm small { white-space: normal; }
+}
+.jm-wrap { background: linear-gradient(to right, var(--panel) 30%, transparent) left / 24px 100% no-repeat local,
+  linear-gradient(to left, var(--panel) 30%, transparent) right / 24px 100% no-repeat local,
+  linear-gradient(to right, rgba(0,0,0,.10), transparent) left / 10px 100% no-repeat scroll,
+  linear-gradient(to left, rgba(0,0,0,.10), transparent) right / 10px 100% no-repeat scroll, var(--panel); }
+.jm td { background: transparent; }
+@media (min-width: 761px) and (max-width: 900px) { .jm td.nm small { display: none; } }
