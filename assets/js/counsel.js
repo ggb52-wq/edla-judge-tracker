@@ -711,41 +711,21 @@ function drawCnRivals(X, rows, Fm) {
   const best = links[0];
   if (best && best.n > 1 && (links.length < 2 || links[1].n < best.n)) setHead('h-cn-vs', `${fname(best.p)} and ${fname(best.d)} face each other in ${fmt.int(best.n)} matters, more than any other pair of firms.`);
   else setPlain('h-cn-vs', 'Firms that most often face each other');
-  cnInfo('cn-vs-i', 'Each ribbon joins a plaintiff-side firm and a defense-side firm in the same cases; its width is the matters they share (a group of mass filings counts once). The eight firms on each side with the most such matters are drawn. A case with more than 60 pairs of firms is left out.');
+  cnInfo('cn-vs-i', 'Each cell counts the matters in which the plaintiff-side firm (row) and the defense-side firm (column) both appear (a group of mass filings counts once). The eight plaintiff-side firms with the most such matters are the rows, and the eight defense-side firms they meet most are the columns. A case with more than 60 pairs of firms is left out. A cell opens the matchup.');
   if (!links.length) { box.replaceChildren(el('p', { className: 'empty', textContent: 'No firms face each other under these filters.' })); return; }
-  const W = 1000; const rowH = 64; const H = Math.max(L.length, R.length) * rowH + 24; const lx = 300; const rx = W - 300; const nodeW = 8;
-  // A firm's bar is as tall as its matters against the other side's drawn firms; a ribbon is as wide as the matters the
-  // pair shares, on the same scale, so a 17 reads as 17 times a 1.
-  const maxNode = d3.max([...L, ...R], (x) => x.n) || 1; const unitH = (rowH - 6) / maxNode;
-  const place = (list) => { const m = new Map(); list.forEach((x, i) => { const h = Math.max(2, x.n * unitH); m.set(x.key, { y: 18 + i * rowH + rowH / 2, top: 18 + i * rowH + rowH / 2 - h / 2, h, off: 0 }); }); return m; };
-  const PL = place(L); const PR = place(R);
-  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'cn-riv').attr('role', 'img')
-    .attr('aria-label', 'Plaintiff-side firms on the left and defense-side firms on the right, joined by the matters they share');
-  svg.append('text').attr('class', 'hd pl').attr('x', lx).attr('y', 10).attr('text-anchor', 'end').text('PLAINTIFF SIDE');
-  svg.append('text').attr('class', 'hd df').attr('x', rx).attr('y', 10).text('DEFENSE SIDE');
-  const gr = svg.append('defs').append('linearGradient').attr('id', 'cn-riv-g').attr('gradientUnits', 'userSpaceOnUse').attr('x1', lx).attr('x2', rx).attr('y1', 0).attr('y2', 0);
-  gr.append('stop').attr('offset', '0%').attr('class', 'sp'); gr.append('stop').attr('offset', '100%').attr('class', 'sd');
-  const g = svg.append('g'); const lab = svg.append('text').attr('class', 'rl').attr('text-anchor', 'middle');
-  const ordered = links.slice().sort((a, b) => PL.get(a.p).y - PL.get(b.p).y || PR.get(a.d).y - PR.get(b.d).y);
-  // Ribbons leave each bar in the order of the bars on the other side, so they cross as little as they can.
-  const outL = new Map(); ordered.forEach((x) => { const a = PL.get(x.p); outL.set(x, a.top + a.off + (x.n * unitH) / 2); a.off += x.n * unitH; });
-  ordered.slice().sort((a, b) => PR.get(a.d).y - PR.get(b.d).y || PL.get(a.p).y - PL.get(b.p).y).forEach((x) => { const b = PR.get(x.d); x.y1 = b.top + b.off + (x.n * unitH) / 2; b.off += x.n * unitH; });
-  ordered.forEach((x) => { const w = Math.max(1.2, x.n * unitH - 0.6); const y0 = outL.get(x); const y1 = x.y1; const mx = (lx + rx) / 2;
-    const path = g.append('path').attr('class', 'rb').attr('d', `M${lx + nodeW},${y0} C${mx},${y0} ${mx},${y1} ${rx - nodeW},${y1}`).attr('stroke', 'url(#cn-riv-g)').attr('stroke-width', w);
-    path.attr('data-tip', `${fname(x.p)}\nv. ${fname(x.d)}\n${plural(x.n, 'matter')}`).attr('data-p', x.p).attr('data-d', x.d).attr('tabindex', 0).attr('aria-label', `${fname(x.p)} and ${fname(x.d)}: ${plural(x.n, 'matter')}`);
-    const show = () => { lab.attr('x', mx).attr('y', (y0 + y1) / 2 - w / 2 - 4).text(fmt.int(x.n)); svg.classed('focus', true); path.classed('on', true); };
-    const hide = () => { lab.text(''); svg.classed('focus', false); path.classed('on', false); };
-    path.on('mouseenter', show).on('focus', show).on('mouseleave', hide).on('blur', hide);
-    path.on('click', () => { location.hash = cnHref({ firm: x.p, vs: x.d }); });
-    path.on('keydown', (e) => { if (e.key === 'Enter') location.hash = cnHref({ firm: x.p, vs: x.d }); }); });
-  const node = (list, P, x, anchor, cls, side) => list.forEach((f) => { const p = P.get(f.key); const a = svg.append('a').attr('href', cnHref({ firm: f.key })).attr('class', 'nd ' + cls).attr('data-k', f.key);
-    a.append('rect').attr('x', side === 'p' ? x : x - nodeW).attr('y', p.top).attr('width', nodeW).attr('height', p.h).attr('rx', 1.5);
-    a.append('text').attr('x', side === 'p' ? x - 8 : x + 8).attr('y', p.y + 4).attr('text-anchor', anchor).text(fname(f.key).length > 38 ? fname(f.key).slice(0, 36) + '\u2026' : fname(f.key));
-    a.attr('data-tip', `${fname(f.key)}\n${plural(f.n, 'matter')} against the firms drawn on the other side`);
-    a.on('mouseenter', () => svg.classed('focus', true).selectAll('path.rb').classed('on', function () { return this.dataset[side] === f.key; }));
-    a.on('mouseleave', () => svg.classed('focus', false).selectAll('path.rb').classed('on', false)); });
-  node(L, PL, lx, 'end', 'pl', 'p'); node(R, PR, rx, 'start', 'df', 'd');
-  box.replaceChildren(svg.node());
+  // A matrix (Dec. 21, 2026, in place of the ribbon chart): rows the plaintiff-side firms, columns the defense-side
+  // firms, each cell the matters the two share, shaded on one scale; the row and column totals count only the firms shown.
+  const n = new Map(links.map((x) => [x.p + '\u0000' + x.d, x.n])); const max = d3.max(links, (x) => x.n) || 1;
+  const short = (k) => { const t = fname(k); return t.length > 34 ? t.slice(0, 32) + '\u2026' : t; };
+  const head = el('tr', {}, el('th', { className: 'rv-corner' }, el('span', { className: 'rv-pl', textContent: 'Plaintiff side' }), ' \u2193 v. ', el('span', { className: 'rv-df', textContent: 'Defense side \u2192' })),
+    ...R.map((f) => el('th', { className: 'rv-col', title: fname(f.key) }, el('a', { href: cnHref({ firm: f.key }), textContent: short(f.key) }))), el('th', { className: 'rv-tot', textContent: 'Shown' }));
+  const body = L.map((f) => el('tr', {}, el('th', { className: 'rv-row', title: fname(f.key) }, el('a', { href: cnHref({ firm: f.key }), textContent: short(f.key) })),
+    ...R.map((g) => { const v = n.get(f.key + '\u0000' + g.key) || 0; const td = el('td', { className: 'rv-c' + (v ? '' : ' z') });
+      if (v) { const a = el('a', { href: cnHref({ firm: f.key, vs: g.key }), textContent: fmt.int(v), title: fname(f.key) + ' v. ' + fname(g.key) + ': ' + plural(v, 'matter') });
+        const t = Math.sqrt(v / max); td.style.background = `color-mix(in srgb, var(--judge) ${Math.round(8 + t * 72)}%, var(--panel))`; if (t > 0.62) td.classList.add('dk'); td.append(a); }
+      return td; }), el('td', { className: 'rv-tot', textContent: fmt.int(f.n) })));
+  const foot = el('tr', { className: 'rv-f' }, el('th', { className: 'rv-row', textContent: 'Shown' }), ...R.map((g) => el('td', { className: 'rv-tot', textContent: fmt.int(g.n) })), el('td'));
+  box.replaceChildren(el('div', { className: 'rv-wrap' }, el('table', { className: 'rv' }, el('thead', {}, head), el('tbody', {}, ...body, foot))));
 }
 // The question at the top of the page, as a sentence whose brackets are the filters: "Attorneys for plaintiffs in
 // insurance cases before Judge Long, filed in 2026." The board, the moves, and the directory follow it; the rivalry chart

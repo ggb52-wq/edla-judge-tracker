@@ -570,10 +570,11 @@ function renderCases() {
   const seen = nNew ? el('button', { type: 'button', className: 'cd-link', textContent: 'Mark all as seen', onclick: () => { watchList().forEach((x) => markSeen(x.case, caseData(x.case).latest)); renderCases(); } }) : null;
   const finding = !W.length ? 'Follow a case to keep it on this board.'
     : cap([nNew ? `${count(nNew, 'case')} ${nNew === 1 ? 'has' : 'have'} new entries` : 'The cases you follow do not have a new entry', nWait ? `${count(nWait, 'motion')} ${nWait === 1 ? 'awaits' : 'await'} a ruling` : ''].filter(Boolean).join('; ') + '.');
-  const head = el('header', { className: 'mc-hero' },
-    el('div', {}, el('p', { className: 'td-date', textContent: 'My cases' }), el('h1', { id: 'h-cases', textContent: finding }),
-      W.length ? el('p', { className: 'mc-actions' }, ...[ics, share, seen].filter(Boolean).flatMap((n, i) => (i ? [' · ', n] : [n]))) : null,
+  // Masthead (Dec. 21, 2026): the title, the state of the list in one line, the list's actions, then the lookup.
+  const head = el('header', { className: 'mc-mast' },
+    el('div', { className: 'mast' }, el('div', {}, el('h1', { id: 'h-cases', textContent: 'My cases' }), el('p', { className: 'mast-sub', textContent: W.length ? plural(W.length, 'case') + ' followed. ' + finding : finding }),
       W.length ? el('p', { className: 'mc-keep' }, keepNote()) : null),
+      W.length ? el('div', { className: 'mast-tools mc-actions' }, ...[ics, share, seen].filter(Boolean)) : null),
     lookBox);
   const empty = !W.length ? el('div', { className: 'td-empty' }, el('p', {}, 'Look up a case above, open it, and press Follow. ', keepNote(), ' Cases busy this week:'),
     el('div', { className: 'td-chips' }, ...state.cases.filter((c) => S.names[c.judge] && /-cv-/.test(c.case) && c.title && c.last >= addDays(today, -7)).sort((a, b) => (b.orders + b.opinions) - (a.orders + a.opinions)).slice(0, 4)
@@ -583,7 +584,7 @@ function renderCases() {
   const feed = fresh.length ? el('section', { className: 'td-sect' }, findingHead({ eyebrow: 'New since your last look', finding: plural(fresh.length, 'new entry', 'new entries') + ' across ' + plural(nNew, 'case') + '.' }),
     drawer(actRowsEl(fresh.slice(0, 60), { dates: true }), { limit: 6, tag: 'ol', className: 'act mc-feed' })) : null;
   $('page-cases').replaceChildren(el('div', { className: 'td mc' }, head, note ? el('p', { className: 'notice', textContent: note }) : null,
-    W.length ? el('ol', { className: 'mc-board' }, ...cards.map((c) => c.node)) : empty, feed));
+    W.length ? el('ol', { className: 'mc-board' }, el('li', { className: 'mc-hd', ariaHidden: 'true' }, ...['Case', 'Next date', 'Motions awaiting a ruling'].map((t) => el('span', { textContent: t }))), ...cards.map((c) => c.node)) : empty, feed));
   drawLookup();
 }
 let lookBox = null;

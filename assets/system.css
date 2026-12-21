@@ -531,3 +531,90 @@ table.lib-t2 { width: 100%; border-collapse: collapse; background: var(--panel);
   .lib-t2 td.ld { grid-column: 1 / -1; font-size: 12.5px; }
   .lib-t2 td.ls, .lib-t2 td.lg { display: none; }
 }
+
+/* ======================================================================== Counsel: firms that face each other, as a matrix */
+.rv-wrap { overflow-x: auto; }
+table.rv { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12.5px; table-layout: fixed; min-width: 860px; }
+.rv th, .rv td { padding: 6px 8px; }
+.rv-corner { width: 210px; text-align: left; vertical-align: bottom; font: 600 11px/1.3 var(--font); color: var(--ink-3); }
+.rv-pl { color: var(--side-p); } .rv-df { color: var(--side-d); }
+.rv-col { vertical-align: bottom; text-align: center; font: 500 11.5px/1.25 var(--font); border-bottom: 2px solid var(--side-d); }
+.rv-row { text-align: left; font: 500 12.5px/1.3 var(--font); border-left: 2px solid var(--side-p); }
+.rv-col a, .rv-row a { color: var(--ink); text-decoration: none; }
+.rv-col a:hover, .rv-row a:hover { color: var(--link); text-decoration: underline; }
+.rv-c { text-align: center; border-radius: 2px; font-variant-numeric: tabular-nums; height: 34px; }
+.rv-c.z { background: var(--raise); }
+.rv-c a { display: block; color: var(--ink); font-weight: 600; text-decoration: none; }
+.rv-c.dk a { color: #fff; }
+.rv-c:hover { outline: 2px solid var(--ink); outline-offset: -1px; }
+.rv-tot { text-align: center; color: var(--ink-3); font-size: 11.5px; width: 60px; }
+.rv-f th, .rv-f td { padding-top: 4px; }
+
+/* ======================================================================== Trials, Magistrates: masthead and panels */
+.jx-head { padding: 22px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.jx-head h1 { font: 600 var(--fs-3xl)/1.15 var(--serif); letter-spacing: -.01em; }
+.jx-lede { margin: 5px 0 0; font: 400 13.5px/1.5 var(--font); color: var(--ink-2); max-width: 95ch; }
+.jx-tools { margin-bottom: 14px; }
+.tnow { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+#page-trials .tc-panel .fd-finding { font-size: var(--fs-lg); }
+#page-trials .scroll { overflow-x: auto; }
+.cn-find { background: var(--panel); border-radius: var(--r); height: 42px; }
+.cn-find input[type="search"], .cn-find input[type="search"]:focus { border: 0; background: transparent; height: 100%; box-shadow: none; font-size: 15px; }
+
+/* ======================================================================== Judge profile */
+.jd .jd-top { padding-top: 18px; }
+.jtitle { flex-wrap: wrap; row-gap: 6px; }
+.jd-tabbar { top: var(--top-h, 52px); background: var(--bg); border-bottom: 1px solid var(--line); margin: 18px 0 14px; }
+.jd-fpwrap { border-radius: var(--r); padding: 14px 18px 8px; }
+.jd-fphead h2 { font: 600 11px/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.jd-stand .tile .tile-v { font-size: 22px; }
+@media (max-width: 640px) {
+  .jd-fp.sc-stack { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .jd .jd-top .actions { width: 100%; }
+  .jd-lede { font-size: 15.5px; }
+  .jd-stand { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .jd-stand .tile { padding: 10px 11px; }
+  .jd-stand .tile .tile-v { font-size: 18px; }
+}
+
+/* ======================================================================== My cases: the followed cases as rows (cases.js) */
+.mc-mast .mast { margin-bottom: 12px; }
+.mc-mast #cl-q, .mc-mast input[type="search"] { height: 38px; font-size: 14px; }
+.mc-mast { margin-bottom: 18px; }
+.mc-actions .cd-link { border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel); padding: 6px 10px; font: 500 12.5px var(--font); color: var(--ink); cursor: pointer; }
+.mc-actions .cd-link:hover { background: var(--hover); }
+.mc-keep { margin-top: 4px; font-size: 12px; }
+ol.mc-board { display: block; list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.mc-board > li { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "top next waits" "meta next waits" "latest next waits"; gap: 2px 20px;
+  margin: 0; padding: 12px 44px 12px 14px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; min-height: 0; }
+.mc-board > li:first-child { border-top: 0; }
+.mc-board > li.mc-hd { padding-top: 8px; padding-bottom: 7px; grid-template-areas: none; font: 600 11px/1.3 var(--font); color: var(--ink-3); border-bottom: 1px solid var(--line-2); }
+.mc-board > li.mc-hd + li { border-top: 0; }
+.mc-board > li.hot { box-shadow: inset 3px 0 0 var(--accent); }
+.mc-card .mc-top { grid-area: top; display: flex; align-items: baseline; gap: 8px; }
+.mc-card .mc-title { font: 600 14px/1.35 var(--font); color: var(--ink); text-decoration: none; }
+.mc-card .mc-title:hover { color: var(--link); text-decoration: underline; }
+.mc-card .mc-x { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; border: 1px solid transparent; border-radius: var(--r); background: none; color: var(--ink-3); cursor: pointer; font-size: 16px; }
+.mc-card .mc-x:hover { border-color: var(--line-2); color: var(--ink); }
+.mc-card .mc-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: var(--ink-3); }
+.mc-card .mc-meta .chip { font-size: 12.5px; }
+.mc-card .mc-next { grid-area: next; font-size: 13px; display: block; }
+.mc-card .mc-next .mc-k { display: none; }
+.mc-card .mc-waits { grid-area: waits; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.mc-card .mc-none { grid-area: waits; margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.mc-card .mc-latest { grid-area: latest; margin: 2px 0 0; font-size: 12px; color: var(--ink-2); }
+.mc-card .td-new { background: var(--accent); color: #fff; border-radius: 2px; padding: 0 5px; font: 600 10.5px/1.6 var(--font); }
+@media (max-width: 760px) {
+  .mc-board > li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "meta" "next" "waits" "latest"; gap: 4px; }
+  .mc-board > li.mc-hd { display: none; }
+}
+.td.mc { padding-top: 0; }
+.cd { padding-top: 16px; }
+.cd .cd-actions .btn, .cd-hero .btn, .cd .star { border-radius: var(--r); }
+/* the older sheets' hard-coded pill shapes, squared to the system */
+.cd-chips .pick select, .cd-btn, .td-new, .cd-seg, .fchip, .quick, .ccat, .cd-n { border-radius: var(--r); }
+.cd-btn { height: 30px; padding: 0 11px; background: var(--panel); font-size: 12.5px; }
+.cd-hero h1, .cd-title { font: 600 var(--fs-3xl)/1.18 var(--serif) !important; letter-spacing: -.01em !important; }
+/* methodology.html: the menu carries the class "doc", which style.css also uses for document links */
+.mainnav.doc { display: flex; align-self: stretch; padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; max-width: none; gap: 2px; }
+h1.fd-finding { max-width: 62ch; }
