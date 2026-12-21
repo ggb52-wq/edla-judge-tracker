@@ -639,7 +639,7 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
 .tb-ops .ev { max-width: none; }
 /* Judges table between phone and desktop: drop the monthly sparkline, shorten the bars, keep every measure in view. */
 .jm-v b { min-width: 4.5ch; }
-@media (min-width: 761px) and (max-width: 1240px) {
+@media (min-width: 761px) and (max-width: 1300px) {
   .jm td.sp, .jm th.sp { display: none; }
   .jm-v { grid-template-columns: auto 36px; gap: 6px; }
   .jm td, .jm th { padding-left: 7px; padding-right: 7px; }
@@ -666,3 +666,4 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
   a { color: inherit !important; }
 }
 @media (max-width: 640px) { h1.fd-finding, .cx-hero h1.fd-finding { font-size: 18px !important; line-height: 1.3; } }
+@media (min-width: 1301px) and (max-width: 1600px) { .jm-v { grid-template-columns: auto 48px; gap: 6px; } .jm td, .jm th { padding-left: 9px; padding-right: 9px; } .jm-spark { width: 88px; } .jm td.sp { width: 96px; } }
