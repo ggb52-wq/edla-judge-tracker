@@ -350,7 +350,8 @@ class Groq:
                 except urllib.error.HTTPError as e:
                     if e.code == 429:
                         wait = float(e.headers.get("retry-after") or 30)
-                        if wait > 180:  # the day's or the hour's tokens are spent: stop, the next run goes on
+                        # Groq's daily token allowance is a rolling window: a wait of a few minutes frees one more call.
+                        if wait > 600 or time.time() + wait + 90 > self.deadline:  # stop; the next run goes on
                             self.stopped = f"Groq limit reached on {model}; retry in {int(wait)} seconds"
                             return None, ""
                         self.wait_until = time.time() + wait + 1
@@ -480,6 +481,9 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     usage = {d: n for d, n in (state.get("usage") or {}).items() if d >= (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()}
     spent_before = usage.get(today, 0)
 
+    calls_at = lambda: getattr(ask, "calls", report["read"] * 2)
+    room = lambda: calls_at() < CALL_CAP and spent_before + calls_at() < DAILY_CALLS
+
     def save(items, skipped, lead) -> None:
         """Written after each digest, so a run stopped by the workflow's time limit keeps its work."""
         if calls_at():
@@ -490,9 +494,28 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
             OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
             report["written"] = True
 
+    def lead_pass(lead):
+        rows = lead_items(items)
+        want = [r["key"] for r in rows]
+        sig = hashlib.sha1("|".join(r["key"] + r["headline"] + r["summary"] for r in rows).encode()).hexdigest()[:12]
+        if lead and lead.get("v", 1) < SHOW_V:
+            lead = None  # a lead written under a prompt since replaced comes down at once
+        if rows and (not lead or lead.get("keys") != want or lead.get("sig") != sig or lead.get("v", 1) < PROMPT_VERSION) \
+                and not getattr(ask, "stopped", "") and time.time() < deadline and spent_before + calls_at() < DAILY_CALLS + 2:
+            new, faults, model = write_lead(ask, rows)
+            if new:
+                lead = {**new, "keys": want, "from": min(r["date"] for r in rows), "to": max(r["date"] for r in rows),
+                        "model": model, "written": today, "v": PROMPT_VERSION, "sig": sig}
+                report["lead"] = True
+            else:
+                print(f"briefing: lead refused: {'; '.join(faults)}", file=sys.stderr)
+        return lead
+
     cands = candidates(opinions, judges, mj, index)
-    calls_at = lambda: getattr(ask, "calls", report["read"] * 2)
-    room = lambda: calls_at() < CALL_CAP and spent_before + calls_at() < DAILY_CALLS
+    # With no lead on the page, the lead comes first, from the digests on file: one call puts the column back up.
+    if not lead or lead.get("v", 1) < SHOW_V:
+        lead = lead_pass(lead)
+        save(items, skipped, lead)
     for c in cands:
         if not room() or time.time() > deadline or getattr(ask, "stopped", ""):
             break
@@ -525,20 +548,7 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     items = {k: v for k, v in items.items() if k in keys and v["date"] >= cut}
     skipped = {k: v for k, v in skipped.items() if k in keys and v[2] >= cut}
 
-    rows = lead_items(items)
-    want = [r["key"] for r in rows]
-    sig = hashlib.sha1("|".join(r["key"] + r["headline"] + r["summary"] for r in rows).encode()).hexdigest()[:12]
-    if lead and lead.get("v", 1) < SHOW_V:
-        lead = None  # a lead written under a prompt since replaced comes down at once
-    if rows and (not lead or lead.get("keys") != want or lead.get("sig") != sig or lead.get("v", 1) < PROMPT_VERSION) and not getattr(ask, "stopped", "") and time.time() < deadline \
-            and spent_before + calls_at() < DAILY_CALLS + 2:
-        new, faults, model = write_lead(ask, rows)
-        if new:
-            lead = {**new, "keys": want, "from": min(r["date"] for r in rows), "to": max(r["date"] for r in rows),
-                    "model": model, "written": today, "v": PROMPT_VERSION, "sig": sig}
-            report["lead"] = True
-        else:
-            print(f"briefing: lead refused: {'; '.join(faults)}", file=sys.stderr)
+    lead = lead_pass(lead)
     if lead and any(k not in items for k in lead.get("keys", [])):
         lead = None  # a ruling the lead names left the file: the lead goes until the next one is written
 
