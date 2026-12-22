@@ -7,10 +7,12 @@ import { ACT_LABEL, actFilter, activity, cleanEvent } from './activity.js';
 import { CAL_SRC, calRange, calShown, magShort, whatLabel } from './calendar.js';
 import { followedText, magIndex, magOf, magRows, rrLabel } from './magistrates.js';
 import { cnCsv } from './counsel.js';
+import { pendingCsv } from './pending.js';
 // ------------------------------------------------------------ CSV export
 function csvRows(which) {
   const S = state.stats;
   if (which === 'cn') return cnCsv();
+  if (which === 'pend') return pendingCsv(state.judge);
   if (which === 'op') {
     const head = ['Date', 'Judge', 'Case', 'Doc', 'Ruling type', 'Motion category', 'Ruling', 'Outcome', 'Outcome source', 'Motion filed', 'Days to ruling', 'Pages', 'Hearing set', 'Case name', 'Link'];
     return [head, ...finderRows().map((o) => [o.date, S.names[o.judge], o.case, o.doc, catLabel[o.cat], mcatLabel[o.mcat] || '',
@@ -76,7 +78,7 @@ function csvRows(which) {
     return [['Judge', ...all.flatMap(([label]) => [label, 'Place'])], ...judgesAlpha().map((j) => [j.name, ...all.flatMap(([, R]) => { const r = R.rows.find((x) => x.code === j.code) || {};
       return [r.val == null || !Number.isFinite(r.val) ? '' : +r.val.toFixed(4), r.rank || '']; })])];
   }
-  const id = which === 'mj' ? 'mj-table' : { orders: 't-orders', opinions: 't-opinions', outcomes: 't-outcomes', pending: 't-cjra', appeals: 't-ca5', weekdays: 't-dow', hours: 't-dow' }[state.view];
+  const id = which === 'mj' ? 'mj-table' : { orders: 't-orders', opinions: 't-opinions', outcomes: 't-outcomes', pending: 't-pend', appeals: 't-ca5', weekdays: 't-dow', hours: 't-dow' }[state.view];
   const cfg = TABLES[id]; const all = cfg.rows(); const cols = cfg.cols.filter((c) => !c.nosort && !(c.hide && c.hide(all)));
   return [cols.map((c) => c.label), ...all.slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => cols.map((c) => (typeof r[c.k] === 'number' ? +r[c.k].toFixed(4) : r[c.k])))];
 }
@@ -85,7 +87,7 @@ function downloadCsv(which) {
   // Case names and docket text come from whoever files: a value a spreadsheet would read as a formula is kept as text.
   const cell = (v) => { let s = v == null ? '' : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const text = csvRows(which).map((row) => row.map(cell).join(',')).join('\n');
-  const name = which === 'cn' ? 'counsel-' + (state.cn.atty ? 'attorney' : state.cn.firm ? 'firm' : state.cn.view || 'attorneys') : which === 'op' ? 'opinions' : which === 'cal' ? 'calendar' : which === 'act' ? 'activity' : which === 'mt' ? 'motions-awaiting' : which === 'mo' ? 'motions-' + state.mo.type + (state.mo.who ? '-' + state.mo.who.toLowerCase() : '') : which === 'mor' ? 'motions-' + state.mo.type + '-judges-compared' : which === 'tr' ? 'trials' : which === 'trh' ? 'trials-closed-cases' : which === 'mg' ? 'magistrate-judges' : which === 'mgc' ? 'settlement-conferences' : which === 'mgo' ? 'magistrate-' + state.mag.toLowerCase() + '-opinions' : which === 'mj' ? 'motions-by-judge' : 'court-' + state.view;
+  const name = which === 'cn' ? 'counsel-' + (state.cn.atty ? 'attorney' : state.cn.firm ? 'firm' : state.cn.view || 'attorneys') : which === 'op' ? 'opinions' : which === 'cal' ? 'calendar' : which === 'act' ? 'activity' : which === 'mt' ? 'motions-awaiting' : which === 'mo' ? 'motions-' + state.mo.type + (state.mo.who ? '-' + state.mo.who.toLowerCase() : '') : which === 'mor' ? 'motions-' + state.mo.type + '-judges-compared' : which === 'tr' ? 'trials' : which === 'trh' ? 'trials-closed-cases' : which === 'mg' ? 'magistrate-judges' : which === 'mgc' ? 'settlement-conferences' : which === 'mgo' ? 'magistrate-' + state.mag.toLowerCase() + '-opinions' : which === 'mj' ? 'motions-by-judge' : which === 'pend' ? 'pending-cases-' + String(state.judge).toLowerCase() : 'court-' + state.view;
   const a = el('a', { href: URL.createObjectURL(new Blob([text + '\n'], { type: 'text/csv' })), download: `edla-${name}-${state.stats.through}.csv` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

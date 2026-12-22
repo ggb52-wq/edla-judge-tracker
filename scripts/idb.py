@@ -7,6 +7,10 @@ changed, downloads the file, reads it straight out of the zip, and keeps this co
 or after SINCE whose disposition is a jury verdict (DISP 7), a directed verdict (8), or a court trial (9). The zip is
 never kept. Free, public, no key; no CourtListener or PACER use. Run weekly by .github/workflows/idb.yml.
 
+The same read keeps every case of this court that the file lists as pending (STATUSCD "S", TAPEYEAR 2099, TERMDATE
+01/01/1900) in data/idb_pending.json, with `as_of`, the latest filing or termination date the file holds for this court
+(the day the file's count of pending cases stands at). scripts/pending.py carries that list forward to today.
+
 The clerk's closing codes are the source, so a row is marked `trial` only when it carries a trial date or a trial-stage
 procedural code (PROCPROG 6 to 9); the rest (a prisoner complaint closed as "directed verdict") are kept and marked
 otherwise. The public file has no judge. Party names come from whoever filed: they are stored as plain text, never
@@ -42,6 +46,7 @@ SINCE = "2020-01-01"       # terminations on or after this day
 DISPOSITIONS = {"7": "jury", "8": "directed", "9": "bench"}
 TRIAL_STAGES = {"6", "7", "8", "9"}     # PROCPROG: during or after a court trial or a jury trial
 MAX_ROWS = 5000
+MAX_PENDING = 20000
 
 
 def iso(mdy: str) -> str:
@@ -93,8 +98,23 @@ def row_of(r: dict) -> dict | None:
     return {k: v for k, v in out.items() if v not in ("", None) or k in ("plt", "def")}
 
 
-def read_lines(lines) -> list[dict]:
-    """Kept rows from the file's lines (header first, tab-delimited). A line is split only when it is this court's."""
+def pending_of(r: dict) -> dict | None:
+    """A pending case from an IDB record ({case, filed, nos, origin, mdl, plt, def, ...}), or None when it is not one."""
+    if (r.get("DISTRICT") or "").strip() != DISTRICT or (r.get("STATUSCD") or "").strip() != "S":
+        return None
+    case = case_number(r.get("OFFICE", ""), r.get("DOCKET", ""))
+    if not case:
+        return None
+    out = {"case": case, "filed": iso(r.get("FILEDATE", "")), "nos": _int(r.get("NOS", "")), "origin": _int(r.get("ORIGIN", "")),
+           "mdl": _int(r.get("MDLDOCK", "")), "plt": (r.get("PLT") or "").strip()[:60], "def": (r.get("DEF") or "").strip()[:60],
+           "juris": _int(r.get("JURIS", "")), "prose": _int(r.get("PROSE", "")), "classact": 1 if (r.get("CLASSACT") or "").strip() == "1" else 0}
+    return {k: v for k, v in out.items() if v not in ("", None, 0) or k in ("plt", "def")}
+
+
+def read_lines(lines, pending: list | None = None, dates: list | None = None) -> list[dict]:
+    """Kept rows from the file's lines (header first, tab-delimited). A line is split only when it is this court's.
+    With `pending`, this court's pending cases are appended to it; with `dates`, the latest filing or termination date
+    this court's rows hold is put in dates[0], and its highest case number of that date's year in dates[1]."""
     header = None
     rows = []
     mark = "\t" + DISTRICT + "\t"
@@ -109,22 +129,37 @@ def read_lines(lines) -> list[dict]:
         parts = line.rstrip("\r\n").split("\t")
         if len(parts) != len(header):
             continue
-        row = row_of(dict(zip(header, parts)))
+        rec = dict(zip(header, parts))
+        if dates is not None:
+            if not dates:
+                dates[:] = ["", "", {}]
+            for d in (iso(rec.get("FILEDATE", "")), iso(rec.get("TERMDATE", ""))):
+                if d > dates[0] and d < "2099":
+                    dates[0] = d
+            c = case_number(rec.get("OFFICE", ""), rec.get("DOCKET", ""))
+            if c and c[-5:] > dates[2].get(c[2:4], "")[-5:]:
+                dates[2][c[2:4]] = c
+            dates[1] = dates[2].get(dates[0][2:4], "")
+        if pending is not None:
+            p = pending_of(rec)
+            if p and len(pending) < MAX_PENDING:
+                pending.append(p)
+        row = row_of(rec)
         if row:
             rows.append(row)
-            if len(rows) >= MAX_ROWS:
+            if len(rows) >= MAX_ROWS and pending is None:
                 break
     rows.sort(key=lambda r: (r["term"], r["case"], r.get("filed", "")))
     return rows
 
 
-def read_zip(path: Path) -> list[dict]:
+def read_zip(path: Path, pending: list | None = None, dates: list | None = None) -> list[dict]:
     with zipfile.ZipFile(path) as z:
         name = next((i.filename for i in z.infolist() if i.filename.lower().endswith(".txt")), None)
         if name is None:
             raise ValueError("no .txt file in the zip")
         with z.open(name) as raw:
-            return read_lines(io.TextIOWrapper(raw, encoding="latin-1", newline=""))
+            return read_lines(io.TextIOWrapper(raw, encoding="latin-1", newline=""), pending, dates)
 
 
 def file_url(page_html: str | None = None) -> str:
@@ -180,7 +215,8 @@ def main(argv: list[str]) -> int:
     except Exception as e:  # noqa: BLE001 - keep the last copy when the FJC's site is down
         print(f"Could not reach the FJC file: {e}", flush=True)
         return 0
-    if old.get("modified") == stamp and old.get("since") == SINCE and "--force" not in argv:
+    ppath = DATA / "idb_pending.json"
+    if old.get("modified") == stamp and old.get("since") == SINCE and ppath.exists() and "--force" not in argv:
         print(f"FJC file unchanged ({stamp}).", flush=True)
         return 0
     tmp = None
@@ -191,7 +227,8 @@ def main(argv: list[str]) -> int:
             tmp = Path(name)
             print(f"Downloading {url} ({stamp})", flush=True)
             download(url, tmp)
-        rows = read_zip(local or tmp)
+        pending, dates = [], []
+        rows = read_zip(local or tmp, pending, dates)
     except Exception as e:  # noqa: BLE001
         print(f"Could not read the FJC file: {e}", flush=True)
         return 0
@@ -202,6 +239,11 @@ def main(argv: list[str]) -> int:
         print("The file gave no rows for this court; keeping the last copy.", flush=True)
         return 0
     save(path, {"source": url, "page": PAGE, "modified": stamp, "read": today_iso(), "since": SINCE, "district": DISTRICT, "rows": rows})
+    if pending:
+        pending.sort(key=lambda r: r["case"])
+        save(ppath, {"source": url, "modified": stamp, "read": today_iso(), "district": DISTRICT, "as_of": dates[0] if dates else "",
+                     "top": dates[1] if dates else "", "rows": pending})
+        print(f"{len(pending)} cases pending as of {dates[0] if dates else '?'}", flush=True)
     print(f"{len(rows)} rows ({sum(1 for r in rows if r['trial'])} with a trial date or trial-stage code), terminated {SINCE} to "
           f"{max((r['term'] for r in rows), default='')}", flush=True)
     return 0

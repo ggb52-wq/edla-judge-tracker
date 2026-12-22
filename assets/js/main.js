@@ -48,8 +48,8 @@ function update() {
 }
 
 async function load() {
-  const names = ['opinions', 'orders', 'judges', 'calendar', 'runs', 'outcomes', 'motions', 'judge_pages', 'feed', 'hearings', 'status', 'dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates', 'magistrate_pages', 'idb_trials', 'trial_judges', 'cjra', 'ao_trials', 'briefing'];
-  const OPTIONAL = { briefing: {}, cjra: {}, ao_trials: {}, trial_judges: { judges: {} }, idb_trials: { rows: [] }, magistrates: {}, magistrate_pages: { judges: [] }, trials: { trials: [], decisions: [] }, outcomes: [], motions: [], feed: [], hearings: [], dockets: [], judge_pages: { judges: [] }, status: {}, notices: {}, submission_dates: {}, appeals: {}, case_activity: {}, trade_secrets: { cases: [] } };
+  const names = ['opinions', 'orders', 'judges', 'calendar', 'runs', 'outcomes', 'motions', 'judge_pages', 'feed', 'hearings', 'status', 'dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates', 'magistrate_pages', 'idb_trials', 'trial_judges', 'cjra', 'ao_trials', 'briefing', 'pending'];
+  const OPTIONAL = { pending: {}, briefing: {}, cjra: {}, ao_trials: {}, trial_judges: { judges: {} }, idb_trials: { rows: [] }, magistrates: {}, magistrate_pages: { judges: [] }, trials: { trials: [], decisions: [] }, outcomes: [], motions: [], feed: [], hearings: [], dockets: [], judge_pages: { judges: [] }, status: {}, notices: {}, submission_dates: {}, appeals: {}, case_activity: {}, trade_secrets: { cases: [] } };
   $('status').textContent = 'Loading the docket data…';
   try {
     const files = await Promise.all(names.map((n) => fetch('data/' + n + '.json', { cache: 'no-cache' })
@@ -126,7 +126,7 @@ $('cal-grid').addEventListener('keydown', (e) => {
   if (!c || !step) return;
   e.preventDefault(); const d = addDays(c.dataset.date, step); recal({ date: d === todayIso() ? '' : d });
 });
-const LIVE_FILES = ['opinions', 'orders', 'calendar', 'outcomes', 'motions', 'feed', 'hearings', 'dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates', 'briefing'];
+const LIVE_FILES = ['opinions', 'orders', 'calendar', 'outcomes', 'motions', 'feed', 'hearings', 'dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates', 'briefing', 'pending'];
 // v, the check time, makes each read after a new check a fresh address, so no cached copy from before it is served.
 const getJson = (base, n, v) => fetch(base + n + '.json' + (v ? '?v=' + encodeURIComponent(v) : ''), { cache: 'no-cache' })
   .then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -146,7 +146,7 @@ async function refreshData() {
     const fresh = runs && latestRun(runs) > latestRun(state.data.runs);
     if (fresh) {
       const files = await Promise.all(LIVE_FILES.map((n) => getJson(base, n, st.checked)));
-      if (files.some((f, i) => !f && !['dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates', 'briefing'].includes(LIVE_FILES[i]))) return;  // a partial read could mix two updates; try again next time
+      if (files.some((f, i) => !f && !['dockets', 'notices', 'submission_dates', 'appeals', 'case_activity', 'trade_secrets', 'trials', 'magistrates', 'briefing', 'pending'].includes(LIVE_FILES[i]))) return;  // a partial read could mix two updates; try again next time
       LIVE_FILES.forEach((n, i) => { if (files[i]) state.data[n] = files[i]; });
       state.data.runs = runs;
       state.cases = buildCases(state.data);
