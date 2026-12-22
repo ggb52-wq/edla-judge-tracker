@@ -1,33 +1,8 @@
 {
- "updated": "2026-12-22T05:17Z",
- "lead": {
-  "title": "Exclusive forum clause defeats jurisdiction challenge",
-  "dek": "Litigants must honor clear forum‑selection clauses, follow the court’s lodestar fee formula, and meet strict pleading and summary‑judgment standards to survive motions.",
-  "paragraphs": [
-   "In Cuiellette v. Hyatt Hotels Corporation [2], Judge St. John dismissed the claims because the contract contains an exclusive forum‑selection clause that unambiguously waives all other jurisdictions and directs the case to the Dominican Republic. The decision shows that a plainly worded clause controls the forum analysis and defeats personal‑jurisdiction arguments. Parties should ensure any forum‑selection language is unmistakable if they intend to bind future disputes.",
-   "In Muslow et al v. Louisiana State University [1], Judge Ashe fixed attorney’s fees using the lodestar method and then reduced the award 5% for block‑billing and 50% for attorneys whose work did not produce a prevailing claim. The court’s approach signals that fee calculations will be closely scrutinized for efficiency and contribution to the outcome. In Vogel v. 1 Percent Lists Franchises, LLC (spoliation) [3], Judge Vance granted partial Rule 37(e) sanctions after finding the deleted ESI was likely relevant, its loss was prejudicial, and litigation was foreseeable, allowing recovery of reasonable fees. Likewise, in Lycee Français International de la Louisiane v. Zaghia [8], Judge Ashe refused Rule 11 sanctions for a minor name misspelling, emphasizing that sanctions require a demonstrable prejudice.",
-   "In Vogel v. 1 Percent Lists Franchises, LLC (choice‑of‑law) [4], Judge Vance applied the contract’s governing‑law clause, holding that Louisiana law governs the franchise agreement and that a non‑party cannot invoke the agreement’s prescription or punitive‑damage waiver. The ruling affirms that contractual choice‑of‑law provisions are presumed valid unless they clash with public policy. In Lacour v. Walmart Inc. [9], Judge Ashe granted summary judgment because the plaintiff offered no positive evidence of actual or constructive notice of the alleged hazard, illustrating the court’s demand for concrete proof of notice before liability can attach.",
-   "In Sampay v. Terrebonne Parish Consolidated Government [5], Magistrate Judge Currault denied the exhaustion motion, finding the plaintiff had not conclusively shown failure to exhaust the grievance process and that the lack of a grievance policy precluded dismissal. In Lightfoot et al v. Progressive Direct Insurance Company [7], Judge Morgan denied a 12(b)(6) motion, holding that the complaint plausibly alleged all elements of a Monell §1983 malicious‑prosecution claim, including an unconstitutional policy. In Sagona v. USA Today Co., Inc. [10], Judge Milazzo allowed amendment after the plaintiff omitted the required amount‑in‑controversy for diversity jurisdiction, demonstrating that technical pleading defects can be cured under §1653."
-  ],
-  "keys": [
-   "2:19-cv-11793|704",
-   "2:26-cv-00638|28",
-   "2:25-cv-00631|155",
-   "2:25-cv-00631|154",
-   "2:25-cv-00941|33",
-   "2:26-cv-01412|82",
-   "2:26-cv-00434|147",
-   "2:26-cv-02109|49",
-   "2:25-cv-01686|42",
-   "2:26-cv-01943|13"
-  ],
-  "from": "2026-12-14",
-  "to": "2026-12-18",
-  "model": "openai/gpt-oss-120b",
-  "written": "2026-12-22"
- },
+ "updated": "2026-12-22T05:24Z",
+ "lead": null,
  "usage": {
-  "2026-12-22": 44
+  "2026-12-22": 49
  },
  "items": {
   "2:26-cv-00638|28": {
@@ -42,20 +17,19 @@
    "motion": "motion to dismiss for lack of personal jurisdiction and forum non conveniens",
    "disposition_quote": "IT IS ORDERED that Defendant Hyatt Hotels Corporation ’s motion to dismiss48 is GRANTED.",
    "topic": "Forum-selection clause",
-   "headline": "Mandatory forum clause sends Hyatt slip‑and‑fall case to Dominican Republic",
-   "summary": "Judge St. John granted Defendant Hyatt Hotels Corporation’s motion to dismiss and dismissed the claims against it without prejudice. The court applied the mandatory‑forum‑selection test and relied on Sinochem and Atlantic Marine for the forum‑non‑conveniens analysis. The parties’ Accommodation Service Agreement contains an explicit waiver of all jurisdictions except the Dominican Republic, which the court held makes the clause exclusive. Plaintiff argued the clause was merely permissive, citing Caldas, but the court found the additional waiver language decisive. Because the clause is exclusive, the court dismissed on forum non conveniens and did not address personal jurisdiction. The decision confirms that in this court a clear waiver clause will be treated as exclusive and will trigger dismissal without prejudice.",
-   "quote": "The explicit waiver of any other jurisdiction besides the Dominican Republic is sufficiently clear to deem it exclusive.",
+   "headline": "Hyatt Hotels wins dismissal via mandatory forum‑selection clause and forum non conveniens",
+   "summary": "Judge St. John granted Hyatt Hotels Corporation's motion to dismiss and dismissed the claims against it without prejudice. The court applied the mandatory forum‑selection clause test, relying on Atlantic Marine and Caldas & Sons. It found the clause’s explicit waiver of all other jurisdictions made it exclusive, satisfying the exclusive‑forum requirement. The court also concluded the private and public interest factors favored dismissal under forum non conveniens, noting the accident occurred in the Dominican Republic and the alternative forum was adequate. Cuiellette’s argument that the clause was permissive failed because the waiver language was clear and unambiguous. Lawyers must ensure any forum‑selection clause contains an unequivocal waiver of other jurisdictions to trigger an automatic dismissal.",
+   "quote": "For a forum‑selection clause to be exclusive, the language “must clearly demonstrate the parties’ intent to make that jurisdiction exclusive.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Sinochem Int'l Co. v. Malaysia Int'l Shipping Corp., 549 U.S. 422, 436 (2007)",
-    "Moreno, 800 F.3d at 699",
-    "Atl. Marine Const. Co., 571 U.S. at 64",
-    "Caldas & Sons, Inc. v. Willingham, 17 F.3d 123, 128 (5th Cir. 1994)"
+    "Caldas & Sons",
+    "Sinochem",
+    "Moreno"
    ],
    "model": "openai/gpt-oss-120b",
    "written": "2026-12-22",
-   "v": 2
+   "v": 3
   },
   "2:25-cv-00631|155": {
    "date": "2026-12-18",
@@ -68,16 +42,16 @@
    "movant": "One Percent Lists Carolinas, LLC",
    "motion": "motion for sanctions for spoliation of electronically stored information under Rule 37(e)",
    "disposition_quote": "For the foregoing reasons, the Court adopts the factual findings and legal conclusions of Magistrate Judge Dossier’s R&R and GRANTS IN PART the motion for sanctions as follows.",
-   "topic": "Rule 37(e) spoliation sanctions",
-   "headline": "Court partially grants spoliation sanctions, allowing fees and evidence on lost ESI",
-   "summary": "Judge Vance granted in part plaintiff One Percent Lists Carolinas, LLC's motion for sanctions under Rule 37(e), allowing recovery of reasonable attorneys’ fees and permitting the parties to present evidence concerning the lost ESI. The court applied the Rule 37(e) prejudice test, requiring a showing of prejudice and relevance, and found no error in the magistrate’s factual findings. Magistrate Judge Dossier concluded the defendant destroyed eight email accounts, establishing prejudice under Rule 37(e)(1) but not intent under Rule 37(e)(2). Defendant’s arguments that litigation was unforeseeable, that plaintiff bore a preservation duty, and that the ESI could be replaced were rejected as unsupported. The ruling confirms that in this court a plaintiff need only show reasonable foreseeability and relevance to obtain partial sanctions and fee recovery.",
+   "topic": "Rule 37(e) sanctions",
+   "headline": "One Percent Lists Carolinas secures partial Rule 37(e) sanctions against 1 Percent",
+   "summary": "Judge Vance granted in part One Percent Lists Carolinas, LLC’s motion for sanctions, allowing the parties to present evidence on the loss and likely relevance of the ESI and permitting plaintiff to recover reasonable attorneys’ fees and costs. The court applied the Rule 37(e) standard that a moving party must show prejudice, relevance, and that the destroyed evidence was unavailable from other sources. Defendant destroyed eight email accounts, and the magistrate found plaintiff established prejudice and a reasonable basis that the deleted ESI was relevant to several claims. Defendant’s arguments—that litigation was not reasonably foreseeable, that plaintiff bore a preservation duty, that the remaining evidence was sufficient, and that the ESI could be obtained elsewhere—were rejected because the court found no clear error in the magistrate’s conclusions on each point. To obtain sanctions in this court, a plaintiff must demonstrate that the spoliated ESI was likely relevant and unavailable from any other source.",
    "quote": "Magistrate Judge Dossier found that plaintiff has established a reasonable basis to believe that the deleted ESI contained evidence relevant to several of plaintiff’s claims.",
    "significance": 4,
    "routine": false,
    "authorities": [],
    "model": "openai/gpt-oss-120b",
    "written": "2026-12-22",
-   "v": 2
+   "v": 3
   },
   "2:19-cv-11793|704": {
    "date": "2026-12-18",
@@ -91,17 +65,17 @@
    "motion": "motion for attorney’s fees and costs",
    "disposition_quote": "IT IS ORDERED that the amount of the attorney’s fees and costs awarded to Plaintiffs is hereby fixed at a total of $426,465.76, consisting of $394,941.00 in fees and $31,524.76 in costs.",
    "topic": "Attorney fees award",
-   "headline": "Court fixes $426K fee and cost award for Muslow retaliation case",
-   "summary": "Judge Ashe fixed the attorneys’ fees and costs for plaintiffs Katherine Muslow and Meredith Cunningham at $394,941.00 and $31,524.76 respectively, a total of $426,465.76. The court applied the Johnson‑factors lodestar methodology, referencing Supreme Court and Fifth Circuit authority on fee awards. It calculated a lodestar of $415,727, then imposed a 5% reduction for block‑billing and a proportional cost reduction of roughly 40% based on the case’s limited success. LSU argued the requested fees were excessive, contained duplicate entries, and should be capped at $202,227, but the court found the adjusted figures reasonable and disallowed only specific overhead items. The decision confirms that this court will rigorously apply the Johnson factors, allow modest reductions for billing deficiencies, and closely scrutinize cost items, setting a clear benchmark for future fee motions.",
-   "quote": "",
+   "headline": "Muslow and Cunningham secure $426K in fees and costs after retaliation verdict",
+   "summary": "Judge Ashe granted Muslow and Cunningham's motion for attorney’s fees and costs, fixing the award at $426,465.76 (fees $394,941.00 and costs $31,524.76). The court applied the lodestar method and Johnson factors, citing Mota v. Univ. of Tex. Hou. Health Sci. Ctr. and Fifth Circuit precedent. Plaintiffs sought $852,740.00 based on 1,997 hours; LSU argued the request was excessive and contained block‑billing, prompting the court to impose a 5% reduction and arrive at a $415,727 lodestar, then further reduced to $394,941. For costs, the court disallowed specific items and applied a blended 40% reduction, resulting in $31,524.76. The decisive fact was the court’s finding of modest block‑billing that justified the 5% reduction and the proportional cost cut tied to limited success, a point litigators must anticipate in fee petitions.",
+   "quote": "Thus, a modest, across-the-board 5% reduction for such time‑writing practices and lack of billing judgment is warranted.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Mota v. Univ. of Tex. Hou. Health Sci. Ctr."
+    "Mota v. Univ. of Tex. Hou. Health Sci. Ctr"
    ],
    "model": "openai/gpt-oss-120b",
    "written": "2026-12-22",
-   "v": 2
+   "v": 3
   },
   "2:25-cv-00631|154": {
    "date": "2026-12-17",
