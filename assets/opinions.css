@@ -86,3 +86,9 @@
   .op-csv { margin-left: 0; }
   .op-c { padding: 16px; }
 }
+
+/* Authorities cited in the results (Dec. 22, 2026). */
+.op-au .au-std { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-2); }
+.op-au .au-std b { color: var(--ink); font-weight: 600; }
+.op-au .au-std a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+.op-au ol.au { list-style: none; margin: 0; padding: 0; }
