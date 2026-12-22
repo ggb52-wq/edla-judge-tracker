@@ -151,3 +151,11 @@ button.mo-pend { background: transparent; font: inherit; cursor: pointer; }
 .mo-x .mo-li.mo-pli { grid-template-columns: 92px minmax(0, 1fr) 110px 130px 150px; }
 @media (max-width: 1080px) { .mo-x .mo-li.mo-pli { grid-template-columns: 80px minmax(0, 1fr) 130px; } }
 @media (max-width: 720px) { .mo-x .mo-li.mo-pli { grid-template-columns: 1fr auto; } }
+
+/* The legal standard set apart above the authorities (Dec. 22, 2026). */
+.au-std { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-2); }
+.au-std b { color: var(--ink); font-weight: 600; }
+.au-std a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+/* Contested motions by judge, on the pending tab. */
+.mt-jt tr.on td { background: var(--raise); }
+.mt-jt td.wrap small { display: block; margin-top: 2px; }

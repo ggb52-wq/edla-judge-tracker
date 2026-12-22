@@ -1,5 +1,5 @@
 import { cssIn, $, catLabel, el, emptyFinder, fmt, fmtDate, fmtMonth, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, linkKind, MCATS, median, ocBar, ocMatch, opinionLink, outcomePill, pctOf, plural, recordLink, state, textMatch, typeMatch, writeHash } from './shared.js';
-import { MO_NOUN, signedTag } from './motions.js';
+import { CITES, MO_NOUN, authName, authRow, citeCounts, citeStandard, citesLoad, signedTag, stdLine } from './motions.js';
 import { chip, drawer, infoPop } from './components.js';
 import { downloadCsv } from './csv.js';
 import { caseHref } from './cases.js';
@@ -230,34 +230,29 @@ function opFinding(rows, F, settled) {
     stat('Motion rulings', fmt.int(t.n), t.known ? pctOf(t.granted, t.known) + ' granted in full · ' + plural(t.known, 'ruling') + ' with a known outcome' : t.n ? 'outcomes not yet read' : 'none in these results', t.known ? ocBar(t, { labels: true, href: (k) => hashFor('opinions', { f: { ...F, oc: k } }) }) : null),
     stat('Median days to ruling', t.nDays ? fmt.med(t.medDays) : '—', t.nDays ? plural(t.nDays, 'ruling') + ' with a filing date' + (t.p25 != null ? ' · middle half ' + fmt.int(Math.round(t.p25)) + '–' + fmt.int(Math.round(t.p75)) : '') : 'no motion filing dates on file'),
     stat('Median length', pages.length ? fmt.med(median(pages)) + (median(pages) === 1 ? ' page' : ' pages') : '—', pages.length ? plural(pages.length, 'opinion') + ' with a page count · longest ' + fmt.int(d3.max(pages)) : 'no page counts on file'));
-  const chart = el('div', { className: 'chart op-years' });
   const focus = F.judge || (top ? top[0] : '');
   const judges = F.judge ? null : drawer(byJ.map(([c, k]) => { const max = byJ[0][1]; const tr = el('span', { className: 'sb-track' }); const i = el('i'); i.style.width = (k / max) * 100 + '%'; tr.append(i);
     const r = el('button', { type: 'button', className: 'op-jrow' + (c === focus ? ' on' : '') }, el('span', { className: 'sb-l', textContent: S.names[c] }), tr, el('span', { className: 'sb-v', textContent: fmt.int(k) }));
     r.title = 'Show only Judge ' + S.names[c] + '\'s opinions'; r.addEventListener('click', () => opSet({ judge: c, by: '' })); return r; }), { more: (k) => 'Show all ' + k + ' judges' });
+  const au = el('div', { className: 'op-card op-au' });
   box.replaceChildren(el('header', { className: 'fd' }, el('div', { className: 'fd-eyebrow' }, el('span', { textContent: 'Finding' })), el('h2', { className: 'fd-finding', textContent: head })), stats,
-    el('div', { className: 'op-viz' + (judges ? '' : ' one') },
-      el('div', { className: 'op-card' }, el('h3', { textContent: F.judge ? 'Opinions by year' : 'Opinions by year, Judge ' + (S.names[focus] || '') + ' and the other judges' }), chart,
-        el('p', { className: 'op-note', textContent: 'Click a year to keep only that year.' })),
-      judges ? el('div', { className: 'op-card' }, el('h3', { textContent: 'Opinions by judge' }), judges) : null));
-  requestAnimationFrame(() => { if (chart.isConnected) opYears(chart, F.year ? rows : rows, focus, F); });
+    el('div', { className: 'op-viz' + (judges ? '' : ' one') }, au, judges ? el('div', { className: 'op-card' }, el('h3', { textContent: 'Opinions by judge' }), judges) : null));
+  opCites(au, rows, settled);
 }
-function opYears(box, rows, focus, F) {
-  const S = state.stats; const base = F.year ? finderRows({ ...F, year: '' }) : rows;
-  const y0 = +S.since.opinions.slice(0, 4); const y1 = +S.opThrough.slice(0, 4); const years = d3.range(y0, y1 + 1).map(String);
-  const data = years.map((y) => { const v = base.filter((o) => o.date.slice(0, 4) === y); const a = v.filter((o) => o.judge === focus).length; return { y, a, b: v.length - a, n: v.length }; });
-  const H = 170; const m = { t: 18, r: 6, b: 26, l: 6 };
-  const { svg, W } = frame(box, H, 'Opinions matching the search, by year');
-  const x = d3.scaleBand(years, [m.l, W - m.r]).padding(0.28); const y = d3.scaleLinear([0, d3.max(data, (d) => d.n) || 1], [H - m.b, m.t]);
-  data.forEach((d) => {
-    const g = svg.append('g').style('cursor', 'pointer').on('click', () => opSet({ year: F.year === d.y ? '' : d.y }))
-      .attr('data-tip', `${d.y}: ${plural(d.n, 'opinion')}` + (focus && S.names[focus] ? `\nJudge ${S.names[focus]}: ${fmt.int(d.a)}\nOther judges: ${fmt.int(d.b)}` : '') + '\nClick to ' + (F.year === d.y ? 'show every year' : 'keep only ' + d.y));
-    g.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', y(d.n)).attr('height', y(0) - y(d.n)).style('fill', 'var(--court)').style('opacity', F.year && F.year !== d.y ? 0.35 : 1).attr('rx', 2);
-    g.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', y(d.a)).attr('height', y(0) - y(d.a)).style('fill', 'var(--judge)').style('opacity', F.year && F.year !== d.y ? 0.35 : 1);
-    svg.append('text').attr('class', 'lbl').attr('x', x(d.y) + x.bandwidth() / 2).attr('y', y(d.n) - 5).attr('text-anchor', 'middle').text(fmt.int(d.n));
-    svg.append('text').attr('x', x(d.y) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(d.y);
-  });
-  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0) + 0.5).attr('y2', y(0) + 0.5).style('stroke', 'var(--line-2)');
+// The authorities these opinions cite most (Dec. 22, 2026, in place of a chart of opinions by year): the legal
+// standard set apart in one line (an authority cited in at least a fifth of the court's rulings on some kind of
+// motion), then the rest ranked by the number of these opinions citing each, every row opening the opinions behind it.
+function opCites(box, rows, settled) {
+  if (!CITES) { box.replaceChildren(el('h3', { textContent: 'Authorities most often cited in these opinions' }), el('p', { className: 'cap', textContent: 'Reading the citations…' }));
+    citesLoad().then((C) => { if (C && state.page === 'opinions' && box.isConnected) opCites(box, rows, settled); }); return; }
+  const { list: every, read } = citeCounts(rows); const STD = citeStandard().all;
+  const std = every.filter((e) => STD.has(e.i)); const list = every.filter((e) => !STD.has(e.i)); const top = list[0];
+  const h = top ? `Beyond the legal standard, ${authName(CITES.auth[top.i])} is cited most often in these opinions: ${fmt.int(top.n)} of the ${fmt.int(read)} read.` : 'Authorities most often cited in these opinions';
+  const rowsEl = top ? list.slice(0, 40).map((e, k) => authRow(e, read, k + 1, top.n)) : [];
+  box.replaceChildren(...[el('h3', { textContent: settled ? h : 'Authorities most often cited in these opinions' }),
+    stdLine(std.slice(0, 6), read, 'The legal standard:'),
+    rowsEl.length ? drawer(rowsEl, { limit: 8, className: 'au', more: (n) => 'Show the ' + fmt.int(n) + ' most cited' }) : el('p', { className: 'cap', textContent: read ? 'These opinions do not cite an authority beyond the legal standard that the site can read.' : 'The text of these opinions has not been read.' }),
+    el('p', { className: 'op-note' }, 'Each count is the number of these opinions citing the authority at least once. The legal standard is each authority cited in at least a fifth of the court\'s written rulings on one kind of motion. ', el('a', { href: 'methodology.html#authorities', textContent: 'How we count' }))].filter(Boolean));
 }
 // One reading card: the case, the judge, the outcome, the length, the ruling, and the passage.
 function opCard(o, ftOn) {

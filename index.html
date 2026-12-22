@@ -720,19 +720,7 @@
 
     <div class="stack" id="mo-type">
 
-      <section class="panel" id="mo-p-oc" aria-labelledby="h-mo-oc">
-        <div class="ph"><h2 id="h-mo-oc">Outcomes of written rulings</h2><span class="count" id="mo-oc-n"></span></div>
-        <div class="mo-oc">
-          <div class="mo-oc-left" id="mo-oc-left"></div>
-          <div class="mo-oc-right"><div class="chart" id="mo-units"></div></div>
-        </div>
-      </section>
-
       <div class="mo-grid">
-        <section class="panel" id="mo-p-time" aria-labelledby="h-mo-time">
-          <div class="ph"><h2 id="h-mo-time">Time from filing to ruling</h2><div class="legend" id="mo-time-legend"></div></div>
-          <div class="pb"><div class="chart" id="mo-time"></div><div class="facts three mo-tiles" id="mo-time-tiles"></div><p class="foot-note" id="mo-time-note"></p></div>
-        </section>
         <section class="panel" id="mo-p-rank" aria-labelledby="h-mo-rank">
           <div class="ph"><h2 id="h-mo-rank">District judges compared</h2><span class="count" id="mo-rank-n"></span><button type="button" class="btn sm" data-csv="mor" title="Every measure for every district judge">CSV</button></div>
           <div class="filters pad"><label>Rank the judges by<select id="mo-rank"></select></label></div>
@@ -764,18 +752,10 @@
     </div>
 
     <div class="stack" id="mo-pending" hidden>
-      <div class="kpis four" id="mt-kpis"></div>
-      <section class="panel" id="mt-charts" hidden>
-        <div class="ph"><h2 id="h-mt-charts">Motions recorded from the docket feed</h2><div class="legend" id="mt-legend"></div></div>
-        <div class="trio">
-          <div><h3 id="mt-h-days">Motions filed by day <span class="n" id="mt-days-n"></span></h3><div class="chart" id="c-mt-days"></div></div>
-          <div><h3 id="mt-h-kinds">Motions by kind</h3><div id="mt-kinds"></div></div>
-          <div><h3 id="mt-h-wait">Days from filing to ruling <span class="n" id="mt-wait-n"></span></h3><div class="chart" id="c-mt-wait"></div></div>
-        </div>
-      </section>
-      <section class="panel">
-        <div class="ph"><h2>Motions by judge</h2><button type="button" class="btn ghost" data-csv="mj">Export CSV</button></div>
-        <div class="scroll"><table class="t" id="mj-table"></table></div>
+      <section class="panel" id="mt-judges-p" aria-labelledby="h-mt-judges">
+        <div class="ph"><h2 id="h-mt-judges">Contested motions awaiting a ruling, by judge</h2><button type="button" class="btn ghost" data-csv="mj">Export CSV</button></div>
+        <div class="scroll"><table class="t mt-jt" id="mj-table"></table></div>
+        <p class="foot-note pad" id="mt-judges-note"></p>
       </section>
       <details class="explain">
         <summary>How rulings are matched</summary>
