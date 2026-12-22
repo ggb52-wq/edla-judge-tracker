@@ -114,7 +114,7 @@ function sourcesSection() {
       el('td', {}, el('span', { className: 'lg-st ' + (r.status === 'none' ? 'late' : r.status), textContent: ST[r.status] }))))));
   return el('section', { className: 'lg-src', id: 'lg-sources' }, findingHead({ eyebrow: 'Sources', finding, id: 'h-lg-src',
     info: ['A source is late when its last read is older than its schedule allows: the feed 45 minutes, the order search 26 hours, written opinions five days behind, the court\'s calendar two days, submission dates 36 hours, court news six hours past a day, the judges\' pages eight days, and the pending list two days. Sources whose files change only when the source posts something new are listed as periodic. ',
-      el('a', { href: 'methodology.html#sources', textContent: 'How we count' })] }),
+      el('a', { href: 'methodology.html#log-sources', textContent: 'How we count' })] }),
   el('div', { className: 'scroll' }, table),
   missed.length ? missedNote(missed) : null);
 }
