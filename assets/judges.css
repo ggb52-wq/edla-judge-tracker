@@ -208,3 +208,22 @@ table.pend tr.idle td { color: var(--ink-3); }
 .cmp-rl .s { display: block; color: var(--ink-3); font-size: 11.5px; }
 a.jm-v { color: inherit; text-decoration: none; }
 a.jm-v:hover b { color: var(--link); text-decoration: underline; }
+/* Judge page, Dec. 22, 2026 review: kind switches, slowest rulings, overdue motions, pending-case groups. */
+.jd-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.jd-kind { font: 500 12.5px var(--font); padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--panel); color: var(--ink-2); cursor: pointer; }
+.jd-kind:hover { border-color: var(--ink-3); color: var(--ink); }
+.jd-kind.on { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+#j-slow .jd-cfacts { margin-bottom: 14px; }
+.t.jd-slow td.wrap { max-width: 320px; }
+tr.jd-late td:nth-child(5) b { color: var(--o-denied, var(--ink)); }
+.jd-grp > summary { list-style: none; cursor: pointer; }
+.jd-grp > summary::-webkit-details-marker { display: none; }
+.jd-grp > summary:hover { background: var(--hover); }
+.jd-grp[open] > summary { background: var(--raise); }
+.jd-glist { margin: 4px 0 10px; padding: 0 4px 0 26px; font-size: 12.5px; max-height: 320px; overflow: auto; }
+.jd-glist li { padding: 2px 0; }
+.jd-glist small { color: var(--ink-3); }
+#h-jau + .info { vertical-align: middle; }
+.au-row > .foot-note { margin: 2px 0 0 34px; }
+@media (max-width: 700px) { #j-slow .jd-cfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.t.jd-slow .pend-case small { display: block; color: var(--ink-3); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

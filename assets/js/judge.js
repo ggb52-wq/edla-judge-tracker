@@ -1,16 +1,16 @@
-import { $, CATS, cap, ord, writeHash, FEW, MCATS, MCAT_LONG, PAGE_BINS, SAFE_URL, addDays, axisStyle, drawRules, el, emptyChart, fact, fillTypeSelect, findHref, fmt, fmtDate, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, isWorkday, joinAnd, judgesAlpha, later, legendItem, lineChart, linkKind, magData, mcatLabel, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, outcomePill, pageCount, pctOf, plural, setHead, sinceWhen, state, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, zeroCats } from './shared.js';
+import { $, axisStyle, cap, daysBetween, drawRules, el, emptyChart, fact, FEW, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, hashFor, isMotion, joinAnd, judgesAlpha, KNOWN, later, legendItem, lineChart, linkKind, magData, MCAT_LONG, mcatLabel, MCATS, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, ord, outcomePill, OUTCOMES, PAGE_BINS, pageCount, pctOf, plural, SAFE_URL, setHead, sinceWhen, state, textMatch, tipHide, tipShow, todayIso, typeMatch, writeHash, zeroCats } from './shared.js';
 import { ca5Mix, ca5Rows, ca5Since, judgePlaces, rateNote } from './home.js';
 import { chip, drawer, factTile, infoPop, stripChart, tabs } from './components.js';
 import { followStar } from './follow.js';
 import * as CN from './counsel.js';  // the counsel index; the Counsel page owns the counting rules (judgeCounselTop)
 const { cnIndex, counselLoad } = CN;
-import { motionTable } from './motions.js';
-import { drawJudgeCjra, drawJudgeTrials, idbAll } from './trials.js';
-import { ACT_DAYS, actItems, activity, cleanEvent } from './activity.js';
-import { CAL_SRC, calEvents, drawJudgeCal, fmtTime, mondayOf } from './calendar.js';
-import { caseHref, dayWord, waitSamples } from './cases.js';
+import { AU_NOTE, CITES, authCite, authHref, authName, citeCounts, citesLoad } from './motions.js';
+import { cjraJudge as cjraJudgeRow, drawJudgeCjra, drawJudgeTrials, idbAll } from './trials.js';
+import { ACT_DAYS, actItems, activity } from './activity.js';
+import { drawJudgeCal } from './calendar.js';
+import { caseHref, caseNumLink, dayWord, waitSamples } from './cases.js';
 import { magHref, magJudges } from './magistrates.js';
-import { drawJudgePending } from './pending.js';
+import { drawJudgePending, judgePending, pendingRows } from './pending.js';
 // ------------------------------------------------------------ page: one judge
 // ------------------------------------------------------------ judge dossier (redesign, Dec. 19, 2026)
 // One sentence and a fingerprint (the judge's place among the district judges on eight measures), the three to five
@@ -56,11 +56,13 @@ function showJudgeTab() {
   if (!jdDrawn.has(k) && jdCtx) { jdDrawn.add(k); JTAB_DRAW[k](jdCtx); }
 }
 const JTAB_DRAW = {
-  rulings: ({ code, name, or, op }) => { drawJudgeOutcomes(op, name); drawJudgeDecided(code, name, op); drawJudgeHabits(or, op, name); drawFeed(); drawJudgeAppeals(code, name); drawJudgeTrials(code, name);
+  rulings: ({ code, name, or, op }) => { drawJudgeOutcomes(op, name); drawJudgeDecided(code, name, op); drawJudgeAuthorities(code, name); drawFeed(); drawJudgeAppeals(code, name); drawJudgeTrials(code, name);
     $('j-trials-panel').hidden = !idbAll().some((r) => r.trial && r.judge === code); },
   pace: ({ code, name, or, op }) => { drawJudgeActivity(or, op, name); drawJudgePace(code, name, or, op); },
   docket: ({ code, name }) => {
     drawJudgePending(code, name); drawJudgeMotions(code); drawJudgeCal(code, name); drawJudgeCjra(code, name); drawJudgeDocket(code, name);
+    // The reported list is kept for a judge it names; a judge with nothing reported over six months or three years gets no panel.
+    const cjJ = cjraJudgeRow(code); $('j-cjra-panel').hidden = !!cjJ && !(cjJ.motions || cjJ.cases || cjJ.bench);
     // The reported pending matters list every motion; five show until opened.
     const cj = $('j-cjra').querySelector('table tbody'); if (cj) capKids(cj, 5, 'Show all ' + cj.children.length + ' motions', cj.closest('.scroll') || cj.closest('table'));
     const acts = activity().rows.filter((r) => r.judge === code);
@@ -178,18 +180,16 @@ function ca5Measure(code) {
 // Standout records: the facts from the docket (judgeFacts) that the fingerprint does not show, each ranked against the
 // same record for every district judge. Tiles show the records in the top or bottom quarter, furthest first, up to
 // four; none when nothing stands out.
-const REC_WORDS = { longest: ['longest', 'shortest'], long20: ['highest', 'lowest'], opday: ['most', 'fewest'], opmonth: ['most', 'fewest'], run: ['longest', 'shortest'],
-  case: ['most', 'fewest'], ordday: ['most', 'fewest'], early: ['earliest', 'latest'], late: ['latest', 'earliest'] };
+// The records ranked among the judges (Dec. 22, 2026: the clock-time, one-day, and run-of-days records were cut as trivia).
+const REC_WORDS = { longest: ['longest', 'shortest'], long20: ['highest', 'lowest'], opmonth: ['most', 'fewest'], case: ['most', 'fewest'] };
 const REC_NOTE = { longest: 'The longest written opinion with a page count.', long20: 'The share of written opinions with a page count that run 20 pages or more.',
-  opday: 'The most written opinions dated the same day.', opmonth: 'The most written opinions in one calendar month.', run: 'The most consecutive working days with at least one written opinion.',
-  case: 'The most written opinions in one case.', ordday: 'The most civil orders entered on one day.', early: 'The earliest time of day a civil order was entered (Central).', late: 'The latest time of day a civil order was entered (Central).' };
+  opmonth: 'The most written opinions in one calendar month.', case: 'The most written opinions in one case.' };
 let recMemo = null;
 function allRecords() {
   const S = state.stats; if (recMemo && recMemo.S === S) return recMemo.by;
   const by = new Map();
   S.opinions.forEach((op) => { const or = S.orders.find((r) => r.code === op.code); if (!or) return;
-    const ords = state.data.orders.filter((o) => o.judge === op.code && o.date >= or.start && o.date <= S.through);
-    by.set(op.code, judgeFacts(op.code, op.name, or, op, ords)); });
+    by.set(op.code, judgeFacts(op.code, op.name, or, op)); });
   recMemo = { S, by }; return by;
 }
 function drawStandouts(code) {
@@ -268,47 +268,142 @@ function drawJudgeActivity(or, op, name) {
     keys: [{ k: 'merits', label: 'Dispositive rulings', color: judge }, { k: 'rest', label: 'Other opinions and R&Rs', color: court }],
     get: (r, k) => { const c = r.by[code] || zeroCats(); return k === 'merits' ? meritsOf(c) : c.other + c.rr; },
     href: (r) => findHref({ judge: code, month: r.month }) });
-  const days = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri']];
-  if (!or.orders) emptyChart($('c-j-dow'), 168, 'No civil orders in this period');
-  else groupedColumns($('c-j-dow'), { cats: days.map(([k]) => k), catLabel: (k) => days.find((d) => d[0] === k)[1], fmtY: fmt.pct0, label: 'Share of orders by weekday',
-    tipTitle: (k) => days.find((d) => d[0] === k)[1] + ': share of civil orders',
-    series: [{ label: 'Judge ' + name, color: judge, values: days.map(([k]) => or[k]) }, { label: 'All judges', color: court, values: days.map(([k]) => S.dowCourt[k]) }] });
   setHead('j-h-weekly', `Judge ${name} has issued ${fmt.d1(or.per_day)} civil orders per working day ${sinceWhen(or.start)}; the median judge has issued ${fmt.d1(S.totals.medPerDay)}.`);
   setHead('j-h-monthly', `Judge ${name} has issued ${fmt.int(op.total)} written opinions ${sinceWhen(op.start)}; ${fmt.int(op.merits)} were dispositive rulings.`);
-  if (or.orders) { const top = days.reduce((a, [k]) => (or[k] > or[a] ? k : a), 'mon'); const full = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday' };
-    setHead('j-h-dow', `${full[top]} is Judge ${name}'s busiest day for civil orders: ${fmt.pct0(or[top])} of the total, against ${fmt.pct0(S.dowCourt[top])} for all judges.`); }
 }
 
-function drawJudgeHabits(or, op, name) {
-  const S = state.stats;
-  const habNote = `Civil orders ${sinceWhen(or.start)}, and the orders chambers marked for the Written Opinions Report. The figure measures how often chambers uses that designation. An order that gives reasons without the designation is not counted.`;
-  if (or.orders) setHead('h-habits', `Judge ${name} marked ${fmt.pct0(op.written_window / or.orders)} of ${fmt.int(or.orders)} civil orders as written opinions; the median judge marked ${fmt.pct0(S.totals.medWrittenShare)}.`);
-  $('j-habits').replaceChildren(
-    fact('Civil orders', fmt.int(or.orders), fmt.int(or.text_orders) + ' entered as text orders (' + pctOf(or.text_orders, or.orders) + ')'),
-    fact('Marked as written opinions', fmt.int(op.written_window), pctOf(op.written_window, or.orders) + ' of orders · median judge ' + fmt.pct0(S.totals.medWrittenShare)),
-    fact('Orders on motions', fmt.int(or.motion_orders), 'orders whose docket event names a motion'),
-    fact('Written opinions on motions', fmt.int(op.written_motions), pctOf(op.written_motions, or.motion_orders) + ' of orders on motions'),
-  );
-  noteMark('h-habits', habNote);
+// Motions on the docket with no ruling matched, longest pending first, each beside the judge's own median time to rule
+// on that kind of motion (all judges' when the judge has fewer than FEW rulings of the kind with a filing date).
+function typicalWait(code, kind) {
+  const R = waitSamples(); const own = R.filter((r) => r.judge === code && r.kind === kind).map((r) => r.days).sort((a, b) => a - b);
+  const all = R.filter((r) => r.kind === kind).map((r) => r.days).sort((a, b) => a - b);
+  if (own.length >= FEW) return { med: d3.quantileSorted(own, 0.5), n: own.length, own: true };
+  if (all.length >= FEW) return { med: d3.quantileSorted(all, 0.5), n: all.length, own: false };
+  return null;
 }
-
+let jmAll = false;
 function drawJudgeMotions(code) {
-  const S = state.stats; const M = S.motions.filter((m) => m.judge === code);
+  const S = state.stats; const name = S.names[code]; const M = S.motions.filter((m) => m.judge === code); const today = todayIso();
   $('j-motions-all').href = hashFor('motions', { mo: { type: 'pending' }, mt: { judge: code, view: 'pending' } });
   const box = $('j-motions');
-  if (!M.length) {
-    box.replaceChildren(el('p', { className: 'cap', textContent: S.motionsSince
-      ? `None since ${fmtDate(S.motionsSince)}.`
-      : 'No motions have been recorded yet.' }));
-    return;
-  }
-  const past = M.filter((m) => m.past); const waiting = M.filter((m) => !m.ruled);
-  const rows = waiting.slice(0, 5);
-  setHead('h-jm', `${fmt.int(waiting.length)} of Judge ${S.names[code]}'s ${fmt.int(M.length)} recorded motions have no ruling on the docket.`);
+  if (!M.length) { box.replaceChildren(el('p', { className: 'cap', textContent: S.motionsSince ? `The feed has not shown a motion in Judge ${name}'s cases since ${fmtDate(S.motionsSince)}.` : 'No motions have been recorded yet.' })); return; }
+  const waiting = M.filter((m) => !m.ruled);
+  const proc = waiting.filter((m) => m.kind === 'procedural');
+  const rows = waiting.filter((m) => m.kind !== 'procedural').map((m) => { const age = daysBetween(m.date, today); const t = typicalWait(code, m.kind); return { m, age, t, late: !!t && age > t.med }; })
+    .sort((a, b) => b.age - a.age || a.m.case.localeCompare(b.m.case));
+  const late = rows.filter((r) => r.late).length; const under = rows.filter((r) => r.m.past).length;
+  setHead('h-jm', `${plural(rows.length, 'motion')} in Judge ${name}'s cases await a ruling; ${fmt.int(late)} ${late === 1 ? 'has' : 'have'} been pending longer than the median time to rule on that kind of motion.`);
+  noteMark('h-jm', `Motions the court's feed has shown since ${fmtDate(S.motionsSince)} with no later order or opinion in the case matched to them. Scheduling and procedural motions (continuances, consent dismissals, leave to file) are counted below the list and left out of it. The median is Judge ${name}'s own time from filing to ruling on that kind of motion when ${FEW} or more rulings are on file, and all judges' otherwise.`, 'slow');
+  const lim = jmAll ? rows.length : 10;
+  const table = el('table', { className: 't' }, el('thead', {}, el('tr', {}, ...['Case · doc', 'Motion', 'Filed', 'Submission', 'Days pending', 'Median to ruling', 'Case name'].map((c, i) => el('th', { className: [4, 5].includes(i) ? 'r' : '', textContent: c })))),
+    el('tbody', {}, ...rows.slice(0, lim).map(({ m, age, t, late: lt }) => el('tr', { className: lt ? 'jd-late' : '' },
+      el('td', { className: 'txt' }, caseNumLink(m.case, m.doc)),
+      el('td', { className: 'ev', textContent: m.event }),
+      el('td', { className: 'mono', textContent: fmtMDY(m.date) }),
+      el('td', { className: 'mono' + (m.submit && !m.subEst ? '' : ' dim'), textContent: m.submit ? fmtMDY(m.submit) + (m.subEst ? ' est.' : '') : 'not stated' }),
+      el('td', { className: 'num' }, el('b', { textContent: fmt.int(age) })),
+      el('td', { className: 'num' + (t ? '' : ' dim'), textContent: t ? fmt.int(Math.round(t.med)) + (t.own ? '' : ' (all judges)') : '—', title: t ? (t.own ? 'Judge ' + name : 'All judges') + ': median from ' + plural(t.n, 'ruling') : 'Fewer than ' + FEW + ' rulings of this kind with a filing date' }),
+      el('td', { className: 'wrap', textContent: m.title || '' })))));
+  const more = rows.length > 10 ? el('button', { type: 'button', className: 'drawer-more', textContent: jmAll ? 'Show the 10 longest pending' : 'Show all ' + fmt.int(rows.length) + ' motions' }) : null;
+  if (more) more.addEventListener('click', () => { jmAll = !jmAll; drawJudgeMotions(code); });
   box.replaceChildren(
-    el('div', { className: 'facts' }, fact('Motions recorded', fmt.int(M.length), 'since ' + fmtShort(S.motionsSince)), fact('Awaiting a ruling', fmt.int(waiting.length), 'no later order matched'),
-      fact('Under submission', fmt.int(past.length), past.length ? 'median ' + fmt.med(median(past.map((m) => m.daysPast))) + ' days past' : 'none right now'), fact('Ruling found', fmt.int(M.length - waiting.length), 'matched to a later order')),
-    rows.length ? el('div', { className: 'scroll', style: 'margin-top:12px' }, motionTable(rows, false)) : null);
+    el('div', { className: 'facts' }, fact('Awaiting a ruling', fmt.int(rows.length), 'besides ' + plural(proc.length, 'procedural motion')),
+      fact('Past the median', fmt.int(late), 'pending longer than the median ruling'), fact('Under submission', fmt.int(under), 'submission date passed'),
+      fact('Longest pending', rows.length ? plural(rows[0].age, 'day') : '—', rows.length ? rows[0].m.case + ' · ' + rows[0].m.event : 'none')),
+    rows.length ? el('div', { className: 'scroll', style: 'margin-top:12px' }, table) : el('p', { className: 'cap', textContent: 'Every motion on file other than procedural ones has a ruling matched to it.' }),
+    ...(more ? [more] : []));
+}
+
+// Pending cases by nature of suit and by referred magistrate judge: each group opens the list of its cases, the most
+// involved first (pending.js ranks them). The gray mark is the same share among every district judge's pending cases.
+function groupList(groups, total, courtOf, courtTotal) {
+  const max = d3.max(groups, (g) => Math.max(g.list.length / total, courtTotal ? courtOf(g.key) / courtTotal : 0)) || 1;
+  return el('div', { className: 'sbars jd-groups' }, ...groups.map((g) => {
+    const n = g.list.length; const share = n / total; const cs = courtTotal ? courtOf(g.key) / courtTotal : null;
+    const track = el('span', { className: 'sb-track' }); const bar = el('i'); bar.style.width = (share / max) * 100 + '%'; track.append(bar);
+    if (cs != null) { const mk = el('b'); mk.style.left = (cs / max) * 100 + '%'; track.append(mk); }
+    const sum = el('summary', { className: 'sb-row', title: g.label + ': ' + plural(n, 'pending case') + (cs != null ? '; all judges ' + fmt.pct0(cs) : '') }, el('span', { className: 'sb-l', textContent: g.label }), track, el('span', { className: 'sb-v', textContent: fmt.int(n) + ' · ' + fmt.pct0(share) }));
+    const items = g.list.slice(0, 30).map((r) => el('li', {}, el('a', { href: caseHref(r.case), textContent: r.case }), ' ', el('span', { textContent: r.title || '' }), el('small', { textContent: ' · ' + plural(r.score, 'point') + (r.last ? ' · last action ' + fmtDate(r.last) : '') })));
+    if (g.list.length > 30) items.push(el('li', { className: 'dim', textContent: plural(g.list.length - 30, 'more case') + ' in the pending-cases table above.' }));
+    return el('details', { className: 'jd-grp' }, sum, el('ol', { className: 'jd-glist' }, ...items));
+  }));
+}
+function drawJudgeDocket(code, name) {
+  const CI = caseIndex(); const S = state.stats;
+  const mine = judgePending(code); const all = pendingRows().filter((r) => S.names[r.judge]);
+  // The FJC list gives a nature-of-suit code; CourtListener's docket gives the name. A code takes the name most often
+  // paired with it among the pending cases that have both.
+  const named = new Map(); pendingRows().forEach((r) => { const t = (CI.docket.get(r.case) || {}).nos; if (t && typeof r.nos === 'number') { const m = named.get(r.nos) || new Map(); m.set(t, (m.get(t) || 0) + 1); named.set(r.nos, m); } });
+  const codeName = new Map([...named].map(([c, m]) => [c, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
+  const nosOf = (r) => (CI.docket.get(r.case) || {}).nos || (typeof r.nos === 'string' ? r.nos : '') || (typeof r.nos === 'number' && r.nos ? codeName.get(r.nos) || 'Nature of suit ' + r.nos : '');
+  const group = (L, keyOf) => { const m = new Map(); L.forEach((r) => { const k = keyOf(r); if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; };
+  const mN = group(mine, nosOf); const aN = group(all, nosOf);
+  const nTot = d3.sum([...mN.values()], (v) => v.length); const aTot = d3.sum([...aN.values()], (v) => v.length);
+  const nGroups = [...mN].map(([k, list]) => ({ key: k, label: k, list })).sort((a, b) => b.list.length - a.list.length || a.label.localeCompare(b.label));
+  $('j-nos').replaceChildren(nGroups.length ? groupList(nGroups, nTot, (k) => (aN.get(k) || []).length, aTot) : el('p', { className: 'cap', textContent: 'None on file.' }));
+  if (nGroups.length) capKids($('j-nos').firstChild, 6, 'Show all ' + nGroups.length + ' natures of suit');
+  $('j-nos-n').textContent = fmt.int(nTot) + ' of ' + plural(mine.length, 'pending case') + ' with a nature of suit on file';
+  if (nGroups.length) setHead('j-h-nos', `${nGroups[0].label} is the most common nature of suit among Judge ${name}'s pending cases: ${fmt.int(nGroups[0].list.length)} of ${fmt.int(nTot)}.`);
+  else setHead('j-h-nos', 'Nature of suit');
+
+  const mjNames = magData().names || {};
+  const refOf = (r) => mjNames[(CI.docket.get(r.case) || {}).referred] || '';
+  const mR = group(mine, refOf); const aR = group(all, refOf);
+  const rTot = d3.sum([...mR.values()], (v) => v.length); const arTot = d3.sum([...aR.values()], (v) => v.length);
+  const rGroups = magJudges().filter((j) => mR.get(j.code)).map((j) => ({ key: j.code, label: j.name, list: mR.get(j.code) })).sort((a, b) => b.list.length - a.list.length);
+  $('j-ref').replaceChildren(...(rGroups.length ? [groupList(rGroups, rTot, (k) => (aR.get(k) || []).length, arTot), el('p', { className: 'foot-note' }, ...rGroups.slice(0, 3).flatMap((g, i) => [i ? ' · ' : '', el('a', { href: magHref(g.key), textContent: 'Judge ' + g.label + ' →' })]))] : [el('p', { className: 'cap', textContent: 'None on file.' })]));
+  $('j-ref-n').textContent = fmt.int(rTot) + ' of ' + plural(mine.length, 'pending case') + ' with a referral on file';
+  if (rGroups.length) setHead('j-h-ref', `Magistrate Judge ${rGroups[0].label} is the referred judge in ${fmt.int(rGroups[0].list.length)} of Judge ${name}'s ${fmt.int(rTot)} pending cases with a referral on file.`);
+  else setHead('j-h-ref', 'Referred magistrate judges');
+}
+
+// Authorities the judge cites most (data/citations.json): for the judge's own written opinions, optionally one kind of
+// motion, each authority's count is the number of those opinions that cite it, beside the share of the other district
+// judges' opinions of the same kind that cite it. "Cited more than by other judges" orders by that ratio, among
+// authorities cited in at least FEW of the judge's opinions.
+const AU_KINDS = [['', 'All written opinions'], ['r12', 'Rule 12'], ['r56', 'Rule 56'], ['discovery', 'Discovery'], ['daubert', 'Daubert / expert'], ['limine', 'In limine'], ['remand', 'Remand']];
+let auKind = ''; let auSort = 'n'; let auCode = ''; let auLimit = 10;
+function drawJudgeAuthorities(code, name) {
+  const box = $('j-au'); if (auCode !== code) { auKind = ''; auSort = 'n'; auLimit = 10; auCode = code; }
+  if (!CITES) { box.replaceChildren(el('p', { className: 'cap', textContent: 'Reading the citations…' }));
+    citesLoad().then((C) => { if (state.page === 'judge' && state.judge === code) { if (C) drawJudgeAuthorities(code, name); else box.replaceChildren(el('p', { className: 'cap', textContent: 'The citation data did not load.' })); } }); return; }
+  const S = state.stats; const own = (o) => !o.mj && !Number(o.rr) && S.names[o.judge];
+  const pick = (o) => typeMatch(o, auKind);
+  const mineRows = S.recent.filter((o) => o.judge === code && own(o) && pick(o));
+  const otherRows = S.recent.filter((o) => o.judge !== code && own(o) && pick(o));
+  const { list, read } = citeCounts(mineRows); const other = citeCounts(otherRows);
+  const oN = new Map(other.list.map((e) => [e.i, e.n]));
+  list.forEach((e) => { e.o = oN.get(e.i) || 0; e.os = other.read ? e.o / other.read : 0; e.ratio = read ? (e.n / read) / Math.max(e.os, 1 / Math.max(1, other.read)) : 0; });
+  const kinds = AU_KINDS.filter(([k]) => !k || S.recent.some((o) => o.judge === code && own(o) && typeMatch(o, k) && CITES.ops.has(o.case + '|' + o.doc)));
+  const kindLabel = (AU_KINDS.find(([k]) => k === auKind) || AU_KINDS[0])[1];
+  const sorted = auSort === 'ratio' ? list.filter((e) => e.n >= FEW).sort((a, b) => b.ratio - a.ratio || b.n - a.n) : list;
+  const top = list[0];
+  const what = auKind ? `written opinions on ${kindLabel} motions` : 'written opinions';
+  if (top) setHead('h-jau', `Judge ${name}'s ${fmt.int(read)} ${what} with text on file cite ${authName(CITES.auth[top.i])} most often: ${fmt.int(top.n)} of the ${fmt.int(read)}.`);
+  else setHead('h-jau', 'Authorities the judge cites most');
+  noteMark('h-jau', [`Each count is the number of Judge ${name}'s written opinions${auKind ? ' on ' + kindLabel + ' motions' : ''} that cite the authority at least once; reports and recommendations and rulings a magistrate judge signed are left out. "Other judges" is the share of the other district judges' opinions of the same kind that cite it. `, AU_NOTE], 'authorities');
+  const seg = (items, cur, set) => el('div', { className: 'jd-kinds', role: 'group' }, ...items.map(([k, l]) => { const b = el('button', { type: 'button', className: 'jd-kind' + (k === cur ? ' on' : ''), textContent: l }); b.setAttribute('aria-pressed', String(k === cur)); b.addEventListener('click', () => { set(k); auLimit = 10; drawJudgeAuthorities(code, name); }); return b; }));
+  const max = sorted.length ? d3.max(sorted, (e) => e.n) : 1;
+  const row = (e, k) => {
+    const a = CITES.auth[e.i]; const track = el('span', { className: 'sb-track' }); const bar = el('i'); bar.style.width = (e.n / max) * 100 + '%'; track.append(bar);
+    const cites = e.rulings.slice().sort((x, y) => y.date.localeCompare(x.date));
+    const rel = e.n >= FEW && e.os ? (e.n / read) / e.os : null;
+    return el('details', { className: 'au-row' },
+      el('summary', {}, el('span', { className: 'au-n', textContent: String(k) }),
+        el('span', { className: 'au-name' }, el('a', { href: authHref(a), target: '_blank', rel: 'noopener noreferrer', textContent: authName(a), title: 'Open the authority on CourtListener' }), el('small', { textContent: authCite(a) })),
+        el('span', { className: 'au-bar' }, track),
+        el('span', { className: 'au-v', textContent: fmt.int(e.n) + ' of ' + fmt.int(read), title: `Other judges: ${fmt.pct0(e.os)} of ${fmt.int(other.read)} opinions` + (rel ? ` · Judge ${name} cites it ${fmt.d1(rel)} times as often` : '') })),
+      el('p', { className: 'foot-note', textContent: `Cited in ${fmt.pct0(e.n / read)} of Judge ${name}'s ${what} and ${fmt.pct0(e.os)} of the other judges' (${fmt.int(e.o)} of ${fmt.int(other.read)}).` }),
+      el('ul', { className: 'au-list' }, ...cites.slice(0, 10).map((o) => el('li', {}, el('a', { href: opinionLink(o, linkKind(o)), target: '_blank', rel: 'noopener noreferrer', textContent: o.title || o.case }),
+        el('small', { textContent: [fmtDate(o.date), o.event || '', KNOWN.includes(o.oc) ? OUTCOMES[o.oc] : ''].filter(Boolean).join(' · ') }))),
+        ...(cites.length > 10 ? [el('li', { className: 'dim', textContent: plural(cites.length - 10, 'more opinion') + ' cite this authority.' })] : [])));
+  };
+  const more = sorted.length > auLimit ? el('button', { type: 'button', className: 'drawer-more', textContent: 'Show 15 more' }) : null;
+  if (more) more.addEventListener('click', () => { auLimit += 15; drawJudgeAuthorities(code, name); });
+  box.replaceChildren(seg(kinds, auKind, (k) => { auKind = k; }),
+    seg([['n', 'Most cited'], ['ratio', 'Cited more than by other judges']], auSort, (k) => { auSort = k; }),
+    sorted.length ? el('div', { className: 'au' }, ...sorted.slice(0, auLimit).map((e, k) => row(e, k + 1))) : el('p', { className: 'cap', textContent: auSort === 'ratio' ? `No authority is cited in ${FEW} or more of these opinions.` : 'The texts of these opinions do not contain a case citation the site can read.' }),
+    ...(more ? [more] : []));
 }
 
 function drawFeed() {
@@ -329,18 +424,7 @@ function drawFeed() {
 }
 
 // ------------------------------------------------------------ judge page: docket profile charts and facts from the data
-// Sequential shades of the judge's blue, mixed over the panel in CSS so a theme switch or the print sheet restyles them.
-const SHADES = [34, 52, 70, 85, 100];
-const shade = (lvl) => (lvl <= 0 ? 'var(--line)' : `color-mix(in srgb, var(--judge) ${SHADES[Math.min(SHADES.length, lvl) - 1]}%, var(--panel))`);
-const DAY_CLASSES = [[1, '1'], [2, '2'], [3, '3'], [4, '4–5'], [6, '6+']];  // written opinions in a day
-const dayLevel = (n) => (n <= 0 ? 0 : n >= 6 ? 5 : n >= 4 ? 4 : n);
-const WD = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
-const hourName = (h) => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
-const hourLong = (h) => (h % 12 || 12) + (h < 12 ? ' a.m.' : ' p.m.');
 const holidays = () => new Set(state.data.calendar.filter((r) => r.kind === 'holiday').map((r) => r.date));
-function shadeKey(items) {
-  return el('div', { className: 'shades' }, el('span', { textContent: 'Fewer' }), ...items.map(([lvl, label]) => { const i = el('i'); i.style.background = shade(lvl); return el('span', { className: 'sw' }, i, label || null); }), el('span', { textContent: 'More' }));
-}
 // The judge's cases in the period: every case with a written opinion or a civil order entered by the judge.
 let caseIdx = null;
 function caseIndex() {
@@ -357,125 +441,6 @@ function caseIndex() {
   return caseIdx;
 }
 const filedYear = (id, dk) => { const f = dk && /^\d{4}/.test(dk.filed || '') ? +dk.filed.slice(0, 4) : 0; if (f) return f; const m = String(id).match(/:(\d\d)-/); if (!m) return 0; const y = 2000 + +m[1]; return y > Math.max(+state.stats.through.slice(0, 4), +todayIso().slice(0, 4)) ? y - 100 : y; };
-
-// Written opinions by day: one cell per weekday, a column per week, shaded by count.
-// Holidays are outlined; days no Written Opinions Report on file covers are outlined with a dashed line.
-const heatCellStyle = (r, n, hol, gap) => {
-  if (hol || gap) r.attr('fill', 'none').style('stroke', 'var(--line-2)').attr('stroke-width', 1).attr('stroke-dasharray', gap && !hol ? '2 2' : null);
-  else r.style('fill', shade(dayLevel(n)));
-};
-const heatTip = (n, hol, gap) => (hol ? 'Court holiday' + (n ? ' · ' + plural(n, 'written opinion') : '')
-  : gap ? 'No Written Opinions Report on file for this day' + (n ? ' · ' + plural(n, 'written opinion') + ' from other sources' : '') : plural(n, 'written opinion'));
-function calHeat(box, { start, end, counts, label, href, gaps = new Set() }) {
-  const H = holidays();
-  const weeks = []; for (let w = mondayOf(start); w <= end; w = addDays(w, 7)) weeks.push(w);
-  const ml = 30; const mt = 16;
-  const W0 = Math.max(220, Math.floor(box.clientWidth || 300));
-  if ((W0 - ml) / Math.max(1, weeks.length) < 10) { calHeatByMonth(box, { start, end, counts, label, href, W0, H, gaps }); return; }
-  const step = Math.max(6, Math.min(17, Math.floor((W0 - ml) / Math.max(1, weeks.length))));
-  const cell = step - 2; const Hh = mt + step * 5;
-  const { svg } = frame(box, Hh, label);
-  svg.attr('viewBox', `0 0 ${W0} ${Hh}`);
-  ['Mon', 'Wed', 'Fri'].forEach((d, i) => svg.append('text').attr('x', 0).attr('y', mt + step * (i * 2) + cell - 1).text(d));
-  let lastMonth = ''; let lastX = -99;
-  weeks.forEach((w, wi) => {
-    const x = ml + wi * step;
-    const firstDay = [0, 1, 2, 3, 4].map((k) => addDays(w, k)).find((d) => d >= start) || w;
-    const mo = firstDay.slice(0, 7);
-    if (mo !== lastMonth && wi < weeks.length - 1 && x - lastX >= 30) { lastX = x; svg.append('text').attr('x', x).attr('y', 10).text(d3.utcFormat(wi === 0 || mo.endsWith('-01') ? '%b ’%y' : '%b')(utc(mo + '-01'))); lastMonth = mo; }
-    [0, 1, 2, 3, 4].forEach((k) => {
-      const d = addDays(w, k); if (d < start || d > end) return;
-      const y = mt + k * step; const n = counts.get(d) || 0; const hol = H.has(d);
-      const r = svg.append('rect').attr('x', x).attr('y', y).attr('width', cell).attr('height', cell).attr('rx', 1.5);
-      heatCellStyle(r, n, hol, gaps.has(d));
-      r.on('pointermove', (e) => tipShow([fmtDate(d), heatTip(n, hol, gaps.has(d))].concat(n && href ? ['Click to list the month\'s opinions'] : []), e.clientX, e.clientY)).on('pointerleave', tipHide);
-      if (n && href) r.style('cursor', 'pointer').on('click', () => { location.hash = href(d); });
-    });
-  });
-}
-
-// The same cells at phone width: one row per month, one cell per working day in order.
-function calHeatByMonth(box, { start, end, counts, label, href, W0, H, gaps }) {
-  const months = []; for (let m = start.slice(0, 7); m <= end.slice(0, 7); m = addDays(m + '-01', 32).slice(0, 7)) months.push(m);
-  const days = (m) => { const out = []; for (let d = m + '-01'; d.startsWith(m); d = addDays(d, 1)) { const w = utc(d).getUTCDay(); if (w > 0 && w < 6 && d >= start && d <= end) out.push(d); } return out; };
-  const ml = 34; const step = Math.max(6, Math.min(16, Math.floor((W0 - ml) / 23))); const cell = step - 2;
-  const Hh = months.length * step + 2;
-  const { svg } = frame(box, Hh, label);
-  months.forEach((m, mi) => {
-    const y = mi * step;
-    svg.append('text').attr('x', 0).attr('y', y + cell - 1).text(d3.utcFormat('%b')(utc(m + '-01')));
-    days(m).forEach((d, i) => {
-      const n = counts.get(d) || 0; const hol = H.has(d);
-      const r = svg.append('rect').attr('x', ml + i * step).attr('y', y).attr('width', cell).attr('height', cell).attr('rx', 1.5);
-      heatCellStyle(r, n, hol, gaps.has(d));
-      r.on('pointermove', (e) => tipShow([fmtDate(d), heatTip(n, hol, gaps.has(d))], e.clientX, e.clientY)).on('pointerleave', tipHide);
-      if (n && href) r.style('cursor', 'pointer').on('click', () => { location.hash = href(d); });
-    });
-  });
-}
-
-// Civil orders by weekday and clock hour of entry, with the hour totals as a column row on top.
-function hourHeat(box, { rows, courtShare, label, noun = 'civil order', nouns, who = 'this judge', of = 'this judge\'s timed orders' }) {
-  const used = rows.map((o) => +o.time.slice(0, 2));
-  const lo = Math.min(8, d3.min(used)); const hi = Math.max(17, d3.max(used));
-  const hours = d3.range(lo, hi + 1);
-  const days = WD.filter(([w]) => w >= 1 && w <= 5 || rows.some((o) => utc(o.date).getUTCDay() === w));
-  const grid = new Map(); rows.forEach((o) => { const k = utc(o.date).getUTCDay() + '|' + +o.time.slice(0, 2); grid.set(k, (grid.get(k) || 0) + 1); });
-  const byHour = hours.map((h) => d3.sum(days, ([w]) => grid.get(w + '|' + h) || 0));
-  const max = d3.max([...grid.values()]) || 1; const total = rows.length;
-  const ml = 32; const mt = 34; const ch = 18; const Hh = mt + days.length * ch + 18;
-  const { svg, W } = frame(box, Hh, label);
-  const x = d3.scaleBand(hours, [ml, W - 2]).paddingInner(0.08);
-  const top = d3.scaleLinear([0, d3.max([...byHour.map((v) => v / total), ...hours.map((h) => courtShare[h] || 0)]) || 1], [mt - 6, 2]);
-  const bw = Math.min(24, x.bandwidth());
-  hours.forEach((h, i) => {
-    const x0 = x(h) + (x.bandwidth() - bw) / 2; const v = byHour[i] / total; const y0 = top(v);
-    if (byHour[i]) svg.append('path').style('fill', 'var(--judge)').attr('d', `M${x0},${mt - 6}V${y0 + 1.5}q0,-1.5 1.5,-1.5H${x0 + bw - 1.5}q1.5,0 1.5,1.5V${mt - 6}Z`);
-    if (courtShare[h]) svg.append('line').attr('x1', x(h)).attr('x2', x(h) + x.bandwidth()).attr('y1', top(courtShare[h])).attr('y2', top(courtShare[h])).style('stroke', 'var(--court)').attr('stroke-width', 2);
-    svg.append('rect').attr('x', x(h)).attr('y', 0).attr('width', x.bandwidth()).attr('height', mt - 4).attr('fill', 'transparent')
-      .on('pointermove', (e) => tipShow([hourLong(h) + ' to ' + hourLong((h + 1) % 24), { color: 'var(--judge)', value: fmt.pct0(v), label: who + ' (' + fmt.int(byHour[i]) + ')' }].concat(courtShare.length ? [{ color: 'var(--court)', value: fmt.pct0(courtShare[h] || 0), label: 'all judges' }] : []), e.clientX, e.clientY)).on('pointerleave', tipHide);
-  });
-  days.forEach(([w, name], di) => {
-    const y = mt + di * ch;
-    svg.append('text').attr('x', 0).attr('y', y + ch - 6).text(name);
-    hours.forEach((h) => {
-      const n = grid.get(w + '|' + h) || 0;
-      svg.append('rect').attr('x', x(h)).attr('y', y).attr('width', x.bandwidth()).attr('height', ch - 2).attr('rx', 1.5).style('fill', shade(n ? Math.ceil((n / max) * 5) : 0))
-        .on('pointermove', (e) => tipShow([name + ', ' + hourLong(h) + ' to ' + hourLong((h + 1) % 24), plural(n, noun, nouns) + ' · ' + pctOf(n, total) + ' of ' + of], e.clientX, e.clientY)).on('pointerleave', tipHide);
-    });
-  });
-  const every = Math.ceil(hours.length / Math.max(2, Math.floor((W - ml) / 30)));
-  hours.forEach((h, i) => { if (i % every === 0) svg.append('text').attr('x', x(h) + x.bandwidth() / 2).attr('y', Hh - 3).attr('text-anchor', 'middle').text(hourName(h)); });
-}
-
-// Small multiples: one column chart per ruling type, all on the same y scale.
-function typeMultiples(box, { rows, code, name }) {
-  const shown = CATS.filter(([k]) => rows.some((r) => (r.by[code] || {})[k]));
-  if (!shown.length) { box.replaceChildren(el('p', { className: 'cap', textContent: 'No written opinions in this period.' })); return; }
-  const max = d3.max(rows, (r) => d3.max(shown, ([k]) => (r.by[code] || {})[k] || 0)) || 1;
-  box.replaceChildren(...shown.map(([k, label]) => {
-    const cellBox = el('div', { className: 'chart' });
-    const wrap = el('div', { className: 'mult' }, el('h4', {}, label, el('b', { textContent: fmt.int(d3.sum(rows, (r) => (r.by[code] || {})[k] || 0)) })), cellBox);
-    return wrap;
-  }));
-  [...box.querySelectorAll('.mult .chart')].forEach((cb, idx) => {
-    const [k, label] = shown[idx]; const Hh = 78; const m = { t: 4, b: 16, l: 2, r: 2 };
-    const { svg, W } = frame(cb, Hh, label + ' opinions by month, Judge ' + name);
-    const x = d3.scaleBand(rows.map((r) => r.month), [m.l, W - m.r]).paddingInner(0.25);
-    const y = d3.scaleLinear([0, max], [Hh - m.b, m.t]);
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', Hh - m.b + 0.5).attr('y2', Hh - m.b + 0.5).style('stroke', 'var(--line-2)');
-    const bw = Math.min(14, x.bandwidth());
-    rows.forEach((r) => {
-      const v = (r.by[code] || {})[k] || 0; const x0 = x(r.month) + (x.bandwidth() - bw) / 2; const h = y(0) - y(v);
-      if (h > 0) svg.append('path').style('fill', 'var(--judge)').attr('d', `M${x0},${y(0)}V${y(v) + Math.min(1.5, h)}q0,-1.5 1.5,-1.5H${x0 + bw - 1.5}q1.5,0 1.5,1.5V${y(0)}Z`);
-      svg.append('rect').attr('x', x(r.month)).attr('width', x.step()).attr('y', 0).attr('height', Hh - m.b).attr('fill', 'transparent')
-        .on('pointermove', (e) => tipShow([fmtMonth(r.month), plural(v, label.toLowerCase().startsWith('magistrate') ? 'R&R' : 'opinion') + ' · ' + label], e.clientX, e.clientY)).on('pointerleave', tipHide);
-    });
-    const first = rows[0]; const last = rows[rows.length - 1];
-    svg.append('text').attr('x', m.l).attr('y', Hh - 3).text(d3.utcFormat('%b')(first.dt));
-    if (rows.length > 2) svg.append('text').attr('x', W - m.r).attr('y', Hh - 3).attr('text-anchor', 'end').text(d3.utcFormat('%b')(last.dt));
-  });
-}
 
 // Each past ruling as a dot on a days axis, one row per motion type; ticks mark the judge's and all judges' medians.
 function waitDots(box, { code, name }) {
@@ -546,58 +511,15 @@ function shareBars(rows, { href, hrefTip } = {}) {
   }));
 }
 
-const PROC_ROWS = [['trial', 'Trials', /trial/i], ['hearing', 'Hearings', /hearing|argument/i], ['conference', 'Conferences', /conference/i], ['other', 'Other', /./]];
-// Proceedings from 30 days back to 30 days ahead, one row per kind, with today marked.
-function procTimeline(box, { code, name }) {
-  const today = todayIso(); const from = addDays(today, -30); const to = addDays(today, 30);
-  const ev = calEvents().events.filter((e) => e.judge === code && ['court', 'docket', 'held'].includes(e.src) && e.date >= from && e.date <= to);
-  const kindOf = (e) => PROC_ROWS.find(([, , re]) => re.test(e.what || ''))[0];
-  const rowsUsed = PROC_ROWS.filter(([k]) => ev.some((e) => kindOf(e) === k));
-  const rws = rowsUsed.length ? rowsUsed : PROC_ROWS.slice(0, 3);
-  const rowH = 24; const m = { t: 6, b: 22, l: 86, r: 8 }; const Hh = m.t + rws.length * rowH + m.b;
-  const { svg, W } = frame(box, Hh, 'Proceedings from ' + fmtShort(from) + ' to ' + fmtShort(to) + ', Judge ' + name);
-  const x = d3.scaleUtc([utc(from), utc(addDays(to, 1))], [m.l, W - m.r]);
-  svg.append('g').attr('transform', `translate(0,${Hh - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 70))).tickFormat(d3.utcFormat('%b %-d')).tickSize(-(Hh - m.b - m.t)).tickPadding(6)).call(axisStyle);
-  const tx = x(utc(today)) + (x(utc(addDays(today, 1))) - x(utc(today))) / 2;
-  svg.append('line').attr('x1', tx).attr('x2', tx).attr('y1', m.t - 4).attr('y2', Hh - m.b).style('stroke', 'var(--ink-3)').attr('stroke-width', 1);
-  svg.append('text').attr('x', tx + 3).attr('y', m.t + 4).text('today');
-  rws.forEach(([k, label], i) => {
-    const y = m.t + i * rowH + rowH / 2;
-    svg.append('text').attr('class', 'lbl').attr('x', 0).attr('y', y + 4).text(label);
-    const seen = new Map();
-    ev.filter((e) => kindOf(e) === k).forEach((e) => {
-      const c = seen.get(e.date) || 0; seen.set(e.date, c + 1);
-      const cx = x(utc(e.date)) + (x(utc(addDays(e.date, 1))) - x(utc(e.date))) / 2;
-      const dot = svg.append('circle').attr('cx', cx).attr('cy', y + (c ? (c % 2 ? -1 : 1) * Math.ceil(c / 2) * 5 : 0)).attr('r', 4.5).style('stroke', 'var(--panel)').attr('stroke-width', 2)
-        .style('fill', e.src === 'held' ? 'var(--court)' : 'var(--judge)');
-      const lines = [d3.utcFormat('%a, %b %-d')(utc(e.date)) + (e.time ? ' · ' + fmtTime(e.time) : ''), e.what, (e.short || e.case || '') + (e.title ? ' · ' + e.title : ''), CAL_SRC[e.src] || ''].filter(Boolean);
-      dot.on('pointermove', (ev2) => tipShow(lines.concat(e.case ? ['Click to open the case page'] : []), ev2.clientX, ev2.clientY)).on('pointerleave', tipHide);
-      if (e.case) dot.style('cursor', 'pointer').on('click', () => { location.hash = caseHref(e.case); });
-    });
-  });
-  return ev;
-}
-
 function factCard({ k, v, sub, href, ext }) {
   const node = el(href ? 'a' : 'div', { className: 'fact' + (href ? ' go' : '') }, el('span', { textContent: k }), el('b', { textContent: v }), sub ? el('small', { textContent: sub }) : null);
   if (href) { node.href = href; if (ext) { node.target = '_blank'; node.rel = 'noopener noreferrer'; } }
   return node;
 }
-// Longest run of consecutive working days in a sorted list of dates (each a working day).
-function longestRun(dates, H) {
-  let best = { n: 0 }; let cur = null;
-  dates.forEach((d) => {
-    if (cur) { let nx = addDays(cur.end, 1); while (!isWorkday(nx, H)) nx = addDays(nx, 1); if (nx === d) { cur.end = d; cur.n += 1; } else cur = null; }
-    if (!cur) cur = { start: d, end: d, n: 1 };
-    if (cur.n > best.n || (cur.n === best.n && cur.end > (best.end || ''))) best = { ...cur };
-  });
-  return best;
-}
 // The largest group of a d3.rollup map; ties go to the latest key, so a fact names the most recent instance.
 const topOf = (map) => [...map].reduce((a, b) => (!a || b[1] > a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a), null);
 
-const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
-function judgeFacts(code, name, or, op, ords) {
+function judgeFacts(code, name, or, op) {
   const S = state.stats; const H = holidays(); const CI = caseIndex();
   const R = S.recent.filter((o) => o.judge === code);
   const out = [];
@@ -610,12 +532,8 @@ function judgeFacts(code, name, or, op, ords) {
     out.push({ id: 'long20', num: long / paged.length, k: 'Opinions of 20 pages or more', v: fmt.int(long), sub: pctOf(long, paged.length) + ' of ' + plural(paged.length, 'opinion') + ' with a page count', say: `wrote ${plural(long, 'opinion')} of 20 pages or more, ${pctOf(long, paged.length)} of those with a page count` });
   }
   if (R.length) {
-    const [d, n] = topOf(d3.rollup(R, (v) => v.length, (o) => o.date));
-    out.push({ id: 'opday', num: n, k: 'Most written opinions in a day', v: fmt.int(n), sub: fmtDate(d), say: `issued ${plural(n, 'written opinion')} on ${fmtDate(d)}` });
     const [mo, mn] = topOf(d3.rollup(R, (v) => v.length, (o) => o.date.slice(0, 7)));
     out.push({ id: 'opmonth', num: mn, k: 'Most written opinions in a month', v: fmt.int(mn), sub: fmtMonth(mo), href: findHref({ judge: code, month: mo }), say: `issued ${plural(mn, 'written opinion')} in ${fmtMonth(mo)}` });
-    const run = longestRun([...new Set(R.map((o) => o.date))].filter((d) => isWorkday(d, H)).sort(), H);
-    if (run.n > 1) out.push({ id: 'run', num: run.n, k: 'Longest run of days with an opinion', v: plural(run.n, 'working day'), sub: fmtShort(run.start) + ' to ' + fmtShort(run.end), say: `issued a written opinion on ${run.n} working days in a row, ${fmtShort(run.start)} to ${fmtDate(run.end)}` });
     const [cs, cn] = topOf(d3.rollup(R, (v) => v.length, (o) => o.case));
     const ct = (R.find((o) => o.case === cs) || {}).title || '';
     out.push({ id: 'case', num: cn, k: 'Case with the most opinions', v: cs, sub: plural(cn, 'written opinion') + ' · ' + ct, href: caseHref(cs), say: `issued ${plural(cn, 'written opinion')} in ${ct || cs}` });
@@ -628,83 +546,84 @@ function judgeFacts(code, name, or, op, ords) {
   }
   const mt = MCATS.filter(([k]) => k !== 'othermotion' && op.cats[k].n).reduce((a, [k, l]) => (!a || op.cats[k].n > a.n ? { k, l, n: op.cats[k].n } : a), null);
   if (mt) out.push({ k: 'Most common motion decided', v: mt.l, sub: fmt.int(mt.n) + ' of ' + plural(op.motions.n, 'motion ruling') + ' in written opinions', href: findHref({ judge: code, type: mt.k, by: 'dj' }) });
-  if (ords.length) {
-    const [d, n] = topOf(d3.rollup(ords, (v) => v.length, (o) => o.date));
-    out.push({ id: 'ordday', num: n, k: 'Most civil orders in a day', v: fmt.int(n), sub: fmtDate(d), say: `entered ${plural(n, 'civil order')} on ${fmtDate(d)}` });
-    // The orders of days the checks did not run, and of the day the checks came back, carry the time of CourtListener's
-    // reading of the court's feed, which came about once an hour that week (Dec. 7 to 14, 2026): not an entry time.
-    const batch = (d) => (S.feedGaps || []).some((g) => d >= g.date && d <= (g.found > g.to ? g.found : g.to));
-    const timed = ords.filter((o) => /^\d\d:\d\d/.test(o.time || '') && !batch(o.date));
-    if (timed.length) {
-      const first = timed.reduce((a, b) => (b.time < a.time ? b : a)); const last = timed.reduce((a, b) => (b.time > a.time ? b : a));
-      out.push({ id: 'early', num: mins(first.time), asc: true, k: 'Earliest order entry time', v: fmtTime(first.time), sub: fmtShort(first.date) + ' · ' + first.case + ' · ' + cleanEvent(first.event), href: caseHref(first.case), say: `entered an order at ${fmtTime(first.time)} on ${fmtDate(first.date)}` });
-      out.push({ id: 'late', num: mins(last.time), k: 'Latest order entry time', v: fmtTime(last.time), sub: fmtShort(last.date) + ' · ' + last.case + ' · ' + cleanEvent(last.event), href: caseHref(last.case), say: `entered an order at ${fmtTime(last.time)} on ${fmtDate(last.date)}` });
-    }
-  }
-  const mine = [...(CI.byJudge[code] || [])].map((c) => CI.docket.get(c)).filter(Boolean);
-  const withNos = mine.filter((r) => r.nos);
-  if (withNos.length) {
-    const [nos, n] = topOf(d3.rollup(withNos, (v) => v.length, (r) => r.nos));
-    out.push({ k: 'Most common nature of suit', v: nos, sub: fmt.int(n) + ' of ' + plural(withNos.length, 'case') + ' with a nature of suit on file' });
-  }
-  const ref = mine.filter((r) => r.referred);
-  if (ref.length) {
-    const [mj, n] = topOf(d3.rollup(ref, (v) => v.length, (r) => r.referred));
-    out.push({ k: 'Magistrate judge most often referred', v: 'Judge ' + mj, sub: fmt.int(n) + ' of ' + plural(ref.length, 'case') + ' with a referral on file' });
-  }
   return out;
 }
 
+// Pace: the facts from the docket, the judge's rulings one by one from filing to ruling, and opinion length with the
+// longest opinions to read. (Dec. 22, 2026: the weekday chart, the order-hour grid, the opinions-by-day calendar, the
+// ruling-type small multiples, and the cases-by-year chart were cut; they did not answer how long a motion will take.)
+const SLOW_MARKS = [30, 90, 180, 365];
+let slowKind = ''; let slowAll = false; let slowCode = '';
+// Each motion ruling with a filing date: written opinions the district judge signed (filing date from the docket), and
+// the feed's motions with a matched order, other than scheduling and procedural motions, when no opinion covers them.
+function rulingWaits(code) {
+  const S = state.stats; const cited = new Set(); const out = [];
+  S.recent.forEach((o) => {
+    if (!S.names[o.judge] || o.mj || !isMotion(o) || o.days == null || o.days < 0 || (code && o.judge !== code)) return;
+    if (o.motionDoc) cited.add(o.case + '|' + o.motionDoc);
+    out.push({ judge: o.judge, case: o.case, title: o.title || '', kind: o.mcat || 'othermotion', what: o.event || '', filed: o.filed, ruled: o.date, days: o.days, oc: o.oc, href: opinionLink(o, linkKind(o)), ext: true });
+  });
+  S.allMotions.forEach((m) => {
+    if (!S.names[m.judge] || (code && m.judge !== code) || m.daysToRule == null || m.daysToRule < 0 || m.kind === 'procedural' || cited.has(m.case + '|' + m.doc)) return;
+    out.push({ judge: m.judge, case: m.case, title: m.title || '', kind: m.kind || 'othermotion', what: m.event || '', filed: m.date, ruled: m.ruled, days: m.daysToRule, oc: '', href: caseHref(m.case), ext: false });
+  });
+  return out;
+}
+const kindName = (k) => mcatLabel[k] || 'Other motions';
+function drawJudgeSlow(code, name) {
+  if (slowCode !== code) { slowKind = ''; slowAll = false; slowCode = code; }
+  const box = $('j-slow'); const all = rulingWaits(code); const court = rulingWaits('');
+  const kinds = MCATS.map(([k]) => k).filter((k) => all.some((r) => r.kind === k));
+  if (slowKind && !kinds.includes(slowKind)) slowKind = '';
+  const mine = all.filter((r) => !slowKind || r.kind === slowKind).sort((a, b) => b.days - a.days || b.ruled.localeCompare(a.ruled));
+  const pool = court.filter((r) => !slowKind || r.kind === slowKind);
+  const noun = slowKind ? kindName(slowKind) + ' rulings' : 'motion rulings';
+  if (!all.length) { setHead('h-slow', 'Slowest motion rulings'); box.replaceChildren(el('p', { className: 'cap', textContent: `The docket on file does not give a filing date for any of Judge ${name}'s motion rulings.` })); return; }
+  const over = mine.filter((r) => r.days > 180).length; const top = mine[0];
+  setHead('h-slow', `Judge ${name} took more than 180 days on ${fmt.int(over)} of ${plural(mine.length, slowKind ? kindName(slowKind) + ' ruling' : 'motion ruling')} with a filing date; the longest, in ${top.title || top.case}, took ${plural(top.days, 'day')}.`);
+  noteMark('h-slow', `Written opinions Judge ${name} signed on a motion whose filing date is on file (rulings since Sept. 2025 for the most part), and motions the court's feed has shown since Oct. 18, 2026 with a later order matched to them, other than scheduling and procedural motions. Days run from the motion's docket date to the ruling. A share resting on fewer than ${FEW} rulings is given as a count. `, 'slow');
+  const chips = el('div', { className: 'jd-kinds', role: 'group', 'aria-label': 'Kind of motion' }, ...[['', 'All motions', all.length], ...kinds.map((k) => [k, kindName(k), all.filter((r) => r.kind === k).length])].map(([k, l, n]) => {
+    const b = el('button', { type: 'button', className: 'jd-kind' + (k === slowKind ? ' on' : ''), textContent: l + ' · ' + fmt.int(n) }); b.setAttribute('aria-pressed', String(k === slowKind));
+    b.addEventListener('click', () => { slowKind = k; slowAll = false; drawJudgeSlow(code, name); }); return b; }));
+  const within = (L, d) => L.filter((r) => r.days <= d).length;
+  const tiles = el('div', { className: 'jd-cfacts' }, ...SLOW_MARKS.map((d) => {
+    const k = within(mine, d); const kc = within(pool, d); const few = mine.length < FEW;
+    return factTile({ value: few ? fmt.int(k) : fmt.pct0(k / mine.length), label: 'Decided within ' + d + ' days',
+      count: (few ? 'of ' + plural(mine.length, 'ruling') : fmt.int(k) + ' of ' + fmt.int(mine.length)) + (pool.length >= FEW ? ' · all judges ' + fmt.pct0(kc / pool.length) : '') });
+  }));
+  const lim = slowAll ? mine.length : 10;
+  const ocText = (r) => (KNOWN.includes(r.oc) ? OUTCOMES[r.oc] : '');
+  const table = el('table', { className: 't jd-slow' }, el('thead', {}, el('tr', {}, ...['Case', 'Motion', 'Filed', 'Ruled', 'Days', 'Outcome', ''].map((c, i) => el('th', { className: [2, 3, 4].includes(i) ? 'r' : '', textContent: c })))),
+    el('tbody', {}, ...mine.slice(0, lim).map((r) => el('tr', {},
+      el('td', { className: 'pend-case' }, el('a', { href: caseHref(r.case), textContent: r.case }), el('small', { textContent: r.title })),
+      el('td', { className: 'wrap', textContent: r.what }),
+      el('td', { className: 'num', textContent: fmtShort(r.filed) + ', ' + r.filed.slice(0, 4) }),
+      el('td', { className: 'num', textContent: fmtShort(r.ruled) + ', ' + r.ruled.slice(0, 4) }),
+      el('td', { className: 'num' }, el('b', { textContent: fmt.int(r.days) })),
+      el('td', { className: 'txt', textContent: ocText(r) }),
+      el('td', { className: 'txt' }, el('a', Object.assign({ href: r.href, textContent: r.ext ? 'Read ↗' : 'Case' }, r.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})))))));
+  const more = mine.length > 10 ? el('button', { type: 'button', className: 'drawer-more', textContent: slowAll ? 'Show the 10 longest' : 'Show all ' + fmt.int(mine.length) + ' ' + noun }) : null;
+  if (more) more.addEventListener('click', () => { slowAll = !slowAll; drawJudgeSlow(code, name); });
+  box.replaceChildren(chips, tiles, el('div', { className: 'scroll' }, table), ...(more ? [more] : []));
+}
 function drawJudgePace(code, name, or, op) {
-  const S = state.stats; const D = state.data; const CI = caseIndex();
-  const ords = D.orders.filter((o) => o.judge === code && o.date >= or.start && o.date <= S.through);
-  const facts = judgeFacts(code, name, or, op, ords);
+  const S = state.stats;
+  const facts = judgeFacts(code, name, or, op);
   $('j-facts').replaceChildren(facts.length ? drawer(facts.map(factCard), { tag: 'ul', className: 'facts many', limit: 6, more: (n) => 'Show all ' + n + ' records' }) : el('p', { className: 'cap pad', textContent: 'Nothing in this period.' }));
   noteMark('h-facts', `Opinions since ${fmtDate(op.start)}; orders since ${fmtDate(or.start)}. Ties go to the most recent.`);
-
-  // Written opinions by day.
+  drawJudgeSlow(code, name);
+  // Opinion length, and the longest opinions to read.
   const R = S.recent.filter((o) => o.judge === code);
-  const counts = d3.rollup(R, (v) => v.length, (o) => o.date);
-  // At most the last 12 months, so a day stays one readable cell; the monthly chart above covers the whole span.
-  const dayStart = later(op.start, addDays(S.opThrough, -364));
-  const weekend = R.filter((o) => { const w = utc(o.date).getUTCDay(); return o.date >= dayStart && (w === 0 || w === 6); }).length;
-  const Hd = holidays(); let wdN = 0; for (let d = dayStart; d <= S.opThrough; d = addDays(d, 1)) if (isWorkday(d, Hd) && !S.gapDays.has(d)) wdN += 1;
-  const dayN = [...counts.keys()].filter((d) => d >= dayStart && d <= S.opThrough).length;
-  setHead('j-days-h', `Judge ${name} issued written opinions on ${fmt.int(dayN)} of the ${fmt.int(wdN)} working days from ${fmtDate(dayStart)} to ${fmtDate(S.opThrough)}.`);
-  calHeat($('c-j-days'), { start: dayStart, end: S.opThrough, counts, gaps: S.gapDays, label: 'Written opinions by day, Judge ' + name, href: (d) => findHref({ judge: code, month: d.slice(0, 7) }) });
-  const gapShown = [...S.gapDays].some((d) => d >= dayStart && d <= S.opThrough);
-  $('j-days-key').replaceChildren(shadeKey([[0, '0'], ...DAY_CLASSES.map(([, l], i) => [i + 1, l])]), el('span', { className: 'dim wrap', textContent: 'Outlined: court holiday' + (gapShown ? ' · dashed: no Written Opinions Report on file' : '') + (weekend ? ' · ' + plural(weekend, 'opinion') + ' dated on a weekend not shown' : '') }));
-
-  // Orders by weekday and hour.
-  const timed = ords.filter((o) => /^\d\d:\d\d/.test(o.time || ''));
-  const allH = S.hours.all; const allT = d3.sum(allH);
-  if (timed.length) hourHeat($('c-j-hours'), { rows: timed, courtShare: allH.map((v) => (allT ? v / allT : 0)), label: 'Civil orders by weekday and hour of entry, Judge ' + name });
-  else emptyChart($('c-j-hours'), 120, 'No timed civil orders in this period');
-  $('j-hours-key').replaceChildren(shadeKey([[0, '0'], [1], [2], [3], [4], [5]]), legendItem('var(--judge)', 'Hour total, this judge'), legendItem('var(--court)', 'All judges', 'line'));
-  $('j-hours-n').textContent = plural(timed.length, 'timed order') + ' since ' + fmtShort(or.start);
-  const hb = S.hours.by[code] || []; const hn = d3.sum(hb);
-  if (hn) { const th = hb.indexOf(d3.max(hb)); setHead('j-h-hours', `Judge ${name} enters the most civil orders at ${hourClock(th)} Central: ${fmt.pct0(hb[th] / hn)} of ${fmt.int(hn)} orders with an entry time.`); }
-
-  typeMultiples($('c-j-mult'), { rows: S.monthly, code, name });
-  const mixBits = [['r12', 'decide Rule 12 motions'], ['r56', 'decide Rule 56 motions'], ['trial', 'are trial rulings'], ['rr', 'are magistrate reports and recommendations'], ['other', 'are other orders']].filter(([k]) => op.mix[k]).map(([k, t]) => fmt.int(op.mix[k]) + ' ' + t);
-  if (mixBits.length) setHead('j-h-mult', `Of Judge ${name}'s ${fmt.int(op.total)} written opinions, ${joinAnd(mixBits)}.`);
-
-  // Opinion length.
   binColumns($('c-j-pages'), { bins: PAGE_BINS.map((b) => b[0]), mine: pageCount(R), court: pageCount(S.recent), label: 'Written opinions by page count, Judge ' + name + ' and all judges', unit: 'pages' });
-  $('j-pages-n').textContent = plural(R.filter((o) => o.pages).length, 'opinion') + ' with a page count';
+  const paged = R.filter((o) => o.pages);
+  $('j-pages-n').textContent = plural(paged.length, 'opinion') + ' with a page count';
   if (op.n_pages >= FEW) setHead('j-h-pages', `Judge ${name}'s median written opinion is ${fmt.med(op.med_pages)} pages across ${fmt.int(op.n_pages)} opinions${S.totals.medPages ? '; the median judge\'s is ' + fmt.med(S.totals.medPages) + ' pages' : ''}.`);
-
-  // Cases by year filed.
-  const yearsOf = (set) => [...set].map((c) => filedYear(c, CI.docket.get(c))).filter(Boolean);
-  const mineY = yearsOf(CI.byJudge[code] || new Set());
-  const allY = Object.values(CI.byJudge).flatMap((s) => yearsOf(s));
-  const ymax = +S.through.slice(0, 4); const y0 = ymax - 7;
-  const YB = d3.range(y0, ymax + 1).map((y) => (y === y0 ? '≤' + String(y).slice(2) : '’' + String(y).slice(2)));
-  const yc = (ys) => { const c = YB.map(() => 0); ys.forEach((y) => { c[Math.max(0, y - y0)] += 1; }); return c; };
-  binColumns($('c-j-years'), { bins: YB, mine: yc(mineY), court: yc(allY), label: 'Cases by year filed, Judge ' + name + ' and all judges', unit: '(year filed)' });
-  $('j-years-n').textContent = plural(mineY.length, 'case');
-  if (mineY.length) { const yy = yc(mineY); const it = yy.indexOf(d3.max(yy)); setHead('j-h-years', `${fmt.pct0(yy[it] / mineY.length)} of Judge ${name}'s ${fmt.int(mineY.length)} cases were filed in ${y0 + it}${it === 0 ? ' or earlier' : ''}.`); }
-
+  const longest = paged.slice().sort((a, b) => b.pages - a.pages || b.date.localeCompare(a.date)).slice(0, 15);
+  $('j-long').replaceChildren(...(longest.length ? [el('h3', { className: 'mt', textContent: `Judge ${name}'s longest written opinions` }), drawer(longest.map((o) => el('li', {},
+    el('span', { className: 'd', textContent: plural(o.pages, 'page') }),
+    el('span', { className: 'h' }, chip('case', { id: o.case, label: o.title || o.case, href: caseHref(o.case), note: 'doc ' + o.doc }), outcomePill(o)),
+    el('span', { className: 'e', textContent: fmtDate(o.date) + ' · ' + (o.event || '') }),
+    el('span', { className: 'c' }, el('a', { href: opinionLink(o, linkKind(o)), target: '_blank', rel: 'noopener noreferrer', textContent: 'Read the opinion ↗' })))), { tag: 'ol', className: 'feed', limit: 5, more: (n) => 'Show the ' + n + ' longest' })] : []));
 }
 
 function drawJudgeDecided(code, name, op) {
@@ -712,39 +631,6 @@ function drawJudgeDecided(code, name, op) {
   const nWait = waitDots($('c-j-wait'), { code, name });
   $('j-wait-n').textContent = nWait ? plural(nWait, 'ruling') + ' with a filing date' : '';
   if (op.motions.nDays >= FEW) setHead('j-h-wait', `Judge ${name}'s median time from filing to ruling is ${fmt.med(op.motions.medDays)} days across ${fmt.int(op.motions.nDays)} rulings${S.totals.medDays == null ? '' : '; the median judge\'s is ' + fmt.med(S.totals.medDays) + ' days'}.`);
-
-}
-
-function drawJudgeDocket(code, name) {
-  const CI = caseIndex();
-  // Nature of suit.
-  const nosOf = (set) => [...set].map((c) => (CI.docket.get(c) || {}).nos).filter(Boolean);
-  const mineN = nosOf(CI.byJudge[code] || new Set()); const allN = Object.values(CI.byJudge).flatMap((s) => nosOf(s));
-  const cnt = d3.rollup(mineN, (v) => v.length, (x) => x); const cntAll = d3.rollup(allN, (v) => v.length, (x) => x);
-  const top = [...cnt].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
-  const rest = mineN.length - d3.sum(top, (t) => t[1]);
-  const nrows = top.map(([k, n]) => ({ label: k, n, share: n / mineN.length, court: allN.length ? (cntAll.get(k) || 0) / allN.length : 0, courtN: cntAll.get(k) || 0 }));
-  if (rest > 0) { const topK = new Set(top.map((t) => t[0])); const allRest = allN.filter((x) => !topK.has(x)).length; nrows.push({ label: 'All other natures of suit', n: rest, share: rest / mineN.length, court: allN.length ? allRest / allN.length : 0, courtN: allRest }); }
-  $('j-nos').replaceChildren(nrows.length ? shareBars(nrows) : el('p', { className: 'cap', textContent: 'None on file.' }));
-  if (nrows.length) capKids($('j-nos').firstChild, 5, 'Show all ' + nrows.length + ' groups');
-  $('j-nos-n').textContent = plural(mineN.length, 'case') + ' with a nature of suit';
-  if (top.length) setHead('j-h-nos', `${top[0][0]} is the most common nature of suit among Judge ${name}'s cases: ${fmt.int(top[0][1])} of ${fmt.int(mineN.length)}.`);
-
-  // Magistrate judges the judge's cases are referred to (data/dockets.json `referred`), beside the same shares for all judges.
-  const mjNames = magData().names || {};
-  const refOf = (set) => [...set].map((c) => mjNames[(CI.docket.get(c) || {}).referred] || '').filter(Boolean);
-  const mineR = refOf(CI.byJudge[code] || new Set()); const allR = Object.values(CI.byJudge).flatMap((s) => refOf(s));
-  const rc = d3.rollup(mineR, (v) => v.length, (x) => x); const rcAll = d3.rollup(allR, (v) => v.length, (x) => x);
-  const rrows = magJudges().filter((j) => rc.get(j.code)).map((j) => ({ label: j.name, n: rc.get(j.code), share: rc.get(j.code) / mineR.length, court: allR.length ? (rcAll.get(j.code) || 0) / allR.length : 0, courtN: rcAll.get(j.code) || 0, href: magHref(j.code) }));
-  $('j-ref').replaceChildren(rrows.length ? shareBars(rrows, { href: true, hrefTip: 'Click to open the magistrate judge\'s page' }) : el('p', { className: 'cap', textContent: 'None on file.' }));
-  $('j-ref-n').textContent = plural(mineR.length, 'case') + ' with a referral on file';
-  if (rrows.length) { const tr0 = rrows.slice().sort((a, b) => b.n - a.n)[0]; setHead('j-h-ref', `Magistrate Judge ${tr0.label} is the referred judge in ${fmt.int(tr0.n)} of Judge ${name}'s ${fmt.int(mineR.length)} cases with a referral on file.`); }
-
-  // Hearings and trials.
-  const ev = procTimeline($('c-j-proc'), { code, name });
-  const today = todayIso();
-  $('j-proc-note').textContent = '';
-  setHead('h-proc', `Judge ${name} held ${fmt.int(ev.filter((e) => e.date < today).length)} proceedings in the last 30 days and has ${fmt.int(ev.filter((e) => e.date >= today).length)} set for the next 30.`);
 
 }
 
@@ -763,4 +649,4 @@ function drawJudgeAppeals(code, name) {
     : [el('li', {}, el('span', { className: 'empty', textContent: 'None on file.' }))]));
 }
 
-export { binColumns, capKids, caseIndex, drawFeed, factCard, holidays, hourHeat, noteMark, renderJudge, shareBars, topOf };
+export { binColumns, capKids, caseIndex, drawFeed, factCard, holidays, noteMark, renderJudge, shareBars, topOf };
