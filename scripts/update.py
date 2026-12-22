@@ -38,6 +38,7 @@ import hearings
 import import_written_opinions
 import magistrates
 import opinion_text
+import pending as pending_cases
 import search_index
 import citations
 import counsel
@@ -1763,6 +1764,11 @@ def main() -> int:
     save_case_activity(update_case_activity(court_info.load_json(DATA / "case_activity.json", {}), feed,
                                             orders + opinions + motions, case_judge, now))
     save("hearings", hearing_rows)
+    # Each judge's pending civil cases (data/pending.json): the FJC's list carried forward with the entries above. No network.
+    try:
+        pending_cases.update(DATA, today)
+    except Exception as e:  # noqa: BLE001 - the pass's data matters more than the list; the next pass tries again
+        print(f"pending cases not updated: {e}", file=sys.stderr)
     texts.write_index()
     # The site's full-text opinion search reads an index of these texts (data/search/). Only its open segment is rebuilt,
     # and only when a text was added or changed.

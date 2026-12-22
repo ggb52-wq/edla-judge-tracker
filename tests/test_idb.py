@@ -39,6 +39,8 @@ LINES = [
     line(DOCKET="1500123", TERMDATE="06/30/2019"),                       # before the first day kept
     line(DOCKET="2100872", DISTRICT="3N"),                               # another district
     line(DOCKET="21-872x"),                                              # not a docket number
+    line(DOCKET="2602214", DISP="-8", STATUSCD="S", TAPEYEAR="2099", TERMDATE="01/01/1900", FILEDATE="09/30/2026", MDLDOCK="3023"),   # pending
+    line(DOCKET="2602100", DISP="-8", STATUSCD="S", TAPEYEAR="2099", TERMDATE="01/01/1900", FILEDATE="09/12/2026", PLT=INJECT),     # pending
     "5\t3L\t2\tshort line\r\n",
 ]
 
@@ -90,6 +92,17 @@ class IdbTest(unittest.TestCase):
              mock.patch.object(idb, "download", fake_download), mock.patch.object(idb, "today_iso", lambda: today), mock.patch("builtins.print"):
             idb.main(list(argv))
         return calls
+
+    def test_pending(self):
+        pend, dates = [], []
+        rows = idb.read_zip(self.zip, pend, dates)
+        self.assertEqual(len(rows), 5)
+        self.assertEqual([r["case"] for r in pend], ["2:26-cv-02214", "2:26-cv-02100"])
+        self.assertEqual((pend[0]["filed"], pend[0]["mdl"], pend[1]["plt"]), ("2026-09-30", 3023, INJECT))
+        self.assertEqual(dates[:2], ["2026-09-30", "2:26-cv-02214"])
+        self.run_main("Tue, 24 Nov 2026 13:05:21 GMT")
+        data = json.loads((self.tmp / "data" / "idb_pending.json").read_text())
+        self.assertEqual((data["as_of"], data["top"], len(data["rows"])), ("2026-09-30", "2:26-cv-02214", 2))
 
     def test_main(self):
         path = self.tmp / "data" / "idb_trials.json"

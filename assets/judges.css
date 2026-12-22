@@ -187,3 +187,16 @@ ul.drawer-list.facts > li { display: contents; }
 .trd #tr-now + .drawer-more { margin: 0 14px 14px; }
 @media (max-width: 640px) { .trd .tr-sig .tr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .jd-stand-one { max-width: 70ch; margin: 10px 0 0; font: 400 var(--fs-md, 16px)/1.5 var(--font); color: var(--ink-2); }
+
+/* Pending civil cases on the judge page's Docket tab (pending.js) */
+.pend-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.pend-tiles .tile { padding: 12px 14px; }
+.pend-tiles .tile-v { font-size: 22px; }
+.pend-lede { max-width: 80ch; margin: 4px 0 12px; }
+table.pend td.pend-case, table.pend th:nth-child(2) { text-align: left; }
+table.pend td.pend-case { min-width: 220px; max-width: 420px; }
+table.pend td.pend-case a { font-family: var(--code); font-size: 12px; }
+table.pend td.pend-case small { display: block; color: var(--ink-2); white-space: normal; }
+table.pend td.pend-case .tag { margin-left: 6px; }
+table.pend tr.idle td { color: var(--ink-3); }
+@media (max-width: 640px) { .pend-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

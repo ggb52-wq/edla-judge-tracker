@@ -2,6 +2,7 @@ import { $, ACTIVE_DAYS, DAYS_LONG, FEW, GROUPS, JRANKS, TABLES, VIEWS, activeBy
 import { caseIndex } from './judge.js';
 import { cjraData, cjraJudge, idbAll } from './trials.js';
 import { followStar } from './follow.js';
+import { pendingByJudge, pendingCount, pendingNoJudge, pendingSource } from './pending.js';
 function renderJudges() {
   const S = state.stats; const T = S.totals;
   document.title = 'EDLA Analyzer · Judges of the Eastern District of Louisiana';
@@ -32,7 +33,7 @@ const rateNote = (S) => (S.rateThrough < S.through ? '; orders per working day t
 // column's bars turn blue. A checkbox on each row picks up to four judges for Compare. The row opens the judge's page.
 const JM_COLS = [
   ['days', 'Median days', 'to ruling'], ['r12', 'Rule 12', 'granted in full'], ['r56', 'Rule 56', 'granted in full'], ['granted', 'All motions', 'granted in full'],
-  ['perday', 'Civil orders', 'per working day'], ['perweek', 'Opinions', 'per week'], ['active', 'Active', 'civil cases'], ['awaiting', 'Motions', 'awaiting ruling'],
+  ['perday', 'Civil orders', 'per working day'], ['perweek', 'Opinions', 'per week'], ['pending', 'Pending', 'civil cases'], ['awaiting', 'Motions', 'awaiting ruling'],
 ];
 let jxBy = ''; let jxDir = 0; const jmPick = new Set();
 function drawJudgeCards() {
@@ -243,6 +244,11 @@ function drawCourt() {
     if (pool.known) setHead('h-t-outcomes', `The judges granted ${fmt.pct0(pool.granted / pool.known)} of the ${fmt.int(pool.known)} ${what} with a known outcome.`);
     drawTable('t-outcomes');
   } else if (v === 'pending') {
+    const P = pendingByJudge(); const tot = d3.sum(P, (r) => r.n); const acted = d3.sum(P, (r) => r.acted); const nj = pendingNoJudge();
+    if (tot) setHead('h-t-pend', `The ${nJ} district judges have ${fmt.int(tot)} pending civil cases; their own opinions, orders, or hearings are on file in ${fmt.int(acted)} of them.`);
+    $('pend-asof').textContent = (state.data.pending || {}).as_of ? 'through ' + fmtDate(S.through) : 'Not built yet';
+    $('t-pend-note').textContent = [pendingSource(), nj ? `${fmt.int(nj)} more pending ${nj === 1 ? 'case does' : 'cases do'} not have a district judge on file.` : '', 'A row opens the judge\'s cases, ranked by the judge\'s involvement.'].filter(Boolean).join(' ');
+    drawTable('t-pend');
     const C = cjraData();
     $('cjra-asof').textContent = C.period ? 'Civil Justice Reform Act report' : 'Report not read yet';
     const cj = judgesAlpha().map((j) => cjraJudge(j.code) || {});
@@ -317,6 +323,17 @@ const ca5Since = () => d3.min(ca5Rows(), (a) => a.date) || '';
 const CA5_WORDS = { affirmed: 'affirmed', part: 'affirmed in part', reversed: 'reversed or vacated', dismissed: 'dismissed', other: 'with another disposition or none read' };
 const ca5Mix = (list) => joinAnd(CA5_CLASSES.map(([k]) => [k, list.filter((a) => a.cls === k).length]).filter(([, n]) => n).map(([k, n]) => fmt.int(n) + ' ' + CA5_WORDS[k]));
 const ca5Count = (list) => Object.fromEntries(CA5_CLASSES.map(([k]) => [k, list.filter((a) => a.cls === k).length]));
+TABLES['t-pend'] = { rows: () => pendingByJudge(), sort: { k: 'n', dir: -1 }, foot: [sumFoot], cols: [
+  { k: 'name', label: 'Judge' },
+  { k: 'n', label: 'Pending', f: fmt.int, num: true, sum: true, bar: true, title: 'Civil cases pending before the judge' },
+  { k: 'acted', label: 'With the judge\'s action', f: fmt.int, num: true, sum: true, title: 'Pending cases with a written opinion the judge signed, an order since Sept. 17, 2026, or a hearing in the last 60 days on file' },
+  { k: 'idle', label: 'Without', f: fmt.int, num: true, sum: true, title: 'Pending cases without any of those on file' },
+  { k: 'hearings', label: 'With a hearing', f: fmt.int, num: true, sum: true, title: 'Pending cases with a hearing, conference, or trial day held in the last 60 days' },
+  { k: 'new12', label: 'Filed in 12 months', f: fmt.int, num: true, sum: true, title: 'Filed or reopened in the last 12 months' },
+  { k: 'old3', label: 'Over three years', f: fmt.int, num: true, sum: true, title: 'Filed or reopened more than three years ago' },
+  { k: 'medAge', label: 'Median age, months', f: (v) => (v == null ? '—' : fmt.d1(v)), num: true },
+  { k: 'awaiting', label: 'Motions awaiting', f: fmt.int, num: true, sum: true, title: 'Motions in the pending cases with no ruling matched to them' },
+] };
 TABLES['t-ca5'] = { rows: () => { const R = ca5Rows(); return judgesAlpha().map((j) => { const L = R.filter((a) => !a.mj && a.signer === j.code); return { code: j.code, name: j.name, n: L.length, ...ca5Count(L) }; }); },
   sort: { k: 'name', dir: 1 },
   get foot() {
@@ -347,6 +364,9 @@ function jrankCalc(k0) {
     days: { what: 'the median time from a motion\'s filing to the ruling', f: fmt.med, asc: true, get: (o) => ({ val: o.motions.nDays ? o.motions.medDays : null, n: 'n=' + fmt.int(o.motions.nDays), few: o.motions.nDays < FEW }),
       cap: 'Written opinions deciding a motion whose filing date is on file. Filing dates are on file for rulings since Sept. 2025. The shortest time is first.', unit: ' days' },
     pages: { what: 'the median length of a written opinion', f: fmt.med, get: (o) => ({ val: o.n_pages ? o.med_pages : null, n: 'n=' + fmt.int(o.n_pages), few: o.n_pages < FEW }), cap: `Written opinions ${sinceP} with a PDF on file.`, unit: ' pages' },
+    pending: { what: 'the number of pending civil cases', f: fmt.int, get: (o) => ({ val: state.data.pending && state.data.pending.as_of ? pendingCount(o.code) : null }),
+      cap: 'Civil cases pending before the judge today: the Federal Judicial Center\'s list of pending cases, with the cases filed and closed since. The 30 and 90 day switch does not change this figure.',
+      href: (c) => judgeHref(c) + '?view=docket' },
     active: { what: 'the number of active civil cases', f: fmt.int, get: (o) => ({ val: active.get(o.code) || 0 }), cap: `Civil cases with a docket entry in the last ${ACTIVE_DAYS} days. The 30 and 90 day switch does not change this figure.` },
     awaiting: { what: 'the number of motions awaiting a ruling', f: fmt.int, get: (o) => ({ val: feedMo(o.code).awaiting, n: 'of ' + fmt.int(feedMo(o.code).seen) }),
       cap: 'Civil motions the court\'s feed has shown' + (S.motionsSince ? ' since ' + fmtDate(S.motionsSince) : '') + ' with no later order matched to them.', href: (c) => hashFor('motions', { mt: { judge: c, view: 'pending' }, mo: { type: 'pending' } }) },
@@ -383,7 +403,7 @@ const FINGERPRINT = [
   ['pages', 'Median opinion length', ['longest', 'shortest'], (v) => `writes opinions of a median ${v}`],
   ['perday', 'Civil orders per working day', ['highest', 'lowest'], (v) => `issues ${v} civil orders per working day`],
   ['perweek', 'Written opinions per week', ['highest', 'lowest'], (v) => `issues ${v} written opinions a week`],
-  ['active', 'Active cases', ['most', 'fewest'], (v) => `has ${v} active civil cases`],
+  ['pending', 'Pending civil cases', ['most', 'fewest'], (v) => `has ${v} pending civil cases`],
   ['trials', 'Trials since 2020', ['most', 'fewest'], (v) => `has tried ${v} cases closed since 2020`],
 ];
 // A judge's place on each fingerprint measure: [{key, label, value, text, place, rank, of, med, medText, few, rows,

@@ -10,6 +10,7 @@ import { ACT_DAYS, actItems, activity, cleanEvent } from './activity.js';
 import { CAL_SRC, calEvents, drawJudgeCal, fmtTime, mondayOf } from './calendar.js';
 import { caseHref, dayWord, waitSamples } from './cases.js';
 import { magHref, magJudges } from './magistrates.js';
+import { drawJudgePending } from './pending.js';
 // ------------------------------------------------------------ page: one judge
 // ------------------------------------------------------------ judge dossier (redesign, Dec. 19, 2026)
 // One sentence and a fingerprint (the judge's place among the district judges on eight measures), the three to five
@@ -59,7 +60,7 @@ const JTAB_DRAW = {
     $('j-trials-panel').hidden = !idbAll().some((r) => r.trial && r.judge === code); },
   pace: ({ code, name, or, op }) => { drawJudgeActivity(or, op, name); drawJudgePace(code, name, or, op); },
   docket: ({ code, name }) => {
-    drawJudgeMotions(code); drawJudgeCal(code, name); drawJudgeCjra(code, name); drawJudgeDocket(code, name);
+    drawJudgePending(code, name); drawJudgeMotions(code); drawJudgeCal(code, name); drawJudgeCjra(code, name); drawJudgeDocket(code, name);
     // The reported pending matters list every motion; five show until opened.
     const cj = $('j-cjra').querySelector('table tbody'); if (cj) capKids(cj, 5, 'Show all ' + cj.children.length + ' motions', cj.closest('.scroll') || cj.closest('table'));
     const acts = activity().rows.filter((r) => r.judge === code);
@@ -210,7 +211,7 @@ function drawStandouts(code) {
   box.replaceChildren(...(lone ? [] : picks.map(({ f, place }) => factTile({ value: f.v, label: f.k, count: f.sub, place, info: REC_NOTE[f.id], href: f.href }))));
 }
 const the = (place) => (/^tied/.test(place) ? place : 'the ' + place);
-const FP_ORDER = ['days', 'r12', 'r56', 'pages', 'perday', 'perweek', 'active', 'trials'];
+const FP_ORDER = ['days', 'r12', 'r56', 'pages', 'perday', 'perweek', 'pending', 'trials'];
 
 function drawJudgeOutcomes(op, name) {
   const S = state.stats; const code = op.code;
