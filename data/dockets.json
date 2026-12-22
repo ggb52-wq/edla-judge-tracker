@@ -6735,7 +6735,7 @@
 ],
 "docket_id":6866665,
 "judge":"EEF",
-"seen":"2026-12-15"
+"seen":"2026-12-21"
 },
 {
 "case":"2:18-cv-05210",
@@ -7457,7 +7457,7 @@
 ],
 "docket_id":6873994,
 "judge":"ILRL",
-"seen":"2026-12-17"
+"seen":"2026-12-21"
 },
 {
 "case":"2:18-cv-05227",
@@ -8737,7 +8737,7 @@
 ],
 "docket_id":6881975,
 "judge":"JCZ",
-"seen":"2026-11-19"
+"seen":"2026-12-21"
 },
 {
 "case":"2:18-cv-05259",
@@ -21162,7 +21162,7 @@
 ],
 "docket_id":63405206,
 "judge":"BSL",
-"seen":"2026-12-04",
+"seen":"2026-12-21",
 "jury":"Both",
 "jurisdiction":"Diversity",
 "attorneys":[
@@ -24014,7 +24014,7 @@
 ],
 "docket_id":65402201,
 "judge":"JTM",
-"seen":"2026-12-15"
+"seen":"2026-12-21"
 },
 {
 "case":"2:22-cv-03664",
@@ -28216,7 +28216,7 @@
 ],
 "docket_id":67057948,
 "judge":"CJB",
-"seen":"2026-12-04"
+"seen":"2026-12-21"
 },
 {
 "case":"2:23-cv-00990",
@@ -29084,7 +29084,15 @@
 "CLOSED",
 "MASTER"
 ],
-"referred":"Karen Wells Roby"
+"referred":"Karen Wells Roby",
+"filed":"2023-04-26",
+"parties":[
+"Peralta",
+"Supreme Offshore Services, Inc."
+],
+"docket_id":67274273,
+"judge":"DJP",
+"seen":"2026-12-21"
 },
 {
 "case":"2:23-cv-01396",
@@ -36106,14 +36114,124 @@
 },
 {
 "case":"2:23-cv-06900",
-"nos":"P.I. : Asbestos",
+"nos":"368 P.I. : Asbestos",
 "cause":"28:1441 Petition for Removal- Asbestos Litigation",
 "flags":[
 "ASBEST",
 "CLOSED",
 "STAYED"
 ],
-"referred":"Donna Phillips Currault"
+"referred":"Donna Phillips Currault",
+"jury":"Defendant",
+"jurisdiction":"Federal Question",
+"filed":"2023-11-16",
+"parties":[
+"Albert Bossier",
+"Anco Insulations, Inc.",
+"Bayer CropScience, Inc.",
+"Chevron Phillips Chemical Company LP",
+"Eagle, Inc.",
+"Foster Wheeler, LLC",
+"General Electric Company",
+"Hopeman Brothers, Inc.",
+"Huntington Ingalls Incorporated",
+"International Paper Company",
+"J.D. Roberts",
+"Liberty Mutual Insurance Company",
+"Manville Personal Injury Trust",
+"Paramount Global",
+"Patricia A Becker",
+"Taylor-Seidenbach, Inc.",
+"Travelers Indemnity Company",
+"Trinity Industries, Inc.",
+"Underwriters at Lloyd's London",
+"Uniroyal Holding, Inc.",
+"Uniroyal Inc."
+],
+"attorneys":[
+"Alexander R Saunders",
+"Alison A. Spindler",
+"Amanda Marie Crowley Fraser",
+"Angela M. Bowlin",
+"Arthur Williams , Jr.",
+"Autumn Smith",
+"Blaine Augusta Moore",
+"Brittney Bullock Ankersen",
+"Chandler Agee",
+"Chelsea Gaudin Favret",
+"Christopher Kelly Lightfoot",
+"Connor Peth",
+"Daniel J. Caruso",
+"Daniel S Roberts",
+"Darren Albert Patin",
+"David Michael Melancon",
+"Diana J Masters",
+"Douglas Watson Redfearn",
+"Edward J. Lassus , Jr.",
+"Francis Xavier deBlanc , III",
+"Gustave A. Fritchie , III",
+"Ivan David Cason , Jr.",
+"James R Logan , IV",
+"Jeffrey Matthew Burg",
+"John Joseph Hainkel , III",
+"Kaye N. Courington",
+"Kelly L. Long",
+"Kelsey Eagan",
+"Kenan S. Rand , Jr",
+"Kevin Milano",
+"Kimberly C. Delk",
+"Kristopher T. Wilson",
+"Laura Ashleigh Leggette",
+"Magali Ann Puente-Martin",
+"Margaret M. Joffe",
+"McGready Lewis Richeson",
+"Michael August Morton",
+"Michael Kevin Powell",
+"Michael Scott Minyard",
+"Milele N. St. Julien",
+"Patricia Cowen Penton",
+"Robert Leland Redfearn , Jr.",
+"Robert S. Emmett",
+"Roth Martin Hainkel",
+"Shelley L. Thompson",
+"Susan Beth Kohn",
+"Taylor Rene Delrie Waxley",
+"Thomas Peyton Smith",
+"Timothy Farrow Daniels",
+"Troy Nathan Bell",
+"Walter G. Watkins , III"
+],
+"firms":[
+"Baker Donelson Bearman Caldwell & Berkowitz (New Orleans)",
+"Clayton, Fruge, Ward, & Hendry",
+"Cosmich Simmons & Brown",
+"Cosmich Simmons & Brown, PLLC",
+"Courington, Kiefer, Sommers, Marullo & Matherne",
+"Courington, Kiefer, Sommers, Marullo, & Matherne",
+"Deutsch Kerrigan, Louisiana",
+"Forman Watkins & Krutz LLP",
+"Forman Watkins & Krutz, LLP",
+"Forman, Watkins & Krutz LLP (New Orleans)",
+"Frilot LLC",
+"Gori Law Firm",
+"Hailey McNamara",
+"Hailey, McNamara, Hall, Larmann & Papale",
+"Husch Blackwell LLP",
+"Irwin Fritchie Urquhart & Moore LLP",
+"Irwin Fritchie Urquhart & Moore, LLC (New Orleans)",
+"Irwin Fritchie Urquhart Moore & Daniels",
+"Irwin Fritchie Urquhart Moore & Daniels LLC",
+"Logan Law Offices, LLC",
+"Lugenbuhl Wheaton Peck Rankin & Hubbard",
+"Lugenbuhl, Wheaton, Peck, Rankin & Hubbard (New Orleans)",
+"Pugh Accardo",
+"Pugh, Accardo, Haas, Radecker & Carey (New Orleans)",
+"The Gori Law Firm",
+"The Gori Law Firm, P.C."
+],
+"docket_id":68013718,
+"judge":"BSL",
+"seen":"2026-12-21"
 },
 {
 "case":"2:23-cv-06903",
@@ -36316,7 +36434,7 @@
 ],
 "docket_id":68032510,
 "judge":"BSL",
-"seen":"2026-10-28"
+"seen":"2026-12-21"
 },
 {
 "case":"2:23-cv-07053",
@@ -44534,7 +44652,7 @@
 ],
 "docket_id":69410620,
 "judge":"SM",
-"seen":"2026-12-18"
+"seen":"2026-12-21"
 },
 {
 "case":"2:24-cv-02748",
@@ -44774,7 +44892,7 @@
 ],
 "docket_id":69440189,
 "judge":"BSL",
-"seen":"2026-12-18"
+"seen":"2026-12-21"
 },
 {
 "case":"2:24-cv-02812",
@@ -48527,7 +48645,7 @@
 ],
 "docket_id":69933480,
 "judge":"JCZ",
-"seen":"2026-12-02"
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-00790",
@@ -49212,7 +49330,7 @@
 ],
 "docket_id":70240985,
 "judge":"BSL",
-"seen":"2026-11-21"
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-00939",
@@ -49400,6 +49518,18 @@
 "docket_id":70312723,
 "judge":"SM",
 "seen":"2026-10-31"
+},
+{
+"case":"2:25-cv-01009",
+"referred":"Karen Wells Roby",
+"filed":"2025-05-20",
+"parties":[
+"Atlantic Coast Dismantling, LLC",
+"Marmac, LLC"
+],
+"docket_id":70322396,
+"judge":"JTM",
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-01010",
@@ -50129,6 +50259,18 @@
 "nos":"Marine",
 "cause":"46:30104 Marine Personal Injury",
 "referred":"Karen Wells Roby"
+},
+{
+"case":"2:25-cv-01205",
+"referred":"Eva J. Dossier",
+"filed":"2025-06-12",
+"parties":[
+"Burlington Coat Factory Warehouse Corporation",
+"Goff"
+],
+"docket_id":70526733,
+"judge":"ILRL",
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-01210",
@@ -50988,7 +51130,7 @@
 ],
 "docket_id":70684900,
 "judge":"BSL",
-"seen":"2026-12-16"
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-01362",
@@ -52987,7 +53129,7 @@
 ],
 "docket_id":71213606,
 "judge":"JTM",
-"seen":"2026-11-04"
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-01762",
@@ -53045,7 +53187,7 @@
 ],
 "docket_id":71233069,
 "judge":"ASJ",
-"seen":"2026-11-07",
+"seen":"2026-12-21",
 "flags":[
 "PROTO"
 ]
@@ -53940,6 +54082,18 @@
 "seen":"2026-12-17"
 },
 {
+"case":"2:25-cv-02002",
+"referred":"Michael B. North",
+"filed":"2025-09-25",
+"parties":[
+"Kerry",
+"Young"
+],
+"docket_id":71454109,
+"judge":"WBV",
+"seen":"2026-12-21"
+},
+{
 "case":"2:25-cv-02003",
 "filed":"2025-09-25",
 "parties":[
@@ -54421,7 +54575,7 @@
 ],
 "docket_id":71601737,
 "judge":"EEF",
-"seen":"2026-12-01"
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-02107",
@@ -55290,6 +55444,18 @@
 "seen":"2026-12-03"
 },
 {
+"case":"2:25-cv-02272",
+"referred":"Eva J. Dossier",
+"filed":"2025-11-05",
+"parties":[
+"Bellsouth Telecommunications, LLC",
+"Coltek Services, LLC"
+],
+"docket_id":71879249,
+"judge":"JTM",
+"seen":"2026-12-21"
+},
+{
 "case":"2:25-cv-02273",
 "nos":"Civil Rights: Americans with Disabilities - Employment",
 "cause":"42:12101 Americans With Disabilities Act",
@@ -55581,7 +55747,7 @@
 "Gibbs"
 ],
 "docket_id":71921545,
-"seen":"2026-12-02",
+"seen":"2026-12-21",
 "nos":"Marine",
 "cause":"28:1331 Fed. Question: Personal Injury"
 },
@@ -55801,6 +55967,16 @@
 "seen":"2026-11-21"
 },
 {
+"case":"2:25-cv-02376",
+"filed":"2025-11-24",
+"parties":[
+"Jones",
+"Taylor-Seidenbach, Inc."
+],
+"docket_id":71954552,
+"seen":"2026-12-21"
+},
+{
 "case":"2:25-cv-02377",
 "referred":"Karen Wells Roby",
 "filed":"2025-11-24",
@@ -55855,7 +56031,7 @@
 "filed":"2025-11-25",
 "docket_id":71960030,
 "judge":"SSV",
-"seen":"2026-11-26"
+"seen":"2026-12-21"
 },
 {
 "case":"2:25-cv-02394",
@@ -56856,7 +57032,7 @@
 ],
 "docket_id":72108497,
 "judge":"BWA",
-"seen":"2026-12-18"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00026",
@@ -57418,7 +57594,7 @@
 ],
 "docket_id":72189708,
 "judge":"EEF",
-"seen":"2026-11-19"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00176",
@@ -58178,7 +58354,31 @@
 "flags":[
 "2000E"
 ],
-"referred":"Janis van Meerveld"
+"referred":"Janis Van Meerveld",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"filed":"2026-02-17",
+"parties":[
+"Alexander Yiannopoulos",
+"Charity Clay",
+"Xavier University of Louisiana"
+],
+"attorneys":[
+"Alexander Yiannopoulos",
+"Caroline Perlis",
+"Christopher Minias",
+"Karl Easton White",
+"Kim M. Boyle",
+"Rebecca Sha"
+],
+"firms":[
+"Alexander Yiannopoulos",
+"Morris Bart, LLC",
+"Phelps Dunbar LLP"
+],
+"docket_id":72290494,
+"judge":"BWA",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00357",
@@ -58272,7 +58472,7 @@
 ],
 "docket_id":72309571,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00385",
@@ -58410,7 +58610,15 @@
 "case":"2:26-cv-00422",
 "nos":"P.I.: Other",
 "cause":"28:1332 Diversity-Personal Injury",
-"referred":"Eva J. Dossier"
+"referred":"Eva J. Dossier",
+"filed":"2026-02-27",
+"parties":[
+"Floor and Decor Outlets of America, Inc.",
+"Moreau"
+],
+"docket_id":72340554,
+"judge":"JCZ",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00426",
@@ -58787,6 +58995,18 @@
 "cause":"42:1983 Civil Rights Act"
 },
 {
+"case":"2:26-cv-00522",
+"referred":"Karen Wells Roby",
+"filed":"2026-03-10",
+"parties":[
+"Deroche",
+"General Motors, LLC"
+],
+"docket_id":72389163,
+"judge":"WJC",
+"seen":"2026-12-21"
+},
+{
 "case":"2:26-cv-00523",
 "referred":"Donna Phillips Currault",
 "filed":"2026-03-11",
@@ -58796,7 +59016,7 @@
 ],
 "docket_id":72415092,
 "judge":"WJC",
-"seen":"2026-12-16"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00527",
@@ -59838,7 +60058,7 @@
 ],
 "docket_id":73198341,
 "judge":"ASJ",
-"seen":"2026-12-04"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00808",
@@ -60292,9 +60512,33 @@
 },
 {
 "case":"2:26-cv-00946",
-"nos":"Other Statutory Actions",
+"nos":"890 Other Statutory Actions",
 "cause":"28:1330 Breach of Contract",
-"referred":"Donna Phillips Currault"
+"referred":"Donna Phillips Currault",
+"jury":"None",
+"jurisdiction":"Diversity",
+"filed":"2026-05-04",
+"parties":[
+"Agence Pour L'Enseignment Francais A L'etranger",
+"Lycee Francais International De La Louisiane"
+],
+"attorneys":[
+"Diana Cole Surprenant",
+"H. Minor Pipes , III",
+"Jeffrey A. Clayman",
+"John Pontin",
+"Lee C. Reid",
+"Mark Raymond Beebe",
+"Patrick J. Lorio"
+],
+"firms":[
+"Adams & Reese, LLP",
+"Adams & Reese, LLP (New Orleans)",
+"Pipes Miles Beckman, LLC"
+],
+"docket_id":73292165,
+"judge":"JTM",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00947",
@@ -60433,6 +60677,18 @@
 "docket_id":73312525,
 "judge":"ASJ",
 "seen":"2026-11-03"
+},
+{
+"case":"2:26-cv-00994",
+"referred":"Donna Phillips Currault",
+"filed":"2026-05-07",
+"parties":[
+"Feehan",
+"RPF Emergency Services, LLC"
+],
+"docket_id":73313348,
+"judge":"GGG",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-00995",
@@ -60681,7 +60937,7 @@
 ],
 "docket_id":73342109,
 "judge":"EEF",
-"seen":"2026-10-29"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01034",
@@ -61047,7 +61303,7 @@
 ],
 "docket_id":73364971,
 "judge":"SSV",
-"seen":"2026-12-17",
+"seen":"2026-12-21",
 "nos":"Insurance",
 "cause":"28:2201 Declaratory Judgment"
 },
@@ -61093,6 +61349,18 @@
 "W/HOLD_SUMMONS"
 ],
 "referred":"Janis van Meerveld"
+},
+{
+"case":"2:26-cv-01091",
+"referred":"Eva J. Dossier",
+"filed":"2026-05-21",
+"parties":[
+"Gallien",
+"Kinsale Insurance Company"
+],
+"docket_id":73374739,
+"judge":"GGG",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01094",
@@ -61153,6 +61421,18 @@
 "docket_id":73384594,
 "judge":"DJP",
 "seen":"2026-11-13"
+},
+{
+"case":"2:26-cv-01110",
+"referred":"Michael B. North",
+"filed":"2026-05-20",
+"parties":[
+"Carr",
+"Louis Armstrong New Orleans International Airport Authority"
+],
+"docket_id":73385968,
+"judge":"JCZ",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01111",
@@ -61467,7 +61747,7 @@
 ],
 "docket_id":73421122,
 "judge":"LMA",
-"seen":"2026-12-15"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01164",
@@ -61503,7 +61783,7 @@
 "Singleton"
 ],
 "docket_id":73424411,
-"seen":"2026-12-17",
+"seen":"2026-12-21",
 "nos":"Civil Rights: Voting",
 "cause":"42:1983 Civil Rights Act"
 },
@@ -61764,6 +62044,18 @@
 "seen":"2026-11-14"
 },
 {
+"case":"2:26-cv-01234",
+"referred":"Donna Phillips Currault",
+"filed":"2026-06-09",
+"parties":[
+"Hubble",
+"Taylor Seidenbach, Inc."
+],
+"docket_id":73460152,
+"judge":"WBV",
+"seen":"2026-12-21"
+},
+{
 "case":"2:26-cv-01235",
 "referred":"Michael B. North",
 "filed":"2026-06-09",
@@ -61785,7 +62077,7 @@
 ],
 "docket_id":73461510,
 "judge":"ASJ",
-"seen":"2026-11-13"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01238",
@@ -61838,7 +62130,7 @@
 ],
 "docket_id":73462463,
 "judge":"CJB",
-"seen":"2026-11-17"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01246",
@@ -62161,7 +62453,7 @@
 ],
 "docket_id":73505658,
 "judge":"NJB",
-"seen":"2026-11-24"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01316",
@@ -62413,7 +62705,7 @@
 ],
 "docket_id":73535941,
 "judge":"NJB",
-"seen":"2026-12-01"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01369",
@@ -63034,7 +63326,7 @@
 ],
 "docket_id":73590762,
 "judge":"GGG",
-"seen":"2026-10-31"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01480",
@@ -63380,7 +63672,7 @@
 "Pennington"
 ],
 "docket_id":73612411,
-"seen":"2026-12-19"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01538",
@@ -63529,6 +63821,18 @@
 "docket_id":73636625,
 "judge":"BWA",
 "seen":"2026-10-21"
+},
+{
+"case":"2:26-cv-01572",
+"referred":"Janis Van Meerveld",
+"filed":"2026-07-17",
+"parties":[
+"Cullen",
+"State Farm Fire and Casualty Company"
+],
+"docket_id":73633600,
+"judge":"GGG",
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01575",
@@ -64355,7 +64659,7 @@
 ],
 "docket_id":73728106,
 "judge":"WBV",
-"seen":"2026-12-18"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01726",
@@ -64686,7 +64990,7 @@
 ],
 "docket_id":74647074,
 "judge":"GGG",
-"seen":"2026-11-04"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01787",
@@ -64753,7 +65057,7 @@
 ],
 "docket_id":74659209,
 "judge":"BSL",
-"seen":"2026-12-02"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01803",
@@ -65546,7 +65850,7 @@
 ],
 "docket_id":74739437,
 "judge":"EEF",
-"seen":"2026-12-16"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01927",
@@ -66059,7 +66363,7 @@
 ],
 "docket_id":74772708,
 "judge":"SM",
-"seen":"2026-11-10"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-01978",
@@ -66289,7 +66593,7 @@
 ],
 "docket_id":74774432,
 "judge":"NJB",
-"seen":"2026-11-14"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02021",
@@ -66673,7 +66977,7 @@
 ],
 "docket_id":74813625,
 "judge":"DJP",
-"seen":"2026-11-10"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02096",
@@ -66748,7 +67052,7 @@
 ],
 "docket_id":74817154,
 "judge":"BWA",
-"seen":"2026-12-18",
+"seen":"2026-12-21",
 "nos":"Civil Rights: Education",
 "cause":"28:1651 All Writs Act"
 },
@@ -67259,7 +67563,7 @@
 ],
 "docket_id":74882883,
 "judge":"SM",
-"seen":"2026-11-19"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02197",
@@ -67804,7 +68108,7 @@
 "Tregre"
 ],
 "docket_id":74954214,
-"seen":"2026-12-02"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02366",
@@ -67864,7 +68168,7 @@
 ],
 "docket_id":74963500,
 "judge":"EEF",
-"seen":"2026-12-19"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02380",
@@ -68109,7 +68413,7 @@
 "Social Security Administration"
 ],
 "docket_id":74981713,
-"seen":"2026-10-23"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02408",
@@ -68351,7 +68655,7 @@
 ],
 "docket_id":75020062,
 "judge":"EEF",
-"seen":"2026-12-03"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02461",
@@ -68893,7 +69197,7 @@
 "Rivet"
 ],
 "docket_id":75067433,
-"seen":"2026-12-19"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02545",
@@ -69583,7 +69887,7 @@
 ],
 "docket_id":75143035,
 "judge":"SSV",
-"seen":"2026-11-24"
+"seen":"2026-12-21"
 },
 {
 "case":"2:26-cv-02652",
@@ -70289,7 +70593,7 @@
 ],
 "docket_id":75319134,
 "judge":"ASJ",
-"seen":"2026-12-16",
+"seen":"2026-12-21",
 "nos":"Prisoner: Civil Rights",
 "cause":"42:1983 Prisoner Civil Rights"
 },
@@ -70555,6 +70859,16 @@
 "docket_id":75536841,
 "judge":"DJP",
 "seen":"2026-12-19"
+},
+{
+"case":"2:26-cv-02871",
+"filed":"2026-12-17",
+"parties":[
+"Green",
+"Social Security Administration"
+],
+"docket_id":75540512,
+"seen":"2026-12-21"
 },
 {
 "case":"2:65-cv-15556",
