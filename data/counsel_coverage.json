@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-21T17:33-06:00",
+ "updated": "2026-12-21T18:18-06:00",
  "tracked": {
   "total": 6273,
   "with_attorney": 3825,
@@ -35,7 +35,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2222,
+    "relationships": 2227,
     "cases": 378
    },
    "civil_cover_sheet": {
@@ -59,7 +59,7 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 17829,
+    "relationships": 17820,
     "cases": 2213
    }
   },
@@ -70,7 +70,7 @@
   "pro_se_only": 37,
   "no_information": 0,
   "awaiting": 2411,
-  "relationships": 24245,
+  "relationships": 24250,
   "relationships_low": 283
  },
  "all": {
@@ -107,7 +107,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3440,
+    "relationships": 3445,
     "cases": 536
    },
    "civil_cover_sheet": {
@@ -131,7 +131,7 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 17829,
+    "relationships": 17820,
     "cases": 2213
    }
   },
@@ -142,7 +142,7 @@
   "pro_se_only": 42,
   "no_information": 1104,
   "awaiting": 2424,
-  "relationships": 28953,
+  "relationships": 28958,
   "relationships_low": 742
  },
  "sweeps": {
@@ -184,7 +184,7 @@
   "rejected": 0,
   "listed": 4239,
   "docket_json": 513,
-  "pdfs_read": 2555,
+  "pdfs_read": 2557,
   "storage_pdfs": 20,
   "ocr_pages": 799,
   "full_list": "2026-12-17",
