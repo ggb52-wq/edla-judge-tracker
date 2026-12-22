@@ -56,7 +56,8 @@
 {"case":"2:26-cv-00390","doc":"22","date":"2026-12-15","title":"Cox v. Belle Chasse Marine Transportation, LLC et al","judge":"EEF","mj":"JVM","reset":false},
 {"case":"2:25-cv-00838","doc":"31","date":"2026-12-16","title":"Hills v. Treasure Chest Casino, L.L.C.","judge":"BWA","mj":"JVM","reset":false},
 {"case":"2:25-cv-01524","doc":"35","date":"2026-12-18","title":"Walker v. L&G Towing, LLC et al","judge":"SSV","mj":"EJD","reset":false},
-{"case":"2:22-cv-02656","doc":"552","date":"2026-12-21","title":"Matherne v. Huntington Ingalls Incorporated","judge":"CJB","mj":"DPC","reset":false}
+{"case":"2:22-cv-02656","doc":"552","date":"2026-12-21","title":"Matherne v. Huntington Ingalls Incorporated","judge":"CJB","mj":"DPC","reset":false},
+{"case":"2:25-cv-00922","doc":"569","date":"2026-12-22","title":"Hotard v. Taylor-Seidenbach, Inc.","judge":"GGG","mj":"JVM","reset":false}
 ],
 "signs":[
 {"case":"2:25-cv-01755","doc":"34","date":"2026-10-19","event":"Order Dismissing Case","sign":"dismissal"},
