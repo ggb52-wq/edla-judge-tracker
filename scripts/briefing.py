@@ -70,12 +70,14 @@ BANNED = ["delve", "navigate", "navigating", "explore", "explores", "unpack", "i
           "litigants should", "parties should", "parties must", "practitioners should", "serves as a reminder", "highlights",
           "illustrates", "illustrating", "emphasizing", "signals that", "confirms that", "makes clear that",
           "in this district", "the eastern district will", "roughly", "the ruling confirms",
-          "the decision confirms", "this holding confirms", "the ruling makes clear"]
+          "the decision confirms", "this holding confirms", "the ruling makes clear", "lawyers must", "lawyers should",
+          "litigators must", "litigators should", "counsel must", "counsel should", "must ensure", "must anticipate",
+          "going forward", "future cases"]
 BANNED_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in BANNED) + r")\b", re.I)
 
 FIELDS = {"movant": 160, "motion": 240, "disposition_quote": 700, "topic": 48, "headline": 140, "summary": 1500, "quote": 420}
 
-PROMPT_VERSION = 3  # a digest or lead written under an earlier prompt is written again
+PROMPT_VERSION = 4  # a digest or lead written under an earlier prompt is written again
 
 DIGEST_PROMPT = """You write for an insider's blog on the U.S. District Court for the Eastern District of Louisiana. The readers are litigators who practice in this court every week. They know the Federal Rules, the Fifth Circuit's tests, and the judges. They want to know exactly what the court did, on what motion, under what standard, on what authority, and on which facts the ruling turned. Write the way a sharp senior associate writes for colleagues: precise, compact, specific, with a point of view about what the ruling means. Never write like a press release or a textbook.
 
@@ -89,7 +91,7 @@ Return one JSON object with exactly these keys:
 "disposition_quote": the decretal sentence copied word for word from the ruling, e.g. "IT IS ORDERED that Defendant Hyatt Hotels Corporation's motion to dismiss is GRANTED." Copy exactly, including capitals.
 "topic": two to four words naming the issue, e.g. "Forum-selection clauses", "Rule 37(e) spoliation", "Federal officer removal", "Merchant liability: constructive notice".
 "headline": at most 14 words. A blog headline that states the result and the hook. Lead with the party, the issue, or the fact that decided it; never begin with "Court" or "Judge". Good: "Waiver-of-jurisdiction clause sends Hyatt slip-and-fall to the Dominican Republic". Bad: "Judge St. John dismisses claims because of a clause."
-"summary": four to six sentences in one paragraph. Sentence one states the disposition exactly: which judge, which motion, granted or denied in what part, which claims, with or without prejudice. Then the governing test and the authority the court relied on, named as the ruling names it (e.g. "Atlantic Marine", "Daimler", "Twombly"). Then the facts and the argument that decided it, including the losing side's best argument and why it failed. End with one sentence on the ruling's edge: the specific argument, fact, or gap in proof that a lawyer facing the same issue would need to know, stated concretely. Do not generalize the holding into a rule for the whole court, and never open that sentence with "The ruling", "The decision", "This holding", "Thus", or "In this court".
+"summary": four to six sentences in one paragraph. Sentence one states the disposition exactly: which judge, which motion, granted or denied in what part, which claims, with or without prejudice. Then the governing test and the authority the court relied on, named as the ruling names it (e.g. "Atlantic Marine", "Daimler", "Twombly"). Then the facts and the argument that decided it, including the losing side's best argument and why it failed. Write in the past tense about what the court did. Stop when the analysis is done. Do not close with a lesson, a rule for future cases, or advice: no sentence about what lawyers, litigators, counsel, parties, or plaintiffs "must" or "should" do.
 "authorities": a list of up to four cases the court relied on, as short names without reporter citations, e.g. ["Atlantic Marine", "Caldas & Sons v. Willingham"]. The first party's name must be spelled as in the ruling. [] when the excerpt cites none.
 "quote": one sentence copied word for word from the court's reasoning (not the decretal language) that a reader would quote in a brief, at most 50 words, without citation or footnote number. "" when the excerpt has none.
 "significance": an integer from 1 to 5. 1: routine (pauper status, an unopposed extension, a dismissal without analysis). 2: a short ruling on a contested procedural motion. 3: a contested motion decided on reasoning. 4: a dispositive ruling, or a ruling on a recurring question in this court (removal, prescription, maritime status, insurance coverage, forum clauses, Rule 12 pleading, spoliation, fees). 5: a question of first impression, a split of authority, a large award, or a ruling the whole bar should read.
