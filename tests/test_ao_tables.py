@@ -150,5 +150,32 @@ class TrialTablesTest(unittest.TestCase):
             ao_tables.build_trials([["TX,S", 1, 1, 1, 1, 1, 1, 1]], [], [], "2026-06-30", {})
 
 
+
+class FetchTest(unittest.TestCase):
+    def test_resumes_a_transfer_cut_short(self):
+        import http.client
+        from unittest import mock
+        calls = []
+
+        class Resp:
+            def __init__(self, status, body, cut):
+                self.status, self.body, self.cut = status, body, cut
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def read(self):
+                if self.cut:
+                    raise http.client.IncompleteRead(self.body)
+                return self.body
+
+        def fake(req, timeout=0):
+            calls.append(req.get_header("Range"))
+            return Resp(200, b"%PDF-first", True) if len(calls) == 1 else Resp(206, b"-second", False)
+
+        with mock.patch.object(ao_tables.urllib.request, "urlopen", fake):
+            self.assertEqual(ao_tables.fetch("https://example.test/x.pdf"), b"%PDF-first-second")
+        self.assertEqual(calls, [None, "bytes=10-"])
+
 if __name__ == "__main__":
     unittest.main()

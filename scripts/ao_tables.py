@@ -19,6 +19,7 @@ Run: python scripts/ao_tables.py [--force] [--cjra-dir DIR] (DIR holds cjra_7.pd
 from __future__ import annotations
 
 import datetime as dt
+import http.client
 import io
 import json
 import os
@@ -43,10 +44,26 @@ MAX_ROWS = 4000
 
 
 # ------------------------------------------------------------------ fetching
-def fetch(url: str, timeout: int = 180) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+def fetch(url: str, timeout: int = 180, tries: int = 4) -> bytes:
+    """The file at url. A transfer cut short is resumed from the byte it stopped at (a Range request), up to `tries`
+    times: on Dec. 22, 2026 the 22 MB Table 7 of the Sept. 30, 2026 report stopped at 9 MB, and the script fell back to
+    the March edition without saying the newer one existed."""
+    got = b""
+    for attempt in range(tries):
+        headers = {"User-Agent": USER_AGENT}
+        if got:
+            headers["Range"] = f"bytes={len(got)}-"
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                if got and r.status != 206:  # the server sent the whole file again
+                    got = b""
+                return got + r.read()
+        except http.client.IncompleteRead as e:
+            got += e.partial
+            if attempt == tries - 1:
+                raise
+    return got
 
 
 def today_iso() -> str:
@@ -253,9 +270,12 @@ def update_cjra(argv: list[str], judges: list[dict]) -> None:
     except (FileNotFoundError, ValueError):
         old = {}
     local = Path(argv[argv.index("--cjra-dir") + 1]) if "--cjra-dir" in argv else None
+    missed = []  # newer editions posted but not read (a download cut short, a PDF that would not open)
     for period in cjra_periods(today_iso()):
         if old.get("period") == period and "--force" not in argv and local is None:
             print(f"Civil Justice Reform Act report: {period} already on file.", flush=True)
+            if missed:
+                raise RuntimeError(f"Civil Justice Reform Act report {', '.join(missed)} is posted and was not read")
             return
         texts, run, as_of = {}, "", ""
         with tempfile.TemporaryDirectory() as tmp:
@@ -271,6 +291,8 @@ def update_cjra(argv: list[str], judges: list[dict]) -> None:
                     run, as_of = run or r, as_of or a
             except Exception as e:  # noqa: BLE001 - a report not yet posted, or the site down: try the edition before
                 print(f"Civil Justice Reform Act report {period}: {e}", flush=True)
+                if "not posted" not in str(e) and getattr(e, "code", 0) != 404:
+                    missed.append(period)
                 if local:
                     return
                 continue
@@ -427,12 +449,14 @@ def update_trials(argv: list[str]) -> None:
 
 def main(argv: list[str]) -> int:
     judges = json.loads((DATA / "judges.json").read_text())
+    failed = False
     for step in (lambda: update_trials(argv), lambda: update_cjra(argv, judges)):
         try:
             step()
         except Exception as e:  # noqa: BLE001 - one source failing does not stop the other
             print(f"Stopped: {e}", flush=True)
-    return 0
+            failed = True
+    return 1 if failed else 0  # a failed read turns the workflow red (it stayed green through Dec. 14, 2026)
 
 
 if __name__ == "__main__":
