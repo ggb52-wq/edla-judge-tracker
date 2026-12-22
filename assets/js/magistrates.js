@@ -1,4 +1,4 @@
-import { $, ACTIVE_DAYS, CL, CL_PDF, GOV_PDF, MCATS, MCAT_LONG, SAFE_URL, TABLES, addDays, blockEl, daysBetween, docKind, drawTable, el, fmt, fmtDate, fmtMDY, fmtShort, hashFor, iso, judgeHref, judgesAlpha, legendItem, magData, motionCategory, pctOf, plural, setHead, slug, state, todayIso, utc } from './shared.js';
+import { $, ACTIVE_DAYS, OUTCOMES, outcomePill, CL, CL_PDF, GOV_PDF, MCATS, MCAT_LONG, SAFE_URL, TABLES, addDays, blockEl, daysBetween, docKind, drawTable, el, fmt, fmtDate, fmtMDY, fmtShort, hashFor, iso, judgeHref, judgesAlpha, legendItem, magData, motionCategory, pctOf, plural, setHead, slug, state, todayIso, utc } from './shared.js';
 import { capKids, noteMark, shareBars } from './judge.js';
 import { factTile, infoPop, tabs } from './components.js';
 import { cleanEvent } from './activity.js';
@@ -83,13 +83,14 @@ function confTable(id, rows, withMag) {
 const magRows = () => { const X = magIndex(); const M = magData();
   return magJudges().filter((j) => !j.former).map((j) => { const R = M.referred.by[j.code] || { cases: 0, consent: 0 }; const mine = X.ops.filter((o) => o.mj === j.code);
     return { code: j.code, name: j.short, href: magHref(j.code), division: j.division || '', referred: R.cases, active: X.active.filter((c) => c.mj === j.code).length, consent: R.consent,
-      opinions: mine.length, rr: mine.filter((o) => o.rr).length, orders: mine.filter((o) => !o.rr).length, conf: X.confs.filter((c) => c.mj === j.code).length }; }); };
+      opinions: mine.length, await: mgAwaitingRows(j.code).length, rr: mine.filter((o) => o.rr).length, orders: mine.filter((o) => !o.rr).length, conf: X.confs.filter((c) => c.mj === j.code).length }; }); };
 TABLES['t-mags'] = { rows: magRows, sort: { k: 'name', dir: 1 }, foot: [['All magistrate judges', (c, all) => (c.sum ? c.f(d3.sum(all, (r) => r[c.k])) : '')]], cols: [
   { k: 'name', label: 'Magistrate judge' },
   { k: 'division', label: 'Division', f: (v) => v || '—', num: true, title: 'The division number on the court\'s listing' },
   { k: 'conf', label: 'Conference entries', f: fmt.int, num: true, sum: true, title: 'Settlement conference docket entries seen in the judge\'s referred cases since the feed was first kept' },
   { k: 'referred', label: 'Referred cases', f: fmt.int, num: true, sum: true, title: 'Civil cases on file that name the judge as referred magistrate judge' },
   { k: 'active', label: 'Active referred', f: fmt.int, num: true, sum: true, title: 'Referred cases with a docket entry in the last ' + ACTIVE_DAYS + ' days' },
+  { k: 'await', label: 'Discovery motions awaiting', f: fmt.int, num: true, sum: true, href: (r) => r.href, title: 'Discovery motions the court\'s feed has shown in the judge\'s referred cases with no ruling on file; the judge\'s page lists them' },
   { k: 'consent', label: 'Consent cases', f: fmt.int, num: true, sum: true, title: 'Cases a Written Opinions Report shows the judge presiding over by consent, since 2022' },
   { k: 'opinions', label: 'Written opinions', f: fmt.int, num: true, sum: true, title: 'Written opinions the judge signed, since Jan. 1, 2022' },
   { k: 'rr', label: 'R&Rs', f: fmt.int, num: true, sum: true, title: 'Reports and recommendations' },
@@ -157,9 +158,11 @@ function countBars(rows) {
   const max = d3.max(rows, (r) => r.n) || 1;
   return el('div', { className: 'sbars' }, ...rows.map((r) => { const track = el('span', { className: 'sb-track' }); const bar = el('i'); bar.style.width = (r.n / max) * 100 + '%'; if (r.n) track.append(bar);
     const row = el(r.href ? 'a' : 'div', { className: 'sb-row' }, el('span', { className: 'sb-l', textContent: r.label }), track, el('span', { className: 'sb-v', textContent: fmt.int(r.n) }));
-    if (r.href) row.href = r.href; row.dataset.tip = r.label + '\n' + fmt.int(r.n); return row; }));
+    if (r.href) row.href = r.href; row.dataset.tip = r.label + '\n' + fmt.int(r.n) + (r.onclick ? '\nClick to list them' : '');
+    if (r.onclick && r.n) { row.setAttribute('role', 'button'); row.tabIndex = 0; row.style.cursor = 'pointer'; row.addEventListener('click', r.onclick); row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.onclick(); } }); }
+    return row; }));
 }
-function yearColumns(box, rows) {
+function yearColumns(box, rows, onPick) {
   const W = Math.max(260, Math.min(520, box.clientWidth || 360)); const H = 140; const padT = 16; const top = d3.max(rows, (r) => r.orders + r.rr) || 1; const bw = W / rows.length;
   const svg = d3.create('svg').attr('class', 'jc-chart ychart').attr('viewBox', `0 0 ${W} ${H + padT + 18}`).attr('role', 'img')
     .attr('aria-label', 'Written opinions by year: ' + rows.map((r) => r.y + ' ' + (r.orders + r.rr)).join(', '));
@@ -169,8 +172,9 @@ function yearColumns(box, rows) {
     if (r.rr) svg.append('rect').attr('class', 'oth').attr('x', x).attr('width', w).attr('y', padT + H - ho - hr).attr('height', Math.max(0, hr - 1));
     svg.append('text').attr('class', 'yr').attr('x', x + w / 2).attr('y', padT + H - ho - hr - 4).attr('text-anchor', 'middle').text(fmt.int(r.orders + r.rr));
     svg.append('text').attr('x', x + w / 2).attr('y', padT + H + 13).attr('text-anchor', 'middle').text(r.y + (r.part ? '*' : ''));
-    svg.append('rect').attr('class', 'hit').attr('x', i * bw).attr('width', bw).attr('y', 0).attr('height', H + padT + 18)
-      .attr('data-tip', [r.y + (r.part ? ' (' + r.part + ')' : ''), plural(r.orders + r.rr, 'written opinion'), fmt.int(r.orders) + ' orders · ' + fmt.int(r.rr) + ' reports and recommendations'].join('\n')); });
+    const hit = svg.append('rect').attr('class', 'hit').attr('x', i * bw).attr('width', bw).attr('y', 0).attr('height', H + padT + 18)
+      .attr('data-tip', [r.y + (r.part ? ' (' + r.part + ')' : ''), plural(r.orders + r.rr, 'written opinion'), fmt.int(r.orders) + ' orders · ' + fmt.int(r.rr) + ' reports and recommendations'].concat(onPick ? ['Click to list them'] : []).join('\n'));
+    if (onPick && r.orders + r.rr) hit.style('cursor', 'pointer').on('click', () => onPick(String(r.y))); });
   box.replaceChildren(svg.node());
 }
 function drawMagRules(j) {
@@ -204,7 +208,83 @@ function drawMagRules(j) {
     el('span', { className: 'tag', textContent: docKind(d.url) }), el('span', { className: 'dt', textContent: d.title }), isFreshMag(d.first_seen) ? el('span', { className: 'badge', textContent: 'New', title: 'First seen ' + fmtDate(d.first_seen) }) : null))] : []));
   $('mg-rules-note').textContent = `Copied from the court's website, checked ${fmtDate(P.checked)}${P.changed ? '; last changed ' + fmtDate(P.changed) : ''}. The court's page controls.`;
 }
-const MG_TABS = [['opinions', 'Written opinions'], ['referred', 'Referred cases'], ['conferences', 'Settlement conferences'], ['requirements', 'Requirements']];
+// ---- Rulings by motion type and outcome, and the opinion list they open (since Dec. 22, 2026). Counts only, per the
+// owner's decision for one magistrate judge: no share granted or denied is computed.
+const OC_FAM = [['granted', 'Granted', (v) => v === 'granted' || v === 'granted_leave'], ['partial', 'In part', (v) => v === 'partial'], ['denied', 'Denied', (v) => v === 'denied' || v === 'denied_wop'],
+  ['other', 'Moot or other', (v) => ['mixed', 'moot', 'other', 'unclear'].includes(v)], ['none', 'Outcome not read', (v) => !v]];
+const OC_WORD = { granted: 'granted', partial: 'granted in part', denied: 'denied', other: 'moot or other', none: 'outcome not read' };
+let mgF = { code: '', cat: '', oc: '', rr: null, year: '' };
+let ocMemo = null;
+const ocOf = (o) => { const A = state.stats.allOpinions || []; if (!ocMemo || ocMemo.src !== A) ocMemo = { src: A, by: new Map(A.map((x) => [x.case + '|' + x.doc, x])) };
+  return (ocMemo.by.get(o.case + '|' + o.doc) || {}).oc || ''; };
+const ocFam = (o) => (OC_FAM.find(([, , f]) => f(ocOf(o))) || OC_FAM[4])[0];
+const catName = (k) => (MCAT_LONG[k] || (MCATS.find(([c]) => c === k) || [k, k])[1]);
+// "discovery motions", "Rule 12 motions", "other motions": the short label in a sentence.
+const catNoun = (k) => { const l = (MCATS.find(([c]) => c === k) || [k, k])[1].replace(/\s+motions$/i, ''); return (/^(Rule|Daubert)/.test(l) ? l : l.toLowerCase()) + ' motions'; };
+function drawMgGrid(j, named, onPick) {
+  const cats = d3.groups(named, (o) => o.mcat).map(([k, v]) => ({ k, v, by: d3.rollup(v, (x) => x.length, ocFam) })).sort((a, b) => b.v.length - a.v.length);
+  const cell = (c, fam) => { const n = fam ? c.by.get(fam) || 0 : c.v.length; const td = el('td', { className: 'num' });
+    if (!n) { td.append(el('span', { className: 'dim', textContent: '—' })); return td; }
+    td.append(el('button', { type: 'button', className: 'linklike', textContent: fmt.int(n), title: 'List ' + (fam ? 'the rulings with the outcome ' + OC_WORD[fam] : 'every ruling') + ' on ' + catNoun(c.k), onclick: () => onPick(c.k, fam || '') })); return td; };
+  const body = el('tbody', {}, ...cats.map((c) => el('tr', {}, el('td', { className: 'txt', textContent: catName(c.k) }), cell(c, ''), ...OC_FAM.map(([f]) => cell(c, f)))));
+  const tot = el('tr', { className: 'tot' }, el('td', { className: 'txt', textContent: 'All named motions' }), el('td', { className: 'num', textContent: fmt.int(named.length) }),
+    ...OC_FAM.map(([f]) => el('td', { className: 'num', textContent: fmt.int(named.filter((o) => ocFam(o) === f).length) })));
+  $('mg-types').replaceChildren(cats.length ? el('div', { className: 'scroll' }, el('table', { className: 't' }, el('thead', {}, el('tr', {}, ...['Motion', 'Rulings', ...OC_FAM.map(([, l]) => l)].map((h, i) => el('th', { className: i ? 'num' : '', textContent: h })))), body, el('tfoot', {}, tot)))
+    : el('p', { className: 'empty', textContent: 'None on file.' }));
+  const d = cats.find((c) => c.k === 'discovery') || cats[0];
+  if (d) { const g = (f) => fmt.int(d.by.get(f) || 0);
+    setHead('h-mg-types', `Judge ${j.short}'s written orders decided ${fmt.int(d.v.length)} ${catNoun(d.k)}: ${g('granted')} granted, ${g('partial')} granted in part, and ${g('denied')} denied` + (d.by.get('none') ? `; the outcome of ${g('none')} is not on file.` : '.')); }
+}
+function drawMgOps(j, ops) {
+  const S = state.stats; const F = mgF;
+  const rows = ops.filter((o) => (!F.cat || (!o.rr && o.mcat === F.cat)) && (!F.oc || (!o.rr && ocFam(o) === F.oc)) && (F.rr == null || (o.rr && (o.about || '') === F.rr)) && (!F.year || o.date.slice(0, 4) === F.year))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.case.localeCompare(a.case));
+  const what = [F.cat ? 'on ' + catNoun(F.cat) : '', F.year ? 'in ' + F.year : '', F.oc ? 'with the outcome ' + OC_WORD[F.oc] : '', F.rr != null ? 'as reports and recommendations on ' + (rrLabel[F.rr] || '').toLowerCase() : ''].filter(Boolean);
+  const filtered = !!what.length;
+  const ocols = ['Date', 'Case · doc', 'Name', 'Kind', 'Ruling', 'Outcome', 'District judge', 'Opinion'];
+  $('mg-ops-table').replaceWith(el('table', { className: 't', id: 'mg-ops-table' }, thead(ocols), el('tbody', {}, ...(rows.length ? rows.map((o) => { const full = (ocMemo && ocMemo.by.get(o.case + '|' + o.doc)) || null;
+    return el('tr', {},
+      el('td', { className: 'mono', textContent: fmtMDY(o.date) }),
+      el('td', { className: 'txt' }, caseNumLink(o.case, o.doc, 'case')),
+      el('td', { className: 'ev', textContent: o.title || '' }),
+      el('td', { className: 'txt', textContent: o.rr ? 'R&R' : 'Order' }),
+      el('td', { className: 'wrap', textContent: o.rr ? (o.about ? rrLabel[o.about] : 'Report and recommendation') : cleanEvent(o.event) }),
+      el('td', { className: 'txt' }, !o.rr && full ? (outcomePill(full) || el('span', { className: 'dim', textContent: '—' })) : el('span', { className: 'dim', textContent: '—' })),
+      o.consent && !S.names[o.judge] ? el('td', { className: 'txt dim', textContent: 'Consent case' }) : djCell(o.judge),
+      el('td', { className: 'txt' }, typeof o.pdf === 'string' && (o.pdf.startsWith(GOV_PDF) || o.pdf.startsWith(CL_PDF)) ? el('a', { href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' })
+        : typeof o.url === 'string' && o.url.startsWith(CL + 'docket/') ? el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Docket ↗' }) : el('span', { className: 'dim', textContent: '—' }),
+        o.pages ? el('span', { className: 'dim', textContent: ' ' + o.pages + ' pp.' }) : null)); })
+      : noRows(ocols.length, 'None on file.')))));
+  $('mg-ops-count').replaceChildren(plural(rows.length, 'opinion'), filtered ? el('button', { type: 'button', className: 'btn sm', style: 'margin-left:8px', textContent: 'Show all', onclick: () => { mgF = { ...mgF, cat: '', oc: '', rr: null, year: '' }; drawMgOps(j, ops); } }) : '');
+  setHead('h-mg-ops', filtered ? `Judge ${j.short} signed ${plural(rows.length, 'written opinion')} ${what.join(' ')}.` : rows.length ? `Judge ${j.short}'s latest written opinion is dated ${fmtDate(rows[0].date)}.` : 'Latest written opinions');
+  const t = $('mg-ops-table').querySelector('tbody'); if (t.children.length > 10) capKids(t, 10, 'Show all ' + fmt.int(t.children.length), $('mg-ops-table').parentNode);
+}
+// Discovery motions in the judge's referred cases that the feed shows filed and that do not have a ruling on file.
+function mgAwaitingRows(code) {
+  const X = magIndex(); const S = state.stats;
+  return (S.allMotions || []).filter((m) => m.kind === 'discovery' && !m.ruled && X.referred.get(m.case) === code).sort((a, b) => a.date.localeCompare(b.date) || a.case.localeCompare(b.case));
+}
+function drawMgAwaiting(j) {
+  const S = state.stats; const today = todayIso(); const rows = mgAwaitingRows(j.code);
+  const since = (S.allMotions || []).reduce((a, m) => (m.date < a ? m.date : a), today);
+  const cols = ['Filed', 'Case · doc', 'Name', 'Motion', 'District judge', 'Submission date', 'Days since filing'];
+  $('mg-await-table').replaceWith(el('table', { className: 't', id: 'mg-await-table' }, thead(cols), el('tbody', {}, ...(rows.length ? rows.map((m) => el('tr', {},
+    el('td', { className: 'mono', textContent: fmtMDY(m.date) }),
+    el('td', { className: 'txt' }, caseNumLink(m.case, m.doc, 'case')),
+    el('td', { className: 'ev', textContent: m.title || '' }),
+    el('td', { className: 'wrap', textContent: cleanEvent(m.event) }),
+    djCell(m.judge),
+    el('td', { className: 'mono' }, m.submit ? fmtMDY(m.submit) : '—', m.submit && m.subEst ? el('span', { className: 'dim', textContent: ' est.', title: 'Estimated from the section\'s submission dates (Local Rule 7.2)' }) : null),
+    el('td', { className: 'num', textContent: fmt.int(daysBetween(m.date, today)) })))
+    : noRows(cols.length, j.former ? 'None.' : 'The feed does not show a discovery motion awaiting a ruling in a case referred to Judge ' + j.short + '.')))));
+  $('mg-await-count').textContent = plural(rows.length, 'motion');
+  setHead('h-mg-await', rows.length ? `Since ${fmtDate(since)}, the court's feed shows ${plural(rows.length, 'discovery motion')} filed in cases referred to Judge ${j.short} that do not have a ruling on file; the oldest was filed ${fmtDate(rows[0].date)}.`
+    : `The court's feed does not show a discovery motion awaiting a ruling in a case referred to Judge ${j.short}.`);
+  noteMark('h-mg-await', `Discovery motions (to compel, for a protective order, to quash, and the like) that the court's feed has shown since ${fmtDate(since)}, in civil cases that name Judge ${j.short} as referred magistrate judge, with no later order or opinion in the case that names the same relief. The docket entry does not say whether the district judge referred the motion; in this court discovery motions in a referred case usually go to the magistrate judge. Referral is on file for most civil cases, not all.`);
+  const t = $('mg-await-table').querySelector('tbody'); if (t.children.length > 10) capKids(t, 10, 'Show all ' + fmt.int(t.children.length) + ' motions', $('mg-await-table').parentNode);
+  return rows;
+}
+const MG_TABS = [['opinions', 'Written opinions'], ['awaiting', 'Discovery motions awaiting'], ['referred', 'Referred cases'], ['conferences', 'Settlement conferences'], ['requirements', 'Requirements']];
 let mgTabs = null; let mgTab = 'opinions';
 function showMgTab() { mgTabs.set(mgTab); document.querySelectorAll('#page-magistrate .mg-pane').forEach((p) => { p.hidden = p.dataset.tab !== mgTab; p.setAttribute('aria-labelledby', mgTabs.panelId(p.dataset.tab)); }); }
 function renderMagistrate() {
@@ -220,8 +300,10 @@ function renderMagistrate() {
   const meta = 'The page shows counts and case lists. The site does not compute a settlement rate for any one magistrate judge or a rate at which district judges adopt reports and recommendations.';
   $('mg-meta').textContent = meta; $('mg-meta-i').replaceChildren(infoPop([meta, ' ', el('a', { href: 'methodology.html#magistrates', textContent: 'How we count' })], { label: 'What this page counts' }));
   const nRR = ops.filter((o) => o.rr).length;
-  $('mg-lede').textContent = `Magistrate Judge ${j.short} has signed ${plural(ops.length, 'written opinion')} since Jan. 1, 2022 (${fmt.int(nRR)} reports and recommendations and ${fmt.int(ops.length - nRR)} orders)`
-    + (R.cases ? `, and ${plural(R.cases, 'civil case')} on file name Judge ${j.short} as the referred magistrate judge.` : '.');
+  { const yr = ops.filter((o) => o.date >= addDays(today, -365)); const latestOp = ops.reduce((a, o) => (o.date > a ? o.date : a), ''); const wait = j.former ? [] : mgAwaitingRows(j.code);
+    $('mg-lede').textContent = j.former ? `Magistrate Judge ${j.short} signed ${plural(ops.length, 'written opinion')} on file since Jan. 1, 2022 (${fmt.int(nRR)} reports and recommendations and ${fmt.int(ops.length - nRR)} orders).`
+      : `Judge ${j.short} signed ${plural(yr.length, 'written opinion')} in the last 12 months` + (latestOp ? `, the latest on ${fmtDate(latestOp)}` : '') + '. '
+      + (wait.length ? `The court's feed shows ${plural(wait.length, 'discovery motion')} awaiting a ruling in cases referred to Judge ${j.short}, the oldest filed ${fmtDate(wait[0].date)}.` : `The court's feed does not show a discovery motion awaiting a ruling in a case referred to Judge ${j.short}.`); }
   $('mg-kpis').replaceChildren(...[
     j.former ? null : factTile({ value: fmt.int(confs.length), label: 'Settlement conference entries', count: 'since ' + since }),
     factTile({ value: fmt.int(active.length), label: 'Active referred cases', count: 'docket entry in the last ' + ACTIVE_DAYS + ' days' }),
@@ -243,21 +325,19 @@ function renderMagistrate() {
   const years = d3.range(y0, y1 + 1).map((y) => { const v = ops.filter((o) => o.date.slice(0, 4) === String(y)); return { y, orders: v.filter((o) => !o.rr).length, rr: v.filter((o) => o.rr).length, part: y === y1 ? 'to date' : '' }; })
     .filter((r) => !j.former || r.orders + r.rr);
   $('mg-years-legend').replaceChildren(legendItem('var(--judge)', 'Orders'), legendItem('var(--judge-2)', 'Reports and recommendations'));
-  yearColumns($('mg-years'), years.length ? years : [{ y: y1, orders: 0, rr: 0 }]);
   const yo = d3.sum(years, (y) => y.orders); const yr = d3.sum(years, (y) => y.rr);
   if (yo + yr) setHead('h-mg-years', `Judge ${j.short} has signed ${fmt.int(yo + yr)} written opinions since Jan. 1, 2022: ${fmt.int(yr)} reports and recommendations and ${fmt.int(yo)} orders.`);
   const textN = ops.filter((o) => o.src === 'opinion_text').length;
   $('mg-years-note').textContent = `Opinions Judge ${j.short} signed, since Jan. 1, 2022.` + (X.lastReport ? ` Through ${fmtDate(X.lastReport)} the signer is the one PACER's Written Opinions Report names` + (textN ? `; ${fmt.int(textN)} later or unlisted ${textN === 1 ? 'opinion was' : 'opinions were'} read from the signature block.` : '.') : '')
     + (years.some((r) => r.part) ? ' * Year to date.' : '');
   const orders = ops.filter((o) => !o.rr); const named = orders.filter((o) => o.mcat);
-  const tcount = d3.rollup(named, (v) => v.length, (o) => o.mcat);
-  const trows = MCATS.map(([k, label]) => ({ label: MCAT_LONG[k] || label, n: tcount.get(k) || 0, share: named.length ? (tcount.get(k) || 0) / named.length : 0 })).filter((r) => r.n).sort((a, b) => b.n - a.n);
-  $('mg-types').replaceChildren(el('p', { className: 'cap', textContent: `${plural(named.length, 'order')} on a named motion, of ${plural(orders.length, 'written order')}; shares are of this judge's own orders.` }),
-    trows.length ? shareBars(trows) : el('p', { className: 'empty', textContent: 'None on file.' }));
-  if (trows.length) setHead('h-mg-types', `The largest group of Judge ${j.short}'s ${fmt.int(named.length)} orders on named motions is ${trows[0].label}: ${fmt.int(trows[0].n)}, or ${fmt.pct0(trows[0].share)}.`);
+  if (mgF.code !== j.code) mgF = { code: j.code, cat: '', oc: '', rr: null, year: '' };
+  const redraw = () => { drawMgOps(j, ops); const t = $('mg-ops-table'); t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  drawMgGrid(j, named, (cat, oc) => { mgF = { ...mgF, cat, oc, rr: null, year: '' }; redraw(); });
+  yearColumns($('mg-years'), years.length ? years : [{ y: y1, orders: 0, rr: 0 }], (y) => { mgF = { ...mgF, cat: '', oc: '', rr: null, year: y }; redraw(); });
   const rrs = ops.filter((o) => o.rr); const rcount = d3.rollup(rrs, (v) => v.length, (o) => o.about || '');
-  const rrows = RR_ABOUT.map(([k, label]) => ({ label, n: rcount.get(k) || 0 })).filter((r) => r.n);
-  $('mg-rr').replaceChildren(el('p', { className: 'cap', textContent: `${plural(rrs.length, 'report and recommendation', 'reports and recommendations')}, by what the clerk's docket text says each addresses. What the district judge did with each is not counted.` }),
+  const rrows = RR_ABOUT.map(([k, label]) => ({ label, n: rcount.get(k) || 0, onclick: () => { mgF = { ...mgF, cat: '', oc: '', rr: k, year: '' }; redraw(); } })).filter((r) => r.n);
+  $('mg-rr').replaceChildren(el('p', { className: 'cap', textContent: `${plural(rrs.length, 'report and recommendation', 'reports and recommendations')}, by what the clerk's docket text says each addresses. What the district judge did with each is not counted. A row lists the reports.` }),
     rrows.length ? countBars(rrows) : el('p', { className: 'empty', textContent: 'None on file.' }));
   const dj = judgesAlpha().map((d) => ({ label: 'Judge ' + d.name, n: R.judges[d.code] || 0, href: judgeHref(d.code) })).filter((d) => d.n).sort((x, y) => y.n - x.n || x.label.localeCompare(y.label));
   if (R.cases) { const td = dj.slice().sort((a, b) => b.n - a.n)[0]; if (td.n) setHead('h-mg-dj', `${td.label} has the most civil cases referred to Judge ${j.short}: ${fmt.int(td.n)} of ${fmt.int(R.cases)}.`); }
@@ -265,24 +345,8 @@ function renderMagistrate() {
   const other = R.judges[''] || 0;
   $('mg-dj-cap').textContent = `The ${plural(R.cases, 'civil case')} on file that name Judge ${j.short} as referred magistrate judge, by the case's district judge, most first.` + (other ? ` ${fmt.int(other)} more are before other judges or have no judge on file.` : '');
   $('mg-dj').replaceChildren(R.cases ? countBars(dj) : el('p', { className: 'empty', textContent: 'None on file.' }));
-  // Latest opinions
-  const lim = 25; const sorted = ops.slice().sort((a, b) => b.date.localeCompare(a.date) || b.case.localeCompare(a.case));
-  const ocols = ['Date', 'Case · doc', 'Name', 'Kind', 'Ruling', 'District judge', 'Opinion'];
-  $('mg-ops-table').replaceWith(el('table', { className: 't', id: 'mg-ops-table' }, thead(ocols), el('tbody', {}, ...(sorted.length ? sorted.slice(0, lim).map((o) => el('tr', {},
-    el('td', { className: 'mono', textContent: fmtMDY(o.date) }),
-    el('td', { className: 'txt' }, caseNumLink(o.case, o.doc, 'case')),
-    el('td', { className: 'ev', textContent: o.title || '' }),
-    el('td', { className: 'txt', textContent: o.rr ? 'R&R' : 'Order' }),
-    el('td', { className: 'wrap', textContent: o.rr ? (o.about ? rrLabel[o.about] : 'Report and recommendation') : cleanEvent(o.event) }),
-    o.consent && !S.names[o.judge] ? el('td', { className: 'txt dim', textContent: 'Consent case' }) : djCell(o.judge),
-    el('td', { className: 'txt' }, typeof o.pdf === 'string' && (o.pdf.startsWith(GOV_PDF) || o.pdf.startsWith(CL_PDF)) ? el('a', { href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' })
-      : typeof o.url === 'string' && o.url.startsWith(CL + 'docket/') ? el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Docket ↗' }) : el('span', { className: 'dim', textContent: '—' }),
-      o.pages ? el('span', { className: 'dim', textContent: ' ' + o.pages + ' pp.' }) : null)))
-    : noRows(ocols.length, 'None on file.')))));
-  $('mg-ops-count').textContent = plural(sorted.length, 'opinion');
-  if (sorted.length) setHead('h-mg-ops', `Judge ${j.short}'s latest written opinion is dated ${fmtDate(sorted[0].date)}.`);
-  { const t = $('mg-ops-table').querySelector('tbody'); capKids(t, 5, 'Show the ' + t.children.length + ' latest', $('mg-ops-table').parentNode); }
-  $('mg-ops-more').hidden = true;
+  drawMgOps(j, ops);
+  drawMgAwaiting(j);
   // Active referred cases
   const alim = active.length; const acols = ['Case', 'Name', 'District judge', 'Last docket entry'];
   $('mg-active-cap').textContent = `Civil cases that name Judge ${j.short} as referred magistrate judge and have a docket entry in the last ${ACTIVE_DAYS} days. Referral is on file for ${pctOf(M.referred.named, M.referred.civil)} of civil cases, so the list is not complete.`;
@@ -295,9 +359,9 @@ function renderMagistrate() {
   { const t = $('mg-active-table').querySelector('tbody'); capKids(t, 5, 'Show all ' + t.children.length + ' cases', $('mg-active-table').parentNode); }
   $('mg-active-more').hidden = true;
   // Captions move behind the info marks; bar lists stop at five.
-  [['mg-types', 'h-mg-types'], ['mg-rr', 'h-mg-rr']].forEach(([bx, h]) => { const c = $(bx).querySelector('p.cap'); if (c) { noteMark(h, c.textContent); c.remove(); } });
+  [['mg-rr', 'h-mg-rr']].forEach(([bx, h]) => { const c = $(bx).querySelector('p.cap'); if (c) { noteMark(h, c.textContent); c.remove(); } });
   noteMark('h-mg-dj', $('mg-dj-cap').textContent); noteMark('h-mg-years', $('mg-years-note').textContent);
-  [['mg-types', 'motion types'], ['mg-dj', 'district judges'], ['mg-rr', 'subjects']].forEach(([bx, w]) => { const L = $(bx).querySelector('.sbars, .cbars') || $(bx).firstElementChild; if (L && L.children.length > 5) capKids(L, 5, 'Show all ' + L.children.length + ' ' + w); });
+  [['mg-dj', 'district judges'], ['mg-rr', 'subjects']].forEach(([bx, w]) => { const L = $(bx).querySelector('.sbars, .cbars') || $(bx).firstElementChild; if (L && L.children.length > 5) capKids(L, 5, 'Show all ' + L.children.length + ' ' + w); });
 }
 
 export { SIGN_LABEL, countBars, followedText, magHref, magIndex, magJudges, magOf, magRows, renderMagistrate, renderMagistrates, rrLabel, thead };

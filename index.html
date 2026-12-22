@@ -433,6 +433,7 @@
           <div class="pb"><div id="tr-jnos"></div></div>
         </section>
       </div>
+      <section class="panel" id="tr-drill" aria-live="polite" hidden></section>
     </div>
     <div class="tr-pane jd-pane" data-tab="time" hidden>
       <div class="jd-duo">
@@ -446,18 +447,6 @@
         </section>
       </div>
     </div>
-    <div class="tr-pane jd-pane" data-tab="cases" hidden>
-      <div class="jd-duo">
-        <section class="panel" aria-labelledby="h-tr-nos">
-          <div class="ph"><h2 id="h-tr-nos">Trials by type of case</h2></div>
-          <div class="pb"><div id="tr-nos"></div></div>
-        </section>
-        <section class="panel" aria-labelledby="tr-h-juris">
-          <div class="ph"><h2 id="tr-h-juris">Basis of jurisdiction</h2></div>
-          <div class="pb"><div id="tr-juris"></div><p class="foot-note" id="tr-juris-note"></p></div>
-        </section>
-      </div>
-    </div>
     <div class="tr-pane jd-pane" data-tab="awards" hidden>
       <section class="panel" aria-labelledby="h-tr-awards">
         <div class="ph"><h2 id="h-tr-awards">Award amounts</h2><span class="count" id="tr-awards-n"></span></div>
@@ -466,8 +455,8 @@
     </div>
     <div class="tr-pane jd-pane" data-tab="decisions" hidden>
       <section class="panel" aria-labelledby="h-tr-decyears">
-        <div class="ph"><h2 id="h-tr-decyears">Bench-trial decisions by year</h2></div>
-        <div class="pb"><div class="chart" id="tr-decyears"></div></div>
+        <div class="ph"><h2 id="h-tr-decyears">Days from bench trial to findings of fact</h2><span class="count" id="tr-decyears-n"></span></div>
+        <div class="pb"><div class="chart" id="tr-decyears"></div><div id="tr-decyears-list"></div></div>
       </section>
     </div>
     <div class="tr-pane jd-pane" data-tab="districts" hidden>
@@ -667,14 +656,9 @@
     <div class="jd-tabbar" id="mg-tabs"></div>
 
     <div class="mg-pane jd-pane" data-tab="opinions" role="tabpanel">
-      <section class="panel" aria-labelledby="h-mg-ops">
-        <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
-        <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
-        <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
-      </section>
       <div class="jd-duo">
         <section class="panel" aria-labelledby="h-mg-types">
-          <div class="ph"><h2 id="h-mg-types">Motion types decided by order</h2></div>
+          <div class="ph"><h2 id="h-mg-types">Rulings on motions, by type and outcome</h2></div>
           <div class="pb"><div id="mg-types"></div></div>
         </section>
         <section class="panel" aria-labelledby="h-mg-rr">
@@ -682,6 +666,17 @@
           <div class="pb"><div id="mg-rr"></div></div>
         </section>
       </div>
+      <section class="panel" aria-labelledby="h-mg-ops">
+        <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
+        <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
+        <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
+      </section>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="awaiting" role="tabpanel" hidden>
+      <section class="panel" aria-labelledby="h-mg-await">
+        <div class="ph"><h2 id="h-mg-await">Discovery motions awaiting a ruling in referred cases</h2><span class="count" id="mg-await-count"></span></div>
+        <div class="scroll"><table class="t" id="mg-await-table"></table></div>
+      </section>
     </div>
     <div class="mg-pane jd-pane" data-tab="referred" role="tabpanel" hidden>
       <div class="jd-duo">

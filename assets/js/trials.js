@@ -1,4 +1,4 @@
-import { $, TABLES, addDays, axisStyle, css, daysBetween, el, emptyChart, fact, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, inkOn, judgeHref, judgesAlpha, later, legendItem, linkKind, magData, median, opinionLink, ord, pctOf, plural, segBars, setHead, state, strip, sumFoot, tipHide, tipShow, todayIso, writeHash } from './shared.js';
+import { $, FEW, TABLES, addDays, axisStyle, css, daysBetween, el, emptyChart, fact, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, inkOn, judgeHref, judgesAlpha, later, legendItem, linkKind, magData, median, opinionLink, ord, pctOf, plural, segBars, setHead, state, strip, sumFoot, tipHide, tipShow, todayIso, writeHash } from './shared.js';
 import { binColumns, capKids, noteMark } from './judge.js';
 import { factTile, infoPop, tabs } from './components.js';
 import { cleanEvent } from './activity.js';
@@ -250,14 +250,126 @@ function awardStrip(box, rows) {
 }
 const JSEGS = [[1, 'Plaintiff', 'var(--o-granted)'], [3, 'Both', 'var(--o-partial)'], [2, 'Defendant', 'var(--o-denied)'], [4, 'Not recorded', 'var(--o-other)']];
 // One row: a label, its count, and a bar split by the side the judgment was for, with the count in each segment.
-function judgmentBar(label, list) { const n = list.length; const c = (k) => list.filter((r) => (r.judgment || 4) === k).length;
+// With onPick, each segment is a button that hands the trials behind it to onPick(label, side, rows).
+function judgmentBar(label, list, onPick) { const n = list.length; const of = (k) => list.filter((r) => (r.judgment || 4) === k); const c = (k) => of(k).length;
   return (
     el('div', { className: 'jb-bar' }, ...JSEGS.filter(([k]) => c(k)).map(([k, name, color]) => { const sp = el('span', { textContent: c(k) / n >= 0.09 ? String(c(k)) : '' }); sp.style.flex = c(k) + ' 0 0'; sp.style.background = color; sp.style.color = inkOn(css(color.slice(4, -1)));
-      sp.dataset.tip = label + '\nJudgment for ' + name.toLowerCase() + ': ' + fmt.int(c(k)) + ' of ' + fmt.int(n) + ' (' + pctOf(c(k), n) + ')'; return sp; }))); }
-const judgmentRow = (label, list) => el('div', { className: 'jb-row' }, el('span', { className: 'jb-l' }, label, el('small', { textContent: plural(list.length, 'trial') })), judgmentBar(label, list));
+      sp.dataset.tip = label + '\nJudgment for ' + name.toLowerCase() + ': ' + fmt.int(c(k)) + ' of ' + fmt.int(n) + ' (' + pctOf(c(k), n) + ')' + (onPick ? '\nClick to list the trials' : '');
+      if (onPick) { sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.style.cursor = 'pointer'; sp.setAttribute('aria-label', label + ', judgment for ' + name.toLowerCase() + ': ' + c(k) + ' trials. List them');
+        const go = () => onPick(label, name, of(k)); sp.addEventListener('click', go); sp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
+      return sp; }))); }
+const judgmentRow = (label, list, onPick) => el('div', { className: 'jb-row' }, el('span', { className: 'jb-l' }, label, el('small', { textContent: plural(list.length, 'trial') })), judgmentBar(label, list, onPick));
+// The trials behind a judgment segment, listed under the charts: case, parties, judge, trial dates, award.
+function trialDrill(box, title, rows) {
+  if (!rows) { box.replaceChildren(); box.hidden = true; return; }
+  const S = state.stats; box.hidden = false;
+  const list = rows.slice().sort((a, b) => (b.began || b.term).localeCompare(a.began || a.term));
+  const body = el('tbody', {}, ...list.map((r) => el('tr', {},
+    el('td', { className: 'txt' }, caseNumLink(r.case, '', 'case')),
+    el('td', { className: 'ev', textContent: (r.plt || '—') + ' v. ' + (r.def || '—') }),
+    el('td', { className: 'txt' }, S.names[r.judge] ? el('a', { className: 'judge', href: judgeHref(r.judge), textContent: S.names[r.judge] }) : el('span', { className: 'dim', textContent: r.jname || 'Not on file' })),
+    el('td', { className: 'txt', textContent: IDB_KIND[r.kind] || '—' }),
+    el('td', { className: 'wrap', textContent: idbDates(r) || 'Closed ' + fmtDate(r.term) }),
+    el('td', { className: 'wrap', textContent: awardText(r.case) || (r.amount ? idbAward(r) : '—') }),
+    el('td', { className: 'wrap', textContent: r.nosText || '—' }))));
+  box.replaceChildren(el('div', { className: 'ph' }, el('h3', { textContent: title + ': ' + plural(list.length, 'trial') }),
+    el('button', { type: 'button', className: 'btn sm', textContent: 'Close', onclick: () => trialDrill(box, '', null) })),
+    el('div', { className: 'scroll' }, el('table', { className: 't' }, el('thead', {}, el('tr', {}, ...['Case', 'Parties', 'Judge', 'Disposition', 'Trial', 'Award', 'Nature of suit'].map((h) => el('th', { textContent: h })))), body)));
+  if (body.children.length > 8) capKids(body, 8, 'Show all ' + fmt.int(body.children.length) + ' trials', box.querySelector('.scroll'));
+  box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
 const judgmentLegend = () => el('div', { className: 'jlegend' }, ...JSEGS.map(([, name, color]) => legendItem(color, name)));
 const trialFigures = (T) => { const dated = T.filter((r) => r.began && r.ended && r.ended >= r.began); const waits = T.filter((r) => r.began && r.filed && (r.origin === 1 || r.origin === 2) && r.began >= r.filed);
   return { dated, waits, lens: dated.map((r) => daysBetween(r.began, r.ended) + 1), wm: waits.map((r) => monthsBetween(r.filed, r.began)) }; };
+// ---- Time from the last day of a bench trial to the findings of fact and conclusions of law (since Dec. 22, 2026).
+// The last trial day is the Federal Judicial Center's trial end date for the case when it falls before the decision,
+// else the last date the opinion's opening pages give for the trial ("March 9 through 11, 2022"). Opinions filed the same
+// day by the same judge after the same trial (consolidated cases) count as one decision, and when one case has two
+// decisions after the same trial (amended findings), the first counts.
+const MONTH_NO = Object.fromEntries(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'].map((m, i) => [m, i + 1]));
+function lastTrialDay(text) {
+  const spans = String(text || '').match(/\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b[^]*?\b(?:19|20)\d\d\b/gi);
+  if (!spans) return '';
+  const span = spans[spans.length - 1]; const year = span.slice(-4);
+  const months = span.match(/\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b/gi);
+  const days = (span.slice(0, span.lastIndexOf(year)).match(/\b\d{1,2}\b/g) || []).map(Number).filter((d) => d >= 1 && d <= 31);
+  if (!days.length) return '';
+  const iso0 = year + '-' + String(MONTH_NO[months[months.length - 1].toLowerCase()]).padStart(2, '0') + '-' + String(days[days.length - 1]).padStart(2, '0');
+  return /^\d{4}-\d\d-\d\d$/.test(iso0) && !Number.isNaN(Date.parse(iso0)) ? iso0 : '';
+}
+let benchMemo = null;
+function benchWaits() {
+  const D = trData(); const idb = idbData().rows;
+  if (benchMemo && benchMemo.src === D.decisions && benchMemo.idb === idb) return benchMemo.rows;
+  const end = new Map(idb.filter((r) => r.kind === 'bench' || r.ended).map((r) => [r.case, r]));
+  const out = []; const seen = new Set();
+  D.decisions.slice().sort((a, b) => a.date.localeCompare(b.date) || a.case.localeCompare(b.case)).forEach((d) => {
+    const r = end.get(d.case); const fromIdb = r && r.ended && r.ended <= d.date ? r.ended : '';
+    const fromText = lastTrialDay(d.tried); const ended = fromIdb || (fromText && fromText <= d.date ? fromText : '');
+    if (!ended || daysBetween(ended, d.date) > 1100) return;
+    const k1 = d.case + '|' + ended; const k2 = d.judge + '|' + d.date + '|' + ended;
+    if (seen.has(k1)) return;
+    seen.add(k1);
+    const twin = out.find((x) => x.key === k2); if (twin) { twin.also.push(d.case); return; }
+    out.push({ key: k2, case: d.case, doc: d.doc, judge: d.judge, title: d.title || '', decided: d.date, ended, days: daysBetween(ended, d.date), src: fromIdb ? 'fjc' : 'text', pdf: d.pdf, url: d.url, pages: d.pages, also: [] });
+  });
+  benchMemo = { src: D.decisions, idb, rows: out }; return out;
+}
+const benchHref = (w) => (w.pdf ? w.pdf : w.url || caseHref(w.case));
+const benchTip = (w) => [w.title || w.case, w.case + (w.also.length ? ' and ' + plural(w.also.length, 'consolidated case') : ''), 'Last trial day ' + fmtDate(w.ended) + (w.src === 'fjc' ? ' (Federal Judicial Center)' : ' (the opinion)'),
+  'Findings filed ' + fmtDate(w.decided), plural(w.days, 'day') + ' after the last trial day'].join('\n');
+// One row a judge: a dot a decision on a shared scale of days, the median marked when five or more decisions stand behind it.
+function benchChart(box, rows, J) {
+  const S = state.stats; if (!rows.length) { emptyChart(box, 120, 'No bench-trial decisions with a trial date on file'); return []; }
+  const nameOf = (c) => (S.names[c] ? 'Judge ' + S.names[c] : magData().judges.some((m) => m.code === c) ? 'Magistrate judges, by consent' : 'Former judges');
+  const groups = d3.groups(rows, (w) => nameOf(w.judge)).map(([label, v]) => ({ label, v, code: S.names[v[0].judge] ? v[0].judge : '', med: v.length >= FEW ? median(v.map((w) => w.days)) : null }))
+    .sort((a, b) => (b.med != null) - (a.med != null) || (b.med || 0) - (a.med || 0) || d3.max(b.v, (w) => w.days) - d3.max(a.v, (w) => w.days));
+  const rowH = 28; const m = { l: 170, r: 110, t: 8, b: 26 }; const H = m.t + groups.length * rowH + m.b;
+  const { svg, W } = frame(box, H, 'Days from the last trial day to the findings of fact and conclusions of law, one dot per bench trial, by judge');
+  const narrow = W < 560; if (narrow) { m.l = 104; m.r = 64; }
+  const x = d3.scaleLinear([0, d3.max(rows, (w) => w.days) || 1], [m.l, W - m.r]).nice();
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? 4 : 8).tickSize(-(H - m.t - m.b)).tickPadding(6)).call(axisStyle);
+  groups.forEach((g, i) => { const y = m.t + i * rowH + rowH / 2; const on = J && g.code === J;
+    const lab = svg.append('text').attr('class', 'lbl').attr('x', 0).attr('y', y + 4).text(narrow ? g.label.replace(/^Judge /, '').replace('Magistrate judges, by consent', 'Magistrates') : g.label);
+    if (on) lab.style('font-weight', 700);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--line)');
+    if (g.med != null) svg.append('line').attr('x1', x(g.med)).attr('x2', x(g.med)).attr('y1', y - 10).attr('y2', y + 10).style('stroke', 'var(--ink)').style('stroke-width', 2).attr('data-tip', g.label + '\nMedian ' + plural(Math.round(g.med), 'day') + ' across ' + plural(g.v.length, 'bench trial'));
+    g.v.forEach((w) => svg.append('a').attr('href', benchHref(w)).attr('target', w.pdf || w.url ? '_blank' : null).attr('rel', 'noopener noreferrer').attr('aria-label', (w.title || w.case) + ', ' + w.days + ' days')
+      .append('circle').attr('cx', x(w.days)).attr('cy', y).attr('r', 5).attr('class', 'dot').style('fill', J && !on ? 'var(--court)' : 'var(--series-2)').style('fill-opacity', 0.85).attr('data-tip', benchTip(w) + '\nClick to open the opinion'));
+    svg.append('text').attr('x', W).attr('y', y + 4).attr('text-anchor', 'end').text(g.med != null ? (narrow ? fmt.int(Math.round(g.med)) + ' d' : 'median ' + fmt.int(Math.round(g.med)) + ' days') : plural(g.v.length, narrow ? 'trial' : 'bench trial')); });
+  svg.append('text').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('days after the last trial day');
+  return groups;
+}
+function drawBenchWait(J) {
+  const S = state.stats; const all = benchWaits(); const box = $('tr-decyears');
+  benchChart(box, all, J);
+  const mine = J ? all.filter((w) => w.judge === J) : all; const med = mine.length ? median(mine.map((w) => w.days)) : null;
+  const longest = mine.slice().sort((a, b) => b.days - a.days)[0];
+  const who = (c) => (S.names[c] ? 'Judge ' + S.names[c] : 'a magistrate judge by consent');
+  if (mine.length) setHead('h-tr-decyears', (J ? `Judge ${S.names[J]} filed findings of fact and conclusions of law ` : 'The court filed findings of fact and conclusions of law ')
+    + (mine.length >= FEW ? `a median of ${fmt.int(Math.round(med))} days after the last trial day, across ${fmt.int(mine.length)} bench trials decided since 2022.` : `after ${plural(mine.length, 'bench trial')} decided since 2022.`)
+    + (longest ? ` The longest wait was ${fmt.int(longest.days)} days, in ${capTitle(longest.title) || longest.case}${J ? '' : ' (' + who(longest.judge) + ')'}.` : ''));
+  else setHead('h-tr-decyears', J ? `The site does not have a bench-trial decision since 2022 with a trial date for Judge ${S.names[J]}.` : 'Days from bench trial to findings of fact');
+  $('tr-decyears-n').textContent = plural(all.length, 'bench trial') + ' decided since 2022';
+  // Under submission now: bench trials the CJRA report lists as submitted more than six months.
+  const C = (state.data.cjra || {}); const pend = (C.bench || []).filter((r) => !J || r.judge === J);
+  const cjraLine = C.period ? el('p', { className: 'foot-note', style: 'margin-top:10px' }, pend.length ? `As of ${fmtDate(C.period)}, the judges reported ${plural(pend.length, 'bench trial')} under submission more than six months: ` : `As of ${fmtDate(C.period)}, the judges reported no bench trial under submission more than six months${J ? ' before Judge ' + S.names[J] : ''}.`,
+    ...pend.flatMap((r, i) => [i ? '; ' : '', caseNumLink(r.case, '', 'case'), ' ' + (capTitle(r.title) || '') + (S.names[r.judge] ? ' (Judge ' + S.names[r.judge] + (r.note ? ', “' + r.note + '”' : '') + ')' : '')]), pend.length ? '.' : '') : null;
+  const list = mine.slice().sort((a, b) => b.days - a.days);
+  const body = el('tbody', {}, ...list.map((w) => el('tr', {},
+    el('td', { className: 'txt' }, caseNumLink(w.case, w.doc, 'case'), w.also.length ? el('span', { className: 'tag', textContent: '+' + w.also.length + ' consolidated', title: w.also.join(', ') }) : null),
+    el('td', { className: 'ev', textContent: w.title }),
+    el('td', { className: 'txt' }, S.names[w.judge] ? el('a', { className: 'judge', href: judgeHref(w.judge), textContent: S.names[w.judge] }) : el('span', { className: 'dim', textContent: w.judge })),
+    el('td', { className: 'mono', textContent: fmtMDY(w.ended) }),
+    el('td', { className: 'mono', textContent: fmtMDY(w.decided) }),
+    el('td', { className: 'num', textContent: fmt.int(w.days) }),
+    el('td', { className: 'txt' }, w.pdf || w.url ? el('a', { href: benchHref(w), target: '_blank', rel: 'noopener noreferrer', textContent: w.pdf ? 'PDF ↗' : 'Docket ↗' }) : '—', w.pages ? el('span', { className: 'dim', textContent: ' ' + w.pages + ' pp.' }) : null))));
+  const table = el('div', { className: 'scroll', style: 'margin-top:12px' }, el('table', { className: 't' }, el('thead', {}, el('tr', {}, ...['Case · doc', 'Name', 'Judge', 'Last trial day', 'Findings filed', 'Days', 'Opinion'].map((h) => el('th', { textContent: h })))), body));
+  $('tr-decyears-list').replaceChildren(...[cjraLine, list.length ? table : null].filter(Boolean));
+  if (body.children.length > 6) capKids(body, 6, 'Show all ' + fmt.int(body.children.length) + ' bench trials, longest first', table);
+  return { mine, med };
+}
+const capTitle = (t) => String(t || '').replace(/,?\s*\bet\.?\s*al\b\.?,?/gi, ' ').replace(/\s+/g, ' ').trim();
 const legendSeries = () => [legendItem(SERIES.jury.color, SERIES.jury.label), legendItem(SERIES.bench.color, SERIES.bench.label)];
 function drawTrialCharts() {
   const today = todayIso(); const D0 = trData(); const S = state.stats; const J = S.names[state.tr.judge] ? state.tr.judge : '';
@@ -288,14 +400,15 @@ function drawTrialCharts() {
   if (wm.length) setHead('h-tr-wait', `The median time from filing to trial${inCases} is ${fmt.d1(median(wm))} months across ${fmt.int(wm.length)} trials.`);
   if (lens.length) { const ml = median(lens); setHead('h-tr-length', `The median trial${inCases} lasts ${fmt.med(ml)} ${ml === 1 ? 'day' : 'days'} across ${fmt.int(lens.length)} trials.`); }
   const nowN = live.filter((x) => x.st === 'underway').length; const setN = live.filter((x) => x.st === 'set').length;
-  const nw = D.decisions.reduce((n, d) => n + (d.witnesses || []).length, 0);
   const scope = J ? 'Judge ' + S.names[J] + '\'s trials' : 'All judges';
   $('tr-kpis').replaceChildren(
     factTile({ label: 'Trials, cases closed since 2020', value: fmt.int(T.length), count: fmt.int(jury.length) + ' jury · ' + fmt.int(bench.length) + ' bench', few: !T.length }),
     factTile({ label: 'Median, filing to trial', value: wm.length ? fmt.d1(median(wm)) : null, unit: wm.length ? ' months' : '', count: plural(wm.length, 'trial') + ' in original and removed cases', few: wm.length < 5 }),
     factTile({ label: 'Median trial length', value: lens.length ? fmt.med(median(lens)) : null, unit: lens.length ? ' days' : '', count: 'first to last trial day, ' + plural(lens.length, 'trial'), few: lens.length < 5 }),
     factTile({ label: 'On the calendar now', value: fmt.int(nowN + setN), count: fmt.int(nowN) + ' under way · ' + fmt.int(setN) + ' set' }),
-    factTile({ label: 'Bench-trial decisions since 2022', value: fmt.int(D.decisions.length), count: plural(nw, 'witness', 'witnesses') + ' named' }));
+    (() => { const bw = benchWaits().filter((w) => !J || w.judge === J); const bm = bw.length ? median(bw.map((w) => w.days)) : null;
+      return factTile({ label: 'Median, bench trial to findings', value: bw.length >= FEW ? fmt.int(Math.round(bm)) : bw.length ? fmt.int(bw.length) : null, unit: bw.length >= FEW ? ' days' : bw.length ? ' decisions' : '',
+        count: bw.length >= FEW ? plural(bw.length, 'bench trial') + ' decided since 2022' : 'fewer than five decisions: no median', few: bw.length < FEW }); })());
   $('tr-kpis').setAttribute('aria-label', 'Trial figures, ' + scope.toLowerCase());
   // The lede: the court's pace to trial and what is on the calendar now.
   $('tr-lede').textContent = [wm.length ? `${J ? 'In Judge ' + S.names[J] + '\'s cases, the' : 'The'} median civil case closed since 2020 reached trial ${fmt.d1(median(wm))} months after filing (${plural(wm.length, 'trial')}).` : '',
@@ -322,9 +435,11 @@ function drawTrialCharts() {
   const openKey = legendItem('transparent', 'Case still open'); openKey.firstChild.style.boxShadow = 'inset 0 0 0 1.5px var(--judge)';
   $('tr-legend').replaceChildren(...legendSeries(), openKey);
   // Judgment for, by kind of trial and by type of case
-  $('tr-judgment').replaceChildren(...(T.length ? [jury.length ? judgmentRow('Jury trials', jury) : null, bench.length ? judgmentRow('Bench trials', bench) : null, judgmentLegend()].filter(Boolean) : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
-  const byNos = d3.groups(T, (r) => nosGroup(r.nos)).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1].length - a[1].length).slice(0, 8);
-  $('tr-jnos').replaceChildren(...(T.length ? [...byNos.map(([label, list]) => judgmentRow(label, list)), judgmentLegend()] : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
+  const drill = $('tr-drill'); trialDrill(drill, '', null);
+  const pick = (label, side, rows) => trialDrill(drill, label + (J ? ' before Judge ' + S.names[J] : '') + ', judgment for ' + side.toLowerCase(), rows);
+  $('tr-judgment').replaceChildren(...(T.length ? [jury.length ? judgmentRow('Jury trials', jury, pick) : null, bench.length ? judgmentRow('Bench trials', bench, pick) : null, judgmentLegend()].filter(Boolean) : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
+  const byNos = d3.groups(T, (r) => nosGroup(r.nos)).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1].length - a[1].length);
+  $('tr-jnos').replaceChildren(...(T.length ? [...byNos.map(([label, list]) => judgmentRow(label, list, pick)), judgmentLegend()] : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
   // Filing to trial, trial length
   const wEdges = [[0, 12], [12, 18], [18, 24], [24, 36], [36, 48], [48, 1e9]]; const wBins = ['Under 12', '12–18', '18–24', '24–36', '36–48', '48+'];
   const ws = (k) => binCount(waits.filter((r) => seriesOf(r) === k).map((r) => monthsBetween(r.filed, r.began)), wEdges);
@@ -333,31 +448,15 @@ function drawTrialCharts() {
   const lEdges = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 11], [11, 1e9]]; const lBins = ['1', '2', '3', '4', '5', '6–10', '11+'];
   const ls = (k) => binCount(dated.filter((r) => seriesOf(r) === k).map((r) => daysBetween(r.began, r.ended) + 1), lEdges);
   stackCols($('tr-length'), { bins: lBins, jury: ls('jury'), bench: ls('bench'), unit: 'days', label: 'Calendar days from the first to the last trial day' });
-  // What was tried
-  const groups = d3.rollups(T, (v) => ({ jury: v.filter((r) => seriesOf(r) === 'jury').length, bench: v.filter((r) => seriesOf(r) === 'bench').length }), (r) => nosGroup(r.nos))
-    .map(([label, c]) => ({ label, ...c, n: c.jury + c.bench })).sort((a, b) => (a.label === 'Other') - (b.label === 'Other') || b.n - a.n);
-  const gmax = d3.max(groups, (g) => g.n) || 1;
-  $('tr-nos').replaceChildren(...(groups.length ? groups.map((g) => { const row = el('div', { className: 'hb-row' }, el('span', { className: 'sb-l', textContent: g.label }),
-    el('span', { className: 'hb-track' }, ...['jury', 'bench'].filter((k) => g[k]).map((k) => { const i = el('i'); i.style.width = (g[k] / gmax) * 100 + '%'; i.style.background = SERIES[k].color; return i; })), el('span', { className: 'sb-v', textContent: fmt.int(g.n) }));
-    row.dataset.tip = g.label + '\n' + fmt.int(g.jury) + ' jury trials · ' + fmt.int(g.bench) + ' bench trials'; return row; }) : [el('p', { className: 'empty', textContent: 'No trials on file for this selection.' })]));
-  if (groups.length) setHead('h-tr-nos', `${groups[0].label} is the largest type of case: ${fmt.int(groups[0].n)} of ${fmt.int(T.length)} trials.`);
-  const g2 = groups.filter((g) => g.label !== 'Other').slice(0, 2);
-  if (g2.length === 2) { const wn = (g) => T.filter((r) => nosGroup(r.nos) === g.label && r.judgment === 1).length;
-    setHead('h-tr-jnos', `Plaintiffs won ${fmt.int(wn(g2[0]))} of ${fmt.int(g2[0].n)} ${g2[0].label.toLowerCase()} trials and ${fmt.int(wn(g2[1]))} of ${fmt.int(g2[1].n)} ${g2[1].label.toLowerCase()} trials.`); }
+  const g2 = byNos.filter(([label]) => label !== 'Other').slice(0, 2);
+  if (g2.length === 2) { const wn = (list) => list.filter((r) => r.judgment === 1).length;
+    setHead('h-tr-jnos', `Plaintiffs won ${fmt.int(wn(g2[0][1]))} of ${fmt.int(g2[0][1].length)} ${g2[0][0].toLowerCase()} trials and ${fmt.int(wn(g2[1][1]))} of ${fmt.int(g2[1][1].length)} ${g2[1][0].toLowerCase()} trials.`); }
   // Awards, decisions by year
   const awards = T.map((r) => ({ ...r, best: bestAward(r) })).filter((r) => r.best);
   awardStrip($('tr-awards'), awards);
   $('tr-awards-n').textContent = fmt.int(awards.length) + ' of ' + plural(T.length, 'trial');
   if (awards.length) setHead('h-tr-awards', `${fmt.int(awards.length)} of ${fmt.int(T.length)} trials have an award amount on file; the largest is ${idbMoney(d3.max(awards, (r) => r.best.k))}.`);
-  // Basis of jurisdiction (the clerk's code in the Federal Judicial Center file), jury and bench.
-  const jur = IDB_JURIS.map(([k, label]) => ({ label, v: { jury: jury.filter((r) => r.juris === k).length, bench: bench.filter((r) => r.juris === k).length } })).filter((g) => g.v.jury + g.v.bench);
-  if (jur.length) setHead('tr-h-juris', `${jur[0].label} is the basis of jurisdiction in ${fmt.int(jur[0].v.jury + jur[0].v.bench)} of ${fmt.int(T.length)} trials${jur[1] ? '; ' + jur[1].label.toLowerCase() + ', ' + fmt.int(jur[1].v.jury + jur[1].v.bench) : ''}.`);
-  $('tr-juris').replaceChildren(jur.length ? segBars(jur, [['jury', 'Jury trials', SERIES.jury.color], ['bench', 'Bench trials', SERIES.bench.color]]) : el('p', { className: 'empty', textContent: 'No trials on file for this selection.' }));
-  const ps = T.filter((r) => r.prose).length; const ca = T.filter((r) => r.classact).length; const dm = T.filter((r) => r.demanded).length;
-  $('tr-juris-note').textContent = T.length ? `${plural(ps, 'trial')} with a self-represented party · ${fmt.int(ca)} in a class action · ${fmt.int(dm)} with an amount demanded on the civil cover sheet.` : '';
-  const yrs = d3.range(2022, +today.slice(0, 4) + 1).map(String); const dy = d3.rollup(D.decisions, (v) => v.length, (d) => d.date.slice(0, 4));
-  if (D.decisions.length) { const ym = yrs.reduce((a, y) => ((dy.get(y) || 0) > (dy.get(a) || 0) ? y : a), yrs[0]); setHead('h-tr-decyears', `${J ? 'Judge ' + S.names[J] + ' issued' : 'The court issued'} ${fmt.int(D.decisions.length)} bench-trial decisions since 2022; the most in one year was ${fmt.int(dy.get(ym) || 0)}, in ${ym}.`); }
-  stackCols($('tr-decyears'), { bins: yrs, jury: yrs.map((y) => dy.get(y) || 0), single: 'var(--series-2)', label: 'Findings of fact and conclusions of law after a bench trial, by year decided' });
+  drawBenchWait(J);
 }
 // A judge's page: the judge's trials in cases closed since 2020, with the same figures the Trials page shows.
 function drawJudgeTrials(code, name) {
@@ -437,7 +536,7 @@ function drawAoTrials() {
   if (L.court && L.national) binColumns($('tr-ao-length'), { bins: L.bins, mine: L.court.civil, court: L.national.civil, unit: 'days', H: 176, who: ['this court', 'all districts'],
     label: 'Share of civil trials and evidentiary hearings by length in days, this court and all districts' });
 }
-const TR_CHARTS = [['judges', 'By judge'], ['judgment', 'Judgment'], ['time', 'Time to trial'], ['cases', 'Type of case'], ['awards', 'Awards'], ['decisions', 'Bench decisions'], ['districts', 'Among districts']];
+const TR_CHARTS = [['judges', 'By judge'], ['judgment', 'Judgment'], ['time', 'Time to trial'], ['awards', 'Awards'], ['decisions', 'Time to findings'], ['districts', 'Among districts']];
 let trTabs = null; let trTab = 'judges';
 function showTrPane() { trTabs.set(trTab); document.querySelectorAll('#page-trials .tr-pane').forEach((p) => { p.hidden = p.dataset.tab !== trTab; p.setAttribute('aria-labelledby', trTabs.panelId(p.dataset.tab)); }); }
 const TR_RULE = ['Trials in closed cases come from the Federal Judicial Center\'s public database, which the clerk\'s closing codes feed and which runs months behind. Trial days come from the court\'s seven-day calendar, and trial entries from its RSS feed, both read every 15 minutes since Oct. 2026. Witnesses come from the text of findings of fact and conclusions of law after a bench trial, read automatically; each name shows the sentence it came from. Jury-trial witnesses, minute entries, and verdicts are PACER documents and are not shown. ', null];
