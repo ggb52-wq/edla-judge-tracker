@@ -1,5 +1,6 @@
-import { $, ACT_KINDS, MCATS, RELIEF_RE, addDays, el, fmt, fmtDate, fmtShort, hashFor, judgeHref, judgesAlpha, linkKind, median, outcomePill, plural, splitEvents, state, utc, writeHash } from './shared.js';
-import { chip, drawer, factTile, findingHead } from './components.js';
+import { $, ACT_KINDS, MCATS, RELIEF_RE, addDays, cssIn, daysBetween, el, fmt, fmtDate, fmtShort, judgeHref, judgesAlpha, linkKind, mcatLabel, motionKind, outcomePill, plural, splitEvents, state, utc, writeHash } from './shared.js';
+import { chip, drawer, findingHead } from './components.js';
+import { docketOf } from './notices.js';
 import { downloadCsv } from './csv.js';
 import { gapText, lastCheck } from './home.js';
 import { caseHref, caseNumLink } from './cases.js';
@@ -106,7 +107,7 @@ const LEAD = (r) => r.kind === 'order' || r.kind === 'opinion';
 const reAct = (patch) => { Object.assign(state.act, patch); renderActivity(); writeHash(); };
 
 // The Activity page (redesign, Dec. 19, 2026): one day at a time. A finding for the day, a day picker that is also the
-// chart of entries by day, the day's counts against the median day, and the day's entries, filtered by kind, judge,
+// chart of entries by day, the day's rulings, contested motions, and new cases, and the day's entries, filtered by kind, judge,
 // and words, in a drawer.
 function renderActivity() {
   const S = state.stats; const A = activity(); const F = state.act; const page = $('page-activity');
@@ -152,10 +153,9 @@ function renderActivity() {
       el('span', { className: 'ad-key' }, el('i', { className: 'lead' }), 'Orders and opinions', el('i', { className: 'rest' }), 'Other entries')),
     picker);
 
-  // The day against the median day in the range, for the four kinds a lawyer watches.
-  const med = (k) => median(days.filter((d) => d !== day).map((d) => (byDay.get(d) || []).filter((r) => r.kind === k).length));
-  const tiles = el('div', { className: 'tiles' }, ...[['order', 'Orders'], ['opinion', 'Written opinions'], ['motion', 'Motions filed'], ['newcase', 'New cases']].map(([k, l]) =>
-    factTile({ label: l, value: fmt.int(n(k)), count: 'Median day: ' + fmt.med(med(k)), href: hashFor('activity', { act: { ...F, kind: k, date: F.date } }) })));
+  // What a lawyer reads the day for: the rulings, the contested motions filed, and the new cases (Dec. 22, 2026; these
+  // replace four tiles that set each count beside the median day).
+  const digest = dayDigest(dayRows, day);
 
   // Filters for the list: kind, judge, words.
   const kinds = el('div', { className: 'ad-kinds' }); kinds.setAttribute('role', 'group'); kinds.setAttribute('aria-label', 'Kind of entry');
@@ -185,15 +185,74 @@ function renderActivity() {
   const list = shown.length ? drawer(shown.map(row), { limit: 12, more: (c) => 'Show all ' + fmt.int(c) + ' entries' })
     : el('p', { className: 'ad-empty', textContent: F.q || F.judge || F.kind ? 'Nothing on this day matches.' : 'Nothing on file for this day.' });
 
-  page.replaceChildren(head, pickBox, tiles,
+  docketCss();
+  page.replaceChildren(head, pickBox, digest,
     el('section', { className: 'ad-list' },
+      el('h2', { className: 'ad-list-h', textContent: 'Every civil docket entry on ' + fmtDate(day) }),
       el('div', { className: 'ad-bar' }, kinds, el('div', { className: 'ad-tools' }, judgeSel, q, csv)),
       list));
   // On a narrow screen the picker scrolls: bring the picked day into view.
   const on = picker.querySelector('.ad-day.on');
   if (on && picker.scrollWidth > picker.clientWidth) picker.scrollLeft = Math.max(0, on.offsetLeft - picker.offsetLeft - picker.clientWidth / 2 + on.offsetWidth / 2);
 }
+// ---- the day's digest: rulings, contested motions filed, new cases
+// Motions of these kinds are contested practice; scheduling, procedural, and other motions are left to the full list.
+const SUBST = new Set(['r12', 'r56', 'discovery', 'daubert', 'limine', 'injunction', 'remand', 'arbitration', 'reconsideration', 'stay', 'default', 'fees']);
+const orderKind = (ev) => { const e = splitEvents(ev).find((x) => /^order on motion/i.test(x)); return e ? motionKind(e.replace(/^order on motion\s+/i, 'Motion ')) : ''; };
+const JUDGMENT_RE = /^(?:judgment|order dismissing|findings of fact|order adopting report|order remanding|order transferring case to another district)/i;
+const isJudgment = (ev) => splitEvents(ev).some((e) => JUDGMENT_RE.test(e) && !/^judgment on the pleadings/i.test(e));
+// A docket entry is a ruling worth reading when it is a written opinion, an order on a contested motion, or a judgment.
+const isRulingRow = (r) => !!r.opinion || (r.kind === 'order' && (SUBST.has(orderKind(r.event)) || isJudgment(r.event)));
+let motionMap = null;
+function motionsBy() {
+  const S = state.stats; if (motionMap && motionMap.S === S) return motionMap;
+  const byDoc = new Map(); const byRuling = new Map();
+  (S.allMotions || []).forEach((m) => { byDoc.set(m.case + '|' + m.doc, m); if (m.ruling && m.ruling.doc) { const k = m.case + '|' + m.ruling.doc; (byRuling.get(k) || byRuling.set(k, []).get(k)).push(m); } });
+  motionMap = { S, byDoc, byRuling };
+  return motionMap;
+}
+function dayDigest(dayRows, day) {
+  const S = state.stats; const M = motionsBy();
+  const rulings = dayRows.filter(isRulingRow).sort((a, b) => !!b.opinion - !!a.opinion);  // written opinions first; sort is stable, so newest first within each
+  const motions = dayRows.filter((r) => r.kind === 'motion' && SUBST.has(motionKind(r.event)));
+  const filed = dayRows.filter((r) => r.kind === 'newcase');
+  const judgeChip = (r) => (S.names[r.judge] ? chip('judge', { id: r.judge, label: S.names[r.judge], href: judgeHref(r.judge) }) : el('span', { className: 'dg-nj', textContent: 'Judge not on file' }));
+  const caseLine = (r) => el('span', { className: 'dg-case' }, el('a', { href: caseHref(r.case), textContent: r.title || r.case }), el('small', { className: 'mono', textContent: ' ' + r.case + (r.doc ? ' · doc. ' + r.doc : '') }));
+  const rulingRow = (r) => {
+    const decided = M.byRuling.get(r.case + '|' + r.doc) || [];
+    const m = decided.slice().sort((a, b) => a.date.localeCompare(b.date))[0];
+    const pdf = r.opinion && linkKind(r.opinion) === 'pdf' ? el('a', { className: 'ad-pdf', href: r.opinion.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF' }) : null;
+    return el('li', { className: 'dg-row' }, caseLine(r),
+      el('span', { className: 'dg-ev' }, r.opinion ? el('b', { className: 'dg-tag', textContent: 'Written opinion' }) : null, cleanEvent(r.event), r.opinion ? outcomePill(r.opinion) : null, pdf),
+      el('span', { className: 'dg-meta' }, m ? 'Decides the motion filed ' + fmtDate(m.date) + (m.doc ? ' (doc. ' + m.doc + ')' : '') + ': ' + plural(daysBetween(m.date, day), 'day') + ' from filing to ruling' : '', judgeChip(r)));
+  };
+  const motionRow = (r) => {
+    const m = M.byDoc.get(r.case + '|' + r.doc); const k = motionKind(r.event);
+    return el('li', { className: 'dg-row' }, caseLine(r),
+      el('span', { className: 'dg-ev' }, el('b', { className: 'dg-tag', textContent: mcatLabel[k] || 'Motion' }), cleanEvent(r.event)),
+      el('span', { className: 'dg-meta' }, m && m.submit ? (m.subEst ? 'Submission date (estimated) ' : 'Submission date ') + fmtDate(m.submit) : '', judgeChip(r)));
+  };
+  const caseRow = (r) => { const K = docketOf(r.case) || {};
+    return el('li', { className: 'dg-row' }, caseLine(r), el('span', { className: 'dg-ev' }, cleanEvent(r.event), K.nos ? el('span', { className: 'dg-nos', textContent: ' · ' + K.nos }) : null), el('span', { className: 'dg-meta' }, judgeChip(r))); };
+  const nOps = rulings.filter((r) => r.opinion).length; const nJ = rulings.filter((r) => !r.opinion && isJudgment(r.event)).length;
+  const col = (id, head, sub, rows, draw, empty) => el('section', { className: 'dg-col', id },
+    el('h2', { className: 'dg-h' }, head), sub ? el('p', { className: 'dg-sub', textContent: sub }) : null,
+    rows.length ? drawer(rows.map(draw), { limit: 6, tag: 'ol', className: 'dg-list', more: (c) => 'Show all ' + fmt.int(c) }) : el('p', { className: 'dg-empty', textContent: empty }));
+  return el('div', { className: 'dg' },
+    col('dg-rulings', [el('b', { textContent: fmt.int(rulings.length) }), ' ' + (rulings.length === 1 ? 'ruling' : 'rulings') + ' on contested motions and judgments'],
+      rulings.length ? plural(nOps, 'written opinion') + ', ' + plural(nJ, 'judgment or closing order', 'judgments or closing orders') + ', and ' + plural(rulings.length - nOps - nJ, 'order on a motion', 'orders on motions') + '.' : '',
+      rulings, rulingRow, 'The docket does not show a ruling on a contested motion on this day.'),
+    col('dg-motions', [el('b', { textContent: fmt.int(motions.length) }), ' contested ' + (motions.length === 1 ? 'motion' : 'motions') + ' filed'],
+      motions.length ? 'Rule 12, Rule 56, discovery, expert, in limine, injunction, remand, and other contested motions; scheduling and procedural motions are in the full list.' : '',
+      motions, motionRow, 'The docket does not show a contested motion filed on this day.'),
+    col('dg-new', [el('b', { textContent: fmt.int(filed.length) }), ' new ' + (filed.length === 1 ? 'case' : 'cases')], filed.length ? 'Complaints, notices of removal, and petitions.' : '', filed, caseRow, 'The docket does not show a new case on this day.'));
+}
+// Styles for the Activity, Court notices, and Update log pages' additions of Dec. 22, 2026, loaded with the module so
+// the module's stamp carries to the sheet.
+let docketCssDone = false;
+function docketCss() { if (docketCssDone) return; docketCssDone = true; const href = new URL('../docket.css', import.meta.url); href.search = new URL(import.meta.url).search; cssIn(el('link', { rel: 'stylesheet', href: href.href })); }
+
 // Panels on the home and judge pages: a date beside each entry rather than day headings.
 const actItems = (rows, opts = {}) => actRowsEl(rows, { ...opts, dates: true });
 
-export { ACT_DAYS, ACT_LABEL, KIND_LABEL, actFilter, actItems, actRowsEl, activity, cleanEvent, mergeEntries, renderActivity, resetActCache };
+export { ACT_DAYS, ACT_LABEL, KIND_LABEL, actFilter, actItems, actRowsEl, activity, cleanEvent, docketCss, isOrderEvent, mergeEntries, renderActivity, resetActCache };

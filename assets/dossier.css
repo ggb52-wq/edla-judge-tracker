@@ -246,3 +246,13 @@ a.td-go { display: inline-block; margin-top: 10px; font-size: 13px; }
 .td-follow-new { padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .td-follow-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .td-follow-k { color: var(--ink-2); font-size: 13.5px; margin-right: 4px; }
+
+/* Written rulings in this case: the authorities they cite (Dec. 22, 2026) */
+.cd-cites { margin-top: 14px; }
+.cd-sub { font: 600 14px/1.4 var(--font); margin: 0 0 6px; color: var(--ink); }
+.cd-aus { list-style: none; padding: 0; margin: 0; }
+.cd-au { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.cd-au:first-child { border-top: 0; }
+.cd-au small { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-au-n { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+@media (max-width: 560px) { .cd-au { grid-template-columns: minmax(0, 1fr) auto; } .cd-au small { grid-column: 1 / -1; grid-row: 2; white-space: normal; } }
