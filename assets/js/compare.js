@@ -1,10 +1,11 @@
-import { $, ACTIVE_DAYS, MCATS, PAGE_BINS, activeByJudge, el, findHref, fmt, fmtDate, fmtShort, hashFor, joinAnd, judgeHref, judgesAlpha, legendItem, lineChart, magData, median, meritsOf, monthColumns, ocBar, pageCount, pctOf, plural, sectionOf, setHead, state, utc, zeroCats } from './shared.js';
+import { $, MCATS, el, findHref, fmt, fmtDate, fmtShort, hashFor, joinAnd, judgeHref, judgesAlpha, legendItem, lineChart, linkKind, magData, median, meritsOf, monthColumns, ocBar, outcomePill, pctOf, plural, sectionOf, setHead, state, utc, zeroCats } from './shared.js';
 import { ca5Mix, ca5Rows, ca5Since, judgePlaces } from './home.js';
 import { infoPop } from './components.js';
-import { binColumns, caseIndex, topOf } from './judge.js';
+import { caseIndex, topOf } from './judge.js';
 import { cjraData, cjraJudge, idbAll, judgmentBar, seriesOf, trialFigures } from './trials.js';
 import { nextSubDates, subDates } from './notices.js';
 import { magHref, magOf } from './magistrates.js';
+import { judgePending, pendingByJudge } from './pending.js';
 // ------------------------------------------------------------ page: compare
 // The fingerprint for up to four judges (Dec. 19, 2026): one row per measure, every district judge as a gray dot, and
 // each judge compared as a lettered marker (A to D). Letters, not colors, tell the judges apart, because no four
@@ -31,6 +32,21 @@ function drawCmpFingerprint(codes) {
     return el('div', { className: 'jk-srow' }, el('span', { className: 'jk-sl', textContent: m.label }), track, vals);
   });
   $('cmp-fp').replaceChildren(el('div', { className: 'jk-stack cmp-stack' }, ...rows));
+}
+// The latest dispositive rulings each judge signed (Dec. 22, 2026, in place of a chart of opinion lengths): what a
+// lawyer reads first to learn how the judge writes on Rule 12 and Rule 56 motions.
+const latestOf = (c) => state.stats.recent.filter((o) => o.judge === c && o.merits && !o.mj && !o.rr).sort((a, b) => b.date.localeCompare(a.date));
+function latestHead(c) {
+  const L = latestOf(c); if (!L.length) return 'The site does not have a dispositive ruling on file for Judge ' + state.stats.names[c] + ' in this period.';
+  return `Latest of ${plural(L.length, 'dispositive ruling')}: ${fmtDate(L[0].date)}.`;
+}
+function latestList(c) {
+  const L = latestOf(c).slice(0, 5);
+  return el('ol', { className: 'cmp-rl' }, ...L.map((o) => el('li', {},
+    el('a', { href: '#case/' + o.case, textContent: o.title || o.case }),
+    el('span', { className: 's' }, fmtShort(o.date) + ' · ' + (o.r12 ? 'Rule 12' : o.r56 ? 'Rule 56' : 'After trial') + (o.pages ? ' · ' + plural(o.pages, 'page') : '') + ' ', outcomePill(o) || null,
+      linkKind(o) === 'pdf' ? el('a', { href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: ' PDF' }) : null))),
+    el('li', {}, el('a', { href: findHref({ judge: c, type: 'merits' }), textContent: 'All dispositive rulings' })));
 }
 function renderCompare() {
   const S = state.stats; const T = S.totals; const D = state.data; const codes = state.cmp.filter((c) => S.names[c]);
@@ -77,18 +93,27 @@ function renderCompare() {
     row(label, (i) => daysCell(ops[i].cats[k]), all.length ? fmt.med(median(all)) + ' (all rulings, n=' + all.length + ')' : '—');
   });
   // The docket now: active cases and the motions the feed has shown.
-  const active = activeByJudge(); const mj = (c) => S.motionsByJudge.find((r) => r.code === c) || { seen: 0, awaiting: 0, past: 0 };
-  grp('On the docket now');
-  row('Active cases', (i) => fmt.int(active.get(codes[i]) || 0), medAll((c) => active.get(c) || 0), 'Civil cases with a docket entry in the last ' + ACTIVE_DAYS + ' days');
+  const mj = (c) => S.motionsByJudge.find((r) => r.code === c) || { seen: 0, awaiting: 0, past: 0 };
+  // Pending civil cases (Dec. 22, 2026, in place of active cases and the report's counts, which read zero for most
+  // judges): the count opens the judge's ranked list, and the case with the most of the judge's involvement is named.
+  const PB = pendingByJudge(); const pb = (c) => PB.find((r) => r.code === c) || {};
+  if ((state.data.pending || {}).as_of) {
+    grp('Pending civil cases today');
+    row('Pending civil cases', (i) => el('a', { className: 'n', href: judgeHref(codes[i]) + '?view=docket', textContent: fmt.int(pb(codes[i]).n || 0) }), fmt.med(median(PB.map((r) => r.n))) + ' (median)', 'Opens the judge\'s pending cases, ranked by the judge\'s involvement');
+    row('With the judge\'s opinion, order, or hearing on file', (i) => { const r = pb(codes[i]); return r.n ? fmt.int(r.acted) + ' (' + pctOf(r.acted, r.n) + ')' : dim('—'); }, fmt.int(d3.sum(PB, (r) => r.acted)) + ' of ' + fmt.int(d3.sum(PB, (r) => r.n)) + ' (all judges)');
+    row('Filed more than three years ago', (i) => fmt.int(pb(codes[i]).old3 || 0), fmt.med(median(PB.map((r) => r.old3))) + ' (median)', 'Multidistrict litigation member cases are counted one by one');
+    row('Median age, months', (i) => (pb(codes[i]).medAge == null ? dim('—') : fmt.d1(pb(codes[i]).medAge)), fmt.d1(median(PB.filter((r) => r.medAge != null).map((r) => r.medAge))) + ' (median)');
+    row('Most involved pending case', (i) => { const t = judgePending(codes[i])[0]; return t && t.score ? el('a', { className: 'n', href: '#case/' + t.case, textContent: (t.title || t.case) + ' (' + plural(t.score, 'point') + ')' }) : dim('—'); }, '', 'Involvement points: written opinion 5, trial day 5, hearing 3, ruling 2, other order 1');
+  }
+  grp('Motions on the docket now');
   row('Motions awaiting a ruling', (i) => el('a', { className: 'n', href: hashFor('motions', { mt: { judge: codes[i], view: 'pending' } }), textContent: fmt.int(mj(codes[i]).awaiting) + ' of ' + fmt.int(mj(codes[i]).seen) }),
     medAll((c) => mj(c).awaiting), 'Civil motions seen in the feed' + (S.motionsSince ? ' since ' + fmtShort(S.motionsSince) : '') + ' with no later order matched to them');
-  row('Under submission, no ruling found', (i) => fmt.int(mj(codes[i]).past), fmt.int(d3.sum(S.opinions, (r) => mj(r.code).past)) + ' (all judges)', 'Submission dates are estimates where the docket text gives none');
+  row('Under submission, no ruling found', (i) => el('a', { className: 'n', href: hashFor('motions', { mt: { judge: codes[i], view: 'past' } }), textContent: fmt.int(mj(codes[i]).past) }), fmt.int(d3.sum(S.opinions, (r) => mj(r.code).past)) + ' (all judges)', 'Submission dates are estimates where the docket text gives none');
+  row('Median days under submission', (i) => (mj(codes[i]).past ? fmt.med(mj(codes[i]).med_past) + ' (n=' + mj(codes[i]).past + ')' : dim('—')), '', 'Days since the submission date, for motions past it with no ruling found');
   const cj = cjraData();
   if (cj.period) {
     const cjOf = (c) => cjraJudge(c) || {};
-    grp('Reported pending as of ' + fmtDate(cj.period) + ' · Civil Justice Reform Act report');
-    row('Motions pending over six months', (i) => fmt.int(cjOf(codes[i]).motions || 0), fmt.int(d3.sum(S.opinions, (r) => cjOf(r.code).motions || 0)) + ' (all judges)');
-    row('Civil cases pending over three years', (i) => fmt.int(cjOf(codes[i]).cases || 0), fmt.int(d3.sum(S.opinions, (r) => cjOf(r.code).cases || 0)) + ' (all judges)', 'Multidistrict litigation member cases are counted one by one');
+    row('Reported pending over six months, ' + fmtShort(cj.period), (i) => fmt.int(cjOf(codes[i]).motions || 0), fmt.int(d3.sum(S.opinions, (r) => cjOf(r.code).motions || 0)) + ' (all judges)', 'Civil Justice Reform Act report, Table 8; the list is on the judge\'s page');
   }
   // Trials in closed cases (the Federal Judicial Center's file).
   const allTr = idbAll().filter((r) => r.trial); const trs = codes.map((c) => allTr.filter((r) => r.judge === c));
@@ -125,13 +150,12 @@ function renderCompare() {
   // Small multiples: one column of charts per judge, each chart on the same scale across the judges shown.
   const weeks = S.weekly; const yW = d3.max(weeks, (w) => d3.max([...codes.map((c) => w[c]), w.median])) || 1;
   const months = S.monthly.slice(-24); const yM = d3.max(months, (m) => d3.max(codes, (c) => d3.sum(Object.values(m.by[c] || {})))) || 1;
-  const courtPages = pageCount(S.recent);
   const grid = $('cmp-charts'); grid.style.setProperty('--n', codes.length);
   const cells = codes.map((c) => { const boxes = [el('div', { className: 'chart' }), el('div', { className: 'chart' }), el('div', { className: 'chart' })];
     return { c, boxes, node: el('div', { className: 'cmp-col' }, el('h3', {}, el('a', { href: judgeHref(c), textContent: 'Judge ' + S.names[c] })),
       el('h4', { textContent: `Issues ${fmt.d1(S.orders.find((r) => r.code === c).per_day)} civil orders per working day; the median judge issues ${fmt.d1(T.medPerDay)}.` }), boxes[0],
       el('h4', { textContent: `Issued ${fmt.int(d3.sum(months, (m) => d3.sum(Object.values(m.by[c] || {}))))} written opinions in the last 24 months.` }), boxes[1],
-      el('h4', { textContent: (() => { const o = S.opinions.find((r) => r.code === c); return o.n_pages ? `Median opinion length is ${fmt.med(o.med_pages)} pages${T.medPages ? '; the median judge\'s is ' + fmt.med(T.medPages) : ''}.` : 'Opinion lengths are not yet on file.'; })() }), boxes[2]) }; });
+      el('h4', { textContent: latestHead(c) }), boxes[2]) }; });
   grid.replaceChildren(...cells.map((x) => x.node));
   cells.forEach(({ c, boxes }) => {
     const name = S.names[c];
@@ -140,7 +164,7 @@ function renderCompare() {
     monthColumns(boxes[1], { rows: months, keys: [{ k: 'merits', label: 'Dispositive rulings', color: 'var(--judge)' }, { k: 'other', label: 'Other opinions and R&Rs', color: 'var(--court)' }],
       get: (r, k) => { const b = r.by[c] || zeroCats(); return k === 'merits' ? meritsOf(b) : b.rr + b.other; }, H: 132, yMax: yM, label: 'Written opinions by month, Judge ' + name,
       href: (r) => findHref({ judge: c, month: r.month }) });
-    binColumns(boxes[2], { bins: PAGE_BINS.map((b) => b[0]), mine: pageCount(S.recent.filter((o) => o.judge === c)), court: courtPages, unit: 'pages', H: 132, label: 'Written opinions by page count, Judge ' + name + ' and all judges' });
+    boxes[2].className = 'cmp-latest'; boxes[2].replaceChildren(latestList(c));
   });
   $('cmp-legend').replaceChildren(legendItem('var(--judge)', 'The judge (by month: dispositive rulings)'), legendItem('var(--court)', 'Median judge, all judges (by month: other opinions)'));
 }

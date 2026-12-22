@@ -35,6 +35,14 @@ const JM_COLS = [
   ['days', 'Median days', 'to ruling'], ['r12', 'Rule 12', 'granted in full'], ['r56', 'Rule 56', 'granted in full'], ['granted', 'All motions', 'granted in full'],
   ['perday', 'Civil orders', 'per working day'], ['perweek', 'Opinions', 'per week'], ['pending', 'Pending', 'civil cases'], ['awaiting', 'Motions', 'awaiting ruling'],
 ];
+// Each figure opens the list behind it (Dec. 22, 2026): the rulings, the pending cases, or the motions awaiting a ruling.
+const JM_HREF = {
+  days: (c) => hashFor('motions', { mo: { type: 'r12', who: c, rank: 'days' } }),
+  r12: (c) => hashFor('motions', { mo: { type: 'r12', who: c } }), r56: (c) => hashFor('motions', { mo: { type: 'r56', who: c } }),
+  granted: (c) => findHref({ judge: c, type: 'motion', oc: 'granted', by: 'dj' }), perweek: (c) => findHref({ judge: c }),
+  perday: (c) => hashFor('activity', { act: { judge: c, kind: 'order', days: 14 } }),
+  pending: (c) => judgeHref(c) + '?view=docket', awaiting: (c) => hashFor('motions', { mt: { judge: c, view: 'pending' }, mo: { type: 'pending' } }),
+};
 let jxBy = ''; let jxDir = 0; const jmPick = new Set();
 function drawJudgeCards() {
   const today = ctToday(); const judges = judgesAlpha();
@@ -58,7 +66,9 @@ function drawJudgeCards() {
     const bar = el('span', { className: 'jm-bar' });
     if (r.val != null && Number.isFinite(r.val)) { const i = el('i', { className: k === jxBy ? 'hi' : '' }); i.style.width = Math.min(100, (r.val / top2) * 100) + '%'; bar.append(i); }
     if (R.med != null) { const t = el('s'); t.style.left = Math.min(100, (R.med / top2) * 100) + '%'; bar.append(t); }
-    const v = el('span', { className: 'jm-v' + (few ? ' few' : '') }, el('b', { textContent: r.val == null ? '—' : R.d.f(r.val) }), bar);
+    const href = r.val == null ? '' : JM_HREF[k] ? JM_HREF[k](code) : '';
+    const v = el(href ? 'a' : 'span', { className: 'jm-v' + (few ? ' few' : '') }, el('b', { textContent: r.val == null ? '—' : R.d.f(r.val) }), bar);
+    if (href) v.href = href;
     v.title = r.val == null ? 'No figure on file' : (R.d.f(r.val) + (R.d.unit || '') + (r.n ? ' (' + r.n + ')' : '') + (r.rank ? ' · ' + ord(r.rank) + ' of ' + R.ranked.length : '') + (few ? ' · fewer than ' + FEW + ' rulings behind this figure' : '') + ' · median judge ' + R.f(R.med));
     return v;
   };
@@ -162,13 +172,11 @@ function drawLive() {
 const finderCount = (preset) => (r) => findHref({ judge: r.code, ...preset });
 TABLES['t-orders'] = { rows: () => state.stats.orders, sort: { k: 'name', dir: 1 }, foot: [sumFoot, medFoot], cols: [
   { k: 'name', label: 'Judge', med: false },
-  { k: 'working_days', label: 'Working days', f: fmt.int, num: true, title: 'Weekdays other than court holidays, from the judge\'s first day on the bench' },
-  { k: 'orders', label: 'Orders', f: fmt.int, num: true, bar: true, sum: true, title: 'Civil orders entered in the period' },
+  { k: 'orders', label: 'Orders', f: fmt.int, num: true, bar: true, sum: true, title: 'Civil orders entered in the period; opens the judge\'s orders of the last 14 days on the Activity page', href: (r) => hashFor('activity', { act: { judge: r.code, kind: 'order', days: 14 } }) },
   { k: 'per_day', label: 'Per working day', f: fmt.d1, num: true, bar: true, title: 'Orders per working day' },
   { k: 'cases', label: 'Cases', f: fmt.int, num: true, sum: true, title: 'Distinct cases with at least one order' },
   { k: 'per_case', label: 'Per case', f: fmt.d1, num: true, title: 'Orders per case with orders' },
   { k: 'last10', label: 'Last 10 days', f: fmt.int, num: true, sum: true, title: 'Orders in the last 10 working days' },
-  { k: 'text_orders', label: 'Text orders', f: fmt.int, num: true, sum: true, title: 'Orders whose docket event begins "Text Order"' },
   { k: 'written_share', label: 'Marked as written opinions', f: fmt.pct0, num: true, title: 'Share of civil orders marked for the Written Opinions Report' },
   { k: 'spark', label: 'Weekly trend', nosort: true, render: (r) => sparkline(r.spark), title: 'Orders per working day, week by week' },
 ] };
@@ -216,10 +224,15 @@ TABLES['mj-table'] = { rows: () => state.stats.motionsByJudge, sort: { k: 'name'
   { k: 'med_past', label: 'Median days past', f: (v) => (v ? fmt.med(v) : '—'), num: true, title: 'Median days since the submission date, for motions past it' },
 ] };
 
+// The weekday and hour-of-entry views were cut on Dec. 22, 2026 (the owner: "surface level"): when a clerk enters an
+// order does not bear on how or how soon a judge rules. Their addresses open the civil orders table.
+const CUT_VIEWS = ['weekdays', 'hours'];
 // The tables for all judges, at the bottom of Home (the Court page until Nov. 10, 2026).
 function drawCourt() {
-  const S = state.stats; const v = state.view;
-  $('court-nav').replaceChildren(...VIEWS.map(([k, label]) => { const a = el('a', { href: hashFor('judges', { view: k }), textContent: label }); if (k === v) a.setAttribute('aria-current', 'page');
+  const S = state.stats;
+  if (CUT_VIEWS.includes(state.view)) state.view = 'orders';
+  const v = state.view;
+  $('court-nav').replaceChildren(...VIEWS.filter(([k]) => !CUT_VIEWS.includes(k)).map(([k, label]) => { const a = el('a', { href: hashFor('judges', { view: k }), textContent: label }); if (k === v) a.setAttribute('aria-current', 'page');
     a.addEventListener('click', (e) => { e.preventDefault(); state.view = k; drawCourt(); writeHash(); }); return a; }));
   document.querySelectorAll('.cview').forEach((n) => { n.hidden = n.dataset.view !== v; });
   const blue = 'var(--judge)'; const gray = 'var(--court)';
@@ -249,11 +262,7 @@ function drawCourt() {
     $('pend-asof').textContent = (state.data.pending || {}).as_of ? 'through ' + fmtDate(S.through) : 'Not built yet';
     $('t-pend-note').textContent = [pendingSource(), nj ? `${fmt.int(nj)} more pending ${nj === 1 ? 'case does' : 'cases do'} not have a district judge on file.` : '', 'A row opens the judge\'s cases, ranked by the judge\'s involvement.'].filter(Boolean).join(' ');
     drawTable('t-pend');
-    const C = cjraData();
-    $('cjra-asof').textContent = C.period ? 'Civil Justice Reform Act report' : 'Report not read yet';
-    const cj = judgesAlpha().map((j) => cjraJudge(j.code) || {});
-    if (C.period) setHead('h-t-cjra', `As of ${fmtDate(C.period)}, the judges reported ${fmt.int(d3.sum(cj, (r) => r.motions || 0))} motions pending more than six months and ${fmt.int(d3.sum(cj, (r) => r.cases || 0))} civil cases pending more than three years.`);
-    drawTable('t-cjra');
+    drawCjraList();
   } else if (v === 'ranked') {
     drawJudgeOrder();
   } else if (v === 'appeals') {
@@ -262,6 +271,7 @@ function drawCourt() {
     if (R.length) setHead('h-t-ca5', `Since ${fmtDate(from)}, the Fifth Circuit has decided ${plural(R.length, 'civil appeal')} from this court: ${ca5Mix(R)}.`);
     $('t-ca5-note').textContent = R.length ? `Each decision is listed under the judge who signed the ruling appealed: the latest dispositive ruling on file in the case before the Fifth Circuit's decision, or the latest written opinion when the case does not have a dispositive ruling on file. The decisions on file begin on ${fmtDate(from)}. A judge's row holds few decisions, so the table gives counts and does not give a rate.` : 'The Fifth Circuit\'s opinions feed has not shown a civil decision from this court yet.';
     drawTable('t-ca5');
+    drawCa5List(R);
   } else if (v === 'weekdays') {
     $('dow-days').textContent = 'Based on ' + plural(S.workingDays, 'working day') + ' since ' + fmtShort(S.since.orders);
     const top = Object.entries(S.dowCourt).reduce((a, b) => (b[1] > a[1] ? b : a));
@@ -334,7 +344,7 @@ TABLES['t-pend'] = { rows: () => pendingByJudge(), sort: { k: 'n', dir: -1 }, fo
   { k: 'medAge', label: 'Median age, months', f: (v) => (v == null ? '—' : fmt.d1(v)), num: true },
   { k: 'awaiting', label: 'Motions awaiting', f: fmt.int, num: true, sum: true, title: 'Motions in the pending cases with no ruling matched to them' },
 ] };
-TABLES['t-ca5'] = { rows: () => { const R = ca5Rows(); return judgesAlpha().map((j) => { const L = R.filter((a) => !a.mj && a.signer === j.code); return { code: j.code, name: j.name, n: L.length, ...ca5Count(L) }; }); },
+TABLES['t-ca5'] = { rows: () => { const R = ca5Rows(); return judgesAlpha().map((j) => { const L = R.filter((a) => !a.mj && a.signer === j.code); return { code: j.code, name: j.name, n: L.length, ...ca5Count(L) }; }).filter((r) => r.n); },
   sort: { k: 'name', dir: 1 },
   get foot() {
     const R = ca5Rows(); const names = state.stats.names; const cell = (L) => (c) => (c.k === 'n' ? fmt.int(L.length) : fmt.int(ca5Count(L)[c.k] || 0));
@@ -346,6 +356,47 @@ TABLES['t-ca5'] = { rows: () => { const R = ca5Rows(); return judgesAlpha().map(
   },
   cols: [{ k: 'name', label: 'Judge' }, { k: 'n', label: 'Decisions', f: fmt.int, num: true, bar: true, title: 'Fifth Circuit decisions on appeal from a ruling the judge signed' },
     ...CA5_CLASSES.map(([k, label]) => ({ k, label, f: fmt.int, num: true }))] };
+// The decisions themselves (Dec. 22, 2026), newest first: the case, the judge the decision is listed under, the ruling
+// appealed with its link, and the Fifth Circuit's judgment.
+function drawCa5List(R) {
+  const box = $('ca5-list'); if (!box) return; const S = state.stats;
+  const mags = Object.fromEntries((((state.data.magistrates || {}).judges) || []).map((j) => [j.code, j.short || j.name]));
+  const rows = R.slice().sort((a, b) => b.date.localeCompare(a.date));
+  box.replaceChildren(...(rows.length ? [el('table', { className: 't' }, el('thead', {}, el('tr', {}, ...['Decided', 'Case', 'Judge', 'Ruling appealed', 'Judgment'].map((h) => el('th', { textContent: h })))),
+    el('tbody', {}, ...rows.map((a) => el('tr', {},
+      el('td', { className: 'mono', textContent: fmtDate(a.date) }),
+      el('td', { className: 'wrap' }, a.case ? el('a', { href: '#case/' + a.case, textContent: a.caption || a.case }) : (a.caption || ''), el('small', { className: 'dim', textContent: ' ' + [a.case, a.ca5 ? 'No. ' + a.ca5 : ''].filter(Boolean).join(' · ') })),
+      el('td', {}, S.names[a.signer] ? el('a', { href: judgeHref(a.signer), textContent: S.names[a.signer] }) : a.mj ? (mags[a.signer] || a.signer) + ' (consent)' : el('span', { className: 'dim', textContent: '—' })),
+      el('td', { className: 'wrap' }, a.ruling ? (a.ruling.pdf ? el('a', { href: a.ruling.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: (a.ruling.event || 'Ruling') + ', ' + fmtDate(a.ruling.date) }) : (a.ruling.event || 'Ruling') + ', ' + fmtDate(a.ruling.date)) : el('span', { className: 'dim', textContent: 'Not on file' })),
+      el('td', {}, a.pdf ? el('a', { href: a.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: a.disposition || CA5_CLASSES.find(([k]) => k === a.cls)[1] }) : el('b', { textContent: a.disposition || CA5_CLASSES.find(([k]) => k === a.cls)[1] })))))) ] : []));
+}
+// The matters each judge reported pending past the Civil Justice Reform Act's marks (Dec. 22, 2026, in place of a table of
+// counts that read zero for most judges): every motion and bench trial listed, and whether a written opinion in the case
+// is on file from after the report's date.
+function drawCjraList() {
+  const C = cjraData(); const S = state.stats; const table = $('t-cjra');
+  $('cjra-asof').textContent = C.period ? 'Civil Justice Reform Act report' : 'Report not read yet';
+  if (!C.period) { table.replaceChildren(); return; }
+  const cj = judgesAlpha().map((j) => cjraJudge(j.code) || {});
+  const items = [...(C.motions || []).filter((r) => !r.part).map((r) => ({ ...r, what: r.motion })), ...(C.bench || []).map((r) => ({ ...r, what: 'Bench trial submitted' }))]
+    .filter((r) => S.names[r.judge]);
+  const later = (c) => S.allOpinions.filter((o) => o.case === c && o.date > C.period && !Number(o.rr)).sort((a, b) => b.date.localeCompare(a.date));
+  const cases = [...new Set(items.map((r) => r.case))]; const ruled = cases.filter((c) => later(c).length).length;
+  const nMo = d3.sum(cj, (r) => r.motions || 0); const nCases = d3.sum(cj, (r) => r.cases || 0);
+  setHead('h-t-cjra', `As of ${fmtDate(C.period)}, the judges reported ${fmt.int(nMo)} motions pending more than six months and ${fmt.int(nCases)} civil cases pending more than three years; a written opinion dated after that day is on file in ${fmt.int(ruled)} of the ${fmt.int(cases.length)} cases with a reported motion.`);
+  items.sort((a, b) => (S.names[a.judge] || '').localeCompare(S.names[b.judge] || '') || (a.deadline || '').localeCompare(b.deadline || ''));
+  const titles = new Map(state.cases.map((c) => [c.case, c.title]));
+  table.replaceChildren(el('thead', {}, el('tr', {}, ...['Judge', 'Case', 'Matter reported', 'Report deadline', 'Status reported', 'Written opinion since ' + fmtShort(C.period)].map((h) => el('th', { textContent: h })))),
+    el('tbody', {}, ...items.map((r) => { const L = later(r.case);
+      return el('tr', {},
+        el('td', {}, el('a', { href: judgeHref(r.judge), textContent: S.names[r.judge] })),
+        el('td', { className: 'wrap' }, el('a', { href: '#case/' + r.case, textContent: titles.get(r.case) || r.title || r.case }), el('small', { className: 'dim', textContent: ' ' + r.case })),
+        el('td', { className: 'wrap', textContent: r.what || '' }),
+        el('td', { className: 'mono', textContent: r.deadline ? fmtDate(r.deadline) : '—' }),
+        el('td', { className: 'wrap', textContent: r.note || '' }),
+        el('td', { className: 'wrap' }, L.length ? (L[0].pdf ? el('a', { href: L[0].pdf, target: '_blank', rel: 'noopener noreferrer', textContent: (L[0].event || 'Opinion') + ', ' + fmtShort(L[0].date) }) : (L[0].event || 'Opinion') + ', ' + fmtShort(L[0].date)) : el('span', { className: 'dim', textContent: 'None on file' })));
+    })));
+}
 function jrankCalc(k0) {
   const S = state.stats;
   const active = activeByJudge(); const feedMo = (c) => S.motionsByJudge.find((r) => r.code === c) || { seen: 0, awaiting: 0 };

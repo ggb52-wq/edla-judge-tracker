@@ -200,3 +200,11 @@ table.pend td.pend-case small { display: block; color: var(--ink-2); white-space
 table.pend td.pend-case .tag { margin-left: 6px; }
 table.pend tr.idle td { color: var(--ink-3); }
 @media (max-width: 640px) { .pend-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Compare: the latest dispositive rulings per judge (Dec. 22, 2026, Today/Judges/Compare review) */
+.cmp-rl { list-style: none; margin: 0; padding: 0; }
+.cmp-rl li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.35; }
+.cmp-rl li:last-child { border-bottom: 0; }
+.cmp-rl .s { display: block; color: var(--ink-3); font-size: 11.5px; }
+a.jm-v { color: inherit; text-decoration: none; }
+a.jm-v:hover b { color: var(--link); text-decoration: underline; }
