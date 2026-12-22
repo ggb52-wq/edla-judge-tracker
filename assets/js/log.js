@@ -1,5 +1,6 @@
-import { $, addDays, ctToday, el, fmt, fmtDate, fmtShort, plural, state } from './shared.js';
-import { drawer, factTile, findingHead, sparkCols } from './components.js';
+import { $, addDays, ctToday, daysBetween, el, fmt, fmtDate, fmtShort, joinAnd, plural, state } from './shared.js';
+import { drawer, findingHead, sparkCols } from './components.js';
+import { activity, cleanEvent as cleanEv, docketCss, isOrderEvent } from './activity.js';
 import { ctStamp, gapText, lastCheck, rateNote } from './home.js';
 // ------------------------------------------------------------ page: Update log (redesign, Dec. 19, 2026)
 // The updater's run log (data/runs.json): a finding for the last check and the last week, data added by day, and the
@@ -32,11 +33,7 @@ function renderLog() {
     sparkCols(perDay, { label: 'Added', names: days.map(fmtShort), fmt: (v) => fmt.int(v) }),
     el('div', { className: 'nt-yx mono' }, el('span', { textContent: fmtShort(days[0]) }), el('span', { textContent: fmtShort(days[13]) })));
 
-  const tiles = el('div', { className: 'tiles' },
-    factTile({ label: 'Orders added', value: fmt.int(sum(inWeek, 'orders_added')), count: 'Last seven days' }),
-    factTile({ label: 'Written opinions added', value: fmt.int(sum(inWeek, 'opinions_added')), count: 'Last seven days' }),
-    factTile({ label: 'Runs logged', value: fmt.int(inWeek.length), count: 'Last seven days' }),
-    factTile({ label: 'Last data added', value: lastAdd ? lgTime(lastAdd.at) : '–', count: lastAdd ? fmtDate(String(lastAdd.at).slice(0, 10)) : 'None in the log' }));
+  const sources = sourcesSection();
 
   const shown = lgAll ? runs : runs.filter((r) => added(r) > 0);
   const pick = el('div', { className: 'ad-kinds' }); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Runs shown');
@@ -54,7 +51,80 @@ function renderLog() {
   };
   const list = shown.length ? drawer(shown.map(row), { limit: 10, more: (n) => 'Show all ' + fmt.int(n) + ' runs' })
     : el('p', { className: 'ad-empty', textContent: 'No run in the log added data.' });
-  page.replaceChildren(head, chart, tiles, el('section', { className: 'ad-list' }, el('div', { className: 'ad-bar' }, pick), list));
+  docketCss();
+  page.replaceChildren(head, sources, chart, el('section', { className: 'ad-list' }, el('div', { className: 'ad-bar' }, pick), list));
+}
+
+// ---- Is every source current? (Dec. 22, 2026, after the owner asked how a reader can be sure the data is all being
+// updated.) One row per source the updater or a scheduled workflow reads: when it was last read, what it covers, how
+// often it is read, and whether the last read is later than that schedule allows. A source whose file is rewritten only
+// when the source changes (the court's General Orders, the Fifth Circuit, the FJC and AO files) is judged by its
+// read stamp where the file keeps one and is otherwise listed without a judgment.
+const hoursSince = (at) => { const t = Date.parse(at || ''); return Number.isFinite(t) ? (Date.now() - t) / 3.6e6 : null; };
+const daysSince = (d) => (d ? daysBetween(d.slice(0, 10), ctToday()) : null);
+const stampText = (at) => (!at ? '—' : at.length <= 10 && at === ctToday() ? 'Today' : at.length > 10 ? (at.slice(0, 10) === ctToday() ? 'Today, ' : fmtDate(at.slice(0, 10)) + ', ') + lgTime(at) : fmtDate(at));
+// Entries the feed names as orders that the orders file does not hold: those after the last order search wait for the
+// next one; older ones are orders the search did not return.
+function feedOrdersWaiting() {
+  const A = activity(); const searched = String((state.data.status || {}).searched || '').slice(0, 16);
+  const all = A.rows.filter((r) => r.feed && !r.isOrder && !r.opinion && isOrderEvent(r.event));
+  const after = (r) => (r.date + 'T' + (r.time || '23:59')) > searched;
+  return { waiting: all.filter(after), missed: all.filter((r) => !after(r)) };
+}
+function sourceRows() {
+  const D = state.data; const S = state.stats; const st = D.status || {};
+  const runs = D.runs || [];
+  const gov = runs.slice().reverse().find((r) => /GovInfo \d+ calls?/.test(r.note || ''));
+  const calSeen = (D.hearings || []).filter((h) => h.src === 'court_calendar' && h.seen).reduce((m, h) => (h.seen > m ? h.seen : m), '');
+  const { waiting } = feedOrdersWaiting();
+  const ap = ((D.appeals || {}).appeals || []).reduce((m, a) => (a.seen > m ? a.seen : m), '');
+  const P = D.pending || {}; const cj = D.cjra || {}; const idb = D.idb_trials || {}; const ao = D.ao_trials || {};
+  const late = (age, max) => (age == null ? 'none' : age > max ? 'late' : 'ok');
+  return [
+    { name: 'The court\'s RSS feed', what: 'Every civil docket entry, motions filed, and the Activity page', at: st.checked, covers: st.rss_ok === false ? 'The feed did not answer the last check' : plural(st.rss_civil || 0, 'civil entry', 'civil entries') + ' in the feed\'s last 24 hours',
+      every: 'Every 15 minutes', status: st.rss_ok === false ? 'late' : late(hoursSince(st.checked), 0.75) },
+    { name: 'CourtListener order search', what: 'Orders, with docket numbers and times', at: st.searched, covers: 'Orders through ' + fmtDate(S.through) + (waiting.length ? '; ' + plural(waiting.length, 'order') + ' the feed named since the search await the next one' : ''),
+      every: 'Every 12 hours', status: late(hoursSince(st.searched), 26) },
+    { name: 'GovInfo', what: 'Written opinions and their text', at: gov ? gov.at : '', covers: 'Written opinions through ' + fmtDate(S.opThrough),
+      every: 'Every pass; GovInfo posts an opinion about a day and a half after filing', status: late(daysSince(S.opThrough), 5) },
+    { name: 'The court\'s calendar', what: 'Hearings, conferences, and trial days', at: calSeen, covers: 'The next seven days of settings', every: 'Every pass', status: late(daysSince(calSeen), 2) },
+    { name: 'Submission dates', what: 'Each section\'s civil motion submission dates', at: (D.submission_dates || {}).checked, covers: Object.keys((D.submission_dates || {}).judges || {}).length + ' sections', every: 'Once a day', status: late(hoursSince((D.submission_dates || {}).checked), 36) },
+    { name: 'Court news and General Orders', what: 'The Court notices page', at: (D.notices || {}).checked, covers: plural(((D.notices || {}).orders || []).length, 'General Order') + ', ' + plural(((D.notices || {}).news || []).length, 'news item'), every: 'Every six hours', status: late(hoursSince((D.notices || {}).checked), 24) },
+    { name: 'Judges\' pages', what: 'Chambers and posted requirements', at: (D.judge_pages || {}).checked, covers: plural(((D.judge_pages || {}).judges || []).length, 'district judge'), every: 'Daily; the file is rewritten on a change or weekly', status: late(daysSince((D.judge_pages || {}).checked), 8) },
+    { name: 'Magistrate judges\' pages', what: 'Chambers and posted requirements', at: (D.magistrate_pages || {}).checked, covers: plural(((D.magistrate_pages || {}).judges || []).length, 'magistrate judge'), every: 'Daily; the file is rewritten on a change or weekly', status: late(daysSince((D.magistrate_pages || {}).checked), 8) },
+    { name: 'Pending civil cases', what: 'Pending cases by judge', at: P.built, covers: P.as_of ? 'The FJC list as of ' + fmtDate(P.as_of) + ', carried forward with closings since' : '', every: 'Every pass', status: late(daysSince(P.built), 2) },
+    { name: 'Fifth Circuit opinions feed', what: 'Fifth Circuit decisions in civil appeals from this court', at: '', covers: ap ? 'Latest decision first seen ' + fmtDate(ap) : '', every: 'Every pass; the file is rewritten on a change', status: 'per' },
+    { name: 'FJC Integrated Database', what: 'Closed trials and the pending-case list', at: idb.read, covers: idb.modified ? 'File of ' + fmtDate(new Date(Date.parse(idb.modified)).toISOString().slice(0, 10)) : '', every: 'Mondays; the FJC replaces the file about quarterly', status: 'per' },
+    { name: 'CJRA report', what: 'Matters pending over six months and cases over three years', at: cj.read || cj.run, covers: cj.period ? 'Report as of ' + fmtDate(cj.period) : '', every: 'Tuesdays; the AO posts a report twice a year', status: 'per' },
+    { name: 'AO trial tables', what: 'Trials completed and time to trial', at: ao.read, covers: ao.period ? 'Twelve months to ' + fmtDate(ao.period) : '', every: 'Tuesdays; the AO posts the tables quarterly', status: 'per' },
+  ];
+}
+function sourcesSection() {
+  const rows = sourceRows(); const judged = rows.filter((r) => r.status !== 'per'); const lateRows = judged.filter((r) => r.status !== 'ok');
+  const { missed } = feedOrdersWaiting();
+  const finding = lateRows.length ? `${fmt.int(judged.length - lateRows.length)} of ${fmt.int(judged.length)} sources read on a schedule were read on time; ${joinAnd(lateRows.map((r) => r.name))} ${lateRows.length === 1 ? 'is' : 'are'} late.`
+    : `Each of the ${fmt.int(judged.length)} sources read on a schedule was read on time.`;
+  const ST = { ok: 'On time', late: 'Late', none: 'Not read', per: 'Periodic' };
+  const table = el('table', {}, el('thead', {}, el('tr', {}, ...['Source', 'Last read', 'Covers', 'Read', 'Status'].map((t, i) => el('th', { className: i === 3 ? 'lg-hide' : '', textContent: t })))),
+    el('tbody', {}, ...rows.map((r) => el('tr', {},
+      el('td', {}, el('b', { textContent: r.name }), el('small', { textContent: r.what })),
+      el('td', { className: 'mono', textContent: stampText(r.at) }),
+      el('td', { textContent: r.covers || '—' }),
+      el('td', { className: 'lg-hide', textContent: r.every }),
+      el('td', {}, el('span', { className: 'lg-st ' + (r.status === 'none' ? 'late' : r.status), textContent: ST[r.status] }))))));
+  return el('section', { className: 'lg-src', id: 'lg-sources' }, findingHead({ eyebrow: 'Sources', finding, id: 'h-lg-src',
+    info: ['A source is late when its last read is older than its schedule allows: the feed 45 minutes, the order search 26 hours, written opinions five days behind, the court\'s calendar two days, submission dates 36 hours, court news six hours past a day, the judges\' pages eight days, and the pending list two days. Sources whose files change only when the source posts something new are listed as periodic. ',
+      el('a', { href: 'methodology.html#sources', textContent: 'How we count' })] }),
+  el('div', { className: 'scroll' }, table),
+  missed.length ? missedNote(missed) : null);
+}
+function missedNote(missed) {
+  const bare = missed.filter((r) => !r.doc); const num = missed.filter((r) => r.doc);
+  const item = (r) => r.case + (r.doc ? ' doc. ' + r.doc : '') + ' (' + cleanEv(r.event) + ', ' + fmtShort(r.date) + ')';
+  const listOf = (L) => L.slice(0, 30).map(item).join('; ') + (L.length > 30 ? '; and ' + fmt.int(L.length - 30) + ' more.' : '.');
+  return el('details', { className: 'lg-note' }, el('summary', { textContent: plural(missed.length, 'entry', 'entries') + ' the feed named as orders before the last order search ' + (missed.length === 1 ? 'is' : 'are') + ' not in the order counts' }),
+    bare.length ? el('p', { textContent: `${plural(bare.length, 'entry', 'entries')} without a docket number (text orders the feed lists without one): the order counts go by docket number and leave these out. ${listOf(bare)}` }) : null,
+    num.length ? el('p', { textContent: `${plural(num.length, 'numbered entry', 'numbered entries')} did not come back from an order search: ${listOf(num)}` }) : null);
 }
 
 export { renderLog };

@@ -1,6 +1,7 @@
-import { $, addDays, ctToday, el, fmt, fmtDate, fmtShort, isFresh, joinAnd, judgeHref, judgesAlpha, plural, state, todayIso, utc } from './shared.js';
+import { $, addDays, ctToday, el, fmt, fmtDate, fmtShort, isFresh, joinAnd, judgeHref, judgesAlpha, linkKind, outcomePill, plural, state, todayIso, utc } from './shared.js';
 import { caseHref } from './cases.js';
-import { chip, drawer, factTile, findingHead, sparkCols, tabs } from './components.js';
+import { chip, drawer, factTile, findingHead, tabs } from './components.js';
+import { cleanEvent, docketCss } from './activity.js';
 import { CA5_CLASSES, ca5Rows, ca5Since, ctStamp } from './home.js';
 import { magOf } from './magistrates.js';
 // ------------------------------------------------------------ court information: submission days, notices, appeals
@@ -44,7 +45,7 @@ const yearTag = (d) => (d.slice(0, 4) !== todayIso().slice(0, 4) ? el('small', {
 // drawer for the rest. General Orders open on the latest category picked from chips; the Fifth Circuit tab leads with
 // its judgments by kind.
 const NT_TABS = [['news', 'Court news'], ['orders', 'General Orders'], ['ca5', 'Fifth Circuit']];
-let ntTab = 'news'; let ntCat = '';
+let ntTab = 'news'; let ntCat = ''; let ntQ = '';
 const newsText = (t) => String(t || '').replace(/^\s*Release Date:\s*\n[^\n]*\n/i, '').replace(/\s+/g, ' ').trim();
 const ntDate = (d) => el('span', { className: 'nt-d mono', title: fmtDate(d) }, fmtShort(d), yearTag(d));
 const ntLink = (href, text) => el('a', { className: 'nt-t', href, target: '_blank', rel: 'noopener noreferrer', textContent: text });
@@ -54,7 +55,16 @@ const ca5Signer = (a) => { const S = state.stats;
   if (a.mj) { const m = magOf(a.signer); return chip('magistrate', { id: a.signer, label: (m ? m.short : a.signer) + ', by consent', href: '#magistrate/' + a.signer }); }
   return S.names[a.signer] ? chip('judge', { id: a.signer, label: S.names[a.signer], href: judgeHref(a.signer) }) : null; };
 
+// The ruling on file that the site ties the decision to (ca5Rows(): the latest dispositive ruling before the decision,
+// else the latest written opinion), so the reader can open what the Fifth Circuit reviewed.
+function rulingAppealed(a) {
+  const o = a.ruling; if (!o) return el('p', { className: 'nt-ruled', textContent: 'The site does not have a written ruling on file in the case before this decision.' });
+  return el('p', { className: 'nt-ruled' }, 'Ruling below: ' + cleanEvent(o.event) + ', ' + fmtDate(o.date) + (o.doc ? ' (doc. ' + o.doc + ')' : ''), outcomePill(o),
+    linkKind(o) === 'pdf' ? el('a', { href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' }) : null);
+}
+
 function renderNotices() {
+  docketCss();
   document.title = 'Court notices · EDLA Analyzer';
   const page = $('page-notices'); const N = state.data.notices || {};
   const news = (N.news || []).filter((n) => n.date).slice().sort((a, b) => b.date.localeCompare(a.date));
@@ -74,22 +84,22 @@ function renderNotices() {
   } else if (ntTab === 'orders') {
     const cats = d3.groups(orders, (o) => o.category || 'General orders').sort((x, y) => y[1][0].date.localeCompare(x[1][0].date));
     if (ntCat && !cats.some(([c]) => c === ntCat)) ntCat = '';
-    const yNow = +todayIso().slice(0, 4); const ys = d3.range(yNow - 15, yNow + 1);
-    const yc = ys.map((y, i) => orders.filter((o) => (i ? +o.date.slice(0, 4) === y : +o.date.slice(0, 4) <= y)).length);
     const chips = el('div', { className: 'ad-kinds nt-cats' }); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Category');
     [['', 'Every category', orders.length], ...cats.map(([c, l]) => [c, c, l.length])].forEach(([k, l, c]) => {
       const b = el('button', { type: 'button', className: 'ad-kind' }, l, el('b', { className: 'mono', textContent: fmt.int(c) }));
       b.setAttribute('aria-pressed', String(ntCat === k)); b.addEventListener('click', () => { ntCat = k; renderNotices(); }); chips.append(b);
     });
-    const list = orders.filter((o) => !ntCat || (o.category || 'General orders') === ntCat);
-    const yi = yc.indexOf(d3.max(yc));
+    // Lawyers look a General Order up by number or subject ("Hurricane Ida", "2024"), so the list has a search box
+    // in place of the chart of orders by year it carried until Dec. 22, 2026.
+    const qw = ntQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const list = orders.filter((o) => (!ntCat || (o.category || 'General orders') === ntCat) && qw.every((w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(o.title + ' ' + (o.category || '') + ' ' + o.date.slice(0, 4))));
+    const q = el('input', { type: 'search', className: 'nt-q', placeholder: 'Year or subject, such as Ida or 2024', value: ntQ, autocomplete: 'off' }); q.setAttribute('aria-label', 'Search the General Orders');
+    let qt; q.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { const pos = q.selectionStart; ntQ = q.value; renderNotices(); const nq = $('page-notices').querySelector('.nt-q'); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } }, 200); });
     body = el('div', {},
-      el('div', { className: 'nt-years' }, el('p', { className: 'nt-yh', textContent: orders.length ? 'The court\'s page lists ' + fmt.int(orders.length) + ' General Orders; the most in one year was ' + fmt.int(yc[yi]) + ', in ' + ys[yi] + (yi === 0 ? ' or earlier' : '') + '.' : '' }),
-        sparkCols(yc, { label: 'General Orders', names: ys.map((y, i) => (i ? String(y) : y + ' or earlier')), fmt: (v) => fmt.int(v) }),
-        el('div', { className: 'nt-yx mono' }, el('span', { textContent: (ys[0]) + ' or earlier' }), el('span', { textContent: String(yNow) }))),
-      chips,
+      el('p', { className: 'nt-yh', textContent: orders.length ? (qw.length || ntCat ? fmt.int(list.length) + ' of the ' : 'The court\'s page lists ') + fmt.int(orders.length) + ' General Orders' + (qw.length || ntCat ? ' match.' : ', the latest dated ' + fmtDate(orders[0].date) + '.') : '' }),
+      q, chips,
       list.length ? drawer(list.map((o) => ntRow(o.date, [el('span', { className: 'nt-h' }, ntLink(o.url, o.title), ntNew(o.first_seen))], ntCat ? null : chip('tag', { label: o.category || 'General orders' }))), { more: (c) => 'Show all ' + fmt.int(c) })
-        : el('p', { className: 'nt-empty', textContent: 'The General Orders page has not been read yet.' }),
+        : el('p', { className: 'nt-empty', textContent: orders.length ? 'No General Order matches.' : 'The General Orders page has not been read yet.' }),
       el('p', { className: 'nt-src' }, el('a', { href: 'https://www.laed.uscourts.gov/attorney-information/rules-and-orders/general-orders', target: '_blank', rel: 'noopener noreferrer', textContent: 'The court\'s General Orders page ↗' })));
   } else {
     const n = (k) => ap.filter((a) => a.cls === k).length;
@@ -98,7 +108,7 @@ function renderNotices() {
       ap.length ? el('p', { className: 'nt-yh', textContent: 'Decisions since ' + fmtDate(ca5Since()) + ', each listed under the judge who signed the latest dispositive ruling on file before the decision.' }) : null,
       tiles,
       ap.length ? drawer(ap.map((a) => ntRow(a.date, [el('span', { className: 'nt-h' }, el('b', { className: 'nt-disp c5-' + a.cls, textContent: a.disposition || 'Decided' }), ntLink(a.pdf, a.caption)),
-        el('p', { className: 'nt-s' }, 'Fifth Circuit No. ' + a.ca5 + ' · ' + (a.kind || 'Opinion'))],
+        el('p', { className: 'nt-s' }, 'Fifth Circuit No. ' + a.ca5 + ' · ' + (a.kind || 'Opinion')), rulingAppealed(a)],
       el('span', { className: 'nt-side' }, chip('case', { id: a.case, label: a.case, href: caseHref(a.case) }), ca5Signer(a)))), { more: (c) => 'Show all ' + fmt.int(c) })
         : el('p', { className: 'nt-empty', textContent: 'The Fifth Circuit feed has not shown a civil appeal from this court yet.' }),
       el('p', { className: 'nt-src' }, el('a', { href: '#judges/appeals', textContent: 'Fifth Circuit decisions by judge →' }), ' ', el('a', { href: 'https://www.ca5.uscourts.gov/opinions', target: '_blank', rel: 'noopener noreferrer', textContent: 'Fifth Circuit opinions ↗' })));

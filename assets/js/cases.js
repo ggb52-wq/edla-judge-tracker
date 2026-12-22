@@ -1,6 +1,7 @@
-import { cssIn, $, ACTIVE_DAYS, activeByJudge, cap, joinAnd, placeText, CL, FEW, KNOWN, LOCAL_RULES, OC_SEGS, OUTCOMES, addDays, axisStyle, blockEl, ctToday, daysBetween, el, family, findHref, fmt, fmtDate, fmtShort, frame, hashFor, isDate, isMotion, judgeHref, judgesAlpha, legendItem, linkKind, magData, mcatLabel, normCase, nowStamp, ocColor, ocVar, outcomePill, plural, readJson, saveWatch, sectionOf, segText, setHead, slug, state, store, tipHide, tipShow, todayIso, utc, watchList, wordPattern, words } from './shared.js';
+import { cssIn, $, cap, joinAnd, placeText, CL, FEW, KNOWN, LOCAL_RULES, OC_SEGS, OUTCOMES, addDays, axisStyle, blockEl, ctToday, daysBetween, el, family, findHref, fmt, fmtDate, fmtShort, frame, hashFor, isDate, isMotion, judgeHref, judgesAlpha, legendItem, linkKind, magData, mcatLabel, normCase, nowStamp, ocColor, ocVar, outcomePill, plural, readJson, saveWatch, sectionOf, segText, setHead, slug, state, store, tipHide, tipShow, todayIso, utc, watchList, wordPattern, words } from './shared.js';
 import { ctStamp } from './home.js';
-import { MO_NOUN } from './motions.js';
+import { MO_NOUN, authCite, authHref, authName, citeCounts, citesLoad } from './motions.js';
+import { judgePending, pendingByJudge } from './pending.js';
 import { IDB_FOR, IDB_KIND, TR_KIND, TR_STATUS, awardNodes, awardsOf, cjraData, cjraMotion, idbData, idbDates, idbMoney, idbTip, trData, trialStatus, trialWhen, tsCases, tsSignal } from './trials.js';
 import { KIND_LABEL, actRowsEl, cleanEvent, mergeEntries } from './activity.js';
 import { CAL_SRC, calEvents, capShort, fmtTime, whatLabel } from './calendar.js';
@@ -41,15 +42,36 @@ function caseData(id) {
   const known = (info && info.judge) || (feedRow && feedRow.judge) || entries.map((e) => e.judge).find((j) => S.names[j]) || '';
   const cal = calEvents().events.filter((e) => e.case === id && e.src !== 'subs' && e.src !== 'subday');
   const today = ctToday();
+  const status = caseStatus(id, docketOf(id) || {});
+  const motions = S.allMotions.filter((m) => m.case === id).sort((a, b) => b.date.localeCompare(a.date) || (+b.doc || 0) - (+a.doc || 0));
+  // A motion without a ruling found in a case that closed after the motion was filed is not awaiting a ruling: the
+  // closing entry ended it (a judgment, a dismissal, a remand). It is listed apart, with the closing entry.
+  const closedOut = (m) => !m.ruled && status.closed && m.date <= status.closed;
   const out = {
+    status, open: motions.filter((m) => !m.ruled && !closedOut(m)), lapsed: motions.filter(closedOut),
     id, info, entries, judge: known || picked, judgePicked: !known && !!picked, title: (info && info.title) || (entries.find((e) => e.title) || {}).title || (cal.find((e) => e.title) || {}).title || '',
-    motions: S.allMotions.filter((m) => m.case === id).sort((a, b) => b.date.localeCompare(a.date) || (+b.doc || 0) - (+a.doc || 0)),
-    opinions: S.allOpinions.filter((o) => o.case === id),
+    motions,
+    opinions: S.allOpinions.filter((o) => o.case === id).sort((a, b) => b.date.localeCompare(a.date) || (+b.doc || 0) - (+a.doc || 0)),
     upcoming: cal.filter((e) => e.date >= today && e.src !== 'held'), held: cal.filter((e) => e.date < today || e.src === 'held').reverse(),
     latest: entries.length ? stampOf(entries[0]) : '',
   };
   caseMemo.set(id, out);
   return out;
+}
+
+// Whether the case is pending or closed, from data/pending.json (the FJC's pending list carried forward with the closing
+// and reopening entries since) and, failing that, CourtListener's termination date.
+// { pending: true } | { closed: '2026-11-03', by: 'Judgment', doc } | {} when the files do not say.
+function caseStatus(id, K) {
+  const P = state.data.pending || {};
+  if ((P.cases || []).some((r) => r[0] === id)) return { pending: true };
+  const ev = (P.events || []).filter((e) => e[0] === id && (e[2] === 'c' || e[2] === 'r')).sort((a, b) => a[1].localeCompare(b[1]));
+  const last = ev[ev.length - 1];
+  if (last && last[2] === 'c') return { closed: last[1], by: last[3], doc: last[4] || '' };
+  const c = (P.closed || []).find((r) => r[0] === id);
+  if (c) return { closed: c[1], by: c[2] };
+  if (isDate(K.terminated)) return { closed: K.terminated, by: '' };
+  return {};
 }
 
 // How long past rulings took, from a motion's filing to the order deciding it: written opinions with the decided
@@ -110,6 +132,11 @@ function motionCard(m, C, today) {
     const r = m.ruling; const op = r && C.opinions.find((o) => o.doc === r.doc);
     card.append(el('p', { className: 'cd-mline' }, 'Ruled ' + fmtDate(m.ruled) + ', ' + dayWord(m.daysToRule) + ' after filing' + (r && r.raw ? ': ' + cleanEvent(r.raw) : '') + '. ',
       op ? outcomePill(op) : null, op && linkKind(op) === 'pdf' ? el('a', { className: 'cd-pdf', href: op.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' }) : null));
+    return card;
+  }
+  if (C.lapsed.includes(m)) {
+    card.classList.add('done');
+    card.append(el('p', { className: 'cd-mline' }, `No ruling on this motion is on file. The case closed ${dayWord(daysBetween(m.date, C.status.closed))} after the motion was filed${C.status.by ? ', by ' + cleanEvent(C.status.by).toLowerCase() + (C.status.doc ? ' (doc. ' + C.status.doc + ')' : '') : ''}, on ${fmtDate(C.status.closed)}.`));
     return card;
   }
   const dates = ruleDates(m, today);
@@ -191,7 +218,7 @@ function caseTimeline(C, K, today) {
   const marks = [];
   C.entries.forEach((e) => {
     const what = cleanEvent(e.event) + (e.doc ? ' · doc ' + e.doc : ''); const m = mot.get(e.doc);
-    if (e.kind === 'motion') marks.push({ date: e.date, lane: 'motion', open: !!m && !m.ruled, color: 'var(--judge)', tip: [what, m ? (m.ruled ? 'Ruling found ' + fmtShort(m.ruled) : 'No ruling found yet') : 'Motion'] });
+    if (e.kind === 'motion') marks.push({ date: e.date, lane: 'motion', open: !!m && C.open.includes(m), color: 'var(--judge)', tip: [what, m ? (m.ruled ? 'Ruling found ' + fmtShort(m.ruled) : C.lapsed.includes(m) ? 'No ruling found; the case closed ' + fmtShort(C.status.closed) : 'No ruling found yet') : 'Motion'] });
     else if (e.opinion) marks.push({ date: e.date, lane: 'ruling', big: true, color: KNOWN.includes(e.opinion.oc) ? ocColor(e.opinion.oc) : 'var(--judge)',
       tip: [what, 'Written opinion' + (KNOWN.includes(e.opinion.oc) ? ' · ' + OUTCOMES[e.opinion.oc] : '')] });
     else if (e.kind === 'order') marks.push({ date: e.date, lane: 'ruling', color: 'var(--court)', tip: [what, 'Order'] });
@@ -208,8 +235,8 @@ function caseTimeline(C, K, today) {
   const dates = [...marks.map((x) => x.date), ...flags.map((f) => f.date), ...(band ? [band.from, band.to] : [])].filter(isDate).sort();
   panel.hidden = marks.length + (band ? 1 : 0) < 2 || dates.length < 2;
   if (panel.hidden) return;
-  const nMot = C.motions.length; const nOpen = C.motions.filter((m) => !m.ruled).length;
-  setHead('h-ctime', `This docket has ${fmt.int(C.entries.length)} entries on file${nMot ? `; ${fmt.int(nOpen)} of ${fmt.int(nMot)} recorded motions have no ruling` : ''}.`);
+  const nMot = C.motions.length; const nOpen = C.open.length;
+  setHead('h-ctime', `This docket has ${fmt.int(C.entries.length)} entries on file${nMot ? `; ${fmt.int(nOpen)} of ${fmt.int(nMot)} recorded motions ${nOpen === 1 ? 'awaits' : 'await'} a ruling` : ''}.`);
   let lo = dates[0]; let hi = dates[dates.length - 1];
   // The site holds every entry only since the feed was first kept, so a case filed long before its first entry here
   // would squeeze everything against the right edge. The axis then starts at the first entry and says when the case was filed.
@@ -268,10 +295,11 @@ const sect = (id, head, ...body) => el('section', { className: 'cd-sect', id }, 
 const pdfLink = (o) => (linkKind(o) === 'pdf' ? el('a', { className: 'cd-pdf', href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' }) : null);
 function caseLede(C, pending, today, name) {
   const parts = [];
+  if (C.status.closed) parts.push(`The case closed on ${fmtDate(C.status.closed)}${C.status.by ? ' (' + cleanEvent(C.status.by).toLowerCase() + ')' : ''}.`);
   if (pending.length) {
     const oldest = pending[pending.length - 1];
     parts.push(`${pending.length === 1 ? 'One motion awaits' : cap(numWord(pending.length)) + ' motions await'} ${name ? 'Judge ' + name + '\'s' : 'a'} ruling; the ${pending.length === 1 ? 'motion' : 'oldest'} was filed ${dayWord(daysBetween(oldest.date, today))} ago.`);
-  } else if (C.motions.length) parts.push(`Every motion on file has a ruling.`);
+  } else if (C.motions.length && !C.lapsed.length) parts.push(`Every motion on file has a ruling.`);
   const nx = C.upcoming[0];
   if (nx) parts.push(`Next setting: ${nx.what.toLowerCase().replace(/^./, (c) => c.toUpperCase())}, ${fmtDate(nx.date)}${nx.time ? ' at ' + fmtTime(nx.time) : ''}.`);
   else if (C.entries.length) parts.push(`The latest entry on file is from ${fmtDate(C.entries[0].date)}.`);
@@ -301,19 +329,30 @@ function judgeSection(C, kinds) {
     if (days(row) != null) tiles.push(tileWithStrip({ value: fmt.med(days(row)), unit: 'days', label: 'Median from filing to ruling, ' + label[k], count: plural(row[k + '_nDays'], 'ruling') + ' with a filing date',
       place: placeText(drows.map((r) => r.v), days(row), ['shortest', 'longest'], true) }, drows, code, (v) => fmt.med(v) + ' d', true, 'Median days to rule on ' + label[k] + ', by judge'));
   });
-  const orow = S.orders.find((r) => r.code === code);
-  if (orow) { const rows = S.orders.map((r) => ({ code: r.code, name: r.name, v: r.per_day }));
-    tiles.push(tileWithStrip({ value: fmt.d1(orow.per_day), label: 'Civil orders per working day', count: plural(orow.orders, 'order') + ' since ' + fmtDate(S.since.orders),
-      place: placeText(rows.map((r) => r.v), orow.per_day) }, rows, code, (v) => v.toFixed(1), false, 'Civil orders per working day, by judge')); }
-  const act = activeByJudge(); const av = act.get(code);
-  if (av != null) { const rows = state.data.judges.map((j) => ({ code: j.code, name: j.name, v: act.get(j.code) || 0 }));
-    tiles.push(tileWithStrip({ value: fmt.int(av), label: 'Active civil cases', count: 'a docket entry in the last ' + ACTIVE_DAYS + ' days', place: placeText(rows.map((r) => r.v), av) }, rows, code, fmt.int, false, 'Active civil cases, by judge')); }
+  // The judge's docket and this case's place in it: pending civil cases by judge, and this case ranked among the judge's
+  // pending cases by involvement points (pending.js), in place of orders per working day and active cases.
+  const pend = (state.data.pending || {}).as_of ? pendingByJudge() : [];
+  const pme = pend.find((r) => r.code === code);
+  if (pme && pme.n) {
+    const rows = pend.map((r) => ({ code: r.code, name: r.name, v: r.n }));
+    const list = judgePending(code); const mine = list.find((r) => r.case === C.id);
+    const t = tileWithStrip({ value: fmt.int(pme.n), label: 'Pending civil cases', count: fmt.int(pme.acted) + ' with the judge\'s action on file', place: placeText(rows.map((r) => r.v), pme.n) }, rows, code, fmt.int, false, 'Pending civil cases, by judge');
+    t.append(el('p', { className: 'cd-meas-c' }, mine
+      ? [`This case ranks ${mine.rank === 1 ? 'first' : ordinalOf(mine.rank)} of ${fmt.int(list.length)} by the judge's involvement: ${plural(mine.score, 'point')}${mine.score ? ' (' + involvementText(mine) + ')' : ''}. `]
+      : [C.status.closed ? 'This case closed on ' + fmtDate(C.status.closed) + '. ' : ''],
+    el('a', { href: pme.href, textContent: 'All ' + fmt.int(pme.n) + ' of Judge ' + name + '\'s pending cases, ranked →' })));
+    tiles.push(t);
+  }
   const days0 = use.map((k) => (row[k + '_nDays'] >= FEW ? row[k + '_medDays'] : null)).find((v) => v != null);
   const finding = days0 != null ? `Judge ${name} decides ${label[use[0]]} in a median of ${fmt.med(days0)} days.` : `Judge ${name} presides over this case.`;
   return sect('cd-judge', findingHead({ eyebrow: 'The judge' + (sectionOf(code) ? ' · Section ' + sectionOf(code) : ''), finding, id: 'cd-judge-h',
     info: ['Figures count written opinions with a known outcome and, for time to ruling, a filing date for the motion decided. A figure resting on fewer than ' + FEW + ' rulings is drawn as an open dot and given no place. ', el('a', { href: 'methodology.html#outcomes', textContent: 'How we count' })] }),
   el('div', { className: 'cd-meases' }, ...tiles), el('p', { className: 'cd-go' }, el('a', { href: judgeHref(code), textContent: 'Judge ' + name + '\'s full profile →' })));
 }
+const ordinalOf = (n) => { const v = n % 100; return fmt.int(n) + (v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
+// "2 written opinions, 3 rulings, 1 hearing": what a pending case's involvement points rest on.
+const involvementText = (r) => [[r.ops, 'written opinion'], [r.trial, 'trial day'], [r.hearings, 'hearing'], [r.rulings, 'ruling'], [r.orders, 'other order']]
+  .filter(([n]) => n).map(([n, w]) => plural(n, w)).join(', ');
 function tileWithStrip(t, rows, code, f, lowFirst, label) {
   return el('div', { className: 'cd-meas' + (t.few ? ' few' : '') }, stripChart(rows, { subject: code, fmt: f, lowFirst, label: t.label }),
     el('p', { className: 'cd-meas-c' }, [t.count, t.place].filter(Boolean).join(' · ')));
@@ -351,6 +390,41 @@ function readSection(C, kinds, id, K) {
     el('p', { className: 'cd-go' }, el('a', { href: findHref({ judge: C.judge, type: state.caseKind }), textContent: 'Search all of them →' })));
 }
 
+// The court's written rulings in this case, newest first, with their outcomes, and the authorities those rulings cite
+// most often (data/citations.json, read the first time a case page with opinions opens).
+function opinionsSection(C) {
+  const S = state.stats; const L = C.opinions;
+  if (!L.length) return null;
+  const n = (f) => L.filter((o) => family(o.oc) === f).length;
+  const known = L.filter((o) => KNOWN.includes(o.oc)).length;
+  const mix = known ? ': ' + joinAnd([['granted', 'granted'], ['partial', 'granted in part'], ['denied', 'denied']].filter(([k]) => n(k)).map(([k, w]) => fmt.int(n(k)) + ' ' + w)) + (known < L.length ? ', ' + fmt.int(L.length - known) + ' without a known outcome' : '') : '';
+  const signers = [...new Set(L.map((o) => (o.mj ? (magOf(o.mj) || {}).short || o.mj : S.names[o.judge] || '')).filter(Boolean))];
+  const finding = `The court has issued ${plural(L.length, 'written opinion')} in this case since ${fmtDate(S.since.opinions)}${mix}.`;
+  const row = (o) => el('li', { className: 'cd-op' },
+    el('span', { className: 'cd-opd', textContent: fmtShort(o.date) + (o.date.slice(0, 4) !== todayIso().slice(0, 4) ? ', ' + o.date.slice(0, 4) : '') }),
+    el('span', { className: 'cd-opm' }, el('span', { className: 'cd-ope', textContent: cleanEvent(o.event) + (o.doc ? ' · doc. ' + o.doc : '') }),
+      signers.length > 1 || o.mj ? el('span', { className: 'cd-optag', textContent: o.mj ? 'Magistrate Judge ' + ((magOf(o.mj) || {}).short || o.mj) : 'Judge ' + (S.names[o.judge] || o.judge) }) : null),
+    el('span', { className: 'cd-opr' }, outcomePill(o), o.pages ? el('span', { className: 'cd-pages', textContent: plural(o.pages, 'page') }) : null, pdfLink(o)));
+  const cites = el('div', { className: 'cd-cites' });
+  const drawCites = () => {
+    const { list, read } = citeCounts(L);
+    if (!read) { cites.replaceChildren(); return; }
+    if (!list.length) { cites.replaceChildren(el('p', { className: 'cd-go', textContent: 'The text of the rulings in this case does not contain a case citation the site can read.' })); return; }
+    const top = list[0];
+    cites.replaceChildren(el('p', { className: 'cd-sub', textContent: `Authorities cited: ${authName(CITES_AUTH()[top.i])} appears in ${fmt.int(top.n)} of the ${plural(read, 'ruling')} read.` }),
+      drawer(list.slice(0, 30).map((e) => { const a = CITES_AUTH()[e.i];
+        return el('li', { className: 'cd-au' }, el('a', { href: authHref(a), target: '_blank', rel: 'noopener noreferrer', textContent: authName(a) }), el('small', { textContent: ' ' + authCite(a) }), el('span', { className: 'cd-au-n', textContent: fmt.int(e.n) + ' of ' + fmt.int(read) })); }),
+      { limit: 5, tag: 'ol', className: 'cd-aus', more: (c) => 'Show all ' + fmt.int(c) + ' authorities' }),
+      el('p', { className: 'cd-go dim', textContent: 'The count is the number of this case\'s rulings that cite the authority. The list does not check whether an authority remains good law.' }));
+  };
+  citesLoad().then((X) => { if (X && cites.isConnected) { citesAuth = X.auth; drawCites(); } });
+  return sect('cd-ops', findingHead({ eyebrow: 'Written rulings in this case', finding, id: 'cd-ops-h',
+    info: ['Written opinions are the rulings the court marks as written opinions, on file since ' + fmtDate(S.since.opinions) + '. Outcomes are read from the docket text or the order. ', el('a', { href: 'methodology.html#case-rulings', textContent: 'How we count' })] }),
+  drawer(L.map(row), { limit: 5, tag: 'ol', className: 'cd-ops', more: (c) => 'Show all ' + fmt.int(c) + ' written opinions' }), cites);
+}
+let citesAuth = null;
+const CITES_AUTH = () => citesAuth;
+
 function renderCase() {
   const S = state.stats; const id = state.caseId; const C = caseData(id); const today = ctToday();
   const name = S.names[C.judge] || '';
@@ -360,7 +434,7 @@ function renderCase() {
   if (w) markSeen(id, C.latest);
   document.title = (C.title || id) + ' · EDLA Analyzer';
   const K = docketOf(id) || {};
-  const pending = C.motions.filter((m) => !m.ruled); const decided = C.motions.filter((m) => m.ruled);
+  const pending = C.open; const decided = C.motions.filter((m) => m.ruled);
   const kinds = [...new Set((pending.length ? pending : C.motions).map((m) => m.kind))].filter((k) => mcatLabel[k] && k !== 'othermotion');
 
   // Header
@@ -375,7 +449,7 @@ function renderCase() {
     C.judgePicked ? el('button', { type: 'button', className: 'cd-link', textContent: 'picked by you; change', onclick: () => { setJudgePick(id, ''); renderCase(); } }) : null,
     mj ? chip('magistrate', { id: mj.code, label: 'Magistrate Judge ' + mj.name, href: magHref(mj.code) }) : K.referred ? chip('magistrate', { label: 'Magistrate Judge ' + K.referred.replace(/^(?:magistrate\s+judge\s+)/i, '') }) : null,
     K.nos ? chip('tag', { label: K.nos }) : null, K.jury ? chip('tag', { label: 'Jury demand: ' + K.jury }) : null,
-    K.filed ? chip('tag', { label: 'Filed ' + fmtDate(K.filed) }) : null, K.terminated ? chip('tag', { label: 'Closed ' + fmtDate(K.terminated) }) : null].filter(Boolean);
+    K.filed ? chip('tag', { label: 'Filed ' + fmtDate(K.filed) }) : null, C.status.closed ? chip('tag', { label: 'Closed ' + fmtDate(C.status.closed) }) : C.status.pending ? chip('tag', { label: 'Pending' }) : null].filter(Boolean);
   const head = el('header', { className: 'cd-hero' },
     el('div', { className: 'cd-hero-main' },
       el('p', { className: 'cd-crumb' }, el('a', { href: '#cases', textContent: 'My cases' }), ' / ', el('span', { className: 'mono', textContent: id })),
@@ -388,17 +462,20 @@ function renderCase() {
   const next = C.upcoming[0];
   const newCount = prev ? C.entries.filter((e) => stampOf(e) > prev).length : 0;
   const tiles = el('div', { className: 'cd-facts' }, ...[
-    C.motions.length ? factTile({ value: fmt.int(pending.length), label: pending.length === 1 ? 'Motion awaiting a ruling' : 'Motions awaiting a ruling', count: plural(decided.length, 'other') + ' ruled', href: '#cd-motions' }) : null,
+    C.motions.length ? factTile({ value: fmt.int(pending.length), label: pending.length === 1 ? 'Motion awaiting a ruling' : 'Motions awaiting a ruling', count: plural(decided.length, 'other') + ' ruled' + (C.lapsed.length ? '; ' + fmt.int(C.lapsed.length) + ' ended by the closing' : ''), href: '#cd-motions' }) : null,
     next ? factTile({ value: d3.utcFormat('%b %-d')(utc(next.date)), label: 'Next setting', count: next.what + (next.time ? ', ' + fmtTime(next.time) : ''), href: '#cd-settings' }) : null,
     w ? factTile({ value: fmt.int(newCount), label: 'New since your last look', count: prev ? 'after ' + ctStamp(prev) : 'your first look', href: '#cd-docket' })
       : C.entries.length ? factTile({ value: d3.utcFormat('%b %-d')(utc(C.entries[0].date)), label: 'Latest entry', count: cleanEvent(C.entries[0].event), href: '#cd-docket' }) : null,
-    C.opinions.length ? factTile({ value: fmt.int(C.opinions.length), label: C.opinions.length === 1 ? 'Written opinion' : 'Written opinions', count: 'latest ' + fmtDate(C.opinions[0].date), href: '#cd-docket' }) : null].filter(Boolean));
+    C.opinions.length ? factTile({ value: fmt.int(C.opinions.length), label: C.opinions.length === 1 ? 'Written opinion' : 'Written opinions', count: 'latest ' + fmtDate(C.opinions[0].date), href: '#cd-ops' }) : null].filter(Boolean));
 
   // Pending motions
-  const mfind = pending.length ? (pending.length === 1 ? 'One motion awaits a ruling.' : cap(numWord(pending.length)) + ' motions await a ruling.') : C.motions.length ? 'Every motion on file has a ruling.' : 'The site does not have a motion on file in this case.';
+  const mfind = pending.length ? (pending.length === 1 ? 'One motion awaits a ruling.' : cap(numWord(pending.length)) + ' motions await a ruling.')
+    : C.lapsed.length ? `${cap(count(C.lapsed.length, 'motion'))} without a ruling on file ${C.lapsed.length === 1 ? 'was' : 'were'} pending when the case closed on ${fmtDate(C.status.closed)}.`
+      : C.motions.length ? 'Every motion on file has a ruling.' : 'The site does not have a motion on file in this case.';
   const motions = sect('cd-motions', findingHead({ eyebrow: 'Motions', finding: mfind, id: 'cd-motions-h',
     info: ['Ruling windows come from past rulings on the same kind of motion: the judge\'s own when the judge has at least ' + FEW + ', and otherwise all judges\'. The band is the middle half; the tick, the median. Submission dates the docket does not state are estimated from the judge\'s posted submission dates under Local Rule 7.2. ', el('a', { href: 'methodology.html#case-page', textContent: 'How we count' })] }),
   pending.length ? el('ol', { className: 'cd-motions' }, ...pending.map((m) => motionCard(m, C, today))) : null,
+  C.lapsed.length ? el('details', { className: 'cd-decided', open: !pending.length && C.lapsed.length <= 3 }, el('summary', { textContent: plural(C.lapsed.length, 'motion') + ' pending when the case closed' }), el('ol', { className: 'cd-motions' }, ...C.lapsed.map((m) => motionCard(m, C, today)))) : null,
   decided.length ? el('details', { className: 'cd-decided' }, el('summary', { textContent: plural(decided.length, 'motion') + ' with a ruling' }), el('ol', { className: 'cd-motions' }, ...decided.map((m) => motionCard(m, C, today)))) : null);
 
   const counsel = counselSection(C, id);
@@ -451,7 +528,7 @@ function renderCase() {
   ensureCss();
   $('page-case').replaceChildren(el('div', { className: 'cd' }, head, tiles, time,
     el('div', { className: 'cd-grid' },
-      el('div', { className: 'cd-main' }, motions, readSection(C, kinds, 'cd-read', K), docket),
+      el('div', { className: 'cd-main' }, motions, opinionsSection(C), readSection(C, kinds, 'cd-read', K), docket),
       el('aside', { className: 'cd-side' }, judgeSection(C, kinds), counsel, settings, req, record))));
   caseTimeline(C, K, today);
   drawCaseCounsel(id);
@@ -613,7 +690,7 @@ function buildLookup() {
 function boardCard(w, today) {
   const S = state.stats; const C = caseData(w.case); const seen = seenOf(w);
   const freshRows = seen ? C.entries.filter((e) => stampOf(e) > seen) : [];
-  const pending = C.motions.filter((m) => !m.ruled);
+  const pending = C.open;
   const dates = [...C.upcoming.map((e) => ({ date: e.date, time: e.time, what: e.what })),
     ...pending.flatMap((m) => ruleDates(m, today).filter((d) => !d.past).map((d) => ({ date: d.date, what: d.label + ' (' + d.rule + '), ' + cleanEvent(m.event) })))]
     .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
@@ -626,14 +703,15 @@ function boardCard(w, today) {
   unfollow.setAttribute('aria-label', 'Stop following ' + w.case);
   const node = el('li', { className: 'mc-card' + (freshRows.length ? ' hot' : '') },
     el('div', { className: 'mc-top' }, el('a', { className: 'mc-title', href: caseHref(C.id), textContent: C.title ? capShort(C.title) : C.id }), freshRows.length ? el('span', { className: 'td-new', textContent: freshRows.length + ' new' }) : null, unfollow),
-    el('div', { className: 'mc-meta' }, el('span', { className: 'mono', textContent: C.id }), C.judge ? chip('judge', { id: C.judge, label: 'Judge ' + name, href: judgeHref(C.judge) }) : el('span', { className: 'dim', textContent: 'Judge not on file' })),
+    el('div', { className: 'mc-meta' }, el('span', { className: 'mono', textContent: C.id }), C.judge ? chip('judge', { id: C.judge, label: 'Judge ' + name, href: judgeHref(C.judge) }) : el('span', { className: 'dim', textContent: 'Judge not on file' }),
+      C.status.closed ? el('span', { className: 'dim', textContent: 'Closed ' + fmtDate(C.status.closed) }) : null),
     el('div', { className: 'mc-next' + (nx ? '' : ' none') }, el('span', { className: 'mc-k', textContent: 'Next date' }),
       nx ? el('span', {}, el('b', { textContent: d3.utcFormat('%a, %b %-d')(utc(nx.date)) + (nx.time ? ', ' + fmtTime(nx.time) : '') }), ' ' + nx.what + ' · ' + (nx.date === today ? 'today' : 'in ' + dayWord(daysBetween(today, nx.date)))) : el('span', { className: 'dim', textContent: 'The docket does not show a date ahead.' })),
     waits.length ? el('ul', { className: 'mc-waits' }, ...waits.slice(0, 3).map(({ m, age, wf, over }) => el('li', { className: over ? 'over' : '' },
       el('span', { className: 'mc-wev', textContent: cleanEvent(m.event) }),
       el('span', { className: 'mc-wd' }, el('b', { textContent: dayWord(age) }), wf.scope !== 'none' ? ' waiting · median ' + dayWord(wf.med) + (wf.scope === 'judge' ? '' : ', all judges') : ' waiting'),
       wf.scope !== 'none' ? miniWait(age, wf) : null)), waits.length > 3 ? el('li', { className: 'dim', textContent: '+ ' + plural(waits.length - 3, 'more motion') }) : null)
-      : el('p', { className: 'mc-none', textContent: C.motions.length ? 'Every motion on file has a ruling.' : 'The site does not have a motion on file in this case.' }),
+      : el('p', { className: 'mc-none', textContent: C.status.closed ? 'The case closed on ' + fmtDate(C.status.closed) + '; no motion awaits a ruling.' : C.motions.length ? 'Every motion on file has a ruling.' : 'The site does not have a motion on file in this case.' }),
     freshRows[0] ? el('p', { className: 'mc-latest' }, 'Latest new: ' + cleanEvent(freshRows[0].event) + ', ' + fmtShort(freshRows[0].date)) : null);
   return { node, C, fresh: freshRows.length, freshRows, nextDate: nx ? nx.date : '', longest, pending: pending.length };
 }
