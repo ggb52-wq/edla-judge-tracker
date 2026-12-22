@@ -178,7 +178,9 @@ function briefCard(it, n) {
     (it.authorities || []).length ? el('p', { className: 'bf-auth' }, el('span', { textContent: 'Authorities relied on: ' }), it.authorities.join('; ')) : null);
 }
 function briefing() {
-  const B = state.data.briefing || {}; const items = B.items || {};
+  const B = state.data.briefing || {};
+  // Digests written under a prompt since replaced (v below 2) stay out until the model writes them again.
+  const items = Object.fromEntries(Object.entries(B.items || {}).filter(([, it]) => (it.v || 1) >= 2));
   const lead = B.lead && (B.lead.keys || []).every((k) => items[k]) ? B.lead : null;
   const S = state.stats;
   const inRoster = (it) => S.names[it.judge];

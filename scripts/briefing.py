@@ -52,6 +52,7 @@ KEEP_DAYS = 75        # digests older than this leave the file
 LEAD_DAYS = 7         # the lead covers the week through the latest digest, or LEAD_WIDE days when the week is thin
 LEAD_WIDE = 14
 LEAD_MAX = 10
+SHOW_V = 2            # digests written under an earlier prompt than this are not shown and do not enter the lead
 MAX_TRIES = 3
 HEAD_CHARS = 9000     # the excerpt: the opening (posture, facts, the issue) and the close (analysis end, conclusion)
 TAIL_CHARS = 5500
@@ -67,12 +68,14 @@ BANNED = ["delve", "navigate", "navigating", "explore", "explores", "unpack", "i
           "in conclusion", "to summarize", "ultimately", "at the end of the day", "seems to", "appears to", "in order to",
           "due to the fact that", "tapestry", "nuanced", "landmark", "takeaway", "for practice", "litigants must",
           "litigants should", "parties should", "parties must", "practitioners should", "serves as a reminder", "highlights",
-          "illustrates", "illustrating", "emphasizing", "signals that"]
+          "illustrates", "illustrating", "emphasizing", "signals that", "confirms that", "makes clear that",
+          "in this district", "the eastern district will", "roughly", "the ruling confirms",
+          "the decision confirms", "this holding confirms", "the ruling makes clear"]
 BANNED_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in BANNED) + r")\b", re.I)
 
 FIELDS = {"movant": 160, "motion": 240, "disposition_quote": 700, "topic": 48, "headline": 140, "summary": 1500, "quote": 420}
 
-PROMPT_VERSION = 2  # a digest or lead written under an earlier prompt is written again
+PROMPT_VERSION = 3  # a digest or lead written under an earlier prompt is written again
 
 DIGEST_PROMPT = """You write for an insider's blog on the U.S. District Court for the Eastern District of Louisiana. The readers are litigators who practice in this court every week. They know the Federal Rules, the Fifth Circuit's tests, and the judges. They want to know exactly what the court did, on what motion, under what standard, on what authority, and on which facts the ruling turned. Write the way a sharp senior associate writes for colleagues: precise, compact, specific, with a point of view about what the ruling means. Never write like a press release or a textbook.
 
@@ -85,20 +88,21 @@ Return one JSON object with exactly these keys:
 "motion": the motion and the rule, as the ruling names them, e.g. "motion to dismiss under Rule 12(b)(2) and forum non conveniens".
 "disposition_quote": the decretal sentence copied word for word from the ruling, e.g. "IT IS ORDERED that Defendant Hyatt Hotels Corporation's motion to dismiss is GRANTED." Copy exactly, including capitals.
 "topic": two to four words naming the issue, e.g. "Forum-selection clauses", "Rule 37(e) spoliation", "Federal officer removal", "Merchant liability: constructive notice".
-"headline": at most 14 words. A blog headline that states the result and the hook, not a sentence beginning "Judge X". Good: "Waiver-of-jurisdiction clause sends Hyatt slip-and-fall to the Dominican Republic". Bad: "Judge St. John dismisses claims because of a clause."
-"summary": four to six sentences in one paragraph. Sentence one states the disposition exactly: which judge, which motion, granted or denied in what part, which claims, with or without prejudice. Then the governing test and the authority the court relied on, named as the ruling names it (e.g. "Atlantic Marine", "Daimler", "Twombly"). Then the facts and the argument that decided it, including the losing side's best argument and why it failed. End with what the ruling means for a lawyer litigating the same issue in this court, stated as a fact about the court's reasoning, not as advice.
-"authorities": a list of up to four case names the court relied on, copied as the ruling writes them, e.g. ["Atl. Marine Const. Co.", "Caldas & Sons, Inc. v. Willingham"]. [] when the excerpt cites none.
+"headline": at most 14 words. A blog headline that states the result and the hook. Lead with the party, the issue, or the fact that decided it; never begin with "Court" or "Judge". Good: "Waiver-of-jurisdiction clause sends Hyatt slip-and-fall to the Dominican Republic". Bad: "Judge St. John dismisses claims because of a clause."
+"summary": four to six sentences in one paragraph. Sentence one states the disposition exactly: which judge, which motion, granted or denied in what part, which claims, with or without prejudice. Then the governing test and the authority the court relied on, named as the ruling names it (e.g. "Atlantic Marine", "Daimler", "Twombly"). Then the facts and the argument that decided it, including the losing side's best argument and why it failed. End with one sentence on the ruling's edge: the specific argument, fact, or gap in proof that a lawyer facing the same issue would need to know, stated concretely. Do not generalize the holding into a rule for the whole court, and never open that sentence with "The ruling", "The decision", "This holding", "Thus", or "In this court".
+"authorities": a list of up to four cases the court relied on, as short names without reporter citations, e.g. ["Atlantic Marine", "Caldas & Sons v. Willingham"]. The first party's name must be spelled as in the ruling. [] when the excerpt cites none.
 "quote": one sentence copied word for word from the court's reasoning (not the decretal language) that a reader would quote in a brief, at most 50 words, without citation or footnote number. "" when the excerpt has none.
 "significance": an integer from 1 to 5. 1: routine (pauper status, an unopposed extension, a dismissal without analysis). 2: a short ruling on a contested procedural motion. 3: a contested motion decided on reasoning. 4: a dispositive ruling, or a ruling on a recurring question in this court (removal, prescription, maritime status, insurance coverage, forum clauses, Rule 12 pleading, spoliation, fees). 5: a question of first impression, a split of authority, a large award, or a ruling the whole bar should read.
 "routine": true when a lawyer outside the case would not read the ruling.
 
 Example of the register (for a different ruling; do not reuse its facts):
 headline: "Waiver-of-jurisdiction clause sends Hyatt slip-and-fall to the Dominican Republic"
-summary: "Judge St. John granted Hyatt Hotels Corporation's motion and dismissed the claims against it without prejudice on forum non conveniens, skipping the personal-jurisdiction question under Sinochem. The resort's Accommodation Service Agreement chose Dominican law and had the parties waive any other jurisdiction. Cuiellette argued the clause was permissive under Caldas & Sons v. Willingham, where 'shall' alone did not make Zurich exclusive; the court held that the express waiver sentence supplied the exclusivity the Caldas clause lacked. With a mandatory clause, Atlantic Marine weighed the private-interest factors for the chosen forum, and a foreign accident, foreign law, and foreign witnesses settled the public-interest factors. A guest-agreement clause with a waiver sentence will be read as exclusive in this court, and the forum non conveniens route lets a defendant avoid jurisdictional discovery altogether."
+summary: "Judge St. John granted Hyatt Hotels Corporation's motion and dismissed the claims against it without prejudice on forum non conveniens, skipping the personal-jurisdiction question under Sinochem. The resort's Accommodation Service Agreement chose Dominican law and had the parties waive any other jurisdiction. Cuiellette argued the clause was permissive under Caldas & Sons v. Willingham, where 'shall' alone did not make Zurich exclusive; the court held that the express waiver sentence supplied the exclusivity the Caldas clause lacked. With a mandatory clause, Atlantic Marine weighed the private-interest factors for the chosen forum, and a foreign accident, foreign law, and foreign witnesses settled the public-interest factors. Taking forum non conveniens first let Hyatt avoid the jurisdictional discovery Cuiellette had asked for."
 
 Rules for the writing:
 - Use only facts stated in the text. Every number, date, dollar amount, case name, and person you name must appear in the text.
-- Precise legal terms: "granted in part and denied in part", "dismissed without prejudice", "denied as moot", "remanded", "report and recommendation adopted". Say "the court", not "the Court". Call a magistrate judge "Magistrate Judge" and the name.
+- Precise legal terms: "granted in part and denied in part", "dismissed without prejudice", "denied as moot", "remanded", "report and recommendation adopted". Say "the court", not "the Court". Name a judge by surname only: "Judge Ashe", "Magistrate Judge Currault". Never hedge a figure with "roughly" or "about": state the figure the ruling states, or leave it out.
+- Get the movant right: an order the court entered on its own, or on a motion by the other side, must not be described as a party's own motion.
 - No hedging (seems, appears, may suggest, arguably), no filler, no advice to "parties" or "litigants", no "this ruling shows/highlights/underscores/signals/serves as a reminder".
 - State negatives affirmatively: "does not have", not "has no".
 - Never use these words: delve, navigate, explore, unpack, illuminate, pivot, foster, enhance, weave, tailor, resonate, testament, elevate, landscape, underscore, notably, crucial, pivotal, robust, nuanced, landmark, takeaway.
@@ -227,7 +231,11 @@ def check_digest(d: dict, source: str, judge: str) -> tuple[dict | None, list[st
     except (TypeError, ValueError):
         out["significance"] = 2
     out["routine"] = bool(d.get("routine")) or out["significance"] <= 1
-    auth = d.get("authorities") or []
+    if re.match(r"(?i)(the\s+)?(court|judge|magistrate)\b", out["headline"]):
+        faults.append('the headline begins with "Court" or "Judge"; lead with the party, the issue, or the decisive fact')
+    auth = [re.split(r",\s*(?=\d)|\s+\d+\s+(?:U\.S\.|F\.|So\.|S\. ?Ct\.)", a)[0].strip(" ,.") if isinstance(a, str) else a
+            for a in (d.get("authorities") or [])]
+    auth = [a for a in auth if isinstance(a, str) and not re.search(r"\bat\s+\d|\bId\b|supra", a)]
     flat = squash(source)
     # A case name counts when its first party's name is in the text (reporters abbreviate the rest).
     out["authorities"] = [a.strip() for a in auth if isinstance(a, str) and 3 <= len(a.strip()) <= 90
@@ -412,7 +420,7 @@ def digest_one(ask: Callable, c: dict) -> tuple[dict | None, list[str], str]:
 
 
 def lead_items(items: dict) -> list[dict]:
-    rows = [dict(v, key=k) for k, v in items.items() if not v.get("routine")]
+    rows = [dict(v, key=k) for k, v in items.items() if not v.get("routine") and v.get("v", 1) >= SHOW_V]
     if not rows:
         return []
     latest = max(r["date"] for r in rows)
@@ -518,8 +526,9 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     rows = lead_items(items)
     want = [r["key"] for r in rows]
     sig = hashlib.sha1("|".join(r["key"] + r["headline"] + r["summary"] for r in rows).encode()).hexdigest()[:12]
-    current = all(r.get("v", 1) >= PROMPT_VERSION for r in rows)  # no lead over digests from two prompts
-    if rows and current and (not lead or lead.get("keys") != want or lead.get("sig") != sig or lead.get("v", 1) < PROMPT_VERSION) and not getattr(ask, "stopped", "") and time.time() < deadline \
+    if lead and lead.get("v", 1) < SHOW_V:
+        lead = None  # a lead written under a prompt since replaced comes down at once
+    if rows and (not lead or lead.get("keys") != want or lead.get("sig") != sig or lead.get("v", 1) < PROMPT_VERSION) and not getattr(ask, "stopped", "") and time.time() < deadline \
             and spent_before + calls_at() < DAILY_CALLS + 2:
         new, faults, model = write_lead(ask, rows)
         if new:
