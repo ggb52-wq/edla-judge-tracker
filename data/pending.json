@@ -431,7 +431,6 @@
 ["2:25-cv-01013","JCZ","Sears v. LHC Group, Inc.","2025-05-20",442,"f"],
 ["2:25-cv-01024","JTM","Cains v. Southern University at New Orleans et al","2025-05-20",442,"f"],
 ["2:25-cv-01035","","Sealed v. Sealed","2025-05-23",375,"f"],
-["2:25-cv-01042","WBV","McLemore v. Bogalusa City School District et al","2025-05-23",440,"f"],
 ["2:25-cv-01049","JTM","In the Matter of LabMar Inland, LLC., et al","2025-05-27",380,"f"],
 ["2:25-cv-01062","ASJ","Jynes v. Orleans Parish Sheriff's Office et al","2025-08-18",555,"f"],
 ["2:25-cv-01066","ASJ","Auxilior Capital Partners, Inc. v. AHA Huts, LLC, et al","2025-12-08",190,"f"],
@@ -2076,8 +2075,9 @@
 ["2:26-cv-02896","","Menn v. Social Security Administration","","","n"],
 ["2:26-cv-02897","","Jardin Royale, LLC v. QBE Specialty Insurance Company et al","","","n"],
 ["2:26-cv-02898","","Terrell v. Rouses Enterprises, L.L.C. d/b/a Rouses Market","","","n"],
-["2:26-cv-02900","","Lara v. Department of Homeland Security et al","","","n"],
+["2:26-cv-02900","","Lara v. U.S. Department of Homeland Security et al","","","n"],
 ["2:26-cv-02905","","Taylor v. USAA General Indemnity Company","","","n"],
+["2:26-cv-02906","","Montgomery v. AMF Bowling Centers, Inc. et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2336,6 +2336,7 @@
 ["2:26-cv-00946","2026-12-21","Judgment","JTM"],
 ["2:26-cv-01110","2026-12-21","Order Dismissing Case","JCZ"],
 ["2:26-cv-01977","2026-12-21","Judgment","SM"],
+["2:25-cv-01042","2026-12-22","Judgment","WBV"],
 ["2:26-cv-00272","2026-12-22","Order Dismissing Case","WJC"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
@@ -2699,6 +2700,7 @@
 ["2:26-cv-01110","2026-12-21","c","Order Dismissing Case","31"],
 ["2:26-cv-01368","2026-12-21","m","Order on Motion to Remand to State Court","35"],
 ["2:26-cv-01977","2026-12-21","c","Judgment","11"],
+["2:25-cv-01042","2026-12-22","c","Judgment","79"],
 ["2:26-cv-00272","2026-12-22","c","Order Dismissing Case","24"],
 ["2:26-cv-02212","2026-12-22","p","Notice of Voluntary Dismissal","6"],
 ["2:26-cv-02212","2026-12-22","p","Notice of Voluntary Dismissal","7"]

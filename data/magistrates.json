@@ -91,7 +91,8 @@
 {"case":"2:26-cv-00390","doc":"23","date":"2026-12-15","event":"Order Dismissing Case","sign":"dismissal"},
 {"case":"2:25-cv-02445","doc":"26","date":"2026-12-16","event":"Order Dismissing Case","sign":"dismissal"},
 {"case":"2:25-cv-00711","doc":"34","date":"2026-12-17","event":"Order on Motion to Dismiss Case","sign":"dismissal"},
-{"case":"2:25-cv-00931","doc":"66","date":"2026-12-21","event":"Order Dismissing Case","sign":"dismissal"}
+{"case":"2:25-cv-00931","doc":"66","date":"2026-12-21","event":"Order Dismissing Case","sign":"dismissal"},
+{"case":"2:25-cv-01042","doc":"79","date":"2026-12-22","event":"Judgment","sign":"judgment"}
 ],
 "opinions":[
 {"date":"2022-01-03","mj":"JVM","case":"2:20-cv-01013","doc":"21","title":"Franklin v. Vannoy et al","event":"Report and Recommendations","rr":1,"judge":"WBV","consent":0,"src":"pacer_wo","about":"habeas"},
@@ -1930,6 +1931,7 @@
 {"date":"2026-11-04","mj":"JVM","case":"2:26-cv-01367","doc":"16","title":"Harrell v. Jefferson Parish Correctional Center et al","event":"Report and Recommendations","rr":1,"judge":"EEF","consent":0,"src":"opinion_text"},
 {"date":"2026-11-05","mj":"JVM","case":"2:26-cv-02384","doc":"4","title":"Edwards v. Vannoy et al","event":"Report and Recommendations","rr":1,"judge":"CJB","consent":0,"src":"opinion_text"},
 {"date":"2026-11-06","mj":"KWR","case":"2:25-cv-02234","doc":"36","title":"Volter v. James Marine Hahnville, LLC et al","event":"Order on Motion to Compel Physical Examination of Plaintiff Pursuant","rr":0,"judge":"EEF","consent":0,"src":"opinion_text"},
+{"date":"2026-11-09","mj":"MBN","case":"2:26-cv-01977","doc":"8","title":"Watson v. Clement et al","event":"Report and Recommendations","rr":1,"judge":"SM","consent":0,"src":"opinion_text"},
 {"date":"2026-11-09","mj":"EJD","case":"2:26-cv-02129","doc":"21","title":"Hambrick v. Walgreen Co.","event":"Order on Motion for Leave to File Second Amended Complaint","rr":0,"judge":"BWA","consent":0,"src":"opinion_text"},
 {"date":"2026-11-12","mj":"MBN","case":"2:25-cv-01709","doc":"10","title":"Warren v. Vannoy et al","event":"Report and Recommendations","rr":1,"judge":"GGG","consent":0,"src":"opinion_text"},
 {"date":"2026-11-12","mj":"KWR","case":"2:25-cv-02286","doc":"104","title":"Ferrier v. CP Marine Services, LLC et al","event":"Order on Motion to Compel","rr":0,"judge":"JCZ","consent":0,"src":"opinion_text"},
