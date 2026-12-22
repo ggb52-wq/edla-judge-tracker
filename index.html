@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-22T1616">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-22T1616">
-  <link rel="stylesheet" href="assets/library.css?v=2026-12-22T1616">
-  <link rel="stylesheet" href="assets/judges.css?v=2026-12-22T1616">
-  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-22T1616">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-22T2315">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-22T2315">
+  <link rel="stylesheet" href="assets/library.css?v=2026-12-22T2315">
+  <link rel="stylesheet" href="assets/judges.css?v=2026-12-22T2315">
+  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-22T2315">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="judges">
@@ -450,6 +450,7 @@
           <div class="pb"><div id="tr-jnos"></div></div>
         </section>
       </div>
+      <section class="panel" id="tr-drill" aria-live="polite" hidden></section>
     </div>
     <div class="tr-pane jd-pane" data-tab="time" hidden>
       <div class="jd-duo">
@@ -463,18 +464,6 @@
         </section>
       </div>
     </div>
-    <div class="tr-pane jd-pane" data-tab="cases" hidden>
-      <div class="jd-duo">
-        <section class="panel" aria-labelledby="h-tr-nos">
-          <div class="ph"><h2 id="h-tr-nos">Trials by type of case</h2></div>
-          <div class="pb"><div id="tr-nos"></div></div>
-        </section>
-        <section class="panel" aria-labelledby="tr-h-juris">
-          <div class="ph"><h2 id="tr-h-juris">Basis of jurisdiction</h2></div>
-          <div class="pb"><div id="tr-juris"></div><p class="foot-note" id="tr-juris-note"></p></div>
-        </section>
-      </div>
-    </div>
     <div class="tr-pane jd-pane" data-tab="awards" hidden>
       <section class="panel" aria-labelledby="h-tr-awards">
         <div class="ph"><h2 id="h-tr-awards">Award amounts</h2><span class="count" id="tr-awards-n"></span></div>
@@ -483,8 +472,8 @@
     </div>
     <div class="tr-pane jd-pane" data-tab="decisions" hidden>
       <section class="panel" aria-labelledby="h-tr-decyears">
-        <div class="ph"><h2 id="h-tr-decyears">Bench-trial decisions by year</h2></div>
-        <div class="pb"><div class="chart" id="tr-decyears"></div></div>
+        <div class="ph"><h2 id="h-tr-decyears">Days from bench trial to findings of fact</h2><span class="count" id="tr-decyears-n"></span></div>
+        <div class="pb"><div class="chart" id="tr-decyears"></div><div id="tr-decyears-list"></div></div>
       </section>
     </div>
     <div class="tr-pane jd-pane" data-tab="districts" hidden>
@@ -684,14 +673,9 @@
     <div class="jd-tabbar" id="mg-tabs"></div>
 
     <div class="mg-pane jd-pane" data-tab="opinions" role="tabpanel">
-      <section class="panel" aria-labelledby="h-mg-ops">
-        <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
-        <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
-        <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
-      </section>
       <div class="jd-duo">
         <section class="panel" aria-labelledby="h-mg-types">
-          <div class="ph"><h2 id="h-mg-types">Motion types decided by order</h2></div>
+          <div class="ph"><h2 id="h-mg-types">Rulings on motions, by type and outcome</h2></div>
           <div class="pb"><div id="mg-types"></div></div>
         </section>
         <section class="panel" aria-labelledby="h-mg-rr">
@@ -699,6 +683,17 @@
           <div class="pb"><div id="mg-rr"></div></div>
         </section>
       </div>
+      <section class="panel" aria-labelledby="h-mg-ops">
+        <div class="ph"><h2 id="h-mg-ops">Latest written opinions</h2><span class="count" id="mg-ops-count"></span></div>
+        <div class="scroll"><table class="t" id="mg-ops-table"></table></div>
+        <button type="button" class="btn more" id="mg-ops-more" hidden>Show more</button>
+      </section>
+    </div>
+    <div class="mg-pane jd-pane" data-tab="awaiting" role="tabpanel" hidden>
+      <section class="panel" aria-labelledby="h-mg-await">
+        <div class="ph"><h2 id="h-mg-await">Discovery motions awaiting a ruling in referred cases</h2><span class="count" id="mg-await-count"></span></div>
+        <div class="scroll"><table class="t" id="mg-await-table"></table></div>
+      </section>
     </div>
     <div class="mg-pane jd-pane" data-tab="referred" role="tabpanel" hidden>
       <div class="jd-duo">
@@ -843,7 +838,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>'); /* cdnjs unreachable: same build from jsDelivr */</script>
-<script type="importmap">{"imports":{"./assets/js/account.js":"./assets/js/account.js?v=2026-12-22T1616","./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-22T1616","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-22T1616","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-22T1616","./assets/js/command.js":"./assets/js/command.js?v=2026-12-22T1616","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-22T1616","./assets/js/components.js":"./assets/js/components.js?v=2026-12-22T1616","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-22T1616","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-22T1616","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-22T1616","./assets/js/home.js":"./assets/js/home.js?v=2026-12-22T1616","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-22T1616","./assets/js/log.js":"./assets/js/log.js?v=2026-12-22T1616","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-22T1616","./assets/js/main.js":"./assets/js/main.js?v=2026-12-22T1616","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-22T1616","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-22T1616","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-22T1616","./assets/js/pending.js":"./assets/js/pending.js?v=2026-12-22T1616","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-22T1616","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-22T1616","./assets/js/today.js":"./assets/js/today.js?v=2026-12-22T1616","./assets/js/trialcounsel.js":"./assets/js/trialcounsel.js?v=2026-12-22T1616","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-22T1616"}}</script>
-<script type="module" src="assets/js/main.js?v=2026-12-22T1616"></script>
+<script type="importmap">{"imports":{"./assets/js/account.js":"./assets/js/account.js?v=2026-12-22T2315","./assets/js/activity.js":"./assets/js/activity.js?v=2026-12-22T2315","./assets/js/calendar.js":"./assets/js/calendar.js?v=2026-12-22T2315","./assets/js/cases.js":"./assets/js/cases.js?v=2026-12-22T2315","./assets/js/command.js":"./assets/js/command.js?v=2026-12-22T2315","./assets/js/compare.js":"./assets/js/compare.js?v=2026-12-22T2315","./assets/js/components.js":"./assets/js/components.js?v=2026-12-22T2315","./assets/js/counsel.js":"./assets/js/counsel.js?v=2026-12-22T2315","./assets/js/csv.js":"./assets/js/csv.js?v=2026-12-22T2315","./assets/js/follow.js":"./assets/js/follow.js?v=2026-12-22T2315","./assets/js/home.js":"./assets/js/home.js?v=2026-12-22T2315","./assets/js/judge.js":"./assets/js/judge.js?v=2026-12-22T2315","./assets/js/log.js":"./assets/js/log.js?v=2026-12-22T2315","./assets/js/magistrates.js":"./assets/js/magistrates.js?v=2026-12-22T2315","./assets/js/main.js":"./assets/js/main.js?v=2026-12-22T2315","./assets/js/motions.js":"./assets/js/motions.js?v=2026-12-22T2315","./assets/js/notices.js":"./assets/js/notices.js?v=2026-12-22T2315","./assets/js/opinions.js":"./assets/js/opinions.js?v=2026-12-22T2315","./assets/js/pending.js":"./assets/js/pending.js?v=2026-12-22T2315","./assets/js/shared.js":"./assets/js/shared.js?v=2026-12-22T2315","./assets/js/shell.js":"./assets/js/shell.js?v=2026-12-22T2315","./assets/js/today.js":"./assets/js/today.js?v=2026-12-22T2315","./assets/js/trialcounsel.js":"./assets/js/trialcounsel.js?v=2026-12-22T2315","./assets/js/trials.js":"./assets/js/trials.js?v=2026-12-22T2315"}}</script>
+<script type="module" src="assets/js/main.js?v=2026-12-22T2315"></script>
 </body>
 </html>

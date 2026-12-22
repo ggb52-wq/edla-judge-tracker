@@ -236,12 +236,24 @@ function calRow(e, opts = {}) {
       el('span', { className: 'cx-sub' }, judge, meta, infoPop(calSrcLine(e) + '.' + (e.cancelled ? ' The court\'s calendar marks this setting cancelled or continued.' : ''), { label: 'Source of this entry' }),
         upcoming ? el('button', { type: 'button', className: 'linklike cx-ics', textContent: 'Add to my calendar', title: 'Download a calendar file (.ics) for Outlook, Google, or Apple Calendar', onclick: () => icsFile([e], 'setting-' + e.date + '-' + slug(e.what)) }) : null)));
 }
+// The motions set for one section's submission date, each with its case, the relief the feed names, and whether a
+// ruling is on file (since Dec. 22, 2026; until then the row gave a count and a link to the Motions page).
+function subMotions(d, e) {
+  const list = (state.stats.allMotions || []).filter((m) => m.judge === e.judge && m.submit === d).sort((a, b) => a.date.localeCompare(b.date) || a.case.localeCompare(b.case));
+  const ruled = list.filter((m) => m.ruled).length; const est = list.filter((m) => m.subEst).length;
+  const sum = plural(list.length, 'motion') + ' set for this date' + (est ? ' (' + (est === list.length ? 'estimated' : fmt.int(est) + ' estimated') + ')' : '') + (ruled ? ' · ' + fmt.int(ruled) + ' ruled on' : '');
+  return el('details', { className: 'cx-mlist' }, el('summary', { textContent: sum }),
+    el('ul', {}, ...list.map((m) => el('li', {},
+      el('a', { href: caseHref(m.case), textContent: capShort(m.title) || m.case }), ' · ' + cleanEvent(m.event) + ' · filed ' + fmtShort(m.date) + (m.subEst && est < list.length ? ' · date estimated' : ''),
+      m.ruled ? el('span', { className: 'dim', textContent: ' · ruling ' + fmtShort(m.ruled) + (m.ruling && m.ruling.doc ? ', doc ' + m.ruling.doc : '') }) : (m.submit < todayIso() ? el('span', { className: 'dim', textContent: ' · no ruling on file' }) : null)))),
+    el('a', { href: hashFor('motions', { mt: { judge: e.judge, view: 'all' } }), textContent: 'All of Judge ' + (state.stats.names[e.judge] || e.judge) + '\'s motions on the docket' }));
+}
 // A day's submission dates as one row: each section's judge as a chip, with the motions on the docket.
 function calSubRow(d, subs, opts = {}) {
   const S = state.stats;
   const rows = subs.slice().sort((a, b) => (S.names[a.judge] || '').localeCompare(S.names[b.judge] || '')).map((e) => el('li', {},
     chip('judge', { id: e.judge, label: 'Judge ' + (S.names[e.judge] || e.judge), href: judgeHref(e.judge) }), el('span', { textContent: [e.section ? 'Section ' + e.section : '', e.time ? fmtTime(e.time) : ''].filter(Boolean).join(' · ') }),
-    e.motions ? el('a', { href: hashFor('motions', { mt: { judge: e.judge, view: 'all' } }), textContent: plural(e.motions, 'motion') + ' on the docket' + (e.est ? ' (estimated)' : '') }) : null));
+    e.motions ? subMotions(d, e) : null));
   return el('li', { className: 'cx-ev cat-sub' + (d < todayIso() ? ' past' : '') },
     el('span', { className: 'cx-t' }, el('b', { textContent: opts.date ? d3.utcFormat('%a %-d')(utc(d)) : 'All day' })),
     el('span', { className: 'cx-m' }, el('span', { className: 'cx-kind', textContent: 'Submission' }), el('span', { className: 'cx-n', textContent: 'Civil motions come under submission' + (subs.length > 1 ? ' in ' + plural(subs.length, 'section') : '') }),
