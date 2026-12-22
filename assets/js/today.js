@@ -146,6 +146,64 @@ function opTable(rows) {
   }
   return box;
 }
+// ---- the briefing (Dec. 22, 2026): an open-weight model's account of the recent written opinions, from
+// data/briefing.json (scripts/briefing.py). The lead names rulings by markers [n]; each marker links to the ruling's card
+// below. Every field is set as text, never as markup: the model read court PDFs, and its words are data here.
+const modelName = (m) => String(m || '').replace(/^.*\//, '') || 'an open-weight model';
+function briefParas(text, num) {
+  const p = el('p');
+  String(text).split(/(\[\d{1,2}\])/).forEach((part) => {
+    const m = /^\[(\d{1,2})\]$/.exec(part);
+    if (m && num(+m[1])) { const n = +m[1]; p.append(el('a', { className: 'bf-mark', href: '#bf-' + n, textContent: String(n), title: 'Read the ruling below' })); }
+    else if (!m) p.append(part);
+  });
+  return p;
+}
+function briefCard(it, n) {
+  const S = state.stats;
+  const op = S.allOpinions.find((o) => o.case === it.case && String(o.doc) === String(it.doc)) || {};
+  const meta = el('p', { className: 'bf-meta' },
+    el('a', { href: judgeHref(it.judge), textContent: it.judge_name || ('Judge ' + (S.names[it.judge] || it.judge)) }),
+    ' · ' + fmtShort(it.date) + (op.pages ? ' · ' + plural(op.pages, 'page') : ''),
+    ' · ', el('a', { href: caseHref(it.case), className: 'mono', textContent: it.case }),
+    op.oc ? ' · ' : '', op.oc ? outcomePill(op) : null,
+    linkKind(op) === 'pdf' ? ' · ' : '', linkKind(op) === 'pdf' ? el('a', { href: op.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'Read the opinion (PDF)' }) : null);
+  return el('article', { className: 'bf-card', id: n ? 'bf-' + n : undefined, tabIndex: -1 },
+    el('p', { className: 'bf-topic' }, n ? el('span', { className: 'bf-n', textContent: String(n) }) : null, it.topic || ''),
+    el('h3', {}, el('a', { href: caseHref(it.case), textContent: it.headline })),
+    el('p', { className: 'bf-case', textContent: capShort(it.title || it.case) }),
+    meta,
+    el('p', { className: 'bf-sum', textContent: it.summary }),
+    it.quote ? el('blockquote', { className: 'bf-quote', textContent: '\u201c' + it.quote + '\u201d' }) : null,
+    it.practice_point ? el('p', { className: 'bf-pp' }, el('b', { textContent: 'For practice. ' }), it.practice_point) : null);
+}
+function briefing() {
+  const B = state.data.briefing || {}; const items = B.items || {};
+  const lead = B.lead && (B.lead.keys || []).every((k) => items[k]) ? B.lead : null;
+  const S = state.stats;
+  const inRoster = (it) => S.names[it.judge];
+  const leadKeys = lead ? lead.keys : [];
+  const latest = Object.values(items).reduce((a, it) => (it.date > a ? it.date : a), '');
+  if (!latest) return null;
+  const from = addDays(latest, -14);
+  const rest = Object.entries(items).filter(([k, it]) => !leadKeys.includes(k) && !it.routine && it.date > from && inRoster(it))
+    .sort((a, b) => b[1].significance - a[1].significance || b[1].date.localeCompare(a[1].date));
+  const cards = leadKeys.map((k, i) => briefCard(items[k], i + 1));
+  if (!lead) cards.push(...rest.splice(0, 5).map(([, it]) => briefCard(it, 0)));
+  if (!cards.length) return null;
+  const models = [...new Set([lead && lead.model, ...leadKeys.map((k) => items[k].model)].filter(Boolean).map(modelName))];
+  const head = lead ? el('div', { className: 'bf-lead' },
+    el('h3', { className: 'bf-title', textContent: lead.title }),
+    lead.dek ? el('p', { className: 'bf-dek', textContent: lead.dek }) : null,
+    ...lead.paragraphs.map((t) => briefParas(t, (n) => n >= 1 && n <= leadKeys.length))) : null;
+  const more = rest.length ? el('div', { className: 'bf-rest' }, el('h4', { textContent: 'Other rulings of the last two weeks' }),
+    drawer(rest.map(([, it]) => el('div', { className: 'bf-more' }, el('a', { href: caseHref(it.case), textContent: it.headline }),
+      el('span', { className: 's', textContent: [it.topic, capShort(it.title || it.case), fmtShort(it.date)].filter(Boolean).join(' · ') }))), { limit: 4 })) : null;
+  return sect(lead ? 'The briefing' : 'Rulings worth reading', lead ? fmtShort(lead.from) + (lead.to !== lead.from ? ' to ' + fmtShort(lead.to) : '') : '', moreLink('methodology.html#briefing', 'How it is written'),
+    head, el('div', { className: 'bf-cards' }, ...cards), more,
+    el('p', { className: 'bf-note' }, `Written by ${models.join(' and ') || 'an open-weight language model'} from the text of each opinion. Before publishing, the site checks every quotation, number, and judge\u2019s name against the opinion. Read the opinion before relying on a summary.`));
+}
+
 function sect(title, n, more, ...body) {
   return el('section', { className: 'tb-sec' }, el('header', {}, el('h2', {}, title, n != null && n !== '' ? el('span', { className: 'n', textContent: n }) : null), more || null), ...body.filter(Boolean));
 }
@@ -190,6 +248,7 @@ function renderToday() {
 
   // Main column: the reader's cases, then the new written opinions.
   const main = [];
+  const brief = briefing(); if (brief) main.push(brief);
   if (anyFollow) {
     const rows = [...fc.map((r) => r.node), ...fj, ...fn];
     main.push(sect('Following', plural(fc.length, 'case') + (fj.length ? ' · ' + plural(fj.length, 'judge') : '') + (fn.length ? ' · ' + fmt.int(fn.length) + ' counsel' : ''), moreLink('#cases', 'My cases'),

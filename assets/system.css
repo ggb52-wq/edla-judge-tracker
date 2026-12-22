@@ -667,3 +667,36 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
 }
 @media (max-width: 640px) { h1.fd-finding, .cx-hero h1.fd-finding { font-size: 18px !important; line-height: 1.3; } }
 @media (min-width: 1301px) and (max-width: 1600px) { .jm-v { grid-template-columns: auto 48px; gap: 6px; } .jm td, .jm th { padding-left: 9px; padding-right: 9px; } .jm-spark { width: 88px; } .jm td.sp { width: 96px; } }
+
+/* ======================================================================== Today: the briefing (today.js briefing()) */
+.bf-lead { padding: 14px 0 4px; max-width: 72ch; }
+.bf-title { margin: 0 0 6px; font: 600 24px/1.22 var(--serif); letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.bf-dek { margin: 0 0 14px; font: 400 15.5px/1.5 var(--font); color: var(--ink-2); }
+.bf-lead p:not(.bf-dek) { margin: 0 0 12px; font: 400 16px/1.62 var(--serif); color: var(--ink); }
+.bf-mark { display: inline-block; min-width: 1.35em; margin: 0 1px 0 2px; padding: 0 4px; border: 1px solid var(--line-2); border-radius: 4px; font: 600 11px/1.5 var(--font); text-align: center; vertical-align: 2px; color: var(--link); text-decoration: none; }
+.bf-mark:hover, .bf-mark:focus-visible { background: var(--sel); border-color: var(--link); }
+.bf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; margin-top: 6px; }
+.bf-card { padding: 16px 0 18px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.bf-card:target, .bf-card:focus { outline: none; background: linear-gradient(var(--sel), var(--sel)) no-repeat 0 0 / 3px 100%; padding-left: 12px; }
+.bf-topic { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 600 11px/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.bf-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; background: var(--ink); color: var(--panel); font-size: 10.5px; letter-spacing: 0; }
+.bf-card h3 { margin: 0 0 4px; font: 600 16px/1.38 var(--font); letter-spacing: 0; text-transform: none; }
+.bf-card h3 a { color: var(--ink); text-decoration: none; }
+.bf-card h3 a:hover { color: var(--link); text-decoration: underline; }
+.bf-case { margin: 0; font: italic 400 13px/1.4 var(--serif); color: var(--ink-2); }
+.bf-meta { margin: 4px 0 10px; font-size: 12px; color: var(--ink-3); }
+.bf-meta a { color: var(--ink-2); }
+.bf-sum { margin: 0 0 10px; font-size: 14px; line-height: 1.58; color: var(--ink); }
+.bf-quote { margin: 0 0 10px; padding: 2px 0 2px 12px; border-left: 2px solid var(--judge); font: italic 400 14px/1.55 var(--serif); color: var(--ink-2); }
+.bf-pp { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+.bf-pp b { font-weight: 600; }
+.bf-rest { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.bf-rest h4 { margin: 0 0 6px; font: 600 12px/1.3 var(--font); color: var(--ink-2); }
+.bf-rest .drawer-list { margin: 0; padding: 0; list-style: none; }
+.bf-more { display: flex; flex-direction: column; gap: 1px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.bf-more a { color: var(--ink); text-decoration: none; }
+.bf-more a:hover { color: var(--link); text-decoration: underline; }
+.bf-more .s { font-size: 12px; color: var(--ink-3); }
+.bf-note { margin: 12px 0 0; font-size: 12px; color: var(--ink-3); max-width: 80ch; }
+@media (max-width: 700px) { .bf-title { font-size: 21px; } .bf-lead p:not(.bf-dek) { font-size: 15.5px; } .bf-cards { grid-template-columns: 1fr; } }
+@media print { .bf-mark { border: 0; } }

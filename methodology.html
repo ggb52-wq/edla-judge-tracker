@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-21T2153">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-21T2153">
-  <link rel="stylesheet" href="assets/method.css?v=2026-12-21T2153">
-  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-21T2153">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-22T0243">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-22T0243">
+  <link rel="stylesheet" href="assets/method.css?v=2026-12-22T0243">
+  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-22T0243">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="method">
@@ -47,6 +47,7 @@
       <a class="mtoc-s" href="#links">Links to opinions</a>
       <a class="mtoc-g" href="#today-page">Today</a>
       <a class="mtoc-s" href="#today">Today page</a>
+      <a class="mtoc-s" href="#briefing">The briefing</a>
       <a class="mtoc-g" href="#judges-page">Judges</a>
       <a class="mtoc-s" href="#home">Judge tiles</a>
       <a class="mtoc-s" href="#profile">Judge page charts and facts</a>
@@ -183,6 +184,7 @@
         <section class="msec" aria-labelledby="today">
           <h3 id="today">Today page</h3>
       <p class="def" id="pulse"><strong>Civil orders per judge per working day.</strong> The civil orders the court's RSS feed showed for the 16 district judges, divided by 16, for each working day of the period shown; the large number is the average over those days. Days the feed was not read are left out, and the latest day stays out until a check runs on a later day (see Rates under <a href="#definitions">Definitions</a>).</p>
+        <p class="def" id="briefing"><strong>The briefing.</strong> An open-weight language model, <code>gpt-oss-120b</code> on Groq (the model behind the search box's questions), reads the text of each written opinion of the last 14 days that runs past about two pages, leaving out reports and recommendations, and writes a headline, a summary of the dispute, the ruling, and the reasoning, a point for practice, a sentence quoted from the opinion, and a rating of significance from 1 to 5. The model reads the opening of a long opinion and its close; page stamps, record-cite footnotes, and the legal standard section are taken out first. The model then writes the lead from the summaries of the week's rulings, rated most significant first. Before anything is published, the site checks the model's work against the opinion: a quotation must appear in the opinion word for word, or it is dropped; every number must appear in the opinion; a judge named must be the judge who signed or a judge the opinion names; barred words and phrases are refused. A summary that fails is asked for once more with its faults listed, and then left for the next day. The checks catch a figure or a quotation the opinion does not contain. The checks do not catch a sentence that misstates what the opinion holds, so read the opinion before relying on a summary. The briefing is written about hourly as new opinions arrive (<code>scripts/briefing.py</code>).</p>
         <p>The rest of the page gathers what the other pages define: the cases, judges, and counsel a reader follows (<a href="#cases">Case pages and My cases</a>), the next seven days of proceedings (<a href="#calendar">Calendar</a>), recent written opinions (<a href="#definitions">Definitions</a>), Fifth Circuit decisions (<a href="#court-info">Submission dates, notices, and appeals</a>), and court notices.</p>
         </section>
       </section>

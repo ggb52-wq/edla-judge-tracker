@@ -1,0 +1,65 @@
+name: Write the briefing
+
+# The Today page's briefing (scripts/briefing.py): an open-weight model on Groq reads each new written opinion and writes
+# what it decides; the script checks every quotation, number, and judge's name against the opinion before keeping it.
+# Runs after each run of the docket update (about hourly) and, as a backstop, every three hours. A run with nothing new
+# makes no model call and ends in about a minute. Needs the repository secret GROQ_API_KEY; without it the run does nothing.
+
+on:
+  workflow_run:
+    workflows: ["Update docket data"]
+    types: [completed]
+  schedule:
+    - cron: "40 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: briefing
+  cancel-in-progress: false
+
+jobs:
+  write:
+    # The update workflow's backstop starts three times an hour and most of those runs end at once; only runs that read
+    # the feed (started by the chain or by hand) start the briefing.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read new opinions and write the briefing
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRIEFING_MODELS: ${{ vars.BRIEFING_MODELS }}
+          BRIEFING_CALLS: ${{ vars.BRIEFING_CALLS }}
+          BRIEFING_DAILY_CALLS: ${{ vars.BRIEFING_DAILY_CALLS }}
+        run: python -u scripts/briefing.py
+
+      - name: Commit the briefing when it changed
+        run: |
+          if [ -z "$(git status --porcelain -- data/briefing.json)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/briefing.json "$RUNNER_TEMP/briefing.json"
+          for i in 1 2 3 4 5; do
+            git fetch --quiet origin main && git reset --quiet --hard origin/main
+            cp "$RUNNER_TEMP/briefing.json" data/briefing.json
+            git add data/briefing.json
+            git commit --quiet -m "Briefing $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+            git push --quiet origin HEAD:main && exit 0
+            sleep $((i * 7))
+          done
+          echo "::error::Could not push the briefing after 5 tries"
+          exit 1
