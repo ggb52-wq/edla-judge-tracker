@@ -291,8 +291,9 @@ def check_lead(d: dict, items: list[dict], source: str) -> tuple[dict | None, li
 class Groq:
     """Groq's chat endpoint, paced to the account's tokens per minute, falling back across MODELS."""
 
-    def __init__(self, key: str, models: list[str] | None = None):
+    def __init__(self, key: str, models: list[str] | None = None, deadline: float | None = None):
         self.key = key
+        self.deadline = deadline or float("inf")
         self.models = models or [m.strip() for m in (os.environ.get("BRIEFING_MODELS") or ",".join(MODELS)).split(",") if m.strip()]
         self.calls = 0
         self.stopped = ""
@@ -319,6 +320,9 @@ class Groq:
                 body["reasoning_effort"] = "medium"
             for attempt in range(2):
                 pause = self.wait_until - time.time()
+                if time.time() + max(pause, 0) + 60 > self.deadline:
+                    self.stopped = "the run's time is spent"
+                    return None, ""
                 if pause > 0:
                     time.sleep(pause)
                 req = urllib.request.Request(GROQ_URL, data=json.dumps(body).encode(), method="POST", headers={
@@ -451,7 +455,7 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
         if not key:
             print("briefing: GROQ_API_KEY is not set; nothing to do")
             return {"skipped": "no key"}
-        ask = Groq(key)
+        ask = Groq(key, deadline=deadline)
     opinions = read_rows(DATA / "opinions.json")
     judges = {j["code"]: j["name"] for j in read_rows(DATA / "judges.json")}
     mag = read_rows(DATA / "magistrates.json") or {}
@@ -465,6 +469,16 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     report = {"read": 0, "kept": 0, "refused": 0, "lead": False}
     usage = {d: n for d, n in (state.get("usage") or {}).items() if d >= (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()}
     spent_before = usage.get(today, 0)
+
+    def save(items, skipped, lead) -> None:
+        """Written after each digest, so a run stopped by the workflow's time limit keeps its work."""
+        if calls_at():
+            usage[today] = spent_before + calls_at()
+        out = {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "lead": lead, "usage": usage,
+               "items": dict(sorted(items.items(), key=lambda kv: (kv[1]["date"], kv[0]), reverse=True)), "skipped": skipped}
+        if {k: v for k, v in out.items() if k != "updated"} != {k: v for k, v in state.items() if k != "updated"}:
+            OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+            report["written"] = True
 
     cands = candidates(opinions, judges, mj, index)
     calls_at = lambda: getattr(ask, "calls", report["read"] * 2)
@@ -493,6 +507,7 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
             skipped[c["key"]] = [("; ".join(faults))[:300], tries, today, PROMPT_VERSION]
             report["refused"] += 1
             print(f"briefing: {c['key']} refused: {'; '.join(faults)}", file=sys.stderr)
+        save(items, skipped, lead)
 
     # Old digests leave; so do digests of opinions no longer on file (a row removed as another court's).
     keys = {f"{o['case']}|{o['doc']}" for o in opinions}
@@ -503,7 +518,8 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     rows = lead_items(items)
     want = [r["key"] for r in rows]
     sig = hashlib.sha1("|".join(r["key"] + r["headline"] + r["summary"] for r in rows).encode()).hexdigest()[:12]
-    if rows and (not lead or lead.get("keys") != want or lead.get("sig") != sig or lead.get("v", 1) < PROMPT_VERSION) and not getattr(ask, "stopped", "") and time.time() < deadline \
+    current = all(r.get("v", 1) >= PROMPT_VERSION for r in rows)  # no lead over digests from two prompts
+    if rows and current and (not lead or lead.get("keys") != want or lead.get("sig") != sig or lead.get("v", 1) < PROMPT_VERSION) and not getattr(ask, "stopped", "") and time.time() < deadline \
             and spent_before + calls_at() < DAILY_CALLS + 2:
         new, faults, model = write_lead(ask, rows)
         if new:
@@ -515,14 +531,7 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     if lead and any(k not in items for k in lead.get("keys", [])):
         lead = None  # a ruling the lead names left the file: the lead goes until the next one is written
 
-    if calls_at():
-        usage[today] = spent_before + calls_at()
-    out = {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "lead": lead, "usage": usage,
-           "items": dict(sorted(items.items(), key=lambda kv: (kv[1]["date"], kv[0]), reverse=True)), "skipped": skipped}
-    old = {k: v for k, v in state.items() if k != "updated"}
-    if {k: v for k, v in out.items() if k != "updated"} != old:
-        OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-        report["written"] = True
+    save(items, skipped, lead)
     if getattr(ask, "stopped", ""):
         report["stopped"] = ask.stopped
     print("briefing:", json.dumps(report))

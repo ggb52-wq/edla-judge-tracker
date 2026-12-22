@@ -31,7 +31,7 @@ jobs:
     # the feed (started by the chain or by hand) start the briefing.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +50,8 @@ jobs:
         run: python -u scripts/briefing.py
 
       - name: Commit the briefing when it changed
+        # Also after the step above fails or runs out of time: the script saves after each ruling it writes.
+        if: always()
         run: |
           if [ -z "$(git status --porcelain -- data/briefing.json)" ]; then
             echo "No change."
