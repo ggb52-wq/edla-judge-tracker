@@ -688,8 +688,8 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
 .bf-meta a { color: var(--ink-2); }
 .bf-sum { margin: 0 0 10px; font-size: 14px; line-height: 1.58; color: var(--ink); }
 .bf-quote { margin: 0 0 10px; padding: 2px 0 2px 12px; border-left: 2px solid var(--judge); font: italic 400 14px/1.55 var(--serif); color: var(--ink-2); }
-.bf-pp { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
-.bf-pp b { font-weight: 600; }
+.bf-auth { margin: 0; font: italic 400 12.5px/1.5 var(--serif); color: var(--ink-3); }
+.bf-auth span { font: 600 11px var(--font); font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
 .bf-rest { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .bf-rest h4 { margin: 0 0 6px; font: 600 12px/1.3 var(--font); color: var(--ink-2); }
 .bf-rest .drawer-list { margin: 0; padding: 0; list-style: none; }

@@ -25,14 +25,18 @@ III. Analysis
 HHC does not have offices or employees in Louisiana, and th e Court finds that Cuiellette has not made a prima facie
 showing of specific jurisdiction over HHC.
 IV. Conclusion
+Under Caldas & Sons, Inc. v. Willingham the clause controls.
 IT IS ORDERED that the motion is GRANTED.
 """ + "Filler sentence about the record. " * 80
 
 GOOD = {
     "topic": "Personal jurisdiction",
-    "headline": "Judge St. John dismisses a Punta Cana slip-and-fall against Hyatt because Hyatt does not have offices in Louisiana.",
+    "headline": "Hyatt does not have offices in Louisiana, and a Punta Cana slip-and-fall leaves the court",
     "summary": "Rory Cuiellette fell at the Dreams Onyx Resort on December 15, 2024, and sued Hyatt. Hyatt moved under Rule 12(b)(2). The court held that Cuiellette did not make a prima facie showing of specific jurisdiction.",
-    "practice_point": "A plaintiff suing a hotel brand for a foreign injury needs proof of the brand's own Louisiana contacts.",
+    "movant": "Hyatt Hotels Corporation",
+    "motion": "motion to dismiss under Rule 12(b)(2)",
+    "disposition_quote": "IT IS ORDERED that the motion is GRANTED.",
+    "authorities": ["Daimler AG v. Bauman", "Caldas & Sons v. Willingham"],
     "quote": "the Court finds that Cuiellette has not made a prima facie showing of specific jurisdiction over HHC.",
     "significance": 4,
     "routine": False,
@@ -98,6 +102,15 @@ class BriefingTest(unittest.TestCase):
         self.assertEqual(d["quote"], "")  # an invented quotation is dropped
         d, faults = B.check_digest(dict(GOOD, summary="Hyatt has no offices here."), OPINION, "Judge St. John")
         self.assertIsNone(d)
+        d, _ = B.check_digest(GOOD, OPINION, "Judge St. John")
+        self.assertEqual(d["authorities"], ["Caldas & Sons v. Willingham"])  # Daimler is not in the text
+        d, faults = B.check_digest(dict(GOOD, disposition_quote="IT IS ORDERED that the motion is DENIED."), OPINION, "Judge St. John")
+        self.assertIsNone(d)
+        self.assertTrue(any("disposition_quote" in f for f in faults))
+        d, faults = B.check_digest(dict(GOOD, summary="Judge Currault denied the motion."), OPINION + " Currault", "Magistrate Judge Currault")
+        self.assertTrue(any("Magistrate Judge Currault" in f for f in faults))
+        d, faults = B.check_digest(dict(GOOD, summary="For practice, litigants must plead contacts."), OPINION, "Judge St. John")
+        self.assertIsNone(d)
 
     def test_run_writes_digest_and_lead(self):
         lead = {"title": "Hyatt escapes a Punta Cana fall suit", "dek": "Brand contacts decide jurisdiction over foreign-injury suits.",
@@ -120,6 +133,11 @@ class BriefingTest(unittest.TestCase):
         fake2 = Fake([])
         B.run(ask=fake2, today="2026-12-22")
         self.assertEqual(fake2.calls, 0)
+        # A digest written under an earlier prompt is written again.
+        out = json.loads(B.OUT.read_text()); out["items"]["2:26-cv-00638|28"]["v"] = 1; B.OUT.write_text(json.dumps(out))
+        fake3 = Fake([dict(GOOD, headline="Hyatt leaves the court on a Rule 12(b)(2) motion"), lead])
+        B.run(ask=fake3, today="2026-12-23")
+        self.assertEqual(fake3.calls, 2)
 
     def test_refused_twice_is_left_for_another_day(self):
         bad = dict(GOOD, headline="Judge St. John explores the landscape.")

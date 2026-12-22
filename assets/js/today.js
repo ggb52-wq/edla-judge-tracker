@@ -175,7 +175,7 @@ function briefCard(it, n) {
     meta,
     el('p', { className: 'bf-sum', textContent: it.summary }),
     it.quote ? el('blockquote', { className: 'bf-quote', textContent: '\u201c' + it.quote + '\u201d' }) : null,
-    it.practice_point ? el('p', { className: 'bf-pp' }, el('b', { textContent: 'For practice. ' }), it.practice_point) : null);
+    (it.authorities || []).length ? el('p', { className: 'bf-auth' }, el('span', { textContent: 'Authorities relied on: ' }), it.authorities.join('; ')) : null);
 }
 function briefing() {
   const B = state.data.briefing || {}; const items = B.items || {};
