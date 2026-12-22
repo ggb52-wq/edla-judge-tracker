@@ -4608,6 +4608,6 @@
 "2:26-cv-02748":{"checked":"2026-12-18","docket_id":75319134,"ia":{"done":[],"how":"docket_id","id":279807,"listed":"2026-12-18","verified":true},"slug":"ricks-v-federal-bureau-of-investigation"},
 "2:26-cv-02784":{"checked":"2026-12-17","docket_id":75392621,"ia":{"done":[],"how":"docket_id","id":279852,"listed":"2026-12-17","verified":true},"slug":"cp-v-orleans-parish-school-board"},
 "2:26-cv-02808":{"checked":"2026-12-18","docket_id":75484773,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":279890,"listed":"2026-12-18","pdf":"2026-12-18","verified":true},"pacer_id":279890,"slug":"milaha-explorer-pte-ltd-v-petrolog-ltd"},
-"2:26-cv-02843":{"checked":"2026-12-22","docket_id":75514444,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"title","id":279973,"listed":"2026-12-22","pdf":"2026-12-22","verified":true},"pacer_id":279973,"slug":"queen-diva-music-llc-v-jefferson"},
+"2:26-cv-02843":{"checked":"2026-12-22","docket_id":75514444,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":279973,"listed":"2026-12-22","pdf":"2026-12-22","verified":true},"pacer_id":279973,"slug":"queen-diva-music-llc-v-jefferson"},
 "2:26-cv-02863":{"checked":"2026-12-20","cl":{"attorneys_listed":0,"dt":"2026-12-20","last":"2026-12-18","parties_listed":2},"docket_id":75536236,"pacer_id":279996,"slug":"nelson-v-nelson"}
 }}
