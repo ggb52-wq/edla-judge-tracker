@@ -171,6 +171,20 @@ class BriefingTest(unittest.TestCase):
             if old is not None:
                 os.environ["GROQ_API_KEY"] = old
 
+    def test_sua_sponte_movant(self):
+        src = "The Court now examines subject matter jurisdiction sua sponte. " + OPINION
+        _, faults = B.check_digest(GOOD, src, "Judge St. John")
+        self.assertTrue(any("sua sponte" in f for f in faults))
+        d, _ = B.check_digest(dict(GOOD, movant="the court"), src, "Judge St. John")
+        self.assertTrue(d)
+
+    def test_trim_lesson(self):
+        s = "Judge Ashe granted the motion. The court applied Rule 56. Walmart had no notice. The ruling confirms that in this court a plaintiff must prove notice."
+        self.assertEqual(B.trim_lesson(s), "Judge Ashe granted the motion. The court applied Rule 56. Walmart had no notice.")
+        s2 = "Judge Ashe granted the motion. The court applied Rule 56. Lawyers must plead notice."
+        self.assertEqual(B.trim_lesson(s2), "Judge Ashe granted the motion. The court applied Rule 56.")
+        self.assertEqual(B.trim_lesson("One. Two."), "One. Two.")
+
     def test_reset_header(self):
         self.assertAlmostEqual(B.Groq.seconds("1m2.5s"), 62.5)
         self.assertAlmostEqual(B.Groq.seconds("250ms"), 0.25)

@@ -215,6 +215,19 @@ def quote_ok(quote: str, source: str) -> bool:
     return len(q) >= 30 and q in squash(source)
 
 
+LESSON_RE = re.compile(r"^(?:The (?:ruling|decision|holding|court['’]s reasoning)|This (?:ruling|decision|holding)|Thus|Accordingly, the court['’]s reasoning|"
+                       r"In this (?:court|district)|The Eastern District|Lawyers|Litigators|Counsel|To obtain|Going forward)\b")
+
+
+def trim_lesson(summary: str) -> str:
+    """Drops a closing sentence that states a lesson rather than what the court did (the owner's direction, Dec. 22, 2026)."""
+    parts = re.split(r"(?:(?<=[.!?])|(?<=[.!?][\"”’]))\s+(?=[A-Z])", summary.strip())
+    general = re.compile(r"\b(?:in this (?:court|district)|this court will|the Eastern District|in the Eastern District)\b", re.I)
+    while len(parts) > 2 and (LESSON_RE.match(parts[-1]) or general.search(parts[-1]) or re.search(r"\b(?:must|should)\b", parts[-1]) and re.search(r"\b(?:lawyers?|litigators?|counsel|parties|plaintiffs?|defendants?)\b", parts[-1], re.I)):
+        parts.pop()
+    return " ".join(parts)
+
+
 def check_digest(d: dict, source: str, judge: str) -> tuple[dict | None, list[str]]:
     """The model's digest as kept, or None and the faults."""
     if not isinstance(d, dict):
@@ -233,6 +246,7 @@ def check_digest(d: dict, source: str, judge: str) -> tuple[dict | None, list[st
     except (TypeError, ValueError):
         out["significance"] = 2
     out["routine"] = bool(d.get("routine")) or out["significance"] <= 1
+    out["summary"] = trim_lesson(out["summary"])
     if re.match(r"(?i)(the\s+)?(court|judge|magistrate)\b", out["headline"]):
         faults.append('the headline begins with "Court" or "Judge"; lead with the party, the issue, or the decisive fact')
     auth = [re.split(r",\s*(?=\d)|\s+\d+\s+(?:U\.S\.|F\.|So\.|S\. ?Ct\.)", a)[0].strip(" ,.") if isinstance(a, str) else a
@@ -250,6 +264,8 @@ def check_digest(d: dict, source: str, judge: str) -> tuple[dict | None, list[st
     if judge.startswith("Magistrate") and re.search(r"(?<!Magistrate )Judge " + re.escape(name), prose):
         faults.append(f'call the signer "Magistrate Judge {name}"')
     faults += style_faults(prose)
+    if re.search(r"sua sponte|on its own motion", source[:4000], re.I) and not re.search(r"\bcourt\b", out["movant"], re.I):
+        faults.append('the ruling opens by acting sua sponte: the movant is "the court", and no party moved')
     if not quote_ok(out["disposition_quote"], source) or len(squash(out["disposition_quote"])) < 20:
         faults.append('"disposition_quote" does not appear in the text word for word; copy the decretal sentence exactly')
     if out["quote"] and not quote_ok(out["quote"], source):
@@ -559,5 +575,19 @@ def run(ask: Callable | None = None, today: str | None = None, deadline: float |
     return report
 
 
+def tidy() -> int:
+    """Applies trim_lesson() to the digests on file, with no model call."""
+    state = read_rows(OUT) or {}
+    n = 0
+    for it in (state.get("items") or {}).values():
+        t = trim_lesson(it.get("summary", ""))
+        if t != it.get("summary"):
+            it["summary"], n = t, n + 1
+    if n:
+        OUT.write_text(json.dumps(state, indent=1, ensure_ascii=False) + "\n")
+    print(f"briefing: trimmed the closing sentence of {n} digests")
+    return n
+
+
 if __name__ == "__main__":
-    run()
+    tidy() if "--tidy" in sys.argv else run()
