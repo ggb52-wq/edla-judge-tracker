@@ -908,7 +908,6 @@
 ["2:26-cv-00745","GGG","Rhoads v. Hart","2026-04-08",710,"f"],
 ["2:26-cv-00746","EEF","Rosa et al v. Rheem Manufacturing Company et al","2026-04-10",385,"f"],
 ["2:26-cv-00748","NJB","Garner et al v. New Orleans Regional Transit Authority et al","2026-04-10",442,"f"],
-["2:26-cv-00753","JCZ","In Re: Magnolia Midstream, LLC","2026-04-10",340,"f"],
 ["2:26-cv-00755","JTM","Legendre et al v. Huntington Ingalls, Inc. et al","2026-04-10",368,"f"],
 ["2:26-cv-00757","DJP","Coastal Charter Services, LLC et al v. LOOP, LLC","2026-04-10",380,"f"],
 ["2:26-cv-00758","EEF","Giroir v. Social Security Administration","2026-04-10",864,"f"],
@@ -2079,10 +2078,12 @@
 ["2:26-cv-02905","","Taylor v. USAA General Indemnity Company","","","n"],
 ["2:26-cv-02906","","Montgomery v. AMF Bowling Centers, Inc.","2026-12-22","","n"],
 ["2:26-cv-02908","","Milton v. Thompson et al","","","n"],
+["2:26-cv-02909","","Harold v. Stewart et al","","","n"],
 ["2:26-cv-02910","","Flemings v. Vorrice et al","","","n"],
 ["2:26-cv-02913","","Merz v. Social Security Administration","","","n"],
 ["2:26-cv-02916","","Matlock v. Glaser Property Management, LLC","","","n"],
 ["2:26-cv-02917","","Gremillion v. Depuy Synthes Sales, Inc. et al","","","n"],
+["2:26-cv-02918","","Bernard v. Offshore Service Vessels, LLC et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2343,7 +2344,8 @@
 ["2:26-cv-01977","2026-12-21","Judgment","SM"],
 ["2:25-cv-01042","2026-12-22","Judgment","WBV"],
 ["2:26-cv-00272","2026-12-22","Order Dismissing Case","WJC"],
-["2:25-cv-00922","2026-12-23","Order Dismissing Case","GGG"]
+["2:25-cv-00922","2026-12-23","Order Dismissing Case","GGG"],
+["2:26-cv-00753","2026-12-23","Case Transferred Out - District","JCZ"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2711,6 +2713,7 @@
 ["2:26-cv-02212","2026-12-22","p","Notice of Voluntary Dismissal","6"],
 ["2:26-cv-02212","2026-12-22","p","Notice of Voluntary Dismissal","7"],
 ["2:25-cv-00922","2026-12-23","c","Order Dismissing Case","570"],
+["2:26-cv-00753","2026-12-23","c","Case Transferred Out - District","35"],
 ["2:26-cv-01123","2026-12-23","p","Stipulation of Dismissal","15"],
 ["2:26-cv-02632","2026-12-23","p","Stipulation of Dismissal","6"],
 ["2:26-cv-02635","2026-12-23","p","Notice of Voluntary Dismissal","5"]
