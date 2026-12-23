@@ -4673,7 +4673,7 @@
 "2:26-cv-02130":{"checked":"2026-12-17","docket_id":74834093,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":278903,"listed":"2026-12-17","pdf":"2026-12-17","verified":true},"slug":"henry-v-edenborn-properties-llc"},
 "2:26-cv-02131":{"checked":"2026-12-18","docket_id":74834407,"ia":{"done":[],"how":"docket_id","id":278904,"listed":"2026-12-18","verified":true},"slug":"ziifle-v-garrison-property-and-casualty-insurance-company"},
 "2:26-cv-02134":{"checked":"2026-12-17","docket_id":74838536,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":278907,"listed":"2026-12-17","pdf":"2026-12-17","verified":true},"slug":"pugh-v-idscannet-inc"},
-"2:26-cv-02154":{"checked":"2026-12-23","docket_id":74843968,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"title","id":278927,"listed":"2026-12-23","pdf":"2026-12-23","verified":true},"pacer_id":278927,"slug":"coats-v-folger-coffee-company"},
+"2:26-cv-02154":{"checked":"2026-12-23","docket_id":74843968,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":278927,"listed":"2026-12-23","pdf":"2026-12-23","verified":true},"pacer_id":278927,"slug":"coats-v-folger-coffee-company"},
 "2:26-cv-02156":{"checked":"2026-12-18","docket_id":74844598,"ia":{"done":[],"how":"docket_id","id":278928,"listed":"2026-12-18","verified":true},"slug":"kerbow-v-washington-parish-school-board"},
 "2:26-cv-02164":{"checked":"2026-12-17","docket_id":74848418,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":278942,"listed":"2026-12-17","pdf":"2026-12-17","verified":true},"slug":"baker-v-idscannet-inc"},
 "2:26-cv-02167":{"checked":"2026-12-18","docket_id":74860921,"ia":{"done":[],"how":"docket_id","id":278970,"listed":"2026-12-18","verified":true},"slug":"montgomery-v-ibert"},
@@ -4721,6 +4721,6 @@
 "2:26-cv-02784":{"checked":"2026-12-17","docket_id":75392621,"ia":{"done":[],"how":"docket_id","id":279852,"listed":"2026-12-17","verified":true},"slug":"cp-v-orleans-parish-school-board"},
 "2:26-cv-02808":{"checked":"2026-12-18","docket_id":75484773,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":279890,"listed":"2026-12-18","pdf":"2026-12-18","verified":true},"pacer_id":279890,"slug":"milaha-explorer-pte-ltd-v-petrolog-ltd"},
 "2:26-cv-02843":{"checked":"2026-12-22","docket_id":75514444,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":279973,"listed":"2026-12-22","pdf":"2026-12-22","verified":true},"pacer_id":279973,"slug":"queen-diva-music-llc-v-jefferson"},
-"2:26-cv-02861":{"checked":"2026-12-23","docket_id":75534506,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"title","id":279994,"listed":"2026-12-23","pdf":"2026-12-23","verified":true},"pacer_id":279994,"slug":"marmac-llc-v-rigid-constructors-llc"},
+"2:26-cv-02861":{"checked":"2026-12-23","docket_id":75534506,"ia":{"doc1":"complaint","done":["1.0.pdf"],"how":"docket_id","id":279994,"listed":"2026-12-23","pdf":"2026-12-23","verified":true},"pacer_id":279994,"slug":"marmac-llc-v-rigid-constructors-llc"},
 "2:26-cv-02863":{"checked":"2026-12-20","cl":{"attorneys_listed":0,"dt":"2026-12-20","last":"2026-12-18","parties_listed":2},"docket_id":75536236,"pacer_id":279996,"slug":"nelson-v-nelson"}
 }}
