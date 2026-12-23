@@ -1,4 +1,9 @@
 [
+{"at":"2026-12-23T17:07-06:00","case":"2:26-cv-01553","doc":"21","event":"Request/Statement of Oral Argument","title":"Administrators of the Tulane Educational Fund v. Thread Bioscience, Inc.","judge":"LMA"},
+{"at":"2026-12-23T17:06-06:00","case":"2:26-cv-01553","doc":"20","event":"Summary Judgment","title":"Administrators of the Tulane Educational Fund v. Thread Bioscience, Inc.","judge":"LMA"},
+{"at":"2026-12-23T17:06-06:00","case":"2:24-cv-01309","doc":"84","event":"Strike","title":"Duncan et al v. Arties et al","judge":"GGG"},
+{"at":"2026-12-23T16:52-06:00","case":"2:24-cv-02409","doc":"81","event":"Status Report","title":"Seacor Marine LLC v. GOL, LLC","judge":"WJC"},
+{"at":"2026-12-23T16:52-06:00","case":"2:24-cv-02026","doc":"101","event":"Status Report","title":"Gonzalez et al v. Laine et al","judge":"ILRL"},
 {"at":"2026-12-23T16:21-06:00","case":"2:25-cv-00651","doc":"85","event":"Expedite","title":"Marquette Transportation Company Gulf-Inland, LLC v. Arroyo Terminals, LLC, et al","judge":"SM"},
 {"at":"2026-12-23T16:18-06:00","case":"2:26-cv-00994","doc":"8","event":"Substitute Attorney","title":"Feehan v. RPF Emergency Services, LLC et al","judge":"GGG"},
 {"at":"2026-12-23T16:15-06:00","case":"2:25-cv-00651","doc":"84","event":"Continue","title":"Marquette Transportation Company Gulf-Inland, LLC v. Arroyo Terminals, LLC, et al","judge":"SM"},
@@ -2418,6 +2423,5 @@
 {"at":"2026-12-09T18:08-06:00","case":"2:26-cv-02404","doc":"24","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Hills v. PAC Housing Group, LLC","judge":"","src":"cl"},
 {"at":"2026-12-09T18:08-06:00","case":"2:26-cv-02399","doc":"31","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Hills v. PAC Housing Group, LLC","judge":"","src":"cl"},
 {"at":"2026-12-09T18:08-06:00","case":"2:25-cv-02251","doc":"33","event":"Scheduling Order","title":"Chamale Cove Condominium Association, Inc. v. Certain Underwriters at Lloyd's London","judge":"NJB","src":"cl"},
-{"at":"2026-12-09T18:08-06:00","case":"2:25-cv-01975","doc":"30","event":"Order AND Terminate Hearings","title":"Smith v. Common House 4 New Orleans, LLC","judge":"","src":"cl"},
-{"at":"2026-12-09T17:31-06:00","case":"2:26-cv-00647","doc":"33","event":"Leave to File Document","title":"Cockerham v. City of New Orleans","judge":"CJB","src":"cl"}
+{"at":"2026-12-09T18:08-06:00","case":"2:25-cv-01975","doc":"30","event":"Order AND Terminate Hearings","title":"Smith v. Common House 4 New Orleans, LLC","judge":"","src":"cl"}
 ]
