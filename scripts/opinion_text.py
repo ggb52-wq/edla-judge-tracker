@@ -68,6 +68,15 @@ class Store:
     def has(self, case: str, doc: str) -> bool:
         return self.index.get(key_of(case, doc), {}).get("chars", 0) > 0
 
+    def read(self, case: str, doc: str) -> tuple[str, str]:
+        """(text, source) of an opinion on file, ("", "") when there is none. Source: govinfo or courtlistener."""
+        if not self.has(case, doc):
+            return "", ""
+        try:
+            return (self.root / name_of(case, doc)).read_text(errors="replace"), self.index[key_of(case, doc)].get("src", "")
+        except OSError:
+            return "", ""
+
     def save(self, case: str, doc: str, text: str, pages: int, src: str, today: str) -> bool:
         """Store an opinion's text. Returns True when a file was written; empty text is only recorded in the index."""
         if not CASE_RE.match(case or "") or not str(doc).isdigit() or self.has(case, doc):

@@ -64,6 +64,7 @@
 .cd-opm { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
 .cd-optag { font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--judge); }
 .cd-ope { color: var(--ink-2); font-size: 13px; }
+.cd-opby { color: var(--ink-3); font-size: 12.5px; }
 .cd-opr { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); }
 .cd-pdf, .td-pdf { color: var(--link); font-size: 12.5px; }
 .cd-docket { margin: 0; padding: 0; }

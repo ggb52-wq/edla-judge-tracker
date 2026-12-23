@@ -130,8 +130,10 @@ function motionCard(m, C, today) {
     el('span', { className: 'cd-mmeta', textContent: (m.doc ? 'Doc. ' + m.doc + ' · ' : '') + 'filed ' + fmtDate(m.date) + (m.time ? ', ' + fmtTime(m.time) : '') })));
   if (m.ruled) {
     const r = m.ruling; const op = r && C.opinions.find((o) => o.doc === r.doc);
+    // A ruling on several motions: this motion's own outcome, where the site read one for it.
+    const own = op && op.ocBy && op.ocBy[m.doc] ? { ...op, oc: op.ocBy[m.doc] } : op;
     card.append(el('p', { className: 'cd-mline' }, 'Ruled ' + fmtDate(m.ruled) + ', ' + dayWord(m.daysToRule) + ' after filing' + (r && r.raw ? ': ' + cleanEvent(r.raw) : '') + '. ',
-      op ? outcomePill(op) : null, op && linkKind(op) === 'pdf' ? el('a', { className: 'cd-pdf', href: op.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' }) : null));
+      own ? outcomePill(own) : null, op && linkKind(op) === 'pdf' ? el('a', { className: 'cd-pdf', href: op.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF ↗' }) : null));
     return card;
   }
   if (C.lapsed.includes(m)) {
@@ -397,13 +399,17 @@ function opinionsSection(C) {
   if (!L.length) return null;
   const n = (f) => L.filter((o) => family(o.oc) === f).length;
   const known = L.filter((o) => KNOWN.includes(o.oc)).length;
-  const mix = known ? ': ' + joinAnd([['granted', 'granted'], ['partial', 'granted in part'], ['denied', 'denied']].filter(([k]) => n(k)).map(([k, w]) => fmt.int(n(k)) + ' ' + w)) + (known < L.length ? ', ' + fmt.int(L.length - known) + ' without a known outcome' : '') : '';
+  // Every known outcome is named, so a case whose only ruling was moot does not read "1 written opinion: ."
+  const mix = known ? ': ' + joinAnd([['granted', 'granted'], ['partial', 'granted in part'], ['denied', 'denied'], ['mixed', 'mixed'], ['moot', 'moot'], ['other', 'other']]
+    .filter(([k]) => n(k)).map(([k, w]) => fmt.int(n(k)) + ' ' + w)) + (known < L.length ? ', ' + fmt.int(L.length - known) + ' without a known outcome' : '') : '';
   const signers = [...new Set(L.map((o) => (o.mj ? (magOf(o.mj) || {}).short || o.mj : S.names[o.judge] || '')).filter(Boolean))];
   const finding = `The court has issued ${plural(L.length, 'written opinion')} in this case since ${fmtDate(S.since.opinions)}${mix}.`;
   const row = (o) => el('li', { className: 'cd-op' },
     el('span', { className: 'cd-opd', textContent: fmtShort(o.date) + (o.date.slice(0, 4) !== todayIso().slice(0, 4) ? ', ' + o.date.slice(0, 4) : '') }),
     el('span', { className: 'cd-opm' }, el('span', { className: 'cd-ope', textContent: cleanEvent(o.event) + (o.doc ? ' · doc. ' + o.doc : '') }),
-      signers.length > 1 || o.mj ? el('span', { className: 'cd-optag', textContent: o.mj ? 'Magistrate Judge ' + ((magOf(o.mj) || {}).short || o.mj) : 'Judge ' + (S.names[o.judge] || o.judge) }) : null),
+      signers.length > 1 || o.mj ? el('span', { className: 'cd-optag', textContent: o.mj ? 'Magistrate Judge ' + ((magOf(o.mj) || {}).short || o.mj) : 'Judge ' + (S.names[o.judge] || o.judge) }) : null,
+      // A ruling on several motions lists each motion's own outcome; the pill gives the outcome the ruling is counted for.
+      o.ocBy && Object.keys(o.ocBy).length > 1 ? el('span', { className: 'cd-opby', textContent: 'Motions decided: ' + Object.entries(o.ocBy).map(([d, v]) => 'doc. ' + d + ' ' + (OUTCOMES[v] || v).toLowerCase()).join('; ') }) : null),
     el('span', { className: 'cd-opr' }, outcomePill(o), o.pages ? el('span', { className: 'cd-pages', textContent: plural(o.pages, 'page') }) : null, pdfLink(o)));
   const cites = el('div', { className: 'cd-cites' });
   const drawCites = () => {

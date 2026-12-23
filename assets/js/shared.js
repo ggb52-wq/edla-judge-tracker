@@ -187,7 +187,9 @@ function compute(D, period) {
     const filed = /^\d{4}-\d{2}-\d{2}$/.test(r.motion_filed || '') ? r.motion_filed : '';
     // A hearing question is asked only when the whole filing-to-ruling span falls inside the orders window.
     const askHearing = !!filed && filed >= orStart && o.date >= orStart;
+    // `ocBy`: each motion's own outcome when the ruling decides two or more (outcomes.json `motions`).
     return { ...o, cat: category(o), mcat: motionCategory(o), mj: MJ.get(o.case + '|' + o.doc) || '', oc: r.outcome || '', ocSrc: r.src || '', motionDoc: r.motion_doc || '',
+      ocBy: r.motions ? Object.fromEntries(r.motions) : null,
       filed, days: filed ? daysBetween(filed, o.date) : null, pages: Number(o.pages) > 0 ? Number(o.pages) : null,
       hearing: askHearing ? (hearingDays[o.case] || []).some((d) => d >= filed && d <= o.date) : null };
   };
@@ -279,16 +281,16 @@ function compute(D, period) {
   // Every opinion on file, whatever its date or judge, for case pages and the docket lists.
   const allOpinions = D.opinions.map(enrich).sort(newestFirst);
 
-  // Submitted motions: each motion from the feed, with the first later order or opinion in the same case that names
-  // the same relief ("Compel" and "Order on Motion to Compel"), or an outcome that cites the motion's docket number,
-  // taken as its ruling.
-  const byCase = {};
-  const addRuling = (o, kind) => { if (/\bmotion\b/i.test(o.event || '')) (byCase[o.case] = byCase[o.case] || []).push({ date: o.date, doc: o.doc, event: (o.event || '').toLowerCase(), raw: o.event || '', kind }); };
-  D.orders.forEach((o) => addRuling(o, 'order'));
-  D.opinions.forEach((o) => addRuling(o, 'opinion'));
-  const cited = new Set((D.outcomes || []).filter((r) => r.motion_doc).map((r) => r.case + '|' + r.motion_doc));
-  const citedDate = Object.fromEntries((D.outcomes || []).filter((r) => r.motion_doc).map((r) => [r.case + '|' + r.motion_doc, (D.opinions.find((o) => o.case === r.case && o.doc === r.doc) || {}).date || '']));
-  const citedBy = Object.fromEntries((D.outcomes || []).filter((r) => r.motion_doc).map((r) => [r.case + '|' + r.motion_doc, r.doc]));
+  // Submitted motions: each motion from the feed, with the order or opinion on file that rules on it (matchRulings()).
+  const opDate = new Map(D.opinions.map((o) => [o.case + '|' + o.doc, o]));
+  const cited = new Map(); const r12Cited = new Set();
+  (D.outcomes || []).forEach((r) => {
+    const o = opDate.get(r.case + '|' + r.doc); if (!o) return;
+    const at = { doc: r.doc, date: o.date || '' };
+    (r.motions || []).forEach(([d]) => { if (d && !cited.has(r.case + '|' + d)) cited.set(r.case + '|' + d, at); });
+    if (r.motion_doc) { cited.set(r.case + '|' + r.motion_doc, at); if (Number(o.r12)) r12Cited.add(r.case + '|' + r.motion_doc); }
+  });
+  const rulingOf = matchRulings(D.motions || [], [...D.orders.map((o) => ({ ...o, kind: 'order' })), ...D.opinions.map((o) => ({ ...o, kind: 'opinion' }))], cited);
   // Every motion on file (the case pages use them all); the Motions page and judge pages use those in the period.
   const cals = subCalendars(D);
   const allMotions = (D.motions || []).map((m0) => {
@@ -296,16 +298,10 @@ function compute(D, period) {
     const est = m0.submit ? null : estSubmit(m0, cals);
     const m = { ...m0, submit: m0.submit || (est ? est.date : ''), subEst: !!est, subInferred: !!(est && est.inferred) };
     const keys = reliefKeys(m.event);
-    let ruled = ''; let ruling = null;
-    if (cited.has(m.case + '|' + m.doc)) { ruled = citedDate[m.case + '|' + m.doc] || m.date; ruling = (byCase[m.case] || []).find((r) => r.doc === citedBy[m.case + '|' + m.doc]) || null; }
-    else {
-      // Docket numbers run in order, so a ruling on the motion has a higher number than the motion itself.
-      ruling = (byCase[m.case] || []).filter((r) => r.date >= m.date && +r.doc > +m.doc && keys.some((k) => r.event.includes(k)))
-        .sort((a, b) => a.date.localeCompare(b.date) || +a.doc - +b.doc)[0] || null;
-      if (ruling) ruled = ruling.date;
-    }
+    const ruling = rulingOf.get(m.case + '|' + m.doc) || null; const ruled = ruling ? ruling.date || m.date : '';
+    const kind = dismissKind(m, motionKind(m.event), ruled, through, r12Cited);
     const past = !!m.submit && m.submit < through && !ruled;
-    return { ...m, core: keys[0] || '', kind: motionKind(m.event), ruled, ruling, past, daysPast: past ? daysBetween(m.submit, through) : null, daysToRule: ruled ? daysBetween(m.date, ruled) : null };
+    return { ...m, core: keys[0] || '', kind, ruled, ruling, past, daysPast: past ? daysBetween(m.submit, through) : null, daysToRule: ruled ? daysBetween(m.date, ruled) : null };
   });
   const motions = allMotions.filter((m) => (!m.judge || names[m.judge]) && m.date <= through && (!floor || m.date >= floor))
     .sort((a, b) => (b.daysPast || -1) - (a.daysPast || -1) || b.date.localeCompare(a.date));
@@ -812,6 +808,83 @@ function motionKind(t) {
   if (/\bdismiss|judgment on the pleadings|more definite statement/i.test(t || '')) return 'r12';
   const hit = MCAT_RULES.find(([, re]) => re.test(t || '')); if (hit) return hit[0];
   return keys.some((k) => PROCEDURAL_RE.test(k)) ? 'procedural' : 'othermotion';
+}
+
+// The order or opinion that rules on each feed motion, one motion for each part of the ruling's event. A ruling's
+// event names each motion it terminates ("Order on Motion to Continue AND Order on Motion to Continue"; the Written
+// Opinions Report joins them with ", Order on"). The motions an outcome on file names by docket number (`cited`,
+// "case|doc" to the opinion's {doc, date}) take their ruling first. Then, ruling by ruling in the order they were
+// entered, each part goes to a motion filed before the ruling, with a lower docket number, that does not have a
+// ruling yet: one of the same name first ("Dismiss Party" and "Order on Motion to Dismiss Party"), then one asking the
+// same relief ("Compel" and "Order on Motion to Compel Discovery Responses"); among several, the one filed most
+// recently, because an older motion whose own order is not on file would otherwise take the order a newer motion drew
+// (2:26-cv-02482: four motions to appear pro hac vice filed Nov. 19, 2026 and the order granting them). An event cut
+// short in storage (160 characters) ends in part of a name ("Order on Motion to Appear Pro H"), which matches the
+// motion names it begins.
+// Until Dec. 23, 2026 every motion took the first later ruling naming its relief, so one order counted as the ruling
+// on two to six motions in 167 rulings (480 motions). Returns a Map of "case|doc" to the ruling.
+const RULING_PARTS_RE = /\s+AND\s+|\s+\/\s+|,\s+(?=Order on\b)/;
+const reliefText = (e) => e.toLowerCase().replace(/^.*?\bmotion\s+(?:to|for|in)\s+/, '').trim();
+function matchRulings(motions, rulings, cited) {
+  const byCase = new Map();
+  rulings.forEach((r) => {
+    if (!/\bmotion\b/i.test(r.event || '')) return;
+    const list = byCase.get(r.case) || byCase.set(r.case, []).get(r.case);
+    const all = (r.event || '').split(RULING_PARTS_RE).map((x) => x.trim().toLowerCase());
+    const cut = (r.event || '').length >= 160;
+    const slots = all.map((text, i) => ({ text, free: true, tail: cut && i === all.length - 1 })).filter((y) => /\bmotion\b/.test(y.text));
+    // An order on file both from the feed and as a written opinion is one ruling, with the longer list of parts.
+    const x = list.find((y) => y.doc === r.doc);
+    if (x) { if (slots.length > x.slots.length) x.slots = slots; return; }
+    list.push({ date: r.date, doc: r.doc, event: (r.event || '').toLowerCase(), raw: r.event || '', kind: r.kind, slots });
+  });
+  byCase.forEach((list) => list.sort((a, b) => a.date.localeCompare(b.date) || +a.doc - +b.doc));
+  // The feed adds the rule to a motion's name ("Dismiss/Failure to State a Claim/FRCP12(b)(6)"); the order's event does not.
+  const norm = (t) => t.replace(/\/frcp\s*[\w()]+$/i, '').trim();
+  const begins = (slot, p) => { const t = reliefText(slot.text); return t.length >= 3 && norm(p).startsWith(t); };
+  const exact = (slot, p) => (slot.tail ? begins(slot, p) : norm(reliefText(slot.text)) === norm(p));
+  // A motion to dismiss a party or the case is not decided by an order on a motion to dismiss on a Rule 12 ground, or
+  // the reverse (2:26-cv-01259: "Dismiss/Failure to State a Claim" had taken "Order on Motion to Dismiss Party").
+  const ground = (t) => /^dismiss\s*\//.test(t);
+  const relief = (slot, p) => {
+    const k = reliefKey(p); if (!k || !(slot.text.includes(k) || (slot.tail && begins(slot, k)))) return false;
+    const t = reliefText(slot.text); return !((DROP_RE.test(p) && ground(t)) || (ground(p) && DROP_RE.test(t)));
+  };
+  const out = new Map(); const byMotionCase = new Map();
+  motions.forEach((m) => (byMotionCase.get(m.case) || byMotionCase.set(m.case, []).get(m.case)).push({ m, parts: splitEvents(m.event).map((e) => reliefText(e)) }));
+  byMotionCase.forEach((list) => list.sort((a, b) => b.m.date.localeCompare(a.m.date) || +b.m.doc - +a.m.doc));   // newest first
+  // Each part of the ruling that one motion's parts name, used up.
+  const take = (x, parts, same) => parts.forEach((p) => { const s = x.slots.find((y) => y.free && same(y, p)); if (s) s.free = false; });
+  motions.forEach((m) => {
+    const c = cited.get(m.case + '|' + m.doc); if (!c) return;
+    const x = (byCase.get(m.case) || []).find((y) => y.doc === c.doc);
+    if (x) take(x, splitEvents(m.event).map((e) => reliefText(e)), relief);
+    out.set(m.case + '|' + m.doc, x || { date: c.date, doc: c.doc, event: '', raw: '', kind: 'opinion' });
+  });
+  [exact, relief].forEach((same) => byCase.forEach((list, cs) => {
+    const ms = byMotionCase.get(cs); if (!ms) return;
+    list.forEach((x) => {
+      // Docket numbers run in order, so a ruling on a motion has a higher number than the motion itself.
+      const open = ({ m }) => !out.has(m.case + '|' + m.doc) && m.date <= x.date && +m.doc < +x.doc;
+      x.slots.forEach((s) => {
+        if (!s.free) return;
+        const hit = ms.find((y) => open(y) && y.parts.some((p) => same(s, p)));
+        if (hit) { take(x, hit.parts, same); out.set(hit.m.case + '|' + hit.m.doc, x); }
+      });
+    });
+  }));
+  return out;
+}
+// A bare "Dismiss" (the feed's name for CM/ECF's generic "Motion to Dismiss") is nearly always a dismissal by consent:
+// of the 67 decided from Oct. 18 to Dec. 23, 2026, 64 were decided within 14 days (median one day), and a written
+// Rule 12 ruling did not decide any of them. It is a Rule 12 motion when a written Rule 12 ruling decides it, or when it goes
+// undecided 15 days or more (Local Rule 7.2 sets the first submission date at least 15 days after filing); otherwise it
+// is procedural, like "Dismiss Party" and "Dismiss Case". Until Dec. 23, 2026 every bare "Dismiss" counted as Rule 12.
+const BARE_DISMISS_RE = /^(?:motion\s+to\s+)?dismiss$/i;
+function dismissKind(m, kind, ruled, through, r12Cited) {
+  if (kind !== 'r12' || !splitEvents(m.event).every((e) => BARE_DISMISS_RE.test(e) || DROP_RE.test(e))) return kind;
+  if (r12Cited.has(m.case + '|' + m.doc)) return 'r12';
+  return daysBetween(m.date, ruled || through) < 15 ? 'procedural' : 'r12';
 }
 
 // ------------------------------------------------------------ the judges' requirements, copied from the court's website

@@ -89,20 +89,8 @@ def signer_of(text: str) -> str:
     return _SIG[hits[-1]] if hits else ""
 
 
-# A report and recommendation by its heading in the docket text: "REPORT AND RECOMMENDATIONS re ...", "PARTIAL REPORT AND
-# RECOMMENDATION", "FINDINGS AND RECOMMENDATION", "ORDER AND REPORT AND RECOMMENDATION", "RECOMMENDATION AND ORDER ...".
-RR_RE = re.compile(r"^(?:[A-Za-z]+,?\s+){0,3}?(?:(?:report|findings?)(?:\s+and|,)\s+(?:[a-z]+\s+and\s+)?recommendations?|"
-                   r"(?:order\s+and\s+)?recommendations?(?:\s+and\s+order)?)\b", re.I)
-ADOPTING_RE = re.compile(r"\b(?:adopt|approv)\w*\b", re.I)
-
-
-def is_rr(text: str, event: str = "") -> bool:
-    """A report and recommendation, by the heading of the clerk's docket text, by "IT IS RECOMMENDED" in its opening
-    lines, or by the event name; an order adopting one is not."""
-    head = (text or "").strip()[:300]
-    if ADOPTING_RE.search(head[:60]) or ADOPTING_RE.search((event or "")[:40]):
-        return False
-    return bool(RR_RE.match(head)) or "IT IS RECOMMENDED" in head.upper() or bool(re.search(r"report and recommendation", event or "", re.I))
+# A report and recommendation: the test lives with the importer, which marks one on file (import_written_opinions.is_rr).
+RR_RE, ADOPTING_RE, is_rr = import_written_opinions.RR_RE, import_written_opinions.ADOPTING_RE, import_written_opinions.is_rr
 
 
 # What a report and recommendation addresses, from the clerk's docket text ("re 1 Petition for Writ of Habeas Corpus",

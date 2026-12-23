@@ -37,6 +37,7 @@ import court_info
 import hearings
 import import_written_opinions
 import magistrates
+import motion_rulings
 import opinion_text
 import pending as pending_cases
 import search_index
@@ -1179,7 +1180,8 @@ def main() -> int:
     dockets = {r["case"]: r for r in court_info.load_json(DATA / "dockets.json", [])}
     # Written Opinions Reports the owner saved from PACER (data/imports/wo_*.json): opinions, signers, outcomes.
     import_written_opinions.apply_imports(DATA, opinions, outcomes, dockets, calendar, judges, today, note,
-                                          classify, opinion_flags, judge_code, rules_on_motion)
+                                          opinion_flags, judge_code)
+    wo_rows = import_written_opinions.load_rows(DATA)
     opinion_keys = {(o["case"], o["doc"]) for o in opinions}
     # --- Written opinions (free on PACER), checked first and on their own schedule, so a long order search or a spent
     # budget never crowds them out. CourtListener records an entry when the RSS feed shows it (date_created) but marks it
@@ -1625,6 +1627,15 @@ def main() -> int:
     # --- coverage check for completed weekdays in the window
     orders.extend(added_orders)
     opinions.extend(added_opinions)
+    # --- motion rulings: the motions written opinions filed as a bare "Order" decide, then each outcome read again where
+    # the reader or the text on file changed (no network call; motion_rulings.py)
+    try:
+        named = motion_rulings.name_events(opinions, orders, wo_rows, texts, opinion_flags)
+        reread = motion_rulings.reread(opinions, outcomes, wo_rows, texts, today, rules_on_motion, opinion_flags)
+        if msg := motion_rulings.summary(reread, named):
+            note.append(msg)
+    except Exception as e:  # noqa: BLE001 - each row changes whole or not at all; the next pass reads the rest
+        note.append(f"Motion rulings read failed ({type(e).__name__}: {str(e)[:120]})")
     d = dt.date.fromisoformat(window_from)
     while d < now.date():
         iso = d.isoformat()

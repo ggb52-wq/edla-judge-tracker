@@ -10,11 +10,20 @@ Outcomes describe the motion, not a party: "granted" means the motion was grante
   moot           the motion was denied or dismissed as moot
   other          anything else (entered by hand only)
   unclear        the order text was read and no outcome was found (written by the updater so it does not re-read it)
+
+A ruling can decide several motions. per_motion() reads each motion a docket number names, and principal() picks the
+motions the ruling is counted for (its Rule 12 or Rule 56 motions, or the motions its event names), so one ruling's
+outcome is never another motion's (Campbell v. Howard, 2:25-cv-01500 doc 7: the plaintiffs' stipulation of dismissal was
+granted and the defendants' Rule 12(b)(1) motion denied as moot; until Dec. 23, 2026 the ruling counted as a granted
+Rule 12 ruling).
 """
 from __future__ import annotations
 
 import re
 
+# A ruling on a motion names one in its event ("Order on Motion to Dismiss"); update.rules_on_motion() and the site's
+# isMotion() use the same words.
+MOTION_RE = re.compile(r"\bmotion\s+(?:to|for|in)\b", re.I)
 VALUES = ("granted", "granted_leave", "partial", "denied", "denied_wop", "mixed", "moot", "other", "unclear")
 FAMILY = {"granted_leave": "granted", "denied_wop": "denied"}
 
@@ -43,7 +52,9 @@ _REST_DENIED = re.compile(_BETWEEN + r"\band\s+(?:is\s+)?" + _OTHER_VERB + _REST
 _MOTION = re.compile(r"\bmotions?\b", re.I)
 _DECRETAL = re.compile(r"\bIT\s+IS\s+(?:FURTHER\s+|HEREBY\s+|SO\s+|ALSO\s+)*ORDERED\b", re.I)
 _CONCLUSION = re.compile(r"\b(?:accordingly|for\s+(?:the\s+)?(?:foregoing|above|these|those|stated)\s+reasons)\b", re.I)
-_DOCKET_VERB = re.compile(r"(?=\b(?:granting|denying|finding\s+as\s+moot|mooting)\b)", re.I)
+# CM/ECF docket text starts each ruling with its verb ("granting 12 Motion ...; denying 14 Motion ..."). "granting in part
+# and denying in part 20 Motion" is one ruling on one motion, so a verb right after "part and" starts nothing new.
+_DOCKET_VERB = re.compile(r"(?<!part and )(?=\b(?:granting|denying|finding\s+as\s+moot|mooting)\b)", re.I)
 _FLAG_FOCUS = {
     "r12": r"dismiss|judgment\s+on\s+the\s+pleadings|12\s*\(\s*[bc]\s*\)",
     "r56": r"summary\s+judgment",
@@ -57,6 +68,84 @@ _STAMP = re.compile(r"(?:Case\s+\d:\d{2}-[a-z]{2}-\d+\S*\s+)?Document\s*\d{1,5}(
 _CITED_RULING = re.compile(r"\(\s*(?:granting|denying)\b[^()]*\)", re.I)
 
 
+def unspace(text: str) -> str:
+    """Put back together the lines whose letters a PDF spaced out ("I T  I S  O R D E R E D  t h a t": letters one space
+    apart, words two), as in the decretal paragraph of 2:25-cv-02354 doc 52. Other lines are left as they are."""
+    if not re.search(r"\S \S \S \S", text or ""):
+        return text or ""
+    out = []
+    for line in text.split("\n"):
+        toks = [t for t in line.split(" ") if t]
+        if len(toks) >= 6 and sum(len(t) == 1 for t in toks) >= 0.8 * len(toks):
+            line = " ".join(w.replace(" ", "") for w in re.split(r" {2,}", line.strip()))
+        out.append(line)
+    return "\n".join(out)
+
+
+# What the ruling is on, from its docket event, for verdicts written without "granted" or "denied": a review of a
+# magistrate judge's order ("the Magistrate Judge's Order is AFFIRMED": the motion for review is denied), a stay, a
+# continuance, and fees or costs ("fees are fixed at $128,375": the motion is granted). On a review or a fee motion the
+# decretal paragraph often names the order under review or the fees, not the motion, so those words also mark a paragraph
+# worth reading, unless the ruling is counted as a Rule 12 or Rule 56 ruling.
+_CONTEXTS = (
+    ("review", re.compile(r"appeal\s+of\s+(?:the\s+)?magistrate|review\s+of\s+(?:the\s+)?magistrate|magistrate\s+judge'?s?\s+"
+                          r"(?:decision|order|ruling)|\bobjections?\b", re.I), r"magistrate|objection"),
+    ("stay", re.compile(r"\bmotion\s+to\s+stay\b", re.I), ""),
+    ("continue", re.compile(r"\bmotion\s+to\s+continue\b", re.I), ""),
+    ("fees", re.compile(r"\bfees\b|\bcosts\b|garnish", re.I), r"fees|costs|garnish|\$"),
+)
+
+
+def context(event: str) -> frozenset:
+    return frozenset(name for name, rx, _ in _CONTEXTS if rx.search(event or ""))
+
+
+# A motion itself dismissed ("the motion for reconsideration is DISMISSED for lack of jurisdiction") is denied; dismissed
+# without prejudice or as premature, denied without prejudice. Claims, a complaint, or an action dismissed under the
+# motion are a grant, read from the verb that decides the motion, so they are passed over here.
+_NOT_MOTION = r"\b(?:claims?|complaint|counterclaims?|cross-?claims?|third-party\s+demand|action|suit|lawsuit|case|petition|matter|IT\s+IS)\b"
+_MOTION_DISMISSED = re.compile(r"\b(?:motions?|requests?|appeal)\b(?:(?!" + _NOT_MOTION + r")[^;]){0,200}?\b(?:is|are|be|stands?)\s+"
+                               r"(?:hereby\s+|herewith\s+|therefore\s+|accordingly\s+|also\s+)?dismissed\b(?P<tail>[^.;]{0,80})", re.I)
+_DISMISSES_MOTION = re.compile(r"\bdismiss(?:es|ed)\s+(?:(?:the|all|each|both|pending|its|his|her|their|[\w.]+['’]s?)\s+){0,4}"
+                               r"motions?\b(?P<tail>[^.;]{0,80})", re.I)
+# "the pending Motions to Dismiss in the above-captioned matter be DISMISSED WITHOUT PREJUDICE" (2:26-cv-00132 doc 39)
+_WHERE = re.compile(r"\b(?:in|from)\s+(?:the\s+)?(?:above[- ](?:captioned|entitled)|captioned|instant|present|this)\s+"
+                    r"(?:matter|case|action|suit|proceeding|lawsuit)\b", re.I)
+_WOP_TAIL = re.compile(r"\bwithout\s+prejudice\b|\bas\s+premature\b", re.I)
+_REVIEW_LOSS = re.compile(r"\b(?:affirm(?:ed|s|ing)|overrul(?:ed|es)|upheld|upholds)\b|\b(?:not|neither)\s+clearly\s+erroneous\b|"
+                          r"\bnot\s+contrary\s+to\s+law\b", re.I)
+_REVIEW_WIN = re.compile(r"\b(?:revers(?:ed|es)|vacat(?:ed|es)|sustain(?:ed|s)|modif(?:ied|ies))\b|\bset\s+aside\b", re.I)
+_REVIEWED = re.compile(r"\bmagistrate\s+judge|\bobjections?\b", re.I)
+# "the Court grants the request for attorneys' fees in part": "in part" after the motion's name, in the same clause.
+_IN_PART_AFTER = re.compile(r"[^,;.]{0,80}?\bin\s+part\b", re.I)
+_STAYED = re.compile(r"\b(?:is|are|be|hereby|herein)\s+(?:hereby\s+|further\s+)?stayed\b|\bstays\s+(?:this|the|all)\b", re.I)
+_CONTINUED = re.compile(r"\b(?:is|are|be)\s+(?:hereby\s+)?(?:continued|reset)\b", re.I)
+_FIXED = re.compile(r"\b(?:fixed|awarded|set)\s+(?:at|in\s+the\s+(?:amount|sum)\s+of)\s+\$|\baward(?:s|ed)?\b[^.;]{0,80}?\$\s?\d", re.I)
+
+
+def _review(segment: str) -> str:
+    """The verdict on a motion to review a magistrate judge's order: affirmed or overruled is a denial, reversed, vacated,
+    or sustained a grant, both a partial grant."""
+    loss, win = _REVIEW_LOSS.search(segment), _REVIEW_WIN.search(segment)
+    if loss and win:
+        return "partial"
+    return "denied" if loss else "granted" if win else ""
+
+
+def _unworded(segment: str, ctx: frozenset) -> str:
+    """A verdict written without "granted" or "denied", or ""."""
+    segment = _WHERE.sub(" ", segment)
+    m = _MOTION_DISMISSED.search(segment) or _DISMISSES_MOTION.search(segment)
+    if m:
+        return "denied_wop" if _WOP_TAIL.search(m.group("tail") or "") else "denied"
+    if "review" in ctx and (v := _review(segment)):
+        return v
+    if ("stay" in ctx and _STAYED.search(segment)) or ("continue" in ctx and _CONTINUED.search(segment)) \
+            or ("fees" in ctx and _FIXED.search(segment)):
+        return "granted"
+    return ""
+
+
 def _focus(event: str, r12: int, r56: int) -> tuple[re.Pattern | None, int]:
     """Words naming the motion this ruling is counted for: the Rule 12/56 flags first, else the event's own motion names."""
     terms = [_FLAG_FOCUS[k] for k, on in (("r12", r12), ("r56", r56)) if on]
@@ -65,19 +154,26 @@ def _focus(event: str, r12: int, r56: int) -> tuple[re.Pattern | None, int]:
             words = name.split()[:3]
             if words and words[0] not in ("miscellaneous", "leave"):
                 terms.append(r"\s+".join(map(re.escape, words)))
+    kinds = len(set(terms))
+    if not (r12 or r56):
+        terms += [extra for name, _, extra in _CONTEXTS if extra and name in context(event)]
     terms = list(dict.fromkeys(terms))
-    return (re.compile("|".join(terms), re.I) if terms else None), len(terms)
+    return (re.compile("|".join(terms), re.I) if terms else None), kinds
 
 
-def _verdict(segment: str) -> str:
+def _verdict(segment: str, ctx: frozenset = frozenset()) -> str:
+    if "review" in ctx and _REVIEWED.search(segment) and (v := _review(segment)):
+        # "The Magistrate Judge's order granting limited expedited discovery is neither clearly erroneous nor unreasonable":
+        # the verb that counts is the review's, not the one describing the order under review (2:22-cv-02822 doc 28).
+        return v
     m = _VERDICT.search(segment)
     moot = _MOOT.search(segment)
     if moot and (not m or moot.start() < m.end() + 12):
         return "moot"
     if not m:
-        return ""
+        return _unworded(segment, ctx)
     tail = (m.group(2) or "").lower()
-    if "part" in tail:
+    if "part" in tail or _IN_PART_AFTER.match(segment[m.end():]):
         return "partial"
     if "moot" in tail:
         return "moot"
@@ -90,9 +186,14 @@ def _verdict(segment: str) -> str:
     return "denied_wop" if _WOP.search(after[:80]) else "denied"
 
 
+# Docket text written as decretal paragraphs ("ORDER AND REASONS: IT IS ORDERED that ... IT IS FURTHER ORDERED that ...")
+# is read one paragraph at a time, as an order is.
+_DOCKET_PARA = re.compile(r"(?=\b(?:IT\s+IS\s+(?:FURTHER\s+|HEREBY\s+|ALSO\s+)*ORDERED|FURTHER\s+ORDERED)\b)")
+
+
 def _segments(text: str, source: str) -> list[str]:
     if source == "docket":
-        return [p for p in _DOCKET_VERB.split(text) if p.strip()]
+        return [q for p in _DOCKET_PARA.split(text) for q in _DOCKET_VERB.split(p) if q.strip()]
     return [p[:SEGMENT_CHARS] for p in _DECRETAL.split(text)[1:]]
 
 
@@ -101,6 +202,48 @@ def _conclusion(text: str) -> list[str]:
     tail = text[-2500:]
     parts = _CONCLUSION.split(tail)[1:]
     return [p[:SEGMENT_CHARS] for p in parts] or [tail[-SEGMENT_CHARS * 2:]]
+
+
+# The opening paragraph, where many orders state the result before the reasons ("For the following reasons, the Court
+# grants the partial motions to dismiss."), read only when the decretal paragraphs and the conclusion state none. A
+# sentence about an earlier ruling or another court's is passed over.
+_HEADING = re.compile(r"\b(?:ORDER\s+(?:AND|&)\s+REASONS|MEMORANDUM\s+(?:OPINION\s+)?(?:AND|&)\s+ORDER|ORDER\s+AND\s+OPINION|"
+                      r"MEMORANDUM\s+(?:OPINION|RULING)|ORDER)\b")
+_BODY_START = re.compile(r"\n\s*(?:[IVX]+\.|[1-9]\.|[A-H]\.)?\s*(?:BACKGROUND|FACTUAL|PROCEDURAL|FACTS|LAW\s+AND\s+ANALYSIS|"
+                         r"DISCUSSION|LEGAL\s+STANDARD|STANDARD\s+OF\s+REVIEW|ANALYSIS)\b")
+_SENTENCE_END = re.compile(r"(?<=[a-z0-9)”\"'’])[.!?]\s+(?=[A-Z(“\"])")
+_HISTORY = re.compile(r"\b(?:previously|earlier|prior|formerly|had\s+(?:been\s+)?(?:granted|denied|dismissed)|Fifth\s+Circuit|"
+                      r"court\s+of\s+appeals|state\s+court|magistrate\s+judge\s+(?:granted|denied))\b|"
+                      # what the motion asks or a description of another order: "Before the Court is ... motion to vacate the order
+                      # ... granting defendants' motion" (2:23-cv-01247 doc 69)
+                      r"^\s*(?:Before|Pending\s+before|Now\s+before)\s+the\s+Court\b|\border\s+(?:[\w,’'.-]+\s+){0,8}?(?:granting|denying)\b|"
+                      # a condition or leave, not the ruling: "Plaintiff may be granted leave to amend" (2:23-cv-01023 doc 61)
+                      r"\b(?:may|might|could|would|will)\s+(?:not\s+)?be\s+(?:granted|denied)\b|\bleave\s+to\s+amend\b", re.I)
+
+
+def _opening(text: str) -> list[str]:
+    head = _HEADING.search(text[:6000])
+    body = text[head.end() if head else 0:][:2500]
+    if (b := _BODY_START.search(body)):
+        body = body[:b.start()]
+    body = re.sub(r"\s+", " ", body)
+    return [s[:SEGMENT_CHARS] for s in _SENTENCE_END.split(body) if not _HISTORY.search(s)]
+
+
+# The clerk's closing lines of docket text: the signature line, attachments ("(Attachments: # 1 Remand Letter)"), and initials.
+_DOCKET_TAIL = re.compile(r"\bSigned\s+by\b.{0,100}?\bon\s+\d{1,2}/\d{1,2}/\d{2,4}.*$|\(Attachments?:[^)]*\)", re.I | re.S)
+
+
+# "Motion to Reconsider Order Granting Summary Judgment" names an order by its title; the title's verb is not a ruling, so
+# it is joined to "Order" where no verdict pattern reads it (2:17-cv-03543 doc 73). "ORDER granting 12 Motion" stays.
+_TITLE_VERB = re.compile(r"\b(Order)\s+(Granting|Denying)\b")
+_TITLE_VERB_JOINED = re.compile(r"\b(Order)_(Granting|Denying)\b")
+
+
+def _prepared(text: str, source: str) -> str:
+    if source == "docket":
+        return _TITLE_VERB.sub(r"\1_\2", _DOCKET_TAIL.sub(" ", text))
+    return _TITLE_VERB.sub(r"\1_\2", _CITED_RULING.sub(" ", _STAMP.sub(" ", unspace(text))))
 
 
 def combine(found: list[str], one_motion: bool) -> str:
@@ -118,11 +261,10 @@ def combine(found: list[str], one_motion: bool) -> str:
 
 def _picked(text: str, event: str, r12: int, r56: int, source: str):
     """Yield (segments about the motion this ruling is counted for, one_motion) for each place worth reading:
-    the "IT IS ORDERED" paragraphs first, then (for an order) the conclusion."""
+    the "IT IS ORDERED" paragraphs first, then (for an order) the conclusion and the opening paragraph."""
     focus, kinds = _focus(event, r12, r56)
-    if source != "docket":
-        text = _CITED_RULING.sub(" ", _STAMP.sub(" ", text))
-    tries = [_segments(text, source)] + ([_conclusion(text)] if source == "order" else [])
+    text = _prepared(text, source)
+    tries = [_segments(text, source)] + ([_conclusion(text), _opening(text)] if source == "order" else [])
     for segs in tries:
         focused = [s for s in segs if focus and focus.search(s)]
         yield (focused or [s for s in segs if _MOTION.search(s)]), bool(focused) and kinds == 1
@@ -136,28 +278,444 @@ def classify(text: str | None, event: str = "", r12: int = 0, r56: int = 0, sour
     """
     if not text:
         return ""
+    ctx = context(event)
+    prepared = _prepared(text, source)
     for picked, one_motion in _picked(text, event, r12, r56, source):
-        if value := combine([v for s in picked if (v := _verdict(s))], one_motion):
-            return value
+        if value := combine([v for s in picked if (v := _verdict(s, ctx))], one_motion):
+            return _with_leave(value, prepared, picked)
     return ""
 
 
-# Docket number of a motion: "granting 12 Motion to Dismiss" in docket text; "(R. Doc. 12)", "(Rec. Doc. 12)",
-# "ECF No. 12" or "Doc. 12" beside the motion's name in an order.
+def _with_leave(value: str, prepared: str, picked: list[str]) -> str:
+    """A grant with leave to amend stated after the ruling, in a later paragraph ("IT IS ORDERED that the Motion to Dismiss
+    is GRANTED. IT IS ORDERED that Plaintiffs may amend the Complaint within 20 days")."""
+    if value != "granted" or not picked:
+        return value
+    at = prepared.find(picked[0][:80])
+    rest = prepared[at:] if at >= 0 else ""
+    return "granted_leave" if _LEAVE_YES.search(rest) and not _LEAVE_NO.search(rest) else value
+
+
+# ---------------------------------------------------------------- one reading per motion
+# Docket number of a motion: "granting 12 Motion to Dismiss" or "12 , 15 Motion" in docket text; "(R. Doc. 12)",
+# "(Rec. Doc. 12)", "R. Docs. 39, 40", "ECF No. 12" or "Doc. 12" beside the motion's name in an order or in docket text.
 _DOCKET_MOTION_NO = re.compile(r"\b(\d{1,4})\s+motion\b", re.I)
-_ORDER_DOC_REF = re.compile(r"\b(?:R\.?\s*Doc\.?|Rec\.?\s*Doc\.?|Record\s+Doc(?:ument|\.)?|ECF\s+(?:No\.?|Doc\.?)|Dkt\.?(?:\s*No\.?)?|Doc(?:ument|\.)?)"
-                            r"\s*(?:No\.?\s*)?#?\s*(\d{1,4})\b", re.I)
+# The number may not be a rule's or a statute's ("Rule 56 Motion", "Rule 12 motion"), and no sentence may end between the
+# number and the motion ("re 39 Judgment. The motion is denied": 39 is the judgment).
+_NUMS_BEFORE_MOTION = re.compile(r"(?<!Rule\s)(?<!Rules\s)(?<!§\s)(?<!§)\b(\d{1,5}(?:\s*(?:,|and|&)\s*\d{1,5})*)\s+"
+                                 r"(?=(?:[\w'’()/.-]{0,29}[\w'’()/-]\s+){0,3}motions?\b)", re.I)
+_REF = re.compile(r"\b(?:R\.?\s*Docs?\.?|Rec\.?\s*Docs?\.?|Record\s+Doc(?:ument)?s?\.?|ECF\s+(?:Nos?\.?|Docs?\.?)|Dkt\.?(?:\s*Nos?\.?)?|"
+                  r"Docs?\.|Documents?)\s*(?:Nos?\.?\s*)?#?\s*(\d{1,5}(?:\s*(?:,|and|&)\s*(?:R\.?\s*Doc\.?\s*)?\d{1,5})*)", re.I)
+# Clauses of docket text: CM/ECF joins rulings with "; " and starts decretal sentences with "IT IS (FURTHER) ORDERED".
+_CLAUSE = re.compile(r";\s+|(?=\b(?:IT\s+IS\s+(?:FURTHER\s+|HEREBY\s+|ALSO\s+)*ORDERED|FURTHER\s+ORDERED|ORDERED\s+that)\b)"
+                     r"|(?<!part and )(?=\b(?:granting|denying|finding\s+as\s+moot|mooting|deferring)\b)", re.I)
+# "6 Motion to Dismiss Case is GRANTED and 5 Motion ... is DENIED AS MOOT": another motion's number after "and".
+# "8 Motion ... is DENIED AS MOOT, 34 Motion ... is GRANTED" as well; a comma inside a list of numbers ("46 , 47 , 48 , 49
+# Motions to Dismiss") splits nothing.
+_AND_NEXT = re.compile(r"(?:\s+and|(?<![\d\s])\s*,(?:\s*and)?)\s+(?=(?:the\s+)?\d{1,5}\s+(?:[\w'’()/.-]{1,30}\s+){0,3}motions?\b)", re.I)
+_NUMS = re.compile(r"\d{1,5}")
+_ANY_VERDICT = re.compile(r"\b(?:grant(?:ed|ing|s)|den(?:ied|ying|ies)|moot(?:ed)?|dismiss(?:ed|es)|affirm(?:ed|s)|overrul(?:ed|es)|"
+                          r"revers(?:ed|es)|vacated|stayed|continued)\b", re.I)
 
 
-def motion_doc(text: str | None, event: str = "", r12: int = 0, r56: int = 0, source: str = "order") -> str:
-    """The docket number of the motion this ruling decides, read from the segment that carried the verdict, or ""."""
+def _numbers(group: str) -> list[str]:
+    return _NUMS.findall(group)
+
+
+def _names_motion(segment: str, ref: re.Match, motions: list[int]) -> int | None:
+    """Where the motion's name starts, when the number `ref` cites is the motion's: a "motion" word comes before it in the
+    same sentence, within 220 characters, with no verdict between them. None when the number cites something else (the
+    magistrate judge's order under review, the complaint, a footnote: 2:25-cv-00526 doc 253)."""
+    before = [p for p in motions if p < ref.start() and ref.start() - p <= 220]
+    if not before:
+        return None
+    start = before[-1]
+    # "motion for leave to file a reply memorandum in support of the motion to remand (Rec. Doc. 183)": the number is the
+    # outer motion's, so its name starts at the first "motion" of the phrase (2:21-cv-01443 doc 185). A list ("the motion
+    # to dismiss and the motion to strike") is not one phrase.
+    for p in reversed(before[:-1]):
+        gap = segment[p:start]
+        if re.search(r"\band\b|[,;]|[a-z]{4,}[.!?]\s", gap) or _ANY_VERDICT.search(gap):
+            break
+        start = p
+    between = segment[start:ref.start()]
+    if _ANY_VERDICT.search(between) or re.search(r"[a-z]{4,}[.!?]\s+[A-Z]", between) or _CITES_ORDER.search(between):
+        return None
+    return start
+
+
+# "Motion to Reopen Case and this Court's Order and Reasons compelling arbitration (Rec. Doc. 38)": 38 is the order.
+_CITES_ORDER = re.compile(r"(?:Court|Judge)['’]s\s+(?:[\w,.-]+\s+){0,5}?(?:Order|Judgment|Ruling|Decision|Minute\s+Entry|Report)\b|"
+                          r"\bOrder\s+and\s+Reasons\b|\bReport\s+and\s+Recommendations?\b")
+
+
+def _docket_readings(text: str, ctx: frozenset) -> list[tuple[str, str, str]]:
+    out = []
+    for clause in _CLAUSE.split(_prepared(text or "", "docket")):
+        if not clause or not clause.strip():
+            continue
+        lead = _verdict(clause, ctx)
+        for part in _AND_NEXT.split(clause):
+            v = _verdict(part, ctx) if _ANY_VERDICT.search(part) else lead
+            if not v:
+                continue
+            motions = [m.start() for m in _MOTION.finditer(part)]
+            # Each number with the motion's name after it ("12 Motion to Dismiss"), up to the next number that names one;
+            # or with the name before it ("motion for summary judgment (R. Doc. 18)").
+            marks = list(_NUMS_BEFORE_MOTION.finditer(part))
+            for i, m in enumerate(marks):
+                end = marks[i + 1].start() if i + 1 < len(marks) else len(part)
+                out += [(n, v, part[m.start():end].strip()) for n in _numbers(m.group(1))]
+            for r in _REF.finditer(part):
+                if (start := _names_motion(part, r, motions)) is not None:
+                    out += [(n, v, part[start:r.end()].strip()) for n in _numbers(r.group(1))]
+    seen, kept = set(), []
+    for n, v, words in out:
+        if (n, v) not in seen:
+            seen.add((n, v))
+            kept.append((n, v, words))
+    return kept
+
+
+def _order_readings(segment: str, ctx: frozenset) -> list[tuple[str, str, str]]:
+    """Each docket number cited beside a motion's name in one decretal paragraph, with the verdict the paragraph gives that
+    motion: the verdict after the number, up to the next motion; else the next verdict in the paragraph; else the verdict
+    before the motion's name. A number cited beside something else (the magistrate judge's order under review, the
+    complaint, a footnote) is passed over: the motion's name must come before it in the same sentence, with no verdict
+    between them (2:25-cv-00526 doc 253, where the first number in the paragraph was the order under review)."""
+    out = []
+    motions = [m.start() for m in _MOTION.finditer(segment)]
+    for r in _REF.finditer(segment):
+        start = _names_motion(segment, r, motions)
+        if start is None:
+            continue
+        nxt = next((p for p in motions if p > r.end()), len(segment))
+        v = _verdict(segment[r.end():nxt], ctx) if _ANY_VERDICT.search(segment[r.end():nxt]) else ""
+        v = v or (_verdict(segment[r.end():], ctx) if _ANY_VERDICT.search(segment[r.end():]) else "")
+        v = v or (_verdict(segment[:start], ctx) if _ANY_VERDICT.search(segment[:start]) else "")
+        if v:
+            out += [(n, v, segment[start:r.end()]) for n in _numbers(r.group(1))]
+    return out
+
+
+def per_motion(text: str | None, event: str = "", source: str = "order", own_doc: str = "") -> list[tuple[str, str, str]]:
+    """(docket number, outcome, the words that name the motion) for each motion a docket number in the ruling names, in the
+    order the ruling names them. Docket text is read clause by clause; an order, paragraph by paragraph from its
+    "IT IS ORDERED" paragraphs, then its conclusion. A number at or above the ruling's own is not a motion it decides. The
+    Written Opinions Report's motion links are not a limit: the clerk links the motions an entry terminates, and the text
+    can decide more (2:23-cv-06764 doc 188 granted five motions for summary judgment; the report links one)."""
+    if not text:
+        return []
+    ctx = context(event)
+    if source == "docket":
+        found = _docket_readings(text, ctx)
+    else:
+        prepared = _prepared(text, source)
+        found = [x for seg in _segments(prepared, source) for x in _order_readings(seg, ctx)]
+        if not found:
+            found = [x for seg in _conclusion(prepared) for x in _order_readings(seg, ctx)]
+    own = int(own_doc) if str(own_doc).isdigit() else None
+    by: dict[str, list[tuple[str, str]]] = {}
+    for doc, v, words in found:
+        if (own is not None and int(doc) >= own) or doc == "0":
+            continue
+        by.setdefault(doc, []).append((v, words))
+    # One motion read in two places ("GRANTED as to Count I" ... "DENIED as to Count II") is one motion decided both ways.
+    return [(doc, combine([v for v, _ in got], True), got[0][1]) for doc, got in by.items()]
+
+
+# The motion a ruling is counted for, among the motions it decides. A Rule 41 motion is not a Rule 12 motion though CM/ECF
+# files it as a "Motion to Dismiss": a plaintiff's notice, stipulation, or motion for voluntary dismissal (Rule 41(a)),
+# or a defendant's motion to dismiss for failure to prosecute (Rule 41(b)).
+_R12_NAME = re.compile(r"dismiss|judgment\s+on\s+the\s+pleadings|12\s*\(\s*[bc]\s*\)|more\s+definite", re.I)
+_R56_NAME = re.compile(r"summary\s+judgment|rule\s+56", re.I)
+VOLUNTARY_RE = re.compile(r"\bvoluntar\w*\s+(?:motion\s+(?:to|for)\s+)?dismiss|\bstipulat\w*\s+(?:of\s+|for\s+)?(?:voluntary\s+)?dismiss|"
+                          r"\bnotice\s+of\s+(?:voluntary\s+)?dismissal|\bRule\s+41\s*\(\s*a\s*\)|\b41\s*\(\s*a\s*\)\s*\(\s*[12]\s*\)", re.I)
+# CM/ECF's own event for Rule 41(b) is "Motion to Dismiss for Lack of Prosecution".
+PROSECUTE_RE = re.compile(r"\bfail(?:ure|ed|ing)?\s+to\s+prosecute\b|\b(?:want|lack)\s+of\s+prosecution\b|\binvoluntary\s+dismissal\b|"
+                          r"\b41\s*\(\s*b\s*\)", re.I)
+# Words of a Rule 12 motion: a motion "to dismiss for failure to state a claim and want of prosecution pursuant to
+# Rules 12(b)(6) and 41(b)" (2:23-cv-07117 doc 61) stays a Rule 12 motion.
+RULE12_WORDS = re.compile(r"\b12\s*\(\s*[bc]\s*\)|\bRule\s+12\b|failure\s+to\s+state|lack\s+of\s+(?:subject[-\s]+matter\s+|personal\s+)?"
+                          r"jurisdiction|judgment\s+on\s+the\s+pleadings|insufficient\s+(?:service|process)|improper\s+venue|"
+                          r"more\s+definite|prescri(?:bed|ption)|time[-\s]barred|statute\s+of\s+limitations", re.I)
+
+
+def _rule41(words: str) -> bool:
+    """The words of one motion (its name, or its own words in docket text) name Rule 41 and no Rule 12 ground."""
+    return bool((VOLUNTARY_RE.search(words) or PROSECUTE_RE.search(words)) and not RULE12_WORDS.search(words))
+
+
+# A sentence that describes a filing as a Rule 41 request: a motion, or a party who moves, for one within the sentence
+# ("Plaintiff Jenna Combel moves to dismiss without prejudice all class action claims ... under Fed. R. Civ. P.
+# 41(a)(2)", 2:25-cv-01252 doc 49), or a stipulation or notice of dismissal. A sentence that tells what a party did
+# earlier ("Mr. Clement ... has since voluntarily dismissed that party", 2:23-cv-04754 doc 26) is not one.
+_R41_TERMS = (r"voluntar\w*\s+(?:motion\s+(?:to|for)\s+)?dismiss|failure\s+to\s+prosecute|(?:want|lack)\s+of\s+prosecution|"
+              r"involuntary\s+dismissal|41\s*\(\s*[ab]\s*\)")
+_RULE41_DESC = re.compile(r"(?:\bmotions?\b|\bmov(?:e|es|ed|ing)\s+(?:to|for)\b)[^.;]{0,160}?\b(?:" + _R41_TERMS + r")|"
+                          r"\bstipulat\w*\s+(?:of\s+|for\s+)?(?:voluntary\s+)?dismiss|\bnotice\s+of\s+(?:voluntary\s+)?dismissal", re.I)
+# Periods of citation abbreviations ("Fed. R. Civ. P. 41(b)") end no clause.
+_ABBREV_DOT = re.compile(r"\b(Fed|R|Civ|P|Pro|Proc|Rec|Doc|Docs|No|Nos|La|Stat|Ann|Inc|Co|Corp|Ltd|Mr|Ms|Mrs|Dr|St|Jr|v)\.", re.I)
+
+
+def _describes41(sentence: str) -> bool:
+    return bool(_RULE41_DESC.search(_ABBREV_DOT.sub(r"\1", sentence)) and not RULE12_WORDS.search(sentence))
+
+
+# A motion's own words in a reading: up to its verb or the end of its sentence ("118 Motion of voluntary dismissal without
+# prejudice is GRANTED"), so a later sentence ("Given Plaintiff's voluntary dismissal, these claims are dismissed",
+# 2:21-cv-02304 doc 53, a Rule 12(b)(6) ruling) does not describe it.
+_OWN_WORDS_END = re.compile(r"\s(?:is|are|be|was|were)\s|[.;](?:\s|$)|\b(?:grant\w*|den(?:ied|ying|ies)|moot\w*|dismissed)\b", re.I)
+
+
+def _own_words(words: str) -> str:
+    m = _MOTION.search(words or "")
+    if not m:
+        return ""
+    cut = _OWN_WORDS_END.search(words, m.end())
+    return words[:cut.start()] if cut else words
+
+
+_FILING = re.compile(r"\bmotions?\b|\bstipulat|\bnotice\b|\bmov(?:e|es|ed|ing)\s+(?:to|for)\b", re.I)
+
+
+def _sentences(text: str) -> list[str]:
+    # "R." and "Civ." end no sentence.
+    return re.split(r"(?<=[a-z]{3}[.!?])\s+", text)
+
+
+def rule41_docs(order_text: str | None, readings: list[tuple[str, str, str]], names: dict | None = None,
+                text: str = "") -> set[str]:
+    """The docket numbers, among the motions the ruling decides, of Rule 41 motions: the motion's name in the Written
+    Opinions Report, its own words in the docket text, or the sentence of the order's opening that cites its number
+    ("a Joint Stipulation of Dismissal Without Prejudice (R. Doc. 6)", "Motion to Dismiss for Failure to Prosecute. R. Doc.
+    19.") say so and do not name a Rule 12 ground. A ruling on one motion to dismiss whose docket text and opening name no
+    Rule 12 ground is read from the first sentence that names a motion to dismiss ("Before the Court is a Joint Motion to
+    Dismiss Plaintiff's Lawsuit for Failure to Prosecute", 2:22-cv-02377 doc 52)."""
+    names = names or {}
+    docs = {d for d, _, _ in readings} | set(names)
+    own = {d: names.get(d, "") + " " + _own_words(words) for d, _, words in readings}
+    out = {d for d, w in own.items() if _rule41(w)}
+    # A Rule 12 ground in the motion's own words outweighs the event its filer picked (a "Motion to Dismiss for Lack of
+    # Prosecution" brought "pursuant to Federal Rules of Civil Procedure 12(b)(6) and 41(b)", 2:23-cv-07117 doc 61).
+    vetoed = {d for d, w in own.items() if RULE12_WORDS.search(w)}
+    out |= {d for d, n in names.items() if _rule41(n)}
+    head = re.sub(r"\s+", " ", _STAMP.sub(" ", unspace(order_text[:4000]))) if order_text else ""
+    last = 0
+    for r in _REF.finditer(head):
+        window = head[max(last, r.start() - 240):r.start()]
+        last = r.end()
+        # The sentence that cites the number, or the one before when the citation stands alone after it.
+        parts = [p for p in _sentences(window) if p.strip()]
+        while len(parts) > 1 and len(parts[-1].strip()) < 4:
+            parts.pop()
+        if not parts or not _FILING.search(parts[-1]):
+            continue
+        if RULE12_WORDS.search(parts[-1]):
+            vetoed |= set(_numbers(r.group(1)))
+        elif _describes41(parts[-1]):
+            out |= set(_numbers(r.group(1)))
+    dismiss = set(_dismiss_docs(readings, names))
+    if len(dismiss) == 1 and not out & dismiss and rule41_text(text, head):
+        out |= dismiss
+    return (out - vetoed) & docs
+
+
+def _dismiss_docs(readings, names) -> list[str]:
+    words = {d: w for d, _, w in readings}
+    return [d for d in dict.fromkeys(list(words) + list(names or {})) if _R12_NAME.search((names or {}).get(d) or words.get(d, ""))]
+
+
+def rule41_text(text: str, head: str = "") -> bool:
+    """True when a ruling's docket text and the opening of its order name no Rule 12 ground and a sentence that names a
+    motion to dismiss names Rule 41 ("Before the Court is Defendant's Opposed Motion to Dismiss and for Sanctions,
+    requesting that the Court dismiss Plaintiff's claims ... for failure to prosecute", 2:21-cv-01317 doc 35)."""
+    whole = (text or "") + " " + (head or "")[:2500]
+    if RULE12_WORDS.search(whole):
+        return False
+    return any(re.search(r"di\s?smiss", x, re.I) and _describes41(x) for x in _sentences(whole))
+
+
+# The site's motion categories (MCAT_RULES in assets/js/shared.js; keep the two the same): after the Rule 12 and Rule 56
+# flags, the first rule whose words appear anywhere in the ruling's event decides the category.
+CATEGORY_RULES = (
+    ("remand", re.compile(r"remand", re.I)),
+    ("limine", re.compile(r"in limine", re.I)),
+    ("daubert", re.compile(r"daubert|exclude|expert", re.I)),
+    ("arbitration", re.compile(r"arbitrat|a rbitration", re.I)),
+    ("discovery", re.compile(r"compel(?!\s+(?:appraisal|mediation|settlement|enforcement|compliance with (?:the )?settlement))|"
+                             r"protective order|quash(?!\s+(?:service|jury|summons|(?:the\s+)?indictment))|discovery|deposition|"
+                             r"subpoena|interrogator|\bproduc(?:e|tion)\b|requests? for admission|medical examination", re.I)),
+    ("injunction", re.compile(r"restraining order|injunction|\btro\b", re.I)),
+    ("reconsideration", re.compile(r"reconsider", re.I)),
+    ("stay", re.compile(r"motion to stay\b", re.I)),
+    ("default", re.compile(r"default", re.I)),
+    ("fees", re.compile(r"attorney'?s? fees|\bfees\b", re.I)),
+)
+
+
+def category(event: str, r12: int = 0, r56: int = 0) -> str:
+    """The motion category the site counts a ruling under (motionCategory() in assets/js/shared.js)."""
+    if r12:
+        return "r12"
+    if r56:
+        return "r56"
+    return next((name for name, rx in CATEGORY_RULES if rx.search(event or "")), "othermotion")
+
+
+def principal(readings: list[tuple[str, str, str]], event: str = "", r12: int = 0, r56: int = 0,
+              names: dict | None = None, rule41: set | frozenset = frozenset()) -> list[tuple[str, str]]:
+    """The readings this ruling is counted for: the motions of the category the site counts it under (its Rule 12 motions
+    on a Rule 12 ruling, a Rule 41 motion left out; its Rule 56 motions on a Rule 56 ruling; its motions to remand on
+    a remand ruling); on a ruling in no named category, the motions its event names. A ruling counted for a motion that
+    no number names returns none, and is then read as a whole."""
+    return [(d, v) for d, v, _ in _counted(readings, event, r12, r56, names, rule41)[0]]
+
+
+def _counted(readings, event, r12, r56, names, rule41):
+    """principal() with each motion's own name, and whether the readings name every motion of the ruling's category that
+    its event lists (when one is missing, the readings found are not the whole ruling)."""
+    names = names or {}
+    label = lambda d, w: _own_name(names.get(d) or w)  # noqa: E731
+    cat = category(event, r12, r56)
+    rx = {"r12": _R12_NAME, "r56": _R56_NAME, **dict(CATEGORY_RULES)}.get(cat) or _event_names(event)
+    if rx is None:
+        return [(d, v, label(d, w)) for d, v, w in readings], True
+    kept = [(d, v, label(d, w)) for d, v, w in readings if rx.search(label(d, w)) and not (cat == "r12" and d in rule41)]
+    # A motion for leave, to expedite, or for oral argument decided beside the motion it concerns does not count for it.
+    main = [x for x in kept if not _PROCEDURAL_NAME.search(x[2])] or kept
+    listed = set()
+    for phrase, name in re.findall(r"(motion\s+(?:to|for|in)\s+([a-z][a-z ]*?))(?=\s*(?:/|,|\(|$|\band\b))", (event or "").lower()):
+        words = [w for w in name.split() if w not in ("partial", "the", "a", "an")]
+        if words and rx.search(phrase) and not _PROCEDURAL_NAME.search(phrase) and words[0] != "miscellaneous":
+            listed.add(words[0][:9])
+    whole = all(any(re.search(r"\b" + re.escape(w), x[2], re.I) for x in main) for w in listed)
+    return main, whole
+
+
+_PROCEDURAL_NAME = re.compile(r"^\W*(?:[\w'’.-]+\s+){0,5}?motions?\s+(?:(?:for|to)\s+)?(?:leave|expedite|expedited|oral\s+argument)\b", re.I)
+
+
+def _own_name(label: str) -> str:
+    """A motion's own name, without the motion it concerns: "Motion to Defer Consideration of Plaintiff's Motion for
+    Partial Summary Judgment" is a motion to defer, not a motion for summary judgment (2:24-cv-02339 doc 31). Names the
+    report lists under one number ("Motion to Dismiss Case; Motion to Stay") are each kept."""
+    return "; ".join(_one_name(x) for x in (label or "").split("; "))
+
+
+def _one_name(label: str) -> str:
+    first = _MOTION.search(label)
+    if not first:
+        return label
+    second = _MOTION.search(label, first.end())
+    return label[:second.start()] if second else label
+
+
+def _event_names(event: str) -> re.Pattern | None:
+    """The first word of each motion the event names ("compel", "remand", "summary"), for matching a motion's name."""
+    words = []
+    for name in re.findall(r"motion\s+(?:to|for|in)\s+([a-z][a-z ]*?)(?=\s*(?:/|,|\(|$|\band\b))", (event or "").lower()):
+        parts = [w for w in name.split() if w not in ("partial", "the", "a", "an")]
+        if parts and parts[0] not in ("miscellaneous", "leave"):
+            words.append(re.escape(parts[0][:9]))
+    return re.compile(r"\b(?:" + "|".join(dict.fromkeys(words)) + ")", re.I) if words else None
+
+
+def rule41_only(readings: list[tuple[str, str, str]], names: dict | None, rule41: set, text: str = "",
+                head: str = "") -> bool:
+    """True when every motion to dismiss the ruling decides is a Rule 41 motion: the ruling is not a Rule 12 ruling. A
+    ruling whose text numbers no motion to dismiss is read whole (rule41_text())."""
+    dismiss = _dismiss_docs(readings, names)
+    return all(d in rule41 for d in dismiss) if dismiss else rule41_text(text, head)
+
+
+def read_ruling(text: str | None, event: str = "", r12: int = 0, r56: int = 0, source: str = "order", own_doc: str = "",
+                motions: list[dict] | None = None, order_text: str | None = None) -> dict:
+    """Everything this module reads from one ruling.
+
+    outcome    the outcome the ruling is counted for: the outcomes of the motions principal() picks, combined (two motions
+               decided differently are "mixed"), else classify()'s reading of the whole ruling, else ""
+    readings   (docket number, outcome, words) for each motion a number names
+    counted    the (docket number, outcome) pairs of the motions the ruling is counted for
+    rule41     docket numbers of Rule 41 motions (voluntary dismissal, failure to prosecute) among the motions decided
+    rule41_only  every motion to dismiss decided is a Rule 41 motion
+
+    `motions` is the Written Opinions Report's list of motions the ruling decides ({"doc", "name"}); when given, only those
+    numbers count and their names are used. `order_text` is the order's own text, read for Rule 41 motions when
+    `text` is docket text."""
+    names: dict[str, str] = {}
+    for m in motions or []:
+        if m.get("doc"):
+            # One filing can carry two motions under one number ("21 Motion to Dismiss Case and ... 21 Motion to Stay").
+            names[str(m["doc"])] = "; ".join(x for x in (names.get(str(m["doc"])), m.get("name", "")) if x)
+    readings = per_motion(text, event, source, own_doc)
+    order = order_text if source == "docket" else text
+    vol = rule41_docs(order, readings, names, text if source == "docket" else "")
+    head = re.sub(r"\s+", " ", _STAMP.sub(" ", unspace(order[:4000]))) if order else ""
+    counted, whole = _counted(readings, event, r12, r56, names, vol) if readings else ([], False)
+    counted = [(d, v) for d, v, _ in counted]
+    outcome = combine([v for _, v in counted], len(counted) == 1) if counted and whole else ""
+    whole_reading = classify(text, event, r12, r56, source)
+    if outcome == "granted" and whole_reading == "granted_leave":
+        outcome = whole_reading
+    return {"outcome": outcome or whole_reading, "readings": readings, "counted": counted,
+            "rule41": vol, "rule41_only": bool(r12) and rule41_only(readings, names, vol, text if source == "docket" else "", head)}
+
+
+def motion_doc(text: str | None, event: str = "", r12: int = 0, r56: int = 0, source: str = "order", own_doc: str = "") -> str:
+    """The docket number of the motion this ruling decides, read beside the motion's name, or ""."""
     if not text:
         return ""
-    for picked, _ in _picked(text, event, r12, r56, source):
-        for seg in picked:
-            if not _verdict(seg):
+    readings = per_motion(text, event, source, own_doc)
+    picked = principal(readings, event, r12, r56) if readings else []
+    return picked[0][0] if picked else ""
+
+
+# ---------------------------------------------------------------- the motions a ruling decides, by name
+_NAME = re.compile(r"\bmotions?\s+(?:to|for|in)\s+[A-Za-z]", re.I)
+# Where a motion's name ends: its docket number or citation, a comma, the verb, or who filed it.
+_NAME_END = re.compile(r"\s*[(,;:]|\s+(?:is|are|be|was|were|filed|brought|submitted|which|that|as|pursuant|under|or|and\s+(?:the\s+)?\d|"
+                       r"R\.?\s*Docs?\.?|Rec\.?\s*Docs?\.?|ECF|Doc\.|is\s+hereby)\b|\s+\d|[.!?](?:\s|$)", re.I)
+_RULED_AFTER = re.compile(r"[^;]{0,120}?\b(?:is|are|be|stands?)\s+(?:hereby\s+|herewith\s+|therefore\s+|accordingly\s+|also\s+)?"
+                          r"(?:granted|denied|dismissed|moot|overruled|affirmed|stayed|continued|deferred)\b", re.I)
+
+
+def motion_name(words: str) -> str:
+    """The name of the motion in `words` ("Defendants' 7 12(b)(6) Motion to Dismiss is GRANTED" -> "Motion to Dismiss"),
+    or "" when no motion is named."""
+    m = _NAME.search(words or "")
+    if not m:
+        return ""
+    rest = words[m.start():][:160]
+    cut = _NAME_END.search(rest, len(m.group(0)))
+    name = re.sub(r"\s+", " ", rest[:cut.start()] if cut else rest).strip()
+    name = re.sub(r"^motions\b", "Motion", name, flags=re.I)
+    name = _TITLE_VERB_JOINED.sub(r"\1 \2", name)       # "Order_Granting", joined by _prepared(), reads as written
+    return name if len(name.split()) >= 3 else ""
+
+
+def ruled_names(text: str | None, source: str = "docket", own_doc: str = "") -> list[str]:
+    """The names of the motions a ruling decides, in the order it names them: each motion a docket number names beside a
+    verdict, then each motion named just before its verdict ("the Motion to Remand is GRANTED"). A motion mentioned in
+    passing ("Plaintiff is granted leave to file a motion for summary judgment") is not one."""
+    if not text:
+        return []
+    names = [motion_name(w) for _, _, w in per_motion(text, "", source, own_doc)]
+    prepared = _prepared(text, source)
+    segs = _CLAUSE.split(prepared) if source == "docket" else (_segments(prepared, source) or _conclusion(prepared))
+    for seg in segs:
+        if not seg:
+            continue
+        for m in _MOTION.finditer(seg):
+            name = motion_name(seg[m.start():])
+            if not name:
                 continue
-            m = (_DOCKET_MOTION_NO if source == "docket" else _ORDER_DOC_REF).search(seg)
-            if m:
-                return m.group(1)
-    return ""
+            rest = seg[m.start() + len(name):]
+            ruled = _RULED_AFTER.match(rest)
+            if ruled and not _MOTION.search(rest[:ruled.end()]):
+                names.append(name)
+    out: list[str] = []
+    for n in names:
+        if n and not any(x.lower() == n.lower() for x in out):
+            out.append(n)
+    return out

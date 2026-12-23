@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import import_written_opinions as iw  # noqa: E402
+import motion_rulings  # noqa: E402
 import update  # noqa: E402
 import written_opinions_report as report  # noqa: E402
-from outcome_text import classify  # noqa: E402
 
 PAGE = """<center><h2>Written Opinions Report</h2>
 <h3 style="margin-top:0;margin-bottom:0">Filed Report Period: 1/1/2026 - 10/20/2026</h3>
@@ -85,6 +85,18 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(iw.report_gaps([["2025-01-01", "2025-12-21"], ["2025-12-21", "2025-12-31"], ["2026-01-01", "2026-10-20"]]), [])
 
 
+class FakeStore:
+    """The opinion text store (opinion_text.Store), holding the given texts as GovInfo copies."""
+    def __init__(self, texts):
+        self.texts = texts
+
+    def has(self, case, doc):
+        return (case, doc) in self.texts
+
+    def read(self, case, doc):
+        return (self.texts[(case, doc)], "govinfo") if (case, doc) in self.texts else ("", "")
+
+
 class ImportTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -96,12 +108,13 @@ class ImportTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def run_import(self, opinions, outcomes, dockets, calendar):
+    def run_import(self, opinions, outcomes, dockets, calendar, store=None):
+        """The importer, then the motion-ruling pass that reads outcomes, as the updater runs them."""
         judges = [{"code": "DJP", "bench_start": "2000-01-01"}, {"code": "SSV", "bench_start": "2000-01-01"}, {"code": "WJC", "bench_start": "2025-12-22"},
                   {"code": "BSL", "bench_start": "2000-01-01"}]
         note = []
-        iw.apply_imports(self.tmp, opinions, outcomes, dockets, calendar, judges, "2026-10-20", note, classify,
-                         update.opinion_flags, update.judge_code, update.rules_on_motion)
+        iw.apply_imports(self.tmp, opinions, outcomes, dockets, calendar, judges, "2026-10-20", note, update.opinion_flags, update.judge_code)
+        motion_rulings.reread(opinions, outcomes, iw.load_rows(self.tmp), store, "2026-10-20", update.rules_on_motion, update.opinion_flags)
         return note
 
     def test_apply(self):
@@ -164,10 +177,13 @@ class ImportTest(unittest.TestCase):
         self.run_import([], outcomes, {}, [])
         self.assertEqual({k: outcomes["2:25-cv-01999|30"].get(k) for k in ("outcome", "src", "motion_doc", "motion_filed")},
                          {"outcome": "granted", "src": "docket_text", "motion_doc": "22", "motion_filed": None})
-        agrees = {**wrong, "outcome": "granted_leave"}
-        outcomes = {"2:25-cv-01999|30": dict(agrees)}
-        self.run_import([], outcomes, {}, [])
-        self.assertEqual(outcomes["2:25-cv-01999|30"], agrees)
+        # The order's own text adds detail the docket text does not state (leave to amend): the detail stays.
+        store = FakeStore({("2:25-cv-01999", "30"): "IT IS ORDERED that the Partial Motion to Dismiss (R. Doc. 22) is GRANTED. "
+                                                   "Plaintiff may amend the complaint within 21 days."})
+        outcomes = {"2:25-cv-01999|30": {**wrong, "outcome": "granted_leave"}}
+        self.run_import([], outcomes, {}, [], store)
+        self.assertEqual({k: outcomes["2:25-cv-01999|30"].get(k) for k in ("outcome", "src", "motion_doc")},
+                         {"outcome": "granted_leave", "src": "govinfo_text", "motion_doc": "22"})
         hand = {**wrong, "src": "manual"}
         outcomes = {"2:25-cv-01999|30": dict(hand)}
         self.run_import([], outcomes, {}, [])

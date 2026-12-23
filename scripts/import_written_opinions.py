@@ -8,9 +8,8 @@
    - an opinion not on file is added (src "pacer_wo"), credited to the district judge who signed it, or for a
      magistrate judge's report or a consent case, to the case's judge as the case number shows;
    - an opinion on file credited to a different district judge than the one who signed it is corrected;
-   - an outcome is read from the docket text where none is on file, an automatic read found none, or a reading of the
-     order's own text disagrees with it (hand entries are never changed), with the decided motion's docket number from
-     the text's links;
+   - an opinion on file whose event names no motion ("Order") takes the motions its docket text decides, and one that
+     the text shows is a report and recommendation is marked as one (motion outcomes are read in motion_rulings.py);
    - each case's nature of suit, cause, flags, and magistrate judge go to data/dockets.json where not already known;
    - the start of the opinion counts moves back to the earliest report period's first day, and any days between report
      periods that no report covers are listed in data/calendar.json ("opinions_gap") so the site leaves them out of
@@ -28,11 +27,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import outcome_text  # noqa: E402
 import written_opinions_report as report  # noqa: E402
-from outcome_text import FAMILY  # noqa: E402
-
-# Outcomes the updater read from an order's text (a GovInfo PDF or CourtListener's copy), which the docket text outranks.
-READ_FROM_ORDER = ("govinfo_text", "opinion_text")
 
 MAGISTRATES = {"DPC": "Donna Phillips Currault", "KWR": "Karen Wells Roby", "EJD": "Eva J. Dossier", "JVM": "Janis van Meerveld",
                "MBN": "Michael B. North", "DMD": "Dana M. Douglas"}
@@ -55,16 +51,45 @@ MOTION_EVENTS = [
 ]
 
 
+# A report and recommendation by its heading in the docket text: "REPORT AND RECOMMENDATIONS re ...", "PARTIAL REPORT AND
+# RECOMMENDATION", "FINDINGS AND RECOMMENDATION", "ORDER AND REPORT AND RECOMMENDATION", "RECOMMENDATION AND ORDER ...".
+RR_RE = re.compile(r"^(?:[A-Za-z*]+,?\s+){0,3}?(?:(?:report|findings?)(?:\s+and|,)\s+(?:[a-z]+\s+and\s+)?recommendations?|"
+                   r"(?:order\s+and\s+)?recommendations?(?:\s+and\s+order)?)\b", re.I)
+ADOPTING_RE = re.compile(r"\b(?:adopt|approv)\w*\b", re.I)
+
+
+def is_rr(text: str, event: str = "") -> bool:
+    """A report and recommendation, by the heading of the clerk's docket text, by "IT IS RECOMMENDED" in its opening
+    lines, or by the event name; an order adopting one is not. Until Dec. 23, 2026 the importer took only a heading that
+    began "REPORT AND RECOMMENDATION", and six findings and recommendations and partial reports (2:16-cv-01131 doc 685,
+    2:24-cv-01944 docs 11 and 12, among them) counted as rulings on the motions they recommended outcomes for."""
+    head = (text or "").strip()[:300]
+    if ADOPTING_RE.search(head[:60]) or ADOPTING_RE.search((event or "")[:40]):
+        return False
+    return bool(RR_RE.match(head)) or "IT IS RECOMMENDED" in head.upper() or bool(re.search(r"report and recommendation", event or "", re.I))
+
+
+def recommends_only(text: str) -> bool:
+    """A report and recommendation that orders nothing: "ORDER AND REPORT AND RECOMMENDATIONS: IT IS ORDERED that the 70
+    Motion for Sanctions is GRANTED" also rules on a motion, so it stays a ruling."""
+    return is_rr(text) and not re.match(r"\s*(?:ORDER\b|RECOMMENDATIONS?\s+AND\s+ORDER\b)", text or "", re.I)
+
+
 def event_for(row: dict) -> str:
+    """The CM/ECF event for a ruling, from the report's docket text and its motion links: "Order on Motion to Dismiss",
+    "Report and Recommendations". A ruling whose text links no motion takes the motions its text decides (until Dec. 23,
+    2026 such a ruling was "Order" and left out of every motion figure: 2:23-cv-07344 doc 9, "Defendants' 7 12(b)(6)
+    Motion to Dismiss is GRANTED")."""
     t = row["text"].upper()
-    if t.startswith("REPORT AND RECOMMENDATION"):
+    if recommends_only(row["text"]):
         return "Report and Recommendations"
     if re.match(r"ORDER\s+(?:AND\s+REASONS\s+)?(?:ADOPTING|APPROVING)\b[^.]{0,40}?REPORT\s+AND\s+RECOMMENDATION", t):
         return "Order Adopting Report and Recommendations"
     if t.startswith("FINDINGS OF FACT"):
         return "Findings of Fact & Conclusions of Law"
     events = []
-    for m in row.get("motions", []):
+    motions = row.get("motions") or [{"name": n} for n in outcome_text.ruled_names(row["text"], "docket", row.get("doc", ""))]
+    for m in motions:
         name = m["name"].rstrip(",").strip()
         low = name.lower()
         core = re.sub(r"^(?:(?:partial|joint|renewed|amended|supplemental|second|third|first|unopposed|consent|ex parte|cross)[\s/-]+)+", "", low)
@@ -135,14 +160,23 @@ def transferor_ruling(r: dict) -> bool:
     return bool(TRANSFER_RE.search(r.get("text") or ""))
 
 
+def load_rows(data_dir: Path) -> dict:
+    """Every report row on file, by (case, doc)."""
+    rows = {}
+    for f in sorted((data_dir / "imports").glob("wo_*.json")) if (data_dir / "imports").exists() else []:
+        for r in json.loads(f.read_text()).get("rows", []):
+            rows[(r["case"], r["doc"])] = r
+    return rows
+
+
 def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets: dict, calendar: list[dict], judges: list[dict],
-                  today: str, note: list[str], classify, opinion_flags, judge_code, rules_on_motion) -> None:
+                  today: str, note: list[str], opinion_flags, judge_code) -> None:
     files = sorted((data_dir / "imports").glob("wo_*.json")) if (data_dir / "imports").exists() else []
     if not files:
         return
     bench = {j["code"]: j["bench_start"] for j in judges}
     by_key = {(o["case"], o["doc"]): o for o in opinions}
-    added = moved = coded = 0
+    added = moved = named = 0
     periods = []
     foreign = set()
     for f in files:
@@ -175,22 +209,15 @@ def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets:
                     # names the motions decided more reliably.
                     event = event_for(r)
                     o.update({"event": event[:160], **opinion_flags(event), "src": "pacer_wo"})
+                elif recommends_only(r["text"]) and not o.get("rr"):
+                    # A recommendation counted as a ruling until Dec. 23, 2026. ("Order" rows take their motions in
+                    # motion_rulings.name_events.)
+                    event = "Report and Recommendations"
+                    o.update({"event": event, **opinion_flags(event)})
+                    named += 1
                 if signer in bench and o.get("judge") != signer and r["date"] >= bench[signer]:
                     o["judge"] = signer  # signed by a district judge other than the one the case is now assigned to
                     moved += 1
-            k = f"{r['case']}|{r['doc']}"
-            old = outcomes.get(k)
-            if rules_on_motion(o) and (old is None or old.get("src") in READ_FROM_ORDER or (old.get("src") != "manual" and old.get("outcome") == "unclear")):
-                value = classify(r["text"], o.get("event", ""), o.get("r12", 0), o.get("r56", 0), "docket")
-                # The clerk's docket text states the ruling; a reading of the order's own text that disagrees with it gives way.
-                # A reading that agrees (the same family) stays, with any detail it adds ("granted, leave to amend").
-                if value and (old is None or old.get("outcome") == "unclear" or FAMILY.get(value, value) != FAMILY.get(old["outcome"], old["outcome"])):
-                    new = {"case": r["case"], "doc": r["doc"], "outcome": value, "src": "docket_text", "at": today,
-                           **({"motion_doc": r["motions"][0]["doc"]} if len(r.get("motions", [])) == 1 else {})}
-                    if old and new.get("motion_doc") and old.get("motion_doc") == new["motion_doc"] and "motion_filed" in old:
-                        new["motion_filed"] = old["motion_filed"]
-                    outcomes[k] = new
-                    coded += 1
             d = dockets.setdefault(r["case"], {"case": r["case"]})
             for field, value in (("nos", r.get("nos")), ("cause", r.get("cause"))):
                 if value and not d.get(field):
@@ -218,8 +245,9 @@ def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets:
             if (outcomes.get(k) or {}).get("src") != "manual":
                 outcomes.pop(k, None)
         note.append(f"Written Opinions Report: {len(dropped)} rulings by another district court in transferred cases taken off")
-    if added or moved or coded:
-        note.append(f"Written Opinions Report: {added} opinions added, {moved} credited to the judge who signed, {coded} outcomes read")
+    if added or moved or named:
+        note.append(f"Written Opinions Report: {added} opinions added, {moved} credited to the judge who signed, "
+                    f"{named} marked as reports and recommendations")
 
 
 def main(argv: list[str] | None = None) -> int:

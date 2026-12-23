@@ -37,7 +37,8 @@ DISCOVER_OVERLAP = dt.timedelta(hours=2)   # each listing starts this long befor
 CASE_STAMP_RE = re.compile(r"Case\s*(\d:\d\d-cv-\d{5})-([A-Z]{2,4})\b")
 # The title an order carries under the caption, first match in the opening text.
 HEADING_RE = re.compile(
-    r"(?m)^\s*(REPORT\s+AND\s+RECOMMENDATIONS?|FINDINGS\s+OF\s+FACT\b[^\n]*|ORDER\s+(?:AND|&)\s+REASONS|"
+    r"(?m)^\s*((?:(?:PARTIAL|CORRECTED|SUPPLEMENTAL|AMENDED|SECOND|THIRD|FINAL)\s+)*(?:REPORT|FINDINGS)\s+AND\s+RECOMMENDATIONS?|"
+    r"FINDINGS\s+OF\s+FACT\b[^\n]*|ORDER\s+(?:AND|&)\s+REASONS|"
     r"MEMORANDUM\s+(?:OPINION\s+)?(?:AND|&)\s+ORDER|ORDER\s+AND\s+OPINION|MEMORANDUM\s+(?:OPINION|RULING)|"
     r"ORDER\s+AND\s+JUDGMENT|JUDGMENT|ORDER|OPINION)\b")
 # A motion's name as orders write it, in title case: "Motion to Dismiss for Failure to State a Claim". Lowercase words
