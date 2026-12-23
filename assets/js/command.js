@@ -221,7 +221,7 @@ function askAuthorities(M, dj) {
   return out;
 }
 // The answer to one query, built from the site's data.
-function askAnswer(Q) {
+function askAnswer(Q, question = '') {
   const S = state.stats; const J = askJudge(Q.judge); const dj = S.names[J.code] ? J.code : '';
   const notFound = J.raw && !J.code ? [el('p', { className: 'ask-n', textContent: `The site does not have a judge named "${J.raw}". The answer covers all judges.` })] : [];
   if (Q.intent === 'motions') {
@@ -241,10 +241,10 @@ function askAnswer(Q) {
   if (Q.intent === 'rank_judges') { const M = askMo({ ...Q, judge: null }, { code: dj }, Q.motion || 'r12'); return { M, J, parts: notFound.concat(askRankAnswer(M)) }; }
   if (Q.intent === 'search_text') {
     const text = (Q.text || '').trim();
-    if (!text) return { J, parts: [el('p', { className: 'ask-a', textContent: 'The question does not name words to search for. Type the words or a quoted phrase.' })] };
+    if (!text) return { J, parts: [el('p', { className: 'ask-a', textContent: 'The question does not name words to search for. Type the words or a quoted phrase.' }), question ? askLink('Research the question in the opinions’ text →', findHref({ ...emptyFinder(), ask: question.slice(0, 600) })) : null].filter(Boolean) };
     const f = { ...emptyFinder(), text, judge: dj, type: Q.motion || '', oc: Q.outcome || '' };
     return { J, parts: notFound.concat([el('p', { className: 'ask-a', textContent: `The opinion search lists every written opinion containing ${text.includes('"') ? text : '“' + text + '”'}${dj ? ' among Judge ' + S.names[dj] + '\'s opinions' : ''}${Q.motion ? ' in rulings on ' + MO_NOUN[Q.motion] : ''}, with the passage around each match.` }),
-      askLink('Open the matching opinions →', findHref(f))]) };
+      askLink('Open the matching opinions →', findHref(f)), question ? askLink('Research the question in the opinions’ text →', findHref({ ...emptyFinder(), ask: question.slice(0, 600) })) : null].filter(Boolean)) };
   }
   if (Q.intent === 'case') {
     const id = normCase(Q.case_number || ''); const c = id && state.cases.find((x) => x.case === id);
@@ -284,7 +284,7 @@ function askCard(item) {
   if (item.state === 'wait') card.append(el('p', { className: 'ask-n', textContent: 'Reading the question…' }));
   else if (item.state === 'error') card.append(el('p', { className: 'ask-n err', textContent: item.error }));
   else {
-    let ans; try { ans = askAnswer(item.query); } catch (e) { ans = { J: { code: '', raw: '' }, parts: [el('p', { className: 'ask-n err', textContent: 'The site could not compute an answer for this question.' })] }; }
+    let ans; try { ans = askAnswer(item.query, item.question); } catch (e) { ans = { J: { code: '', raw: '' }, parts: [el('p', { className: 'ask-n err', textContent: 'The site could not compute an answer for this question.' })] }; }
     card.append(askChips(item.query, ans.J, ans.M), ...ans.parts, el('p', { className: 'ask-src', textContent: 'Question read by ' + item.model + ', an open-source model, on Groq. The figures and sentences come from the site\'s own data.' }));
   }
   return card;
@@ -324,4 +324,4 @@ function askWire() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ask').hidden) askOpen(false); });
 }
 
-export { ASK_EXAMPLES, askSend, askUrl, askWire, caseQuery, omniResults, omnibox, omnis };
+export { ASK_EXAMPLES, askJudge, askSend, askUrl, askWire, caseQuery, omniResults, omnibox, omnis };

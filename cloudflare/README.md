@@ -56,10 +56,19 @@ password start over, delete that reader's `user:<email>` key under the namespace
 under `data:<email>` and returns when the reader signs up again with the same address. Test offline:
 `node tests/account_worker_test.mjs`.
 
+## Research questions (added Dec. 23, 2026)
+The Opinions page's "Research question" box uses two more routes on the same Worker: `POST /research/plan` (a model
+turns the question into text searches) and `POST /research/rank` (a model rates the passages the site found). They
+need no new setting: paste the whole of `ask-worker.js` again and choose **Deploy**. Until then the page says the
+research service has not been updated. Plans go to `openai/gpt-oss-120b` first and ratings to `openai/gpt-oss-20b`
+and `qwen/qwen3.8-27b`, because Groq's free tier gives each model its own allowance (about 8,000 tokens a minute,
+200,000 and 100 requests a day). Test offline: `node tests/research_worker_test.mjs`.
+
 ## Optional settings (Worker > Settings > Variables and Secrets, type Text)
 - `MODELS`: Groq model names to try in order, separated by commas. Default:
   `openai/gpt-oss-120b,llama-3.3-70b-versatile,openai/gpt-oss-20b,llama-3.1-8b-instant`. Groq retires models from
   time to time; the Worker moves to the next name when one fails.
+- `PLAN_MODELS`, `RANK_MODELS`: the models for research plans and ratings, in order.
 - `ORIGINS`: the sites allowed to call the Worker. Default: `https://ggb52-wq.github.io`, plus
   `http://localhost:8000` for local testing.
 

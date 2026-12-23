@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-23T2250">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-23T2250">
-  <link rel="stylesheet" href="assets/method.css?v=2026-12-23T2250">
-  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-23T2250">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-23T2303">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-23T2303">
+  <link rel="stylesheet" href="assets/method.css?v=2026-12-23T2303">
+  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-23T2303">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="method">
@@ -70,6 +70,7 @@
       <a class="mtoc-s" href="#ask">Ask a question</a>
       <a class="mtoc-g" href="#library-page">Library</a>
       <a class="mtoc-s" href="#fulltext">Full-text search</a>
+      <a class="mtoc-s" href="#research">Research questions</a>
       <a class="mtoc-s" href="#activity">Docket activity</a>
       <a class="mtoc-s" href="#calendar">Calendar</a>
       <a class="mtoc-s" href="#trials">Trials</a>
@@ -451,6 +452,17 @@
         </ul>
         <p>The other filters (judge, ruling type, outcome, month) apply on top, and the summary above the results then describes the matching opinions: how many each judge wrote, when, and how the motion rulings among them came out. A motion ruling's outcome is the outcome of the motion the order decided, which may not be the issue the search words concern, so an outcome bar over a text search describes those orders, not rulings on that issue. Results are newest first; the search does not rank by relevance. Under each result is the passage around the first match and the number of matches in the opinion.</p>
         <p class="def"><strong>How it works.</strong> The updater keeps an index of which opinions contain each word. A search reads only the index files for the words typed, so a word search is exact and complete for the opinions on file. A phrase is then checked against the full text of each opinion that has all of its words, newest first, 400 opinions at a time; the line under the search box says how many have been checked, and a narrower filter reduces the number to check. The index is rebuilt when an opinion's text is added, so an opinion is searchable the same day its text is read, usually a day or two after filing. PDF text extraction is imperfect: a word broken across a line with a hyphen, or split by stray spaces in the PDF, is indexed as the pieces. The opinion's PDF controls.</p>
+        </section>
+        <section class="msec" aria-labelledby="research">
+          <h3 id="research">Research questions</h3>
+      <p>The Opinions page's "Research question" box takes a question in ordinary English, such as "Find cases where Judge Africk rejected a reading of a contract because it rendered another provision meaningless," and returns passages from the written opinions on file that answer the question, each with the opinion's own words, wider context on request, a rating, and a link to the opinion.</p>
+        <ul class="defs">
+          <li><strong>Searches.</strong> An open-source model on Groq's free tier (gpt-oss-120b first) reads the question and writes up to eight text searches, the way an experienced researcher would: regular expressions for exact phrases, words within a set distance of each other in either order, inflections and synonyms, the court's anticipated language and citations, and punctuation or sentence structure (a word that opens a sentence, words in brackets inside a quotation). Each search names the words an opinion must hold and may require a second pattern within a set number of characters of the match, to confirm the setting (contract language, a reference to counsel). A judge or a period named in the question narrows the opinions read. "How the question was searched," under the heading, lists every search, its pattern, and the number of opinions holding its words.</li>
+          <li><strong>Reading.</strong> The site's word index (the same one the word search uses) finds the opinions that hold each search's words; the opinions that match the most searches, and the strongest ones, are read first, 500 at a time. The patterns run over each opinion's full text in the reader's browser, after the CM/ECF page stamps are removed and words broken across lines are joined. Every filter on the page (judge, kind of ruling, outcome, period, party) also applies. A pattern that runs too long on one opinion is stopped and that opinion is skipped; the line under the heading says so.</li>
+          <li><strong>Rating.</strong> The strongest passage of each opinion, the strongest opinions first, 20 at a time, goes to a second model (gpt-oss-20b or qwen3.8-27b), which rates it: answers the question, answers in part, touches the topic only, or not responsive; states whether the court adopted the point, rejected it, or only recounted it (a party's argument or another court's ruling the court did not decide); and writes one sentence on what the court does in the passage. When the question asks where a court rejected or adopted a point, passages with that stance are listed first among those with the same rating.</li>
+          <li><strong>What is the opinion's and what is the model's.</strong> Every passage is the opinion's own text, copied from the site's text of the PDF; the opinion's PDF controls. The searches, the ratings, the stance, and the one-sentence readings are the model's and can be wrong: a rating rests on the passage shown, not on the whole opinion. Read the opinion before relying on a passage.</li>
+          <li><strong>Limits.</strong> The search finds what its patterns match: a passage worded in a way no search anticipated is not found, and the list is not a complete survey of the court's opinions. The free model allowance is shared with the briefing and the Ask panel; when it is spent, the page says so and tries the rating again. A question and its ratings are kept in the reader's browser, so asking the same question again spends no allowance.</li>
+        </ul>
         </section>
         <section class="msec" aria-labelledby="activity">
           <h3 id="activity">Docket activity</h3>

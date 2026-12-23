@@ -171,9 +171,14 @@ let opShell = null;
 function opBuild() {
   if (opShell && opShell.hero.isConnected) return opShell;
   const page = $('page-opinions');
-  const input = el('input', { type: 'search', className: 'op-box', id: 'op-x-text', placeholder: 'Search the text of every written opinion: words, or "a phrase"', autocomplete: 'off', spellcheck: false });
-  input.setAttribute('aria-label', 'Words in the opinions');
-  const go = () => opSet({ text: input.value.trim() });
+  const input = el('input', { type: 'search', className: 'op-box', id: 'op-x-text', autocomplete: 'off', spellcheck: false });
+  // Two kinds of search share the box (Dec. 23, 2026): a research question in plain English (ask=, research.js) and
+  // the words or phrases of the full-text index (text=).
+  const go = () => { const v = input.value.trim(); opSet(opMode() === 'ask' ? { ask: v.slice(0, 600), text: '' } : { text: v.slice(0, 200), ask: '' }); };
+  const modes = el('div', { className: 'op-modes', role: 'tablist' }, ...[['ask', 'Research question'], ['words', 'Exact words']].map(([k, l]) => {
+    const b = el('button', { type: 'button', className: 'op-mode', textContent: l, onclick: () => { if (opMode() === k) return; state.opMode = k; const v = input.value.trim() || state.f.ask || state.f.text; input.value = v;
+      if (v) opSet(k === 'ask' ? { ask: v.slice(0, 600), text: '' } : { text: v.slice(0, 200), ask: '' }); else { opModeShow(); input.focus(); } } });
+    b.dataset.mode = k; b.setAttribute('role', 'tab'); return b; }));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   input.addEventListener('search', () => { if (!input.value) go(); });
   const btn = el('button', { type: 'button', className: 'op-go', textContent: 'Search', onclick: go });
@@ -182,13 +187,23 @@ function opBuild() {
   const sent = el('p', { className: 'op-sent' }); const foot = el('div', { className: 'op-foot' });
   hero.append(el('div', { className: 'fd-eyebrow op-eyebrow' }, el('h1', { id: 'op-h1', textContent: 'Opinions' }), el('span', { id: 'op-x-sub' }),
     infoPop([el('p', { textContent: 'The box searches the full text of every written opinion on file. Words are matched anywhere in an opinion; a quoted phrase must appear with its words in order; word* matches the beginning of a word.' }), el('p', {}, el('a', { href: 'methodology.html#fulltext', textContent: 'How this search works' }))], { label: 'How the search works' })),
-    el('div', { className: 'op-boxrow' }, input, btn), status, sent, foot);
+    modes, el('div', { className: 'op-boxrow' }, input, btn), status, sent, foot);
   const find = el('section', { className: 'op-sec', id: 'op-find' });
   const res = el('section', { className: 'op-sec', id: 'op-res' }); res.setAttribute('aria-label', 'Results');
   page.prepend(hero, find, res);
   page.classList.add('op-x');
-  opShell = { hero, input, sent, foot, find, res };
+  opShell = { hero, input, sent, foot, find, res, modes, btn };
+  opModeShow();
   return opShell;
+}
+const opMode = () => (state.f.ask ? 'ask' : state.f.text ? 'words' : state.opMode || 'ask');
+const OP_ASK_HINT = 'Describe what to find: cases where Judge Africk rejected a reading of a contract that rendered another provision meaningless';
+function opModeShow() {
+  const sh = opShell; if (!sh) return; const m = opMode();
+  sh.modes.querySelectorAll('.op-mode').forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  sh.input.placeholder = m === 'ask' ? OP_ASK_HINT : 'Search the text of every written opinion: words, or "a phrase"';
+  sh.input.setAttribute('aria-label', m === 'ask' ? 'Research question' : 'Words in the opinions');
+  sh.btn.textContent = m === 'ask' ? 'Research' : 'Search';
 }
 function opSentence() {
   const S = state.stats; const F = state.f; const sh = opShell;
@@ -207,8 +222,8 @@ function opSentence() {
   const pdf = el('label', { className: 'op-check' }, el('input', { type: 'checkbox', checked: !!F.pdf, onchange: (e) => opSet({ pdf: e.target.checked }) }), ' PDF on file');
   const chips = [];
   if (F.month) chips.push(['Month: ' + fmtMonth(F.month), { month: '' }]);
-  if (F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.text || F.by || F.year) chips.push(['Clear all', emptyFinder()]);
-  sh.foot.replaceChildren(q, pdf, ...chips.map(([label, patch]) => el('button', { type: 'button', className: 'op-chip', textContent: label + (label === 'Clear all' ? '' : ' ×'), onclick: () => { if (patch.text === '') sh.input.value = ''; opSet(patch); } })),
+  if (F.q || F.judge || F.type || F.oc || F.pdf || F.month || F.text || F.by || F.year || F.ask) chips.push(['Clear all', emptyFinder()]);
+  sh.foot.replaceChildren(q, pdf, ...chips.map(([label, patch]) => el('button', { type: 'button', className: 'op-chip', textContent: label + (label === 'Clear all' ? '' : ' ×'), onclick: () => { if (patch.text === '' && patch.ask === '') sh.input.value = ''; opSet(patch); } })),
     el('button', { type: 'button', className: 'op-csv', textContent: 'Export CSV', onclick: () => downloadCsv('op') }));
   $('op-x-sub').textContent = `${fmt.int(S.recent.length)} written opinions since ${fmtDate(S.since.opinions)}, through ${fmtDate(S.opThrough)}`;
 }
@@ -296,7 +311,16 @@ function renderOpinions() {
   const S = state.stats; const F = state.f;
   document.title = 'Written opinions · EDLA Analyzer';
   const sh = opBuild();
-  if (document.activeElement !== sh.input && sh.input.value !== F.text) sh.input.value = F.text;
+  const boxVal = F.ask || F.text;
+  if (document.activeElement !== sh.input && sh.input.value !== boxVal && (boxVal || !sh.input.value)) sh.input.value = boxVal;
+  if (F.ask || F.text) state.opMode = F.ask ? 'ask' : 'words';
+  opModeShow();
+  if (F.ask) {
+    opSentence();
+    import('./research.js').then((m) => { if (state.page === 'opinions' && state.f.ask === F.ask) m.renderResearch(state.f); })
+      .catch(() => { opShell.find.replaceChildren(el('p', { textContent: 'The research search could not be loaded. Reload the page.' })); });
+    return;
+  }
   // Full text: ask the index once per query; for a phrase, check the opinions the other filters keep, newest first.
   if (F.text && FT.q !== F.text) ftSearch(F.text);
   const ftPending = F.text && FT.q === F.text && FT.state === 'ready' && FT.phrases.length ? finderRows(F, true).filter((o) => !FT.checked.has(ftKey(o))) : [];
@@ -310,4 +334,4 @@ function renderOpinions() {
   opResults(rows, F, settled);
 }
 
-export { finderRows, ftWords, renderOpinions };
+export { finderRows, ftIndexed, ftLoadManifest, ftLookup, ftWords, opSet, renderOpinions };
