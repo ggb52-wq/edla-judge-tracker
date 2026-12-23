@@ -8,6 +8,7 @@
 "https://www.ca5.uscourts.gov/opinions/pub/24/24-20255-CV0.pdf":"2026-11-04",
 "https://www.ca5.uscourts.gov/opinions/pub/24/24-20508-CR0.pdf":"2026-12-04",
 "https://www.ca5.uscourts.gov/opinions/pub/24/24-30241-CR0.pdf":"2026-11-19",
+"https://www.ca5.uscourts.gov/opinions/pub/24/24-30539-CV0.pdf":"2026-12-22",
 "https://www.ca5.uscourts.gov/opinions/pub/24/24-40564-CV0.pdf":"2026-11-13",
 "https://www.ca5.uscourts.gov/opinions/pub/24/24-40756-CV0.pdf":"2026-10-22",
 "https://www.ca5.uscourts.gov/opinions/pub/24/24-50721-CV1.pdf":"2026-10-28",
@@ -407,6 +408,7 @@
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50037.0.pdf":"2026-11-09",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50042.0.pdf":"2026-12-14",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50047.0.pdf":"2026-12-02",
+"https://www.ca5.uscourts.gov/opinions/unpub/26/26-50052.0.pdf":"2026-12-22",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50055.0.pdf":"2026-11-23",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50057.0.pdf":"2026-10-19",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50063.0.pdf":"2026-10-27",
@@ -465,6 +467,7 @@
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50403.0.pdf":"2026-12-14",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50420.0.pdf":"2026-12-16",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50421.0.pdf":"2026-12-16",
+"https://www.ca5.uscourts.gov/opinions/unpub/26/26-50486.0.pdf":"2026-12-22",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50495.0.pdf":"2026-12-14",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-50539.0.pdf":"2026-11-03",
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-60008.0.pdf":"2026-11-25",
@@ -511,6 +514,19 @@
 "https://www.ca5.uscourts.gov/opinions/unpub/26/26-70014.0.pdf":"2026-11-20"
 },
 "appeals":[
+{
+"ca5":"24-30539",
+"caption":"Cantium v. FDF Energy Services",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/24/24-30539-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-12-22",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-00078",
+"disposition":"Reversed in part, affirmed and reversed",
+"pages":14,
+"case":"2:23-cv-00078",
+"seen":"2026-12-22"
+},
 {
 "ca5":"26-30184",
 "caption":"Sanders v. Community Academies",
