@@ -1,19 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-22T19:40-06:00",
+ "updated": "2026-12-23T00:08-06:00",
  "tracked": {
   "total": 6333,
   "with_attorney": 3901,
   "with_plaintiff_counsel": 3378,
   "with_defense_counsel": 2943,
   "with_both": 2440,
-  "with_firm": 1412,
+  "with_firm": 1414,
   "pro_se_cases": 86,
   "by_method": {
    "docket_text": 315,
    "courtlistener_parties": 19,
    "ia_docket_json": 0,
-   "document_signature": 660,
+   "document_signature": 663,
    "civil_cover_sheet": 7,
    "opinion_text": 0,
    "contribution": 0,
@@ -35,7 +35,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2197,
+    "relationships": 2201,
     "cases": 351
    },
    "civil_cover_sheet": {
@@ -59,18 +59,18 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 17797,
-    "cases": 2207
+    "relationships": 17796,
+    "cases": 2206
    }
   },
   "structured_cases": 3284,
   "docket_text_cases": 315,
-  "signature_cases": 660,
+  "signature_cases": 663,
   "supplemental_cases": 902,
   "pro_se_only": 36,
   "no_information": 0,
   "awaiting": 2396,
-  "relationships": 24938,
+  "relationships": 24942,
   "relationships_low": 311
  },
  "all": {
@@ -79,13 +79,13 @@
   "with_plaintiff_counsel": 3597,
   "with_defense_counsel": 3094,
   "with_both": 2549,
-  "with_firm": 1651,
+  "with_firm": 1653,
   "pro_se_cases": 98,
   "by_method": {
    "docket_text": 418,
    "courtlistener_parties": 19,
    "ia_docket_json": 101,
-   "document_signature": 877,
+   "document_signature": 880,
    "civil_cover_sheet": 8,
    "opinion_text": 1,
    "contribution": 0,
@@ -107,7 +107,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3415,
+    "relationships": 3419,
     "cases": 509
    },
    "civil_cover_sheet": {
@@ -131,18 +131,18 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 17797,
-    "cases": 2207
+    "relationships": 17796,
+    "cases": 2206
    }
   },
   "structured_cases": 3385,
   "docket_text_cases": 418,
-  "signature_cases": 877,
+  "signature_cases": 880,
   "supplemental_cases": 904,
   "pro_se_only": 41,
   "no_information": 1104,
   "awaiting": 2409,
-  "relationships": 29646,
+  "relationships": 29650,
   "relationships_low": 770
  },
  "sweeps": {
@@ -179,16 +179,16 @@
   }
  },
  "ia": {
-  "mapped": 4241,
-  "verified": 1970,
+  "mapped": 4244,
+  "verified": 1973,
   "rejected": 0,
-  "listed": 4241,
+  "listed": 4244,
   "docket_json": 513,
-  "pdfs_read": 2562,
+  "pdfs_read": 2566,
   "storage_pdfs": 25,
   "ocr_pages": 799,
   "full_list": "2026-12-17",
-  "new_items": "2026-12-22"
+  "new_items": "2026-12-23"
  },
  "opinion_texts_read": 8737,
  "cl_calls_24h": 26
