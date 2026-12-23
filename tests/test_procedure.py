@@ -150,5 +150,44 @@ class Pass(unittest.TestCase):
         self.assertIn("<script>", q)  # kept verbatim; the site sets it as text, never markup
 
 
+class ReportAndRecommendation(unittest.TestCase):
+    def test_adopted_without_objection(self):
+        t = ("ORDER The Court, having considered the complaint, the record, the applicable law, the Report and Recommendation of "
+             "the United States Magistrate Judge, and the failure of any party to file an objection to the Magistrate Judge's "
+             "Report and Recommendation, hereby approves the Magistrate Judge's Report and Recommendation and adopts it as its "
+             "opinion in this matter. Therefore, IT IS ORDERED that the claims are DISMISSED WITH PREJUDICE.")
+        r = P.rr_ruling(t)
+        self.assertEqual((r["d"], r["obj"]), ("adopted", "none"))
+
+    def test_objection_overruled_with_section_636_cite(self):
+        t = ("Having conducted a de novo review of that report and recommendation in light of Plaintiff's objection, see 28 U.S.C. "
+             "§ 636(b)(1), the Court overrules Plaintiff's objection and adopts the report and recommendation.")
+        r = P.rr_ruling(t)
+        self.assertEqual((r["d"], r["obj"]), ("adopted", "filed"))
+
+    def test_in_part_and_modified(self):
+        t = ("Having considered the objections to the R&R, the Court adopts in part and rejects in part the R&R, and grants the "
+             "motion to dismiss in its entirety.")
+        self.assertEqual(P.rr_ruling(t)["d"], "modified")
+        t2 = "The Court DECLINES TO ADOPT the Magistrate Judge's Report and Recommendation."
+        self.assertEqual(P.rr_ruling(t2)["d"], "rejected")
+
+    def test_motion_granted_in_part_is_not_a_partial_adoption(self):
+        t = ("Accordingly, IT IS ORDERED that the Magistrate Judge's Report and Recommendation is ADOPTED and that Plaintiff's "
+             "Motion to Enforce Order is GRANTED IN PART AND DENIED IN PART.")
+        self.assertEqual(P.rr_ruling(t)["d"], "adopted")
+
+    def test_typo_correction_is_adopted(self):
+        t = ("the Court hereby approves the R&R and adopts it as its opinion in this matter with one correction: the date of "
+             "page 4, line 6 of the R&R should read September 11, 2014.")
+        self.assertEqual(P.rr_ruling(t)["d"], "adopted")
+
+    def test_history_and_standard_are_not_a_decision(self):
+        t = ("On April 6, 2023, the District Court adopted the Report and Recommendation. The District Judge may accept, "
+             "reject, or modify the recommended disposition of a Magistrate Judge on a dispositive matter. "
+             "Before the Court is a motion for reconsideration. The motion is DENIED.")
+        self.assertIsNone(P.rr_ruling(t, strict=True))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -84,9 +84,10 @@ def sentences(text: str) -> list[str]:
     return [s for s in out if s]
 
 
-def quote(s: str, rx: re.Pattern | None = None) -> str:
+def quote(s: str, rx: re.Pattern | None = None, size: int = 0) -> str:
     """The sentence, cut to QUOTE_CHARS around the words a reading rests on (rx) when it is longer."""
     s = s.strip()
+    QUOTE_CHARS = size or globals()["QUOTE_CHARS"]
     if len(s) <= QUOTE_CHARS:
         return s
     m = rx.search(s) if rx else None
@@ -324,6 +325,101 @@ def read_ruling(o: dict, text: str) -> dict:
     return row
 
 
+# ------------------------------------------------------------ a district judge's ruling on a magistrate judge's R&R
+# The decision: adopted (approved and adopted as the Court's opinion, a corrected typo included), modified (adopted in
+# part, as modified, with exceptions, or a part declined), rejected (declined in whole). Objections: none (the ruling
+# states that no party objected), filed (it states an objection, overrules or sustains one, or reviews de novo on one),
+# or "" when it does not say. Read from the sentences that speak of the report and use a decision verb, leaving out the
+# standard of review ("may accept, reject, or modify") and the case history ("On April 6, 2023, the Court adopted").
+RR_EVENT = re.compile(r"report\s+and\s+recommend", re.I)
+_RR_WORD = re.compile(r"\bMagistrate\s+Judge\W{0,2}s\s+(?:Report|findings|recommendation)|\breports?\s+and\s+recommendations?\b|\bR\s?&\s?Rs?\b|\brecommendations?\b|\bfindings\s+and\s+recommendations?\b|"
+                      r"\bMagistrate\s+Judge.s\s+(?:Report|findings)|\bthe\s+Report\b", re.I)
+_RR_DEC = re.compile(r"\b(?:adopt\w*|approv\w*|accept\w*|reject\w*|declin\w*\s+to\s+(?:adopt|accept)|modif\w*)\b", re.I)
+_RR_MAY = re.compile(r"\bmay\s+(?:accept|adopt|reject|modify)|accept,\s+reject,?\s+or\s+modify|reject\s+or\s+modify", re.I)
+# A sentence in which the Court decides: these pass even when they cite § 636 or a case.
+_RR_STRONG = re.compile(r"\b(?:Court|court|undersigned)\s+.{0,500}?\b(?:ADOPTS|adopts|APPROVES|approves|ACCEPTS|accepts|"
+                        r"REJECTS|rejects|DECLINES|declines|will\s+adopt|will\s+not\s+adopt)\b|\b(?:is|are)\s+(?:hereby\s+)?(?:APPROVED\s+and\s+)?(?:ADOPTED|adopted|"
+                        r"approved\s+and\s+adopted|REJECTED|NOT\s+ADOPTED)\b|IT\s+IS\s+(?:FURTHER\s+)?ORDERED\s+that\s+the\s+(?:Magistrate|Report|R\s?&\s?R|Findings)", re.I)
+_RR_STD = re.compile(r"\bmay\s+(?:accept|adopt|reject|modify)|accept,\s+reject,?\s+or\s+modify|reject\s+or\s+modify|\bmust\s+(?:determine|review|make)|"
+                     r"\bshall\s+make|standard\s+of\s+review|\bneed\s+only\b|Fifth\s+Circuit|§\s?636|Fed\.\s?R\.\s?Civ\.\s?P\.\s?72|\sv\.\s|"
+                     r"NOTICE\s+OF\s+RIGHT|failure\s+to\s+file\s+written\s+objections\s+to\s+the\s+proposed|\bwithin\s+(?:14|fourteen)\s+days\s+after\s+being\s+served", re.I)
+_RR_PAST = re.compile(r"\bThereafter\b|\b(?:requests?|asks?|urges?)\s+(?:that\s+)?(?:this\s+|the\s+)?Court\s+(?:to\s+)?(?:reject|adopt|decline)|"
+                      r"\bCourt\s+(?:had\s+)?(?:approved\s+and\s+)?adopted\b|\(adopting\b|\bSee\s+R(?:ec)?\.\s?Docs?\.|\b(?:previously|earlier|prior|already)\b[^.]{0,60}\b(?:adopted|approved)|\b(?:On|By)\s+(?:order\s+(?:dated|of)\s+)?"
+                      r"(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4},?\s+"
+                      r"(?:the\s+)?(?:District\s+)?Court\s+(?:adopted|approved)|\bthe\s+(?:District\s+)?Court\s+adopted\s+(?:the\s+)?(?:Magistrate|Report|R)"
+                      r"|recommend(?:s|ed|ing)?\s+that\s+(?:the\s+)?(?:\w+\s+){0,6}(?:brief|motion|claim)s?\s+be\s+(?:rejected|adopted)", re.I)
+_RR_REJ = re.compile(r"\b(?:declin\w*|refus\w*)\s+to\s+(?:adopt|accept)|\breject(?:s|ed)?\s+the\s+(?:Magistrate|Report|R\s?&\s?R|recommendation)|"
+                     r"\b(?:Report|R\s?&\s?R|Recommendation)s?\s+(?:is|are)\s+(?:hereby\s+)?(?:REJECTED|NOT\s+ADOPTED)|\b(?:does|will)\s+not\s+(?:adopt|accept)", re.I)
+_RR_PART = re.compile(r"\b(?:adopt\w*|approv\w*|accept\w*)\b(?:(?!\bthat\b|\b[Mm]otions?\b|\bclaims?\b|\bobjections?\b|\bbe\b)[^.;]){0,140}?(?:\bin\s+part\b|\bas\s+modified\b|\bexcept\s+(?:that|as|for|to)\b|"
+                      r"\binsofar\s+as\b|\bto\s+the\s+extent\b|\bwith\s+(?:the\s+following\s+|one\s+|two\s+|certain\s+|a\s+)?(?:exceptions?|modifications?|changes?)\b|"
+                      r"\bsave\s+and\s+except\b)|\bmodif(?:y|ies)\b[^.;]{0,40}?\b(?:Report|R\s?&\s?R|recommend\w*|conclusions?|findings|disposition)|"
+                      r"\b(?:ADOPTED|APPROVED|ACCEPTED)\s+IN\s+PART\b|\brejects?\s+in\s+part\b|\bin\s+part\s+(?:and\s+)?(?:rejects?|modifies|declines)", re.I)
+_RR_TYPO = re.compile(r"\bcorrect(?:ion|ed|s)?\b[^.]{0,120}\b(?:date|page|line|typographical|sentence|read|should\s+read)|typographical", re.I)
+_RR_ADOPT = re.compile(r"\b(?:adopt(?:s|ed|ing)?|approv(?:es|ed)|accept(?:s|ed))\b", re.I)
+_OBJ_NONE = re.compile(r"\bfail\w*\s+(?:\w+\s+){0,5}to\s+(?:file|lodge|submit|make)\s+(?:any\s+|an\s+|timely\s+|written\s+)*objections?|"
+                       r"\bno\s+(?:timely\s+|written\s+)*objections?\b|\b(?:has|have|had|did)\s+not\s+(?:\w+\s+)?(?:file[ds]?|lodge[ds]?|object|ma[dk]e)\b|"
+                       r"\bnot\s+objected\b|\bwithout\s+objection|\bno\s+party\b|\babsence\s+of\s+(?:any\s+)?(?:timely\s+)?objections?|"
+                       r"\bneither\s+(?:party|side)\b|\bnone\s+(?:have|has)\s+been\s+filed", re.I)
+_OBJ_FILED = re.compile(r"\boverrul\w*|\bsustain\w*|\bobjects?\s+to\b|\bobjected\b|\bobjections?\s+(?:\(|\w+\s+){0,6}(?:R\.\s?Docs?|Rec\.\s?Docs?|ECF|filed|to\s+the)|"
+                        r"\b(?:filed|lodged|timely|raises?|raised|his|her|their|its|plaintiff.s|defendant.s|petitioner.s)\s+(?:\w+\s+){0,2}objections?|"
+                        r"\bde\s+novo\b", re.I)
+_OBJ_SPOKEN = re.compile(r"\bobject", re.I)
+_OBJ_NOTICE = re.compile(r"NOTICE\s+OF\s+RIGHT|within\s+(?:14|fourteen)\s+days\s+after\s+being\s+served|shall\s+bar\s+that\s+party|"
+                         r"\bmay\s+(?:file|serve)\s+(?:specific\s+)?(?:written\s+)?objections|\bwhen\s+(?:a\s+party|no\s+timely)|\bif\s+(?:a|no)\s+(?:party|timely|objection)", re.I)
+RR_DECISIONS = ("adopted", "modified", "rejected")
+RR_QUOTE = 240
+
+
+def rr_ruling(text: str, strict: bool = False) -> dict | None:
+    """What a district judge's ruling on a report and recommendation states: {"d": adopted|modified|rejected,
+    "obj": none|filed|"", "q": the decision's words, "oq": the objection's words}; None when no sentence decides.
+    strict (a ruling whose event does not name an R&R): a sentence must decide in the present tense (_RR_STRONG)."""
+    t = clean(text)
+    head = t[:700]
+    if re.search(r"\bREPORT\s+AND\s+RECOMMENDATIONS?\b", head) and not re.search(r"\bORDER\s+ADOPTING|\bADOPT", head) \
+            and re.search(r"UNITED\s+STATES\s+MAGISTRATE\s+JUDGE\s*(?:Case|$)", t[-400:]):
+        return None
+    ss = sentences(t)
+    dec = [s for s in ss if _RR_DEC.search(s) and _RR_WORD.search(s) and not _RR_PAST.search(s)
+           and ((_RR_STRONG.search(s) and not _RR_MAY.search(s)) or not _RR_STD.search(s))]
+    if strict:
+        dec = [s for s in dec if _RR_STRONG.search(s)]
+    if not dec:
+        return None
+    j = " ".join(dec)
+    rej = _RR_REJ.search(j)
+    rest = _RR_REJ.sub(" ", j)
+    part = _RR_PART.search(rest) if not _RR_TYPO.search(rest) or re.search(r"\bin\s+part\b|as\s+modified", rest, re.I) else None
+    ad = _RR_ADOPT.search(rest)
+    if rej and not ad:
+        d, rx = "rejected", _RR_REJ
+    elif rej or part:
+        d, rx = "modified", (_RR_PART if part else _RR_REJ)
+    elif ad:
+        d, rx = "adopted", _RR_ADOPT
+    else:
+        return None
+    s1 = next((s for s in dec if rx.search(s)), dec[0])
+    obs = [s for s in ss if _OBJ_SPOKEN.search(s) and not _RR_MAY.search(s) and not _RR_PAST.search(s) and not _OBJ_NOTICE.search(s)]
+    none = [s for s in obs if _OBJ_NONE.search(s) and not re.search(r"\boverrul|\bsustain", s, re.I)]
+    filed = [s for s in obs if _OBJ_FILED.search(s) and s not in none]
+    if filed and (not none or re.search(r"\boverrul|\bsustain|\bde\s+novo", " ".join(filed), re.I)):
+        obj, oq = "filed", quote(filed[0], _OBJ_FILED)
+    elif none:
+        obj, oq = "none", quote(none[0], _OBJ_NONE)
+    else:
+        obj, oq = "", ""
+    row = {"d": d, "obj": obj, "q": quote(s1, rx, RR_QUOTE)}
+    if oq and not (obj == "none" and _OBJ_NONE.search(s1)):
+        row["oq"] = quote(filed[0] if obj == "filed" else none[0], _OBJ_FILED if obj == "filed" else _OBJ_NONE, RR_QUOTE)
+    return row
+
+
+def rr_candidate(o: dict, has_prior_rr: bool) -> bool:
+    """A district judge's written ruling that may decide an R&R: its event names one, or the case has an earlier R&R."""
+    return bool(RR_EVENT.search(o.get("event", "")) or has_prior_rr)
+
+
 # ------------------------------------------------------------ docket events
 DOCKET_KINDS = {
     "oa_request": re.compile(r"^Request/Statement of Oral Argument$", re.I),
@@ -423,6 +519,48 @@ def update(data: Path, texts: Path, today: str, rebuild: bool = False, feeds: li
         else:
             rulings.pop(key, None)
         changed += 1
+    # Rulings on R&Rs: a district judge's written ruling whose event names an R&R, or any later ruling in a case with a
+    # roster magistrate judge's R&R on file, read strictly. Joined to the latest R&R on file before it.
+    rr_of = {}
+    for r in (_load(data / "magistrates.json", {}).get("opinions") or []):
+        if r.get("rr"):
+            rr_of.setdefault(r["case"], []).append(r)
+    rrs = dict(store.get("rr", {}))
+    for o in ops:
+        key = o["case"] + "|" + o["doc"]
+        if o.get("rr") or (o["case"], o["doc"]) in mj:
+            continue
+        prior = sorted((r for r in rr_of.get(o["case"], []) if r["date"] <= o["date"] and r["doc"] != o["doc"]),
+                       key=lambda r: (r["date"], int(r["doc"]) if str(r["doc"]).isdigit() else 0))
+        ev = bool(RR_EVENT.search(o.get("event", "")))
+        if not (ev or prior):
+            continue
+        ck = "rr|" + key
+        sig = str((index.get(key) or {}).get("chars", "")) + ("|" + prior[-1]["doc"] if prior else "")
+        keep.add(ck)
+        if read.get(ck) == sig:
+            if key in rrs:
+                keep.add("rr:" + key)
+            continue
+        f = texts / (o["case"].replace(":", "_") + "_" + o["doc"] + ".txt")
+        if not f.exists():
+            continue
+        try:
+            r = rr_ruling(f.read_text(errors="ignore"), strict=not ev)
+        except Exception as e:  # noqa: BLE001
+            print(f"procedure: {key} R&R not read: {e}", file=sys.stderr)
+            continue
+        read[ck] = sig
+        changed += 1
+        if not r:
+            rrs.pop(key, None)
+            continue
+        if prior:
+            p = prior[-1]
+            r.update({"rr": p["doc"], "mj": p.get("mj", ""), "about": p.get("about", ""), "rd": p["date"]})
+        rrs[key] = r
+        keep.add("rr:" + key)
+    rrs = {k: v for k, v in rrs.items() if "rr:" + k in keep}
     rulings = {k: v for k, v in rulings.items() if k in keep}
     read = {k: v for k, v in read.items() if k in keep}
     feed = _lines(data / "feed.json")
@@ -430,15 +568,15 @@ def update(data: Path, texts: Path, today: str, rebuild: bool = False, feeds: li
         feed = feed + extra
     docket_events(store, feed, _lines(data / "hearings.json"), _lines(data / "orders.json"))
     body = {"v": READER, "built": store.get("built", today), "feed_since": FEED_SINCE, "events": store["events"],
-            "rulings": dict(sorted(rulings.items()))}
+            "rulings": dict(sorted(rulings.items())), "rr": dict(sorted(rrs.items()))}
     prev = _load(out_path, {})
-    if any(prev.get(k) != body.get(k) for k in ("v", "feed_since", "events", "rulings")):
+    if any(prev.get(k) != body.get(k) for k in ("v", "feed_since", "events", "rulings", "rr")):
         body["built"] = today
         out_path.write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False) + "\n")
     new_cache = {"v": READER, "read": dict(sorted(read.items()))}
     if _load(cache_path, {}) != new_cache:
         cache_path.write_text(json.dumps(new_cache, separators=(",", ":")) + "\n")
-    return {"read": changed, "rulings": len(rulings), "events": len(store["events"])}
+    return {"read": changed, "rulings": len(rulings), "rr": len(rrs), "events": len(store["events"])}
 
 
 def main(argv: list[str]) -> int:
