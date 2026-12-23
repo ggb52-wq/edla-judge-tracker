@@ -1,4 +1,9 @@
 [
+{"at":"2026-12-23T08:14-06:00","case":"2:23-cv-03137","doc":"188","event":"Notice (Other)","title":"McElwee v. Anco Insulations, Inc. et al","judge":"NJB"},
+{"at":"2026-12-23T08:10-06:00","case":"2:23-cv-03137","doc":"187","event":"Substitute Attorney","title":"McElwee v. Anco Insulations, Inc. et al","judge":"NJB"},
+{"at":"2026-12-23T07:55-06:00","case":"2:26-cv-02109","doc":"66","event":"Notice (Other)","title":"Lycee Francais International De La Louisiane v. Zaghia","judge":"BWA"},
+{"at":"2026-12-23T07:55-06:00","case":"2:26-cv-00038","doc":"19","event":"Enroll as Counsel of Record","title":"Singleton v. Lowes Home Center LLC","judge":"SSV"},
+{"at":"2026-12-23T07:17-06:00","case":"2:26-cv-02334","doc":"13","event":"Notice (Other)","title":"In Re: Perrilloux","judge":"JTM"},
 {"at":"2026-12-23T07:16-06:00","case":"2:26-cv-02334","doc":"12","event":"Dismiss","title":"In Re: Perrilloux","judge":"JTM"},
 {"at":"2026-12-23T04:12-06:00","case":"2:26-cv-02635","doc":"5","event":"Notice of Voluntary Dismissal","title":"Hills v. Coca-Cola Company","judge":""},
 {"at":"2026-12-22T23:57-06:00","case":"2:26-cv-02887","doc":"6","event":"Order on Motion for Extension of Time to Answer","title":"Williams v. University Medical Center Management Corporation","judge":""},
@@ -2369,6 +2374,5 @@
 {"at":"2026-12-09T09:12-06:00","case":"2:26-cv-01473","doc":"112","event":"Order to Show Cause AND ~Util - Set/Reset Deadlines","title":"Lumpkin v. Huntington Ingalls Incorporated","judge":"LMA","src":"cl"},
 {"at":"2026-12-09T09:12-06:00","case":"2:25-cv-01504","doc":"33","event":"Proposed Pretrial Order","title":"Purvis v. Nationstar Mortgage LLC","judge":"","src":"cl"},
 {"at":"2026-12-09T09:12-06:00","case":"2:18-cv-05227","doc":"91","event":"Order on Motion to Substitute Attorney","title":"Plaquemines Parish v. Great Southern Oil & Gas Co., Inc.","judge":"EEF","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:18-cv-05215","doc":"95","event":"Order on Motion to Substitute Attorney","title":"Plaquemines Parish v. Exchange Oil & Gas Corporation","judge":"EEF","src":"cl"},
-{"at":"2026-12-09T08:14-06:00","case":"2:25-cv-01462","doc":"75","event":"Substitute","title":"Agee v. Hilton New Orleans, LLC","judge":"SM","src":"cl"}
+{"at":"2026-12-09T09:12-06:00","case":"2:18-cv-05215","doc":"95","event":"Order on Motion to Substitute Attorney","title":"Plaquemines Parish v. Exchange Oil & Gas Corporation","judge":"EEF","src":"cl"}
 ]
