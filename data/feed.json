@@ -2368,11 +2368,5 @@
 {"at":"2026-12-09T11:08-06:00","case":"2:25-cv-01066","doc":"71","event":"Order on Motion for Summary Judgment AND Order on Motion for Writ AND Order on Motion to Appoint Receiver","title":"Auxilior Capital Partners, Inc. v. AHA Huts, LLC","judge":"ASJ","src":"cl"},
 {"at":"2026-12-09T11:08-06:00","case":"2:25-cv-00524","doc":"61","event":"Dismiss Case","title":"In the Matter of L&G Towing, LLC","judge":"SM","src":"cl"},
 {"at":"2026-12-09T10:15-06:00","case":"2:26-cv-02360","doc":"20","event":"Order AND ~Util - Set/Reset Hearings","title":"Bourg v. LeBoeuf","judge":"SM","src":"cl"},
-{"at":"2026-12-09T10:15-06:00","case":"2:26-cv-01473","doc":"114","event":"Dismiss Party","title":"Lumpkin v. Huntington Ingalls Incorporated","judge":"LMA","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:26-cv-01704","doc":"10","event":"Set Hearings AND Status Conference","title":"Wilson v. Rasier, LLC","judge":"EEF","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:26-cv-01473","doc":"113","event":"Order to Show Cause","title":"Lumpkin v. Huntington Ingalls Incorporated","judge":"LMA","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:26-cv-01473","doc":"112","event":"Order to Show Cause AND ~Util - Set/Reset Deadlines","title":"Lumpkin v. Huntington Ingalls Incorporated","judge":"LMA","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:25-cv-01504","doc":"33","event":"Proposed Pretrial Order","title":"Purvis v. Nationstar Mortgage LLC","judge":"","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:18-cv-05227","doc":"91","event":"Order on Motion to Substitute Attorney","title":"Plaquemines Parish v. Great Southern Oil & Gas Co., Inc.","judge":"EEF","src":"cl"},
-{"at":"2026-12-09T09:12-06:00","case":"2:18-cv-05215","doc":"95","event":"Order on Motion to Substitute Attorney","title":"Plaquemines Parish v. Exchange Oil & Gas Corporation","judge":"EEF","src":"cl"}
+{"at":"2026-12-09T10:15-06:00","case":"2:26-cv-01473","doc":"114","event":"Dismiss Party","title":"Lumpkin v. Huntington Ingalls Incorporated","judge":"LMA","src":"cl"}
 ]
