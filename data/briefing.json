@@ -1,10 +1,197 @@
 {
- "updated": "2026-12-22T05:53Z",
- "lead": null,
+ "updated": "2026-12-23T01:55Z",
+ "lead": {
+  "title": "Jurisdiction thresholds dominate the week",
+  "dek": "Recent opinions tighten the bar for sovereign, personal and statutory jurisdiction, demanding clear statutory bases and contractual waivers.",
+  "paragraphs": [
+   "In Lycee Francais International De La Louisiane v. Agence Pour L'enseigne [1], Judge Milazzo granted the defendant’s second Rule 12(b)(1) motion to dismiss. The court held that the French government’s accreditation decisions are a sovereign function, invoking the FSIA test from City School of Detroit and concluding that the court lacks subject‑matter jurisdiction.",
+   "In Goff v. Burlington Coat Factory Warehouse Corp. [2], Judge St. John applied the Fifth Circuit’s three‑part specific personal jurisdiction test and found that the contract to coordinate deliveries created purposeful contacts, so the jurisdictional motion was denied while other claims were dismissed. In Cuiellette v. Hyatt Hotels Corp. [6], the same judge applied the mandatory forum‑selection clause test, finding the parties’ agreement to waive all other forums in favor of the Dominican Republic satisfied the exclusive intent requirement, and therefore granted the defendant’s motion to dismiss on both personal‑jurisdiction and forum‑non‑conveniens grounds.",
+   "In Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc. [5], Judge Zainey applied the three‑prong federal‑officer removal test from Chevron USA and held that the defendants satisfied the “acting under,” “relating to,” and “colorable federal defense” prongs, granting the motion to vacate the remand order. In Olmstead v. Huntington Ingalls Inc. [9], Judge Lemelle applied the Fifth Circuit’s broad construction test for 28 U.S.C. §1442(a)(1) and, finding no genuine dispute on the discretion element of the Boyle and Yearsley defenses, denied the motion to remand and granted partial summary judgment dismissing those defenses."
+  ],
+  "keys": [
+   "2:26-cv-00946|43",
+   "2:25-cv-01205|77",
+   "2:26-cv-02364|13",
+   "2:26-cv-01368|35",
+   "2:18-cv-05256|155",
+   "2:26-cv-00638|28",
+   "2:25-cv-00631|155",
+   "2:19-cv-11793|704",
+   "2:26-cv-01412|82",
+   "2:25-cv-00941|33"
+  ],
+  "from": "2026-12-16",
+  "to": "2026-12-21",
+  "model": "openai/gpt-oss-120b",
+  "written": "2026-12-23",
+  "v": 4,
+  "sig": "75f9a1f03e3e"
+ },
  "usage": {
-  "2026-12-22": 52
+  "2026-12-22": 52,
+  "2026-12-23": 16
  },
  "items": {
+  "2:26-cv-02364|13": {
+   "date": "2026-12-21",
+   "case": "2:26-cv-02364",
+   "doc": "13",
+   "judge": "EEF",
+   "judge_name": "Judge Fallon",
+   "title": "Geraci v. Tregre et al",
+   "chars": 42807,
+   "movant": "Brittain Bercegeay, Braeden Hallmark, Anaya Teekell, and Michael K. Tregre",
+   "motion": "Motion to Dismiss pursuant to Fed. R. Civ. P. 12(b)(6)",
+   "disposition_quote": "IT IS ORDERED that Defendants’ Motion to Dismiss , R. Doc. 9, is GRANTED IN PART.",
+   "topic": "Fourth Amendment qualified immunity",
+   "headline": "Defendants win partial 12(b)(6) dismissal, but Geraci may amend Fourth Amendment claims",
+   "summary": "Judge Fallon granted in part Defendants’ Motion to Dismiss under Rule 12(b)(6), dismissing with prejudice all claims against Sheriff Wayne Jones, the Parish Sheriff’s Office, Sheriff Tregre in his individual capacity, and the deputies’ state‑law negligence claims, while denying in part the motion so Geraci may amend his §1983 claims against the deputies, his Monell claim against Sheriff Tregre in his official capacity, and his battery claim against Deputy Hallmark. The court applied the Fifth Circuit’s two‑prong qualified‑immunity test, citing Green v. Thomas for the requirement that a plaintiff show clearly excessive force, and relied on La. R.S. 9:2793.11 to bar the state‑law negligence claims. The factual record showed deputies handcuffed Geraci after he identified himself, causing a shoulder injury, and the petition failed to allege direct participation by two deputies or a constitutional violation by the sheriff. Defendants’ argument that no clearly established law prohibited the conduct and that the deputies acted within discretionary functions prevailed, leading to dismissal of those claims. Geraci’s best argument—that his pre‑existing injury made the force excessive—was rejected because the court held the injury does not alter the objective excessive‑force analysis.",
+   "quote": "The Court construes this allegation as applying solely to Deputy Hallmark, as the lone individual who physically contacted Geraci.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Green v. Thomas",
+    "Carswell v. Camp",
+    "Caudle v. Betts",
+    "Bazley v. Tortorich"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
+  "2:26-cv-01368|35": {
+   "date": "2026-12-21",
+   "case": "2:26-cv-01368",
+   "doc": "35",
+   "judge": "NJB",
+   "judge_name": "Judge Brown",
+   "title": "Karl Senner, LLC v. Steerprop, Ltd.",
+   "chars": 19906,
+   "movant": "Karl Senner, LLC",
+   "motion": "motion to remand",
+   "disposition_quote": "IT IS HEREBY ORDERED that Plaintiff’s Motion to Remand74 is DENIED.",
+   "topic": "Complete diversity jurisdiction",
+   "headline": "Karl Senner’s remand bid denied; court allows amended removal",
+   "summary": "Judge Brown denied Plaintiff Karl Senner, LLC’s motion to remand and ordered Defendant Steerprop, Ltd. to file an amended notice of removal within 14 days. The court applied Fifth Circuit precedent on § 1653 and the Berik Stiftung analysis of a foreign juridical person. Plaintiff argued the removal notice failed to allege Finnish citizenship; Defendant contended Finnish law makes it a separate legal entity and that amendment, not remand, is proper. Plaintiff’s reliance on the notice’s alleged deficiency failed because the court held that § 1653 permits amendment of technical jurisdictional defects and that the defect was not substantial. The court also found jurisdictional discovery premature and denied it.",
+   "quote": "Defective allegations of jurisdiction may be amended, upon terms, in the trial or appellate courts.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Berik Stiftung",
+    "Whitmire v. Victus Ltd",
+    "Miller v. Stanmore",
+    "Goble v. Marsh"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
+  "2:26-cv-00946|43": {
+   "date": "2026-12-21",
+   "case": "2:26-cv-00946",
+   "doc": "43",
+   "judge": "JTM",
+   "judge_name": "Judge Milazzo",
+   "title": "Lycee Francais International De La Louisiane v. Agence Pour L'enseigne",
+   "chars": 48574,
+   "movant": "Agence Pour L’enseignement Français À l’étranger a/k/a Agency for French Education Abroad",
+   "motion": "Second Motion to Dismiss under Rule 12(b)(1)",
+   "disposition_quote": "IT IS ORDERED that Defendant’s Second Motion to Dismiss is GRANTED.",
+   "topic": "FSIA subject-matter jurisdiction",
+   "headline": "AEFE’s FSIA motion bars Lycée’s breach‑of‑contract suit",
+   "summary": "Judge Milazzo granted Defendant’s Second Motion to Dismiss and dismissed Plaintiff’s claims without prejudice. The court applied the Rule 12(b)(1) standard and relied on the Foreign Sovereign Immunities Act, following the test articulated in City School of Detroit v. Government of France. It held that the accreditation decisions of the French government constitute a sovereign function, rendering the defendant immune from suit. Plaintiff’s breach‑of‑contract allegations were deemed rooted in those accreditation decisions, not in any commercial failure to provide services. The court therefore lacked subject‑matter jurisdiction and could not entertain the case.",
+   "quote": "Because “granting of accreditation to a [] school by a foreign government is by its very nature a sovereign function, incapable of being performed by a private individual,” the Court finds that it lacks subject matter jurisdiction over Plaintiff’s claims.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "City School of Detroit v. Government of France",
+    "Home Builders Ass’n of Miss., Inc. v. City of Madison",
+    "Montez v. Dep't of Navy"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
+  "2:25-cv-01205|77": {
+   "date": "2026-12-21",
+   "case": "2:25-cv-01205",
+   "doc": "77",
+   "judge": "ASJ",
+   "judge_name": "Judge St. John",
+   "title": "Goff v. Burlington Coat Factory Warehouse Corporation",
+   "chars": 46885,
+   "movant": "United Pool Distribution Inc.",
+   "motion": "motion to dismiss under Rule 12(b)(2) for lack of personal jurisdiction and failure to state a claim",
+   "disposition_quote": "IT IS ORDERED that United Pool Distribution Inc.’s Motion to Dismiss161 is GRANTED IN PART and DENIED IN PART.",
+   "topic": "Personal jurisdiction dismissal",
+   "headline": "United Pool’s partial dismissal: jurisdiction upheld, negligence claims survive",
+   "summary": "Judge St. John granted United Pool Distribution Inc.’s motion to dismiss in part and denied it in part, dismissing the premises liability and negligence per se claims with prejudice, dismissing the ordinary negligence claim without prejudice, and denying the jurisdictional portion. The court applied the Fifth Circuit’s three‑part specific personal jurisdiction test as set out in Nuovo Pignone and Water Splash and relied on Goodyear Dunlop Tires and the Louisiana long‑arm statute. United Pool argued it lacked sufficient contacts in Louisiana, asserting it is an Ohio corporation with no facilities or assets in the state, but the court found the contract to coordinate deliveries to the premises gave purpose‑ful contacts sufficient for specific jurisdiction. The court also held that the lease between All State and Burlington did not, at the pleading stage, establish that All State was insulated from liability, so All State’s motion was denied. The plaintiff’s allegation that the unstable ramp and dock configuration caused his injuries provided a plausible basis for negligence claims against United Pool.",
+   "quote": "United Pool neither is incorporated nor maintains its principal place of business in Louisiana.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Goodyear Dunlop Tires",
+    "Nuovo Pignone",
+    "Water Splash",
+    "Lamb"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
+  "2:23-cv-07048|73": {
+   "date": "2026-12-21",
+   "case": "2:23-cv-07048",
+   "doc": "73",
+   "judge": "BSL",
+   "judge_name": "Judge Long",
+   "title": "Davis v. Allstate Insurance Company",
+   "chars": 48963,
+   "movant": "Olethia Davis",
+   "motion": "motion for leave of court to file an interlocutory appeal under 28 U.S.C. § 1292(b)",
+   "disposition_quote": "IT IS ORDERED that Plaintiff’s motion 118 for leave of court to file an interlocutory order is DENIED.",
+   "topic": "Interlocutory appeal",
+   "headline": "Davis denied leave for interlocutory appeal, discovery schedule upheld",
+   "summary": "Judge Long denied Plaintiff Olethia Davis’s motion for leave to file an interlocutory appeal under 28 U.S.C. § 1292(b) in its entirety, and also denied her related motions for review, sanctions, stay, and protective order. The court applied the controlling‑question test of 28 U.S.C. § 1292(b), citing Silverthorne Seismic and the Fifth Circuit’s articulation that a controlling question must be a pure question of law whose resolution could materially affect the case. It further relied on Coopers & Lybrand and Allen v. Okam Holdings to emphasize the strict construction required for interlocutory appeal certification. Davis argued the order was appealable because of “manifest injustice” and jurisdictional confusion, but the court found she offered no controlling question of law and provided only conclusory allegations. Consequently the court vacated the magistrate’s stay, set a new discovery schedule, and dismissed Davis’s other pending motions as denied.",
+   "quote": "A district court may certify a nonfinal order for interlocutory appeal only if it believes the order involves a “controlling question of law as to which there is substantial ground for difference of opinion and that an immediate appeal from the order may materially advance the ultimate termination of the litigation.",
+   "significance": 3,
+   "routine": false,
+   "authorities": [
+    "Silverthorne Seismic",
+    "Coopers & Lybrand",
+    "Allen v. Okam Holdings",
+    "Erickson v. Pardus"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
+  "2:18-cv-05256|155": {
+   "date": "2026-12-21",
+   "case": "2:18-cv-05256",
+   "doc": "155",
+   "judge": "JCZ",
+   "judge_name": "Judge Zainey",
+   "title": "Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc., et al",
+   "chars": 4067,
+   "movant": "Total Petrochemicals & Refining USA, Inc., et al.",
+   "motion": "motion to vacate remand order",
+   "disposition_quote": "IT IS ORDERED that the Motion to Vacate Remand Order (Rec. Doc. 147) filed by Defendants GRANTED.",
+   "topic": "Federal officer removal",
+   "headline": "Defendants win vacating remand order on federal officer removal grounds",
+   "summary": "Judge Zainey granted Defendants' motion to vacate the April 21, 2023 remand order, reopening the case on the active trial docket. The court applied the three‑prong test for federal officer removal under 28 U.S.C. §1442(a)(1) as articulated by the Supreme Court in Chevron USA, Inc. v. Plaquemines Parish. The Supreme Court held that the defendants satisfy the “acting under,” “relating to,” and “colorable federal defense” requirements, overturning the Fifth Circuit’s earlier conclusion. The court noted that the Fifth Circuit had found the “connected with” prong unmet, but the Supreme Court’s decision resolved that issue, leaving no dispute. Defendants' argument that they could rely on preemption as a colorable defense was accepted, while the plaintiff's opposition offered no contrary authority.",
+   "quote": "There is nothing left to dispute regarding the propriety of federal officer removal.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Chevron USA",
+    "Plaquemines Parish v. BP America Prod. Co",
+    "Mesa v. California"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
   "2:26-cv-00638|28": {
    "date": "2026-12-18",
    "case": "2:26-cv-00638",
@@ -17,19 +204,19 @@
    "motion": "motion to dismiss for lack of personal jurisdiction and forum non conveniens",
    "disposition_quote": "IT IS ORDERED that Defendant Hyatt Hotels Corporation ’s motion to dismiss48 is GRANTED.",
    "topic": "Forum-selection clause",
-   "headline": "Hyatt Hotels wins dismissal via mandatory forum‑selection clause and forum non conveniens",
-   "summary": "Judge St. John granted Hyatt Hotels Corporation's motion to dismiss and dismissed the claims against it without prejudice. The court applied the mandatory forum‑selection clause test, relying on Atlantic Marine and Caldas & Sons. It found the clause’s explicit waiver of all other jurisdictions made it exclusive, satisfying the exclusive‑forum requirement. The court also concluded the private and public interest factors favored dismissal under forum non conveniens, noting the accident occurred in the Dominican Republic and the alternative forum was adequate. Cuiellette’s argument that the clause was permissive failed because the waiver language was clear and unambiguous.",
-   "quote": "For a forum‑selection clause to be exclusive, the language “must clearly demonstrate the parties’ intent to make that jurisdiction exclusive.",
+   "headline": "Hyatt Hotels wins dismissal on exclusive forum-selection clause and forum non conveniens",
+   "summary": "Judge St. John granted Hyatt Hotels Corporation's motion to dismiss and dismissed the claims against it without prejudice. The court applied the mandatory forum‑selection clause test, relying on Atlantic Marine and Sinochem. The parties' agreement expressly waived any jurisdiction other than the Dominican Republic, which the court found to be an exclusive clause. Cuelllette argued the clause was permissive and cited Caldas, but the court held the additional waiver language satisfied the exclusive intent requirement. Because the clause was exclusive and the private and public interest factors favored the Dominican Republic, the court found the forum‑non‑conveniens doctrine satisfied and declined to entertain personal‑jurisdiction discovery.",
+   "quote": "The explicit waiver of any other jurisdiction besides the Dominican Republic is sufficiently clear to deem it exclusive.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Caldas & Sons",
     "Sinochem",
-    "Moreno"
+    "Moreno",
+    "Caldas & Sons"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 3
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:25-cv-00631|155": {
    "date": "2026-12-18",
@@ -43,15 +230,15 @@
    "motion": "motion for sanctions for spoliation of electronically stored information under Rule 37(e)",
    "disposition_quote": "For the foregoing reasons, the Court adopts the factual findings and legal conclusions of Magistrate Judge Dossier’s R&R and GRANTS IN PART the motion for sanctions as follows.",
    "topic": "Rule 37(e) sanctions",
-   "headline": "One Percent Lists Carolinas secures partial Rule 37(e) sanctions against 1 Percent",
-   "summary": "Judge Vance granted in part One Percent Lists Carolinas, LLC’s motion for sanctions, allowing the parties to present evidence on the loss and likely relevance of the ESI and permitting plaintiff to recover reasonable attorneys’ fees and costs. The court applied the Rule 37(e) standard that a moving party must show prejudice, relevance, and that the destroyed evidence was unavailable from other sources. Defendant destroyed eight email accounts, and the magistrate found plaintiff established prejudice and a reasonable basis that the deleted ESI was relevant to several claims. Defendant’s arguments—that litigation was not reasonably foreseeable, that plaintiff bore a preservation duty, that the remaining evidence was sufficient, and that the ESI could be obtained elsewhere—were rejected because the court found no clear error in the magistrate’s conclusions on each point.",
+   "headline": "One Percent Lists Carolinas wins partial Rule 37(e) sanctions against 1 Percent",
+   "summary": "Judge Vance granted in part One Percent Lists Carolinas, LLC's motion for sanctions under Rule 37(e), allowing the parties to present evidence on the lost ESI and permitting plaintiff to recover reasonable attorneys’ fees and costs. The court applied the Rule 37(e) spoliation framework, finding prejudice and a reasonable basis for relevance. The court noted that defendant destroyed eight email accounts, that litigation was reasonably foreseeable, and that the deleted ESI could not be recovered or replaced. Defendant’s arguments that litigation was not foreseeable, that plaintiff bore a preservation duty, that the remaining evidence was sufficient, and that the ESI might be obtainable elsewhere were rejected as unsupported. The court adopted the magistrate’s findings and authorized fees subject to a proper fee application.",
    "quote": "Magistrate Judge Dossier found that plaintiff has established a reasonable basis to believe that the deleted ESI contained evidence relevant to several of plaintiff’s claims.",
    "significance": 4,
    "routine": false,
    "authorities": [],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 3
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:19-cv-11793|704": {
    "date": "2026-12-18",
@@ -65,17 +252,17 @@
    "motion": "motion for attorney’s fees and costs",
    "disposition_quote": "IT IS ORDERED that the amount of the attorney’s fees and costs awarded to Plaintiffs is hereby fixed at a total of $426,465.76, consisting of $394,941.00 in fees and $31,524.76 in costs.",
    "topic": "Attorney fees award",
-   "headline": "Muslow and Cunningham secure $426K in fees and costs after retaliation verdict",
-   "summary": "Judge Ashe granted Muslow and Cunningham's motion for attorney’s fees and costs, fixing the award at $426,465.76 (fees $394,941.00 and costs $31,524.76). The court applied the lodestar method and Johnson factors, citing Mota v. Univ. of Tex. Hou. Health Sci. Ctr. and Fifth Circuit precedent. Plaintiffs sought $852,740.00 based on 1,997 hours; LSU argued the request was excessive and contained block‑billing, prompting the court to impose a 5% reduction and arrive at a $415,727 lodestar, then further reduced to $394,941. For costs, the court disallowed specific items and applied a blended 40% reduction, resulting in $31,524.76.",
-   "quote": "Thus, a modest, across-the-board 5% reduction for such time‑writing practices and lack of billing judgment is warranted.",
+   "headline": "Muslow and Cunningham secure $426K fee award after retaliation verdict",
+   "summary": "Judge Ashe granted Plaintiffs Katherine Muslow and Meredith Cunningham’s motion for attorney’s fees and costs, fixing the award at $426,465.76 ($394,941.00 in fees and $31,524.76 in costs). The court applied the lodestar method, first calculating a lodestar of $415,727 and then adjusting under the Johnson factors. It relied on the Supreme Court and Fifth Circuit authority recognizing the lodestar approach, citing Mota v. Univ. of Tex. Hou. Health Sci. Ctr. for reasonableness of costs. The court reduced the lodestar by 5% for block‑billing and vague entries and further reduced costs by a blended 40% factor, arriving at the final award. LSU’s objection that the fee request was excessive and contained mathematical errors was rejected because the court found the adjusted figures reasonable given the plaintiffs’ success.",
+   "quote": "",
    "significance": 4,
    "routine": false,
    "authorities": [
     "Mota v. Univ. of Tex. Hou. Health Sci. Ctr"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 3
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:25-cv-00631|154": {
    "date": "2026-12-17",
@@ -629,8 +816,8 @@
   "2:25-cv-00631|154": [
    "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
    1,
-   "2026-12-22",
-   2
+   "2026-12-23",
+   4
   ]
  }
 }
