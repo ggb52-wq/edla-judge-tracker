@@ -40,6 +40,7 @@ import magistrates
 import motion_rulings
 import opinion_text
 import pending as pending_cases
+import procedure
 import search_index
 import citations
 import counsel
@@ -1781,6 +1782,11 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001 - the pass's data matters more than the list; the next pass tries again
         print(f"pending cases not updated: {e}", file=sys.stderr)
     texts.write_index()
+    # How each judge handles procedure (data/procedure.json): rulings not yet read, and the feed's hearing entries. No network.
+    try:
+        procedure.update(DATA, texts.root, today)
+    except Exception as e:  # noqa: BLE001 - as above
+        print(f"procedure not updated: {e}", file=sys.stderr)
     # The site's full-text opinion search reads an index of these texts (data/search/). Only its open segment is rebuilt,
     # and only when a text was added or changed.
     try:

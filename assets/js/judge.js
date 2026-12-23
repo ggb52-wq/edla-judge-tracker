@@ -11,12 +11,13 @@ import { drawJudgeCal } from './calendar.js';
 import { caseHref, caseNumLink, dayWord, waitSamples } from './cases.js';
 import { magHref, magJudges } from './magistrates.js';
 import { drawJudgePending, judgePending, pendingRows } from './pending.js';
+import { drawJudgePractice } from './practice.js';
 // ------------------------------------------------------------ page: one judge
 // ------------------------------------------------------------ judge dossier (redesign, Dec. 19, 2026)
 // One sentence and a fingerprint (the judge's place among the district judges on eight measures), the three to five
 // measures on which the judge stands furthest from the median judge, then five tabs. A tab's charts are drawn when the
 // tab is first shown after a render, because a chart sizes itself to a visible box.
-const JTABS = [['rulings', 'Rulings'], ['pace', 'Pace'], ['docket', 'Docket now'], ['counsel', 'Counsel who appear'], ['requirements', 'Requirements']];
+const JTABS = [['rulings', 'Rulings'], ['practice', 'Procedure'], ['pace', 'Pace'], ['docket', 'Docket now'], ['counsel', 'Counsel who appear'], ['requirements', 'Requirements']];
 // Each panel's name, kept as the eyebrow over the finding that setHead() writes into the heading (judge, magistrate, and trial pages).
 document.querySelectorAll('.jd .ph h2').forEach((h) => { const t = h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent; h.dataset.eyebrow = t.trim(); });
 const jtabKey = () => (JTABS.some(([k]) => k === state.jtab) ? state.jtab : 'rulings');
@@ -70,6 +71,7 @@ const JTAB_DRAW = {
     $('j-act-box').replaceChildren(drawer(actItems(acts.slice(0, 40), { empty: 'Nothing in the last ' + ACT_DAYS + ' days.' }), { tag: 'ol', className: 'act compact', limit: 5 }));
     $('j-act-all').href = hashFor('activity', { act: { judge: code, days: '14' } });
   },
+  practice: ({ code, name }) => drawJudgePractice(code, name),
   counsel: ({ code, name }) => drawJudgeCounselTab(code, name),
   requirements: ({ code, name }) => drawRules(code, name),
 };
