@@ -417,7 +417,6 @@
 ["2:25-cv-00897","WJC","Champagne v. STAT Group et al","2025-05-05",442,"f"],
 ["2:25-cv-00899","WBV","Conaler, et al v. Louisiana Department of Public Safety and Corrections Office of Juvenile Justice","2025-05-07",442,"f"],
 ["2:25-cv-00907","BSL","Barker v. Dysart et al","2025-05-08",320,"f"],
-["2:25-cv-00922","GGG","Hotard v. Taylor-Seidenbach, Inc. et al","2025-05-09",368,"f"],
 ["2:25-cv-00923","JTM","Hamilton v. Sanofi US Services Inc., et al","2025-05-09",367,"f",3023],
 ["2:25-cv-00941","GGG","Sampay v. Terrebonne Parish Consolidated Government et al","2025-05-12",555,"f"],
 ["2:25-cv-00943","BSL","Warner v. Cox et al","2025-05-12",890,"f"],
@@ -2081,6 +2080,8 @@
 ["2:26-cv-02906","","Montgomery v. AMF Bowling Centers, Inc.","2026-12-22","","n"],
 ["2:26-cv-02908","","Milton v. Thompson et al","","","n"],
 ["2:26-cv-02913","","Merz v. Social Security Administration","","","n"],
+["2:26-cv-02916","","Matlock v. Glaser Property Management, LLC","","","n"],
+["2:26-cv-02917","","Gremillion v. Depuy Synthes Sales, Inc. et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2340,7 +2341,8 @@
 ["2:26-cv-01110","2026-12-21","Order Dismissing Case","JCZ"],
 ["2:26-cv-01977","2026-12-21","Judgment","SM"],
 ["2:25-cv-01042","2026-12-22","Judgment","WBV"],
-["2:26-cv-00272","2026-12-22","Order Dismissing Case","WJC"]
+["2:26-cv-00272","2026-12-22","Order Dismissing Case","WJC"],
+["2:25-cv-00922","2026-12-23","Order Dismissing Case","GGG"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2707,6 +2709,7 @@
 ["2:26-cv-00272","2026-12-22","c","Order Dismissing Case","24"],
 ["2:26-cv-02212","2026-12-22","p","Notice of Voluntary Dismissal","6"],
 ["2:26-cv-02212","2026-12-22","p","Notice of Voluntary Dismissal","7"],
+["2:25-cv-00922","2026-12-23","c","Order Dismissing Case","570"],
 ["2:26-cv-02632","2026-12-23","p","Stipulation of Dismissal","6"],
 ["2:26-cv-02635","2026-12-23","p","Notice of Voluntary Dismissal","5"]
 ]}

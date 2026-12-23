@@ -5421,5 +5421,8 @@
 {"date":"2026-12-22","time":"16:45","judge":"SSV","case":"2:26-cv-01076","doc":"47","title":"Scottsdale Insurance Company v. Mesman","event":"Motion Hearing AND Order on Motion to Compel","src":"courtlistener"},
 {"date":"2026-12-22","time":"16:49","judge":"","case":"2:02-cv-03048","doc":"30","title":"White v. Maidstone Fin Inc","event":"Order AND ~Util - Set/Reset Motion and R&R Deadlines/Hearings AND ~Util - Terminate Motions","src":"courtlistener"},
 {"date":"2026-12-22","time":"16:54","judge":"CJB","case":"2:26-cv-02585","doc":"7","title":"Lee v. Martinez","event":"Report and Recommendations","src":"rss"},
-{"date":"2026-12-23","time":"10:07","judge":"EEF","case":"2:22-cv-00847","doc":"321","title":"Brown, et al v. Burmaster, et al","event":"Set Hearings","src":"rss"}
+{"date":"2026-12-23","time":"10:07","judge":"EEF","case":"2:22-cv-00847","doc":"321","title":"Brown, et al v. Burmaster, et al","event":"Set Hearings","src":"rss"},
+{"date":"2026-12-23","time":"11:04","judge":"GGG","case":"2:25-cv-01269","doc":"54","title":"TMC Builders, LLC et al v. Clyne et al","event":"Order","src":"rss"},
+{"date":"2026-12-23","time":"11:06","judge":"GGG","case":"2:25-cv-00922","doc":"570","title":"Hotard v. Taylor-Seidenbach, Inc. et al","event":"Order Dismissing Case","src":"rss"},
+{"date":"2026-12-23","time":"11:06","judge":"WBV","case":"2:26-cv-01234","doc":"60","title":"Hubble v. Taylor Seidenbach, Inc. et al","event":"Order","src":"rss"}
 ]
