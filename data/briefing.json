@@ -1,18 +1,19 @@
 {
- "updated": "2026-12-23T01:55Z",
+ "updated": "2026-12-23T10:57Z",
  "lead": {
-  "title": "Jurisdiction thresholds dominate the week",
-  "dek": "Recent opinions tighten the bar for sovereign, personal and statutory jurisdiction, demanding clear statutory bases and contractual waivers.",
+  "title": "Federal officer removal and immunity tests dominate the week",
+  "dek": "The court’s recent decisions clarify removal jurisdiction, qualified immunity, and forum‑selection defenses across diverse civil disputes.",
   "paragraphs": [
-   "In Lycee Francais International De La Louisiane v. Agence Pour L'enseigne [1], Judge Milazzo granted the defendant’s second Rule 12(b)(1) motion to dismiss. The court held that the French government’s accreditation decisions are a sovereign function, invoking the FSIA test from City School of Detroit and concluding that the court lacks subject‑matter jurisdiction.",
-   "In Goff v. Burlington Coat Factory Warehouse Corp. [2], Judge St. John applied the Fifth Circuit’s three‑part specific personal jurisdiction test and found that the contract to coordinate deliveries created purposeful contacts, so the jurisdictional motion was denied while other claims were dismissed. In Cuiellette v. Hyatt Hotels Corp. [6], the same judge applied the mandatory forum‑selection clause test, finding the parties’ agreement to waive all other forums in favor of the Dominican Republic satisfied the exclusive intent requirement, and therefore granted the defendant’s motion to dismiss on both personal‑jurisdiction and forum‑non‑conveniens grounds.",
-   "In Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc. [5], Judge Zainey applied the three‑prong federal‑officer removal test from Chevron USA and held that the defendants satisfied the “acting under,” “relating to,” and “colorable federal defense” prongs, granting the motion to vacate the remand order. In Olmstead v. Huntington Ingalls Inc. [9], Judge Lemelle applied the Fifth Circuit’s broad construction test for 28 U.S.C. §1442(a)(1) and, finding no genuine dispute on the discretion element of the Boyle and Yearsley defenses, denied the motion to remand and granted partial summary judgment dismissing those defenses."
+   "In Olmstead v. Huntington Ingalls [9] Judge Lemelle denied the plaintiffs’ motion to remand and granted their motion for partial summary judgment. The court applied the Fifth Circuit’s broad construction of the federal officer removal statute, relying on Latiolais and Williams, and found no genuine dispute of material fact on the discretion element of the defenses, keeping the case in federal court.",
+   "In Plaquemines Parish v. Total Petrochemicals [5] Judge Zainey granted the defendants’ motion to vacate a prior remand order, applying the three‑prong test for federal officer removal under 28 U.S.C. §1442(a)(1) as articulated in Chevron USA. By overturning the Fifth Circuit’s earlier conclusion, the court demonstrated willingness to follow Supreme Court guidance and to reopen cases when the statutory test is clarified.",
+   "Geraci v. Tregre [1] saw the court grant in part a Rule 12(b)(6) motion, dismissing claims that failed the Fifth Circuit’s two‑prong qualified‑immunity test, while allowing amendment of others. In Goff v. Burlington Coat Factory [4] Judge St. John applied the Fifth Circuit’s three‑part specific personal‑jurisdiction test, finding sufficient purpose‑ful contacts for jurisdiction and dismissing unrelated negligence claims. Both rulings illustrate the court’s strict adherence to established statutory tests when evaluating immunity and jurisdiction defenses.",
+   "Cuiellette v. Hyatt Hotels [6] resulted in dismissal based on an exclusive forum‑selection clause, with the court applying the mandatory clause test from Atlantic Marine and Sinochem. In Lycee Francais International v. Agence Pour L'enseigne [3] Judge Milazzo dismissed the breach‑of‑contract suit under the FSIA, holding that accreditation decisions constitute a sovereign function. Together these cases show the court’s readiness to enforce contractual forum agreements and sovereign‑immunity doctrines when the factual basis aligns with the governing standards."
   ],
   "keys": [
-   "2:26-cv-00946|43",
-   "2:25-cv-01205|77",
    "2:26-cv-02364|13",
    "2:26-cv-01368|35",
+   "2:26-cv-00946|43",
+   "2:25-cv-01205|77",
    "2:18-cv-05256|155",
    "2:26-cv-00638|28",
    "2:25-cv-00631|155",
@@ -25,11 +26,11 @@
   "model": "openai/gpt-oss-120b",
   "written": "2026-12-23",
   "v": 4,
-  "sig": "75f9a1f03e3e"
+  "sig": "938f56ef8b32"
  },
  "usage": {
   "2026-12-22": 52,
-  "2026-12-23": 16
+  "2026-12-23": 25
  },
  "items": {
   "2:26-cv-02364|13": {
@@ -282,6 +283,32 @@
    "model": "openai/gpt-oss-120b",
    "written": "2026-12-22"
   },
+  "2:26-cv-01943|13": {
+   "date": "2026-12-16",
+   "case": "2:26-cv-01943",
+   "doc": "13",
+   "judge": "JTM",
+   "judge_name": "Judge Milazzo",
+   "title": "Sagona v. USA Today Co., Inc",
+   "chars": 4226,
+   "movant": "the court",
+   "motion": "leave to amend under Rule 15(a)",
+   "disposition_quote": "Plaintiff is granted leave to amend his Complaint within 20 days from the entry of this Order.",
+   "topic": "Diversity jurisdiction amount",
+   "headline": "Sagona must amend complaint to prove diversity jurisdiction amount",
+   "summary": "Judge Milazzo granted the court’s sua sponte order permitting plaintiff Taylor Sagona to amend his complaint within 20 days to address the alleged lack of diversity jurisdiction. The court applied the amount‑in‑controversy test of 28 U.S.C. § 1332 and the amendment authority of 28 U.S.C. § 1653, citing Lane v. Halliburton and Allstate Fire & Cas. Ins. Co. v. Love. Plaintiff’s complaint alleged only embarrassment, general distress, and reputational harm, providing no specific dollar figure to satisfy the $75,000 threshold. Plaintiff argued that a good‑faith statement of injury should suffice, but the court held that the plaintiff bears the burden of alleging the amount with particularity. Because the defect was technical, the court allowed amendment rather than dismissing the case outright.",
+   "quote": "The jurisdictional amount cannot be based simply upon conclusory allegations.",
+   "significance": 2,
+   "routine": true,
+   "authorities": [
+    "Lane v. Halliburton",
+    "Allstate Fire & Cas. Ins. Co. v. Love",
+    "Fuller v. Hibernia Oil"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-23",
+   "v": 4
+  },
   "2:26-cv-01412|82": {
    "date": "2026-12-16",
    "case": "2:26-cv-01412",
@@ -290,24 +317,24 @@
    "judge_name": "Judge Lemelle",
    "title": "Olmstead et al v. Huntington Ingalls Incorporated et al",
    "chars": 22095,
-   "movant": "Robert E. Olmstead, III, Peggy Olmstead Salas and Gayle Olmstead",
-   "motion": "motion to remand; motion for partial summary judgment",
+   "movant": "Robert E. Olmstead III, Peggy Olmstead Salas and Gayle Olmstead",
+   "motion": "motion to remand under 28 U.S.C. §1442(a)(1) and motion for partial summary judgment under Rule 56",
    "disposition_quote": "IT IS ORDERED that the Motion to Remand (Rec. Doc. 19) be DENIED; and IT IS ORDERED that the Motion for Partial Summary Judgment (Rec. Doc. 21) be GRANTED.",
    "topic": "Federal officer removal",
-   "headline": "Court denies remand, grants partial summary judgment on Boyle and Yearsley defenses",
-   "summary": "Judge Lemelle denied the plaintiffs' motion to remand and granted their motion for partial summary judgment in the Olmstead asbestos case. The court applied the Fifth Circuit’s broad construction test for 28 U.S.C. §1442(a)(1) as articulated in Latiolais v. Huntington Ingalls, Inc. and Williams v. Lockheed Martin Corp. The plaintiffs argued Avondale’s Boyle and Yearsley defenses were inapplicable because the government did not control the warning process, while Avondale contended the defenses were colorable under federal‑contract specifications. The court found no genuine dispute of material fact on the discretion element of either defense, relying on the unrefuted Navy inspector affidavit and Avondale admissions, and therefore granted summary judgment dismissing those defenses.",
+   "headline": "Plaintiffs’ Remand Request Denied, Partial Summary Judgment Granted on Asbestos Claims",
+   "summary": "Judge Lemelle denied the plaintiffs' motion to remand and granted their motion for partial summary judgment. The court applied the Fifth Circuit’s broad construction of the federal officer removal statute, relying on Latiolais and Williams. Plaintiffs argued that Avondale could not invoke Boyle or Yearsley defenses because the government did not control asbestos warnings, while Avondale contended the defenses were colorable under those statutes. The court found no genuine dispute of material fact on the discretion element of either defense and concluded summary judgment was proper, thereby keeping the case in federal court.",
    "quote": "The federal officer removal statute is to be broadly construed in favor of a federal forum.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Latiolais v. Huntington Ingalls, Inc.",
-    "Williams v. Lockheed Martin Corp.",
-    "Sangha v. Navig8 ShipManagement Priv. Ltd.",
-    "Howery v. Allstate Ins. Co."
+    "Latiolais",
+    "Williams",
+    "Sangha",
+    "Howery"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:25-cv-00941|33": {
    "date": "2026-12-16",
@@ -320,21 +347,21 @@
    "movant": "April Tomlin",
    "motion": "Rule 12(c) motion for judgment on the pleadings",
    "disposition_quote": "IT IS ORDERED that Defendant April Tomlin’s Rule 12(c) Motion for Judgment on the Pleadings on the claim of medical indifference is DENIED.",
-   "topic": "Rule 12(c) judgment",
-   "headline": "Court denies Tomlin’s Rule 12(c) motions, keeping medical indifference claim alive",
-   "summary": "Magistrate Judge Donna Phillips Currault denied Defendant April Tomlin’s Rule 12(c) motion for judgment on the pleadings on the medical indifference claim, the qualified‑immunity claim, and the exhaustion‑of‑administrative‑remedies claim, all without prejudice. The court applied the Rule 12(c) standard, which mirrors a Rule 12(b)(6) test, and relied on Fifth Circuit precedent such as Great Plains Tr. Co. v. Morgan Stanley Dean Witter & Co. and Hayes v. GStek, Inc. to evaluate the pleadings. Tomlin argued that the complaint failed to allege sufficient facts of medical indifference, that he was entitled to qualified immunity, and that Sampay had not exhausted grievance procedures; the court found the complaint’s factual allegations sufficient under the pleading standard and held that Tomlin had not shown beyond a doubt that the plaintiff failed to exhaust because the grievance policy was undisclosed. The court also noted that an exhibit contradicting the complaint controls, and therefore could not deem the exhaustion defense established.",
+   "topic": "Medical indifference claim",
+   "headline": "April Tomlin’s Rule 12(c) motion on medical indifference denied",
+   "summary": "Magistrate Judge Currault denied Defendant April Tomlin’s Rule 12(c) motion for judgment on the pleadings on the medical‑indifference claim, the qualified‑immunity claim, and the failure‑to‑exhaust claim. The court applied the Rule 12(c) standard, which mirrors a Rule 12(b)(6) failure‑to‑state‑a‑claim analysis, relying on Fifth Circuit precedent such as Hayes v. GStek and Gobert v. Caldwell for the deliberate‑indifference test. Plaintiff’s pro se §1983 complaint alleged that Tomlin discontinued his prescribed pain medication and refused alternative treatment despite documented grievances, which the court found sufficient to state a plausible medical‑indifference claim. Defendant’s argument that the plaintiff had not exhausted the grievance process was rejected because Exhibit 1 attached to the complaint showed completion of Step 2 and the court could not find, beyond peradventure, a failure to exhaust without the facility’s policy. Similarly, the qualified‑immunity contention was dismissed because the complaint alleged facts that, if true, could establish Tomlin’s personal knowledge and deliberate indifference, and the court noted no controlling immunity authority.",
    "quote": "When an allegation in the complaint is contradicted by the contents of an attached exhibit, the exhibit (not the allegation) controls.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Great Plains Tr. Co. v. Morgan Stanley Dean Witter & Co.",
-    "Hayes v. GStek, Inc.",
+    "Hayes v. GStek",
     "Gobert v. Caldwell",
-    "Ross v. Blake"
+    "Great Plains Trust Co",
+    "Wolcott v. Sebelius"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:26-cv-02784|18": {
    "date": "2026-12-15",
@@ -348,20 +375,19 @@
    "motion": "motion for temporary restraining order",
    "disposition_quote": "IT IS ORDERED that Plaintiff’s motion for a temporary restraining order is DENIED.",
    "topic": "Temporary restraining order",
-   "headline": "Court denies TRO to block school superintendent’s overcapacity recommendation",
-   "summary": "Judge Susie Morgan denied Plaintiffs C.P. and J.B.’s motion for a temporary restraining order, rejecting their request to enjoin the superintendent from presenting overcapacity mitigation recommendations. The court applied the four‑prong TRO standard articulated in Karaha Bodas Co., L.L.C. v. Perusahaan Pertambangan Minyak Dan Gas Bumi Negara and reiterated the Fifth Circuit’s requirement that the movant clearly satisfy all criteria. Plaintiffs argued that the superintendent’s recommendation would lead to the closure of King Elementary, constituting irreparable injury, but the court found no substantial threat of immediate injury because the injunction sought only to stop the recommendation, not the closure itself. The court emphasized the disconnect between the relief sought and the alleged harm, concluding the irreparable injury prong was unmet.",
-   "quote": "There is a disconnect between the TRO Plaintiffs request—enjoining the Superintendent from making her recommendation regarding mitigation to OPSB—and the injury Plaintiffs allege they will suffer—the closure of King.",
+   "headline": "Plaintiffs’ TRO to block overcapacity recommendation denied",
+   "summary": "Judge Morgan denied Plaintiffs C.P. and J.B.’s motion for a temporary restraining order on all claims. The court applied the four‑prerequisite TRO test articulated by the Fifth Circuit, citing Karaha Bodas and Liggins. Plaintiffs argued that the superintendent’s overcapacity mitigation recommendation would force the closure of Dr. Martin Luther King Jr. Elementary School, seeking to enjoin that recommendation. The court found the requested relief unrelated to the alleged injury and held that the plaintiffs failed to show a substantial threat of immediate irreparable harm. Consequently, the motion was denied because the irreparable‑injury prong was not satisfied.",
+   "quote": "Plaintiffs have not demonstrated a substantial threat of an immediate injury if the injunction is not issued.",
    "significance": 3,
    "routine": false,
    "authorities": [
     "Karaha Bodas Co., L.L.C. v. Perusahaan Pertambangan Minyak Dan Gas Bumi Negara",
     "Liggins v. King",
-    "Black Fire Fighters Ass'n of Dallas v. City of Dallas, Tex.",
-    "Winter v. Nat. Res. Def. Council, Inc."
+    "Mississippi Power & Light Co. v. United Gas Pipe Line Co"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:26-cv-02748|8": {
    "date": "2026-12-15",
@@ -375,20 +401,20 @@
    "motion": "motion for leave to proceed in forma pauperis under 28 U.S.C. § 1915(g)",
    "disposition_quote": "IT IS ORDERED that plaintiff Wesley S. Ricks’s motion for leave to proceed in forma pauperis (ECF No. 4) is DENIED pursuant to 28 U.S.C. § 1915(g).",
    "topic": "In forma pauperis",
-   "headline": "Court denies inmate’s in forma pauperis request after three PLRA strikes",
-   "summary": "Magistrate Judge Donna Phillips Currault denied plaintiff Wesley S. Ricks’s motion for leave to proceed in forma pauperis, closing the case for administrative purposes. The court applied the Prison Litigation Reform Act three‑strike rule and the imminent‑danger test, citing Jackson v. Stinnett, Murphy v. Jones, Davis v. Stephens, and Medberry v. Butler. Ricks, an inmate, has three prior frivolous suits and offered no concrete, present threat of serious physical injury. His argument that he faced danger was rejected because the alleged harm was speculative and not \"real and proximate.\"",
-   "quote": "The Court, therefore, finds that Ricks has not alleged that he faces imminent danger of serious physical injury as necessary to allow him to proceed in forma pauperis.",
-   "significance": 4,
+   "headline": "Ricks denied in forma pauperis status after three PLRA strikes",
+   "summary": "Magistrate Judge Currault denied plaintiff Wesley S. Ricks’s motion for leave to proceed in forma pauperis under 28 U.S.C. § 1915(g). The court applied the PLRA’s three‑strike bar and the imminent‑danger test, relying on Jackson v. Stinnett and Murphy v. Jones. Ricks, an inmate, had three prior civil‑rights suits dismissed as frivolous, satisfying the statutory strike threshold. He argued that he faced a serious physical injury, but the court found no real, proximate danger at the time of filing. Consequently the case was closed for administrative purposes until Ricks pays the filing fee.",
+   "quote": "Because Plaintiff Ricks has accumulated three “strikes” under the PLRA and § 1915(g), he is prohibited from proceeding as a pauper in this civil action unless he falls within the “imminent danger” exception of § 1915(g).",
+   "significance": 2,
    "routine": false,
    "authorities": [
     "Jackson v. Stinnett",
     "Murphy v. Jones",
-    "Davis v. Stephens",
-    "Medberry v. Butler"
+    "Medberry v. Butler",
+    "Davis v. Stephens"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:26-cv-02109|51": {
    "date": "2026-12-15",
@@ -427,15 +453,15 @@
    "motion": "motion for relief from order, reconsideration, and evidentiary hearing under Rules 60(b)(2), 60(b)(3), and 60(d)(3)",
    "disposition_quote": "IT IS ORDERED that Zaghia’s motion for relief from order, reconsideration, and evidentiary hearing (R. Doc. 23) is DENIED.",
    "topic": "Service of process",
-   "headline": "Court denies pro se defendant’s request to revisit service finding despite new audio evidence",
-   "summary": "Judge Barry W. Ashe denied Mohamed Zaghia’s motion for relief from order, reconsideration, and evidentiary hearing (R. Doc. 23) in its entirety. The court applied the standard for Rule 4 service, noting that personal knowledge of the defendant’s identity is not required under Rule 4(e). Zaghia relied on a newly discovered audio recording alleging the process server did not know his name and committed fraud, but the court found no fraudulent statement and held the proof of service sufficient. The court also held that the alleged post‑service interaction did not warrant an evidentiary hearing because the record already supported the original service finding.",
+   "headline": "Zaghia’s reconsideration request denied; service deemed sufficient under Rule 4",
+   "summary": "Judge Ashe denied pro se defendant Mohamed Zaghia’s motion for relief from order, reconsideration, and evidentiary hearing, leaving the November 2, 2026 order affirming sufficient service intact. The court applied the standard of Federal Rule of Civil Procedure 4, noting that Rule 4(e) requires only personal delivery of the summons and complaint, not the server’s knowledge of the defendant’s name. Zaghia argued newly discovered audio evidence showed the server did not know his name and thus committed fraud and perjury, but the court found the transcript did not establish a false material statement. Citing 18 U.S.C. §§ 1001(a)(3) and 1621(1), the judge held that without proof of material falsity the fraud claim fails, and the lack of personal‑knowledge is immaterial under Rule 4(e). Consequently, no evidentiary hearing was warranted and the motion was denied.",
    "quote": "Nor does the transcript demonstrate Norris committed fraud or perjury, which both require, among other things, a showing of a false statement about a material matter.",
-   "significance": 4,
+   "significance": 3,
    "routine": false,
    "authorities": [],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:26-cv-02109|49": {
    "date": "2026-12-15",
@@ -449,20 +475,20 @@
    "motion": "motion to dismiss complaint and for Rule 11 sanctions",
    "disposition_quote": "IT IS ORDERED that Mohamed Zaghia’s motion to dismiss complaint and for Rule 11 sanctions (R. Doc. 18) is DENIED.",
    "topic": "Rule 11 sanctions",
-   "headline": "Court denies Zaghia’s Rule 11 sanctions bid over misspelled name",
-   "summary": "Judge Barry W. Ashe denied Mohamed Zaghia’s motion to dismiss the complaint and for Rule 11 sanctions, rejecting Zaghia’s request to strike the case and impose sanctions. The court applied the Rule 11 safe‑harbor requirement and the Fifth Circuit’s discretion standard articulated in Pease v. Pakhoed Corp., citing Marlin v. Moody Nat’l Bank and Cordova v. Univ. Hosp. & Clinics for the proper analysis. Zaghia contended that the misspelling of his first name in the caption violated Rule 11 and deprived the court of subject‑matter jurisdiction, but the court held the error was a trivial, inconsequential violation that did not prejudice him and that the complaint unmistakably named him as the intended defendant. The court also rejected Zaghia’s jurisdictional argument, finding that the IDEA provides a clear federal‑question basis for the suit and that the plaintiff’s purpose to enjoin further frivolous complaints falls within that statutory grant.",
+   "headline": "Mohamed Zaghia’s dismissal and sanctions motion denied, court affirms IDEA jurisdiction",
+   "summary": "Judge Ashe denied Mohamed Zaghia’s motion to dismiss the complaint and his request for Rule 11 sanctions. The Court applied the Rule 11(b) standards and the Fifth Circuit’s discretion doctrine, citing Pease v. Pakhoed Corp. and the advisory committee’s note that sanctions are reserved for more than minor, inconsequential violations. Zaghia argued that the misspelling of his first name in the caption was a factual error that warranted sanctions and that the suit lacked subject‑matter jurisdiction because the IDEA only permits review after a hearing‑officer decision. The court found the error harmless, noting the school clearly intended to sue Mohamed Zaghia, and held that the IDEA itself supplies federal‑question jurisdiction to enjoin vexatious due‑process complaints. Consequently, both the dismissal and sanctions requests were rejected.",
    "quote": "",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Marlin v. Moody Nat ’l Bank, N.A.",
-    "Pease v Pakhoed Corp.",
-    "Cordova v. Univ. Hosp. & Clinics, Inc.",
-    "Powhatan Cnty. Sch. Bd. v. Skinger"
+    "Marlin v. Moody Nat’l Bank",
+    "Pease v. Pakhoed Corp",
+    "Cordova v. Univ. Hosp. & Clinics, Inc",
+    "Singh v. Duane Morris LLP"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:26-cv-00434|147": {
    "date": "2026-12-15",
@@ -472,24 +498,24 @@
    "judge_name": "Judge Morgan",
    "title": "Lightfoot et al v. Progressive Direct Insurance Company et al",
    "chars": 48348,
-   "movant": "Jason Williams (in his official capacity as Orleans Parish District Attorney)",
+   "movant": "Jason Williams",
    "motion": "motion to dismiss for failure to state a claim under Rule 12(b)(6)",
    "disposition_quote": "IT IS ORDERED that the motion to dismiss filed by Jason Williams in his official capacity is DENIED.",
-   "topic": "Section 1983 malicious prosecution",
-   "headline": "Court denies OPDA’s 12(b)(6) motion, keeping §1983 claim alive",
-   "summary": "Judge Susie Morgan denied Defendant Jason Williams’s motion to dismiss under Rule 12(b)(6), allowing the plaintiffs’ §1983 Fourth Amendment malicious prosecution claim to proceed. The court applied the pleading standards of Iqbal and Twombly and relied on Thompson v. Clark for the link between state law malicious prosecution and a §1983 claim. Plaintiffs alleged that Williams continued prosecution despite lack of probable cause and knowledge of fabricated evidence, satisfying the elements of malicious prosecution and the Monell policy‑causation test. Williams argued the complaint was ambiguous and that no official policy was shown, but the court found the allegations sufficient to infer an unconstitutional policy that was the moving force behind the alleged violation.",
-   "quote": "",
+   "topic": "Monell §1983 claim",
+   "headline": "Jason Williams defeats dismissal, faces Monell §1983 malicious prosecution claim",
+   "summary": "Judge Morgan denied Jason Williams’s motion to dismiss in his official capacity, allowing the plaintiffs’ §1983 malicious prosecution claim to proceed. The court applied the Rule 12(b)(6) pleading standard, citing the Supreme Court’s Iqbal and Twombly framework for facial plausibility. It also relied on Thompson v. Clark, which permits a state‑law malicious prosecution claim to support a §1983 Fourth Amendment action. Williams argued the complaint was ambiguous about his official‑capacity liability and that plaintiffs failed to allege an official policy, but the court found the complaint’s factual allegations sufficient to plausibly state the required elements. The court concluded that plaintiffs plausibly alleged actual or constructive notice of a fabricated‑evidence policy, that the policy was unconstitutional, and thus the municipal‑liability elements of a Monell claim were met.",
+   "quote": "Plaintiffs specifically allege they sent reports to Williams with exhibits explaining how the evidence against Mr. Lightfoot was fabricated.",
    "significance": 4,
    "routine": false,
    "authorities": [
     "Thompson v. Clark",
-    "Ashcroft v. Iqbal",
-    "Bell Atl. Corp. v. Twombly",
+    "Iqbal",
+    "Twombly",
     "Piotrowski v. City of Houston"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-23",
+   "v": 4
   },
   "2:26-cv-02597|15": {
    "date": "2026-12-14",
