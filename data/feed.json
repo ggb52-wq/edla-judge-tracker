@@ -1,4 +1,15 @@
 [
+{"at":"2026-12-23T15:16-06:00","case":"2:26-cv-02500","doc":"17","event":"Response/Memorandum in Opposition to Motion","title":"In the Matter of STK Line S.A., as Owner, and Eagle Ship Management Co., Ltd., as Operator and Manager, of the M/V TSUNOMINE BULKER","judge":"JCZ"},
+{"at":"2026-12-23T15:16-06:00","case":"2:25-cv-02225","doc":"27","event":"Witness List","title":"Sporl  v. Harrell et al","judge":"ILRL"},
+{"at":"2026-12-23T15:08-06:00","case":"2:26-cv-02919","doc":"1","event":"Complaint","title":"Bruce v. Lendmark Financial Services, LLC","judge":""},
+{"at":"2026-12-23T15:08-06:00","case":"2:25-cv-02225","doc":"26","event":"Exhibit List","title":"Sporl  v. Harrell et al","judge":"ILRL"},
+{"at":"2026-12-23T15:06-06:00","case":"2:26-cv-00666","doc":"27","event":"Status Report","title":"Johnson v. Experian Information Solutions, Inc.","judge":"GGG"},
+{"at":"2026-12-23T14:52-06:00","case":"2:26-cv-02920","doc":"1","event":"Complaint","title":"King George Estates Homeowners Association, Inc. et al","judge":""},
+{"at":"2026-12-23T14:38-06:00","case":"2:25-cv-01355","doc":"330","event":"Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
+{"at":"2026-12-23T14:38-06:00","case":"2:25-cv-01149","doc":"46","event":"Witness and Exhibit List","title":"Johnson v. Omar et al","judge":"GGG"},
+{"at":"2026-12-23T14:36-06:00","case":"2:25-cv-01355","doc":"329","event":"Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
+{"at":"2026-12-23T14:35-06:00","case":"2:25-cv-01355","doc":"328","event":"Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
+{"at":"2026-12-23T14:25-06:00","case":"2:26-cv-02813","doc":"5","event":"Answer to Complaint","title":"Gulf South Homes Inc v. Sunshine Homes Inc","judge":""},
 {"at":"2026-12-23T14:20-06:00","case":"2:25-cv-02439","doc":"25","event":"Enroll as Counsel of Record","title":"In Re: The Matter of Associated Terminals, LLC","judge":""},
 {"at":"2026-12-23T14:15-06:00","case":"2:26-cv-02641","doc":"23","event":"Statement of Corporate Disclosure","title":"Catholic Mutual Relief Society of America v. Roman Catholic Diocese of Baton Rouge et al","judge":"SM"},
 {"at":"2026-12-23T14:11-06:00","case":"2:26-cv-01136","doc":"9","event":"Response/Reply","title":"Journee v. Life Insurance Company of North America","judge":"GGG"},
@@ -2448,6 +2459,5 @@
 {"at":"2026-12-09T16:07-06:00","case":"2:23-cv-04352","doc":"128","event":"Order AND Set Hearings","title":"Walter v. New Orleans City","judge":"SM","src":"cl"},
 {"at":"2026-12-09T16:07-06:00","case":"2:18-cv-05259","doc":"97","event":"USCA Order","title":"Plaquemines Parish v. Palm Energy Offshore, L.L.C.","judge":"EEF","src":"cl"},
 {"at":"2026-12-09T16:06-06:00","case":"2:26-cv-01310","doc":"9","event":"Enroll as Counsel of Record","title":"Woods v. Nordstrom, Inc.","judge":"NJB","src":"cl"},
-{"at":"2026-12-09T16:06-06:00","case":"2:25-cv-01150","doc":"57","event":"Enroll as Counsel of Record","title":"Smith v. Schindler Elevator Corporation","judge":"SM","src":"cl"},
-{"at":"2026-12-09T15:33-06:00","case":"2:25-cv-01341","doc":"75","event":"Order on Motion for Hearing AND Order on Motion for Miscellaneous Relief","title":"Pulliam v. Banana Blossom Thai Cafe, LLC","judge":"NJB","src":"cl"}
+{"at":"2026-12-09T16:06-06:00","case":"2:25-cv-01150","doc":"57","event":"Enroll as Counsel of Record","title":"Smith v. Schindler Elevator Corporation","judge":"SM","src":"cl"}
 ]
