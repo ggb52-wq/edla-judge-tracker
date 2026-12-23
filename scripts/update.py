@@ -41,6 +41,7 @@ import motion_rulings
 import opinion_text
 import pending as pending_cases
 import procedure
+import scorecard
 import search_index
 import citations
 import counsel
@@ -1449,7 +1450,9 @@ def main() -> int:
         desc = (r.get("description") or "").strip()
         if key in from_govinfo and desc:
             # Found on GovInfo first; CourtListener's docket event names the motions decided more reliably.
-            from_govinfo.pop(key).update({"event": desc[:160], **opinion_flags(desc), "src": "courtlistener_wo"})
+            row = from_govinfo.pop(key)
+            row.pop("r41", None)                       # motion_rulings reads the Rule 41 test again on the new event
+            row.update({"event": desc[:160], **opinion_flags(desc), "src": "courtlistener_wo"})
         if not doc or key in opinion_keys:
             continue
         ent = cl_entries.get(key)
@@ -1637,6 +1640,14 @@ def main() -> int:
             note.append(msg)
     except Exception as e:  # noqa: BLE001 - each row changes whole or not at all; the next pass reads the rest
         note.append(f"Motion rulings read failed ({type(e).__name__}: {str(e)[:120]})")
+    # --- the counsel scorecard: the party that moved on each motion a written opinion decides, and the counsel of record
+    # for the moving and the opposing party on the ruling's date (no network call; scorecard.py, methodology.html#scorecard).
+    # After the counsel pass, which writes the counsel index it reads, and after the motion rulings, whose outcomes it scores.
+    try:
+        if msg := scorecard.run(DATA, opinions, outcomes, wo_rows, texts, today, rules_on_motion, opinion_flags):
+            note.append(msg)
+    except Exception as e:  # noqa: BLE001 - the scorecard is read again on the next pass; it never stops this one
+        note.append(f"Scorecard failed ({type(e).__name__}: {str(e)[:120]})")
     d = dt.date.fromisoformat(window_from)
     while d < now.date():
         iso = d.isoformat()

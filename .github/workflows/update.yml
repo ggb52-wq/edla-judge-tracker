@@ -105,7 +105,7 @@ jobs:
             # pause, or calls that count against the hourly and daily limits. Otherwise commit only data/status.json,
             # the time of this check, so the site shows the feed is being read. The counsel files are in the list so that
             # a pass whose only progress was on counsel (Internet Archive reads, which make no CourtListener call) is kept.
-            if [ -z "$(git status --porcelain -- data/orders.json data/opinions.json data/link_checks.json data/outcomes.json data/motions.json data/govinfo.json data/feed.json data/hearings.json data/dockets.json data/notices.json data/submission_dates.json data/appeals.json data/magistrates.json data/counsel data/counsel_index.json data/counsel_coverage.json data/counsel_state.json data/counsel_ia.json data/counsel_appellate.json data/counsel_mdl.json data/counsel_pilot.json data/procedure.json opinions_text)" ] \
+            if [ -z "$(git status --porcelain -- data/orders.json data/opinions.json data/link_checks.json data/outcomes.json data/motions.json data/govinfo.json data/feed.json data/hearings.json data/dockets.json data/notices.json data/submission_dates.json data/appeals.json data/magistrates.json data/counsel data/counsel_index.json data/counsel_coverage.json data/counsel_state.json data/counsel_ia.json data/counsel_appellate.json data/counsel_mdl.json data/counsel_pilot.json data/procedure.json data/scorecard.json data/scorecard_state.json opinions_text)" ] \
                && ! python3 -c "import json,sys; r=json.load(open('data/runs.json'))[-1]; sys.exit(0 if r.get('cl_paused_until') or r.get('cl_calls') else 1)"; then
               echo "No new entries."
               cp data/status.json "$RUNNER_TEMP/status.json"

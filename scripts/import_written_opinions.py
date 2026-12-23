@@ -75,11 +75,18 @@ def recommends_only(text: str) -> bool:
     return is_rr(text) and not re.match(r"\s*(?:ORDER\b|RECOMMENDATIONS?\s+AND\s+ORDER\b)", text or "", re.I)
 
 
-def event_for(row: dict) -> str:
+# The report links an order or judgment a motion attacks beside the motion ("denying 108 MOTION for Reconsideration re 107
+# Order on Motion to Quash" links 107 as "Order on Motion to Quash", 2:21-cv-00800 doc 126). It is not a motion decided.
+ORDER_LINK = re.compile(r"^\s*(?:(?:amended\s+)?order|judgment|minute\s+entry|report\s+and\s+recommendation)\b", re.I)
+
+
+def event_for(row: dict, orders: bool = False) -> str:
     """The CM/ECF event for a ruling, from the report's docket text and its motion links: "Order on Motion to Dismiss",
-    "Report and Recommendations". A ruling whose text links no motion takes the motions its text decides (until Dec. 23,
-    2026 such a ruling was "Order" and left out of every motion figure: 2:23-cv-07344 doc 9, "Defendants' 7 12(b)(6)
-    Motion to Dismiss is GRANTED")."""
+    "Report and Recommendations". A link to an order or judgment is passed over (until Dec. 23, 2026 it was read as a
+    motion, so "Order on Order on Motion to Quash" filed a ruling on a motion for reconsideration as a discovery ruling;
+    `orders` gives the event as it was then). A ruling whose text links no motion takes the motions its text decides
+    (until Dec. 23, 2026 such a ruling was "Order" and left out of every motion figure: 2:23-cv-07344 doc 9, "Defendants'
+    7 12(b)(6) Motion to Dismiss is GRANTED")."""
     t = row["text"].upper()
     if recommends_only(row["text"]):
         return "Report and Recommendations"
@@ -88,7 +95,8 @@ def event_for(row: dict) -> str:
     if t.startswith("FINDINGS OF FACT"):
         return "Findings of Fact & Conclusions of Law"
     events = []
-    motions = row.get("motions") or [{"name": n} for n in outcome_text.ruled_names(row["text"], "docket", row.get("doc", ""))]
+    links = [m for m in row.get("motions") or [] if orders or not ORDER_LINK.match(m.get("name") or "")]
+    motions = links or [{"name": n} for n in outcome_text.ruled_names(row["text"], "docket", row.get("doc", ""))]
     for m in motions:
         name = m["name"].rstrip(",").strip()
         low = name.lower()
@@ -208,11 +216,13 @@ def apply_imports(data_dir: Path, opinions: list[dict], outcomes: dict, dockets:
                     # Found on GovInfo first, with an event read from the order's opening lines: the clerk's docket text
                     # names the motions decided more reliably.
                     event = event_for(r)
+                    o.pop("r41", None)                 # motion_rulings reads the Rule 41 test again on the new event
                     o.update({"event": event[:160], **opinion_flags(event), "src": "pacer_wo"})
                 elif recommends_only(r["text"]) and not o.get("rr"):
                     # A recommendation counted as a ruling until Dec. 23, 2026. ("Order" rows take their motions in
                     # motion_rulings.name_events.)
                     event = "Report and Recommendations"
+                    o.pop("r41", None)
                     o.update({"event": event, **opinion_flags(event)})
                     named += 1
                 if signer in bench and o.get("judge") != signer and r["date"] >= bench[signer]:

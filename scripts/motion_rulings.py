@@ -31,7 +31,7 @@ import import_written_opinions
 import outcome_text
 
 DETAIL = ("granted_leave", "denied_wop")
-READER = 2      # raise when outcome_text's readings change: every automatic row is read again on the next pass
+READER = 3      # raise when outcome_text's readings change: every automatic row is read again on the next pass
 EVENT_CHARS = 160
 
 
@@ -54,6 +54,17 @@ def name_events(opinions: list[dict], orders: list[dict], wo: dict, store, opini
     stats: Counter = Counter()
     for o in opinions:
         key = (o["case"], o["doc"])
+        w = wo.get(key)
+        if w and o.get("src") == "pacer_wo" and any(import_written_opinions.ORDER_LINK.match(m.get("name") or "")
+                                                     for m in w.get("motions") or []):
+            # An event built when a link to the order a motion attacks was read as a motion is built again.
+            was = import_written_opinions.event_for(w, orders=True)
+            event = import_written_opinions.event_for(w)
+            if o.get("event") == was[:EVENT_CHARS] and event != was and outcome_text.MOTION_RE.search(event):
+                o.pop("r41", None)
+                o.update({"event": event[:EVENT_CHARS], **opinion_flags(event)})
+                stats["relinked"] += 1
+                continue
         if _plain_order(o):
             event, how = "", ""
             r = by_doc.get(key)
@@ -74,6 +85,7 @@ def name_events(opinions: list[dict], orders: list[dict], wo: dict, store, opini
                     if names:
                         event, how = import_written_opinions.event_for({"text": "", "motions": [{"name": n} for n in names]}), "text"
             if event and outcome_text.MOTION_RE.search(event):
+                o.pop("r41", None)
                 o.update({"event": event[:EVENT_CHARS], **opinion_flags(event)})
                 stats[how] += 1
         elif o.get("src") == "govinfo" and key not in wo and not int(o.get("rr") or 0) and store is not None:
@@ -83,6 +95,7 @@ def name_events(opinions: list[dict], orders: list[dict], wo: dict, store, opini
             title = govinfo.describe(text)["text"] if text else ""
             if title and import_written_opinions.recommends_only(title):
                 event = "Report and Recommendations"
+                o.pop("r41", None)
                 o.update({"event": event, **opinion_flags(event)})
                 stats["rr"] += 1
     return stats
@@ -100,10 +113,11 @@ def _parts(event: str) -> list[str]:
     return [p.strip() for p in _PARTS.split(event or "") if p.strip()]
 
 
-def _restore_r12(o: dict, opinion_flags) -> None:
-    f = opinion_flags(o.get("event", ""))
-    o["r12"] = f["r12"]
-    o["merits"] = max(int(o.get("merits") or 0), f["merits"])
+def _restore_r12(o: dict) -> None:
+    # `r41` is set only on a row that was a Rule 12 ruling, and every step that replaces an event clears it. The flag
+    # cannot be read again from the event: an event is stored cut at 160 characters and its flags come from the whole.
+    o["r12"] = 1
+    o["merits"] = 1
     o.pop("r41", None)
 
 
@@ -135,7 +149,7 @@ def reread(opinions: list[dict], outcomes: dict, wo: dict, store, today: str, ru
             continue
         event, r12, r56 = o.get("event", ""), int(o.get("r12") or 0), int(o.get("r56") or 0)
         if "r41" in o:
-            r12 = opinion_flags(event)["r12"]          # read as the event has it; the Rule 41 test below decides again
+            r12 = 1                                    # a Rule 12 ruling before the Rule 41 test; the test below decides again
         order_text, text_src = store.read(o["case"], o["doc"]) if "t" in srcs else ("", "")
         got, src = None, ""
         if "w" in srcs:
@@ -160,7 +174,10 @@ def reread(opinions: list[dict], outcomes: dict, wo: dict, store, today: str, ru
         fam = outcome_text.FAMILY.get(value, value)
         counted = [d for _, _, _, d in sorted((outcome_text.FAMILY.get(v, v) != fam, v == "moot", i, d)
                                               for i, (d, v) in enumerate(got["counted"]))]
-        md = links[0] if len(links) == 1 else (counted[0] if counted else (old or {}).get("motion_doc", ""))
+        kept = (old or {}).get("motion_doc", "")
+        if got["readings"] and kept not in {d for d, _, _ in got["readings"]}:
+            kept = ""                                  # the earlier reading's number is not a motion this ruling decides
+        md = links[0] if len(links) == 1 else (counted[0] if counted else kept)
         new["motion_doc"] = "" if md == o["doc"] else md
         if old and old.get("motion_doc") == new["motion_doc"] and "motion_filed" in old:
             new["motion_filed"] = old["motion_filed"]
@@ -175,7 +192,7 @@ def reread(opinions: list[dict], outcomes: dict, wo: dict, store, today: str, ru
                       "merits": int(bool(r56) or any(f["merits"] and not f["r12"] for f in map(opinion_flags, _parts(event))))})
             stats["rule41"] += 1
         elif "r41" in o and not got.get("rule41_only"):
-            _restore_r12(o, opinion_flags)
+            _restore_r12(o)
         if old is None:
             stats["added"] += 1
         elif old.get("outcome") != value:
@@ -190,10 +207,12 @@ def reread(opinions: list[dict], outcomes: dict, wo: dict, store, today: str, ru
 def summary(stats: Counter, named: Counter) -> str:
     parts = []
     if sum(named.values()):
-        parts.append(f"{sum(v for k, v in named.items() if k != 'rr')} written opinions filed as \"Order\" took the motions they decide"
-                     if any(k != "rr" for k in named) else "")
+        took = sum(v for k, v in named.items() if k not in ("rr", "relinked"))
+        parts.append(f"{took} written opinions filed as \"Order\" took the motions they decide" if took else "")
         if named.get("rr"):
             parts.append(f"{named['rr']} marked as reports and recommendations")
+        if named.get("relinked"):
+            parts.append(f"{named['relinked']} events built again without the order a motion attacks")
     if stats.get("read"):
         parts.append(f"{stats['read']} motion outcomes read ({stats.get('changed', 0)} changed, {stats.get('added', 0)} new)")
     if stats.get("dropped"):

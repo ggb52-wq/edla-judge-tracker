@@ -3,6 +3,7 @@ every motion ruling again (motion_rulings), with docket text and order text mode
 import copy
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -135,6 +136,65 @@ class ReadRulingTest(unittest.TestCase):
                          ["Motion for Summary Judgment", "Motion to Strike"])
 
 
+class NumberedMotionsTest(unittest.TestCase):
+    """Which docket numbers in a ruling are motions it decides (outcome_text.per_motion())."""
+
+    def docs(self, text, own="99", source="docket"):
+        return [(d, v) for d, v, _ in ot.per_motion(text, "Order on Motion", source, own)]
+
+    def test_an_order_reconsidered_is_not_a_motion(self):
+        # 2:17-cv-03034 doc 60: 57 is the order on the motion in limine, not a motion
+        text = ("ORDER AND REASONS: IT IS ORDERED that 58 Motion for Reconsideration re 57 Order on Motion in Limine, "
+                "Order on Motion for Summary Judgment is DENIED. Signed by Judge Carl Barbier on 10/26/2022.")
+        self.assertEqual(self.docs(text), [("58", "denied")])
+        self.assertEqual(self.docs("ORDER AND REASONS denying 60 Motion for Reconsideration re 59 Judgment, 58 Order on "
+                                   "Motion in Limine. Signed by Judge X."), [("60", "denied")])
+        self.assertEqual(self.docs("IT IS ORDERED that Plaintiff's Motion for Review of the Magistrate's Order, R. Doc. 122, is "
+                                   "hereby DENIED. IT IS FURTHER ORDERED that Plaintiff's Motion to Expedite Consideration, R. Doc. "
+                                   "126, is hereby DENIED as moot.", own="150", source="order"), [("122", "denied"), ("126", "moot")])
+        # a motion's own name can end in "Order"
+        self.assertEqual(self.docs("ORDER granting 45 Motion for Protective Order; denying 47 Motion for Order to Show Cause."),
+                         [("45", "granted"), ("47", "denied")])
+        self.assertEqual(self.docs("IT IS ORDERED that the Motion for Protective Order (R. Doc. 45) is GRANTED.", source="order"),
+                         [("45", "granted")])
+
+    def test_a_motion_named_inside_another(self):
+        # 2:22-cv-02874 doc 135: the motion to strike was granted and 127 was stricken
+        text = ("IT IS HEREBY ORDERED that the 129 Motion to Strike Salvage Plaintiffs' Late-Filed 127 Motion for Partial Summary "
+                "Judgment is GRANTED and the Salvage Plaintiffs' FRCP 56(f) 127 Motion Partial [sic] Summary Judgment is hereby "
+                "STRICKEN from the record. Signed by Judge Wendy B Vitter on 3/7/2024.")
+        self.assertEqual(self.docs(text, own="135"), [("129", "granted")])
+        text = "ORDER denying 128 MOTION for Extension of Time to File Response/Reply as to 112 MOTION for Summary Judgment."
+        self.assertEqual(self.docs(text, own="135"), [("128", "denied")])
+
+    def test_lists_and_dates(self):
+        # 2:24-cv-02335 doc 22: "3" is the day of the month
+        text = ("IT IS ORDERED that the December 3, 2024 9 Motion to Dismiss for Failure to State a Claim filed by Defendants is "
+                "DENIED as moot. IT IS FURTHER ORDERED that the December 30, 2024 13 Motion to Dismiss filed by Defendants is GRANTED.")
+        self.assertEqual(self.docs(text, own="22"), [("9", "moot"), ("13", "granted")])
+        self.assertEqual(self.docs("IT IS HEREBY ORDERED that the 64 65 77 Motions to Dismiss are GRANTED in part and DENIED in part.",
+                                   own="227"), [("64", "partial"), ("65", "partial"), ("77", "partial")])
+        text = ("ORDER AND REASONS granting 53 MOTION to Dismiss for Lack of Jurisdiction by Norfolk Public School District, 77 MOTION "
+                "to Dismiss filed by Samantha J. Bates 78 MOTION to Dismiss filed by Earnell D Patterson, Sr. as stated herein.")
+        self.assertEqual(self.docs(text, own="124"), [("53", "granted"), ("77", "granted"), ("78", "granted")])
+
+    def test_a_list_after_a_motion_for_leave(self):
+        text = ("IT IS FURTHER ORDERED that Plaintiffs' 108 Motion for Leave to File and Plaintiff's 113 Motion for Summary "
+                "Judgment are DENIED. IT IS FURTHER ORDERED that Plaintiffs' 85 Motion to Strike and Alternatively Continue is "
+                "DENIED AS MOOT.")
+        self.assertEqual(self.docs(text, own="118"), [("108", "denied"), ("113", "denied"), ("85", "moot")])
+
+    def test_a_split_docket_number(self):
+        text = "For the reasons set forth above,\nIT IS ORDERED that the Motion (R. Doc. 1 0) is GRANTED . Plaintiff's amended complaint shall be filed."
+        self.assertEqual(self.docs(text, own="13", source="order"), [("10", "granted")])
+
+    def test_a_verdict_on_the_claims_leaves_the_motion_to_the_clause(self):
+        # 2:17-cv-03124 doc 57: the second motion took the verdict on the claims and was dropped
+        text = ("ORDER Granting Defendant's 42 Motion in Limine and 43 Motion for Summary Judgment as set forth in document. The "
+                "plaintiff's claims are dismissed with prejudice. Signed by Judge Jay C. Zainey on 7/14/2022. (ajn)")
+        self.assertEqual(self.docs(text, own="57"), [("42", "granted"), ("43", "granted")])
+
+
 class ImporterTest(unittest.TestCase):
     def test_recommends_only(self):
         tail = " The undersigned recommends that the motion be granted."
@@ -147,6 +207,15 @@ class ImporterTest(unittest.TestCase):
         # 2:23-cv-07344 doc 9 had been "Order" and left out of every motion figure.
         self.assertEqual(iw.event_for({"text": "ORDER AND REASONS: Defendants' 7 12(b)(6) Motion to Dismiss is GRANTED. Signed by "
                                                "Judge X on 1/2/2026.", "motions": [], "doc": "9"}), "Order on Motion to Dismiss")
+
+    def test_a_link_to_the_order_attacked_is_not_a_motion(self):
+        # 2:21-cv-00800 doc 126 had been filed as a discovery ruling ("Order on Order on Motion to Quash").
+        row = {"text": "ORDER AND REASONS denying 108 MOTION for Reconsideration re 107 Order on Motion to Quash for the reasons "
+                       "set forth in document. Signed by Judge Sarah S. Vance on 8/3/2022. (mm)", "doc": "126",
+               "motions": [{"doc": "108", "name": "MOTION for Reconsideration re"},
+                           {"doc": "107", "name": "Order on Motion to Quash for the reasons"}]}
+        self.assertEqual(iw.event_for(row), "Order on Motion for Reconsideration re")
+        self.assertEqual(iw.event_for(row, orders=True), "Order on Motion for Reconsideration re, Order on Order on Motion to Quash for the reasons")
 
 
 CASE = "2:25-cv-00100"
@@ -176,6 +245,18 @@ class NameEventsTest(unittest.TestCase):
         self.assertEqual((ops[0]["event"], ops[0]["r12"]), ("Order on Motion to Dismiss", 1))
         self.assertEqual((ops[1]["event"], ops[1]["r56"]), ("Order on Motion for Summary Judgment", 1))
         self.assertEqual((stats["docket"], stats["text"]), (1, 1))
+
+    def test_event_built_from_an_order_link_is_built_again(self):
+        w = {"case": CASE, "doc": "79", "motions": [{"doc": "74", "name": "Motion for Reconsideration re"},
+                                                    {"doc": "73", "name": "Order on Motion in Limine,"}],
+             "text": "ORDER AND REASONS granting in part and denying in part 74 Motion for Reconsideration re 73 Order on Motion in "
+                     "Limine, as set forth in document. Signed by Judge Barry W Ashe on 10/2/2025. (meb)"}
+        was = iw.event_for(w, orders=True)
+        ops = [opinion("79", was), opinion("80", "Order on Motion in Limine")]
+        stats = self.name(ops, wo={(CASE, "79"): w, (CASE, "80"): {**w, "doc": "80"}})
+        self.assertEqual((ops[0]["event"], stats["relinked"]), ("Order on Motion for Reconsideration re", 1))
+        self.assertEqual(ops[1]["event"], "Order on Motion in Limine")      # an event from elsewhere stays
+        self.assertIn("events built again", motion_rulings.summary(Counter(), stats))
 
     def test_left_as_it_is(self):
         ops = [opinion("40"), opinion("41"), opinion("42")]

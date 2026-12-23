@@ -9,6 +9,7 @@ import { render } from './main.js';
 import { chip, drawer, infoPop, tabs } from './components.js';
 import { drawTrialCounsel } from './trialcounsel.js';
 import { PTS, pendingRows } from './pending.js';
+import { SC_RES, drawScoreBoard, drawScoreDetail, scByRuling } from './scorecard.js';
 // The page's own styles: assets/counsel.css, loaded here so the stamp on this module carries to the sheet.
 cssIn(el('link', { rel: 'stylesheet', href: new URL('../counsel.css' + new URL(import.meta.url).search, import.meta.url).href }));
 // ------------------------------------------------------------ counsel of record
@@ -707,6 +708,7 @@ function drawCnHome() {
   $('cn-dir-go').href = cnHref({ q: F.q, view: 'attorneys' });
   const keepSide = F.side; F.side = ''; const all = cnFiltered(X); F.side = keepSide;
   drawCnRivals(X, all, new Map(cnAgg(all, 'fn').map((a) => [a.key, a])));
+  drawScoreBoard($('cn-sc'));
   const tcRedraw = () => { if (state.page === 'counsel') drawTrialCounsel($('cn-tc'), { judge: state.cn.judge, side: state.cn.side, lock: !!state.cn.side, redraw: tcRedraw }); };
   tcRedraw();
 }
@@ -922,7 +924,7 @@ function drawCnDetail() {
   const X = cnIndex(); const F = state.cn; const S = state.stats; const D = state.data; const isA = !!F.atty; const key = isA ? F.atty : F.firm; const by = isA ? 'pn' : 'fn';
   const all = X.rows.filter((r) => r[by] === key); const fr = cnFiltered(X, true); const rows = fr.filter((r) => r[by] === key);
   $('cn-back').href = cnHref({ view: isA ? '' : 'firms' }); $('cn-back').textContent = isA ? '\u2190 All attorneys' : '\u2190 All firms';
-  const panels = ['cn-d-rel', 'cn-d-bars', 'cn-d-rec', 'cn-d-vs', 'cn-d-co-w', 'cn-d-atts-w', 'cn-d-mass-w', 'cn-d-pend', 'cn-d-ops'];
+  const panels = ['cn-d-rel', 'cn-d-bars', 'cn-d-rec', 'cn-d-vs', 'cn-d-co-w', 'cn-d-atts-w', 'cn-d-mass-w', 'cn-d-pend', 'cn-d-ops', 'cn-d-sc'];
   if (!all.length) {
     $('cn-d-name').textContent = isA ? 'Attorney not found' : 'Firm not found'; $('cn-d-firm').textContent = ''; $('cn-d-badges').replaceChildren(); $('h-cn-detail').textContent = '';
     $('cn-d-sub').textContent = `The counsel records do not name ${isA ? 'an attorney' : 'a firm'} by that name. Search for another spelling.`;
@@ -1024,8 +1026,11 @@ function drawCnDetail() {
   else setPlain('cn-h-dj', 'Judges');
   $('cn-d-judges').replaceChildren(jrows.length ? cnBars(jrows) : cnNone('The judge is not on file for these cases.'),
     jt.get('') ? el('p', { className: 'foot-note', textContent: `The judge is not on file for ${plural(jt.get(''), 'case')}${jrows.length ? ' more' : ''}.` }) : '');
+  // The motion record (scorecard.js): each motion a written opinion decides, scored for the attorney's or firm's client.
+  const scored = scByRuling(drawScoreDetail($('cn-d-sc'), { X, rows, key, by, name, isA,
+    redraw: () => { if (state.page === 'counsel' && (isA ? state.cn.atty : state.cn.firm) === key) drawCnDetail(); } }));
   // Written opinions in these cases, newest first: what the judges have written in the attorney's or firm's cases, with
-  // the outcome where it is known and the side the attorney or firm is on. The records do not show which party moved.
+  // the outcome where it is known, the side the attorney or firm is on, and the client's result on each motion scored.
   const opsIn = opsN;
   const box = $('cn-d-rulings');
   if (!opsIn.length) { setPlain('cn-h-dr', 'Written opinions in these cases'); box.replaceChildren(cnNone('No written opinion in these cases is on file.')); }
@@ -1042,11 +1047,11 @@ function drawCnDetail() {
         el('span', { className: 'cn-op-d', textContent: cnWhen(o.date) }),
         el('span', { className: 'cn-op-b' }, el('a', { href: caseHref(o.case), textContent: capShort(o.title || (X.infoOf(o.case) || {}).title || o.case) }),
           el('small', { textContent: [o.event, signer(o), o.pages ? plural(o.pages, 'page') : '', sd.has('p') && !sd.has('d') ? (isA ? 'for the plaintiff side' : 'firm for the plaintiff side') : sd.has('d') && !sd.has('p') ? (isA ? 'for the defense side' : 'firm for the defense side') : ''].filter(Boolean).join(' \u00b7 ') })),
-        oc ? el('span', { className: 'cn-op-oc oc-' + (o.oc === 'granted_leave' ? 'granted' : o.oc === 'denied_wop' ? 'denied' : o.oc), textContent: oc }) : el('span'),
+        el('span', { className: 'cn-op-oc oc-' + (o.oc === 'granted_leave' ? 'granted' : o.oc === 'denied_wop' ? 'denied' : o.oc) }, oc || '',
+          ...[...new Set((scored.get(o.case + '|' + o.doc) || []).map((x) => x.res))].map((r) => el('span', { className: 'sc-res sm sc-' + r, textContent: SC_RES.find(([k]) => k === r)[1] }))),
         o.pdf ? el('a', { className: 'cn-op-pdf', href: o.pdf, target: '_blank', rel: 'noopener noreferrer', textContent: 'PDF \u2197' }) : el('span')); };
     box.replaceChildren(...(summary ? [el('p', { className: 'cap', textContent: summary })] : []),
-      drawer(opsIn.map(item), { limit: 6, className: 'cn-ops', more: (k) => 'Show all ' + fmt.int(k) + ' opinions' }),
-      el('p', { className: 'foot-note', textContent: 'The records do not show which party moved, so a grant can favor either side.' }));
+      drawer(opsIn.map(item), { limit: 6, className: 'cn-ops', more: (k) => 'Show all ' + fmt.int(k) + ' opinions' }));
   }
   // Practice.
   const gt = tallyBy((r) => r.grp || '');
@@ -1162,4 +1167,4 @@ function cnCsv() {
     ...agg.map((a) => [a.name, view === 'firms' ? a.people.size : a.firm, a.cases.size, PB ? (pend.get(a.key) || new Set()).size : '', a.side.p.size, a.side.d.size, a.side.o.size, a.side.u.size, a.judges.size, a.first, a.last])];
 }
 
-export { CNS, caseCounsel, cnCsv, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, renderCounsel };
+export { CNS, caseCounsel, cnCsv, cnFiltered, cnGet, counselBrief, counselReady, cnGen, cnIndex, cnsFailed, cnsGen, cnxArgued, counselLoad, counselStale, drawCaseCounsel, drawCnDetail, drawCnList, drawCnSugg, renderCounsel };

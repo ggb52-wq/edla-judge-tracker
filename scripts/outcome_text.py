@@ -240,10 +240,16 @@ _TITLE_VERB = re.compile(r"\b(Order)\s+(Granting|Denying)\b")
 _TITLE_VERB_JOINED = re.compile(r"\b(Order)_(Granting|Denying)\b")
 
 
+# A cited docket number split by the PDF's text layer: "the Motion (R. Doc. 1 0) is GRANTED" (2:26-cv-01227 doc 13;
+# 122 such citations in 89 opinions on Dec. 23, 2026). Two numbers cited together are written with a comma or "and".
+_SPLIT_REF = re.compile(r"(\b(?:R\.?\s*Docs?\.?|Rec\.?\s*Docs?\.?|ECF\s+(?:Nos?\.?|Docs?\.?))\s*(?:Nos?\.?\s*)?\d{1,3}) (\d{1,3})(?=\s*[)\],;])", re.I)
+
+
 def _prepared(text: str, source: str) -> str:
     if source == "docket":
         return _TITLE_VERB.sub(r"\1_\2", _DOCKET_TAIL.sub(" ", text))
-    return _TITLE_VERB.sub(r"\1_\2", _CITED_RULING.sub(" ", _STAMP.sub(" ", unspace(text))))
+    text = _SPLIT_REF.sub(r"\1\2", unspace(text))
+    return _TITLE_VERB.sub(r"\1_\2", _CITED_RULING.sub(" ", _STAMP.sub(" ", text)))
 
 
 def combine(found: list[str], one_motion: bool) -> str:
@@ -302,7 +308,10 @@ def _with_leave(value: str, prepared: str, picked: list[str]) -> str:
 _DOCKET_MOTION_NO = re.compile(r"\b(\d{1,4})\s+motion\b", re.I)
 # The number may not be a rule's or a statute's ("Rule 56 Motion", "Rule 12 motion"), and no sentence may end between the
 # number and the motion ("re 39 Judgment. The motion is denied": 39 is the judgment).
+# A number before "Order" or "Judgment" names that order or judgment, not a motion ("58 Motion for Reconsideration re 57
+# Order on Motion for Summary Judgment": 57 is the order reconsidered, 2:17-cv-03034 doc 60).
 _NUMS_BEFORE_MOTION = re.compile(r"(?<!Rule\s)(?<!Rules\s)(?<!§\s)(?<!§)\b(\d{1,5}(?:\s*(?:,|and|&)\s*\d{1,5})*)\s+"
+                                 r"(?!(?:(?!motions?\b)[\w'’()/.-]+\s+){0,2}?(?:orders?|judgments?|report)\b)"
                                  r"(?=(?:[\w'’()/.-]{0,29}[\w'’()/-]\s+){0,3}motions?\b)", re.I)
 _REF = re.compile(r"\b(?:R\.?\s*Docs?\.?|Rec\.?\s*Docs?\.?|Record\s+Doc(?:ument)?s?\.?|ECF\s+(?:Nos?\.?|Docs?\.?)|Dkt\.?(?:\s*Nos?\.?)?|"
                   r"Docs?\.|Documents?)\s*(?:Nos?\.?\s*)?#?\s*(\d{1,5}(?:\s*(?:,|and|&)\s*(?:R\.?\s*Doc\.?\s*)?\d{1,5})*)", re.I)
@@ -315,7 +324,7 @@ _CLAUSE = re.compile(r";\s+|(?=\b(?:IT\s+IS\s+(?:FURTHER\s+|HEREBY\s+|ALSO\s+)*O
 _AND_NEXT = re.compile(r"(?:\s+and|(?<![\d\s])\s*,(?:\s*and)?)\s+(?=(?:the\s+)?\d{1,5}\s+(?:[\w'’()/.-]{1,30}\s+){0,3}motions?\b)", re.I)
 _NUMS = re.compile(r"\d{1,5}")
 _ANY_VERDICT = re.compile(r"\b(?:grant(?:ed|ing|s)|den(?:ied|ying|ies)|moot(?:ed)?|dismiss(?:ed|es)|affirm(?:ed|s)|overrul(?:ed|es)|"
-                          r"revers(?:ed|es)|vacated|stayed|continued)\b", re.I)
+                          r"revers(?:ed|es)|vacated|stayed|continued|stricken|struck)\b", re.I)
 
 
 def _numbers(group: str) -> list[str]:
@@ -344,9 +353,29 @@ def _names_motion(segment: str, ref: re.Match, motions: list[int]) -> int | None
     return start
 
 
-# "Motion to Reopen Case and this Court's Order and Reasons compelling arbitration (Rec. Doc. 38)": 38 is the order.
+# "Motion to Reopen Case and this Court's Order and Reasons compelling arbitration (Rec. Doc. 38)": 38 is the order. A number
+# after "the ... Order" in a motion's name is the motion's own ("Motion to Modify the Scheduling Order (R. Doc. 60)",
+# "Motion for Review of the Magistrate's Order, R. Doc. 122": 2:23-cv-01348 doc 70, 2:25-cv-01248 doc 150).
 _CITES_ORDER = re.compile(r"(?:Court|Judge)['’]s\s+(?:[\w,.-]+\s+){0,5}?(?:Order|Judgment|Ruling|Decision|Minute\s+Entry|Report)\b|"
                           r"\bOrder\s+and\s+Reasons\b|\bReport\s+and\s+Recommendations?\b")
+
+
+# A motion whose name takes another motion as its object: "129 Motion to Strike Salvage Plaintiffs' Late-Filed 127 Motion",
+# "128 MOTION for Extension of Time to File Response/Reply as to 112 MOTION for Summary Judgment".
+_TAKES_MOTION = re.compile(r"^\s*(?:[\w'’()/.-]+\s+){0,3}?motion\s+(?:to\s+strike|for\s+leave\s+to\s+file|for\s+(?:an\s+)?extension|"
+                           r"to\s+(?:continue|expedite|extend|reset)|for\s+expedited|for\s+oral\s+argument|to\s+reconsider|"
+                           r"for\s+reconsideration)\b[^.;]*$", re.I)
+# A day of the month: "the December 3, 2024 9 Motion to Dismiss" (2:24-cv-02335 doc 22).
+_MONTH_BEFORE = re.compile(r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|"
+                           r"Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s*$", re.I)
+
+
+def _nested(gap: str) -> bool:
+    """True when the text between two numbered motions is the first motion's name and the second is its object. A list
+    is not ("108 Motion for Leave to File and Plaintiff's 113 Motion for Summary Judgment are DENIED", 2:24-cv-00104
+    doc 118)."""
+    return bool(_TAKES_MOTION.match(gap)) and not re.search(r"[,;]|\b(?:and|or|as\s+well\s+as)\b", gap, re.I) \
+        and not _ANY_VERDICT.search(gap)
 
 
 def _docket_readings(text: str, ctx: frozenset) -> list[tuple[str, str, str]]:
@@ -356,13 +385,21 @@ def _docket_readings(text: str, ctx: frozenset) -> list[tuple[str, str, str]]:
             continue
         lead = _verdict(clause, ctx)
         for part in _AND_NEXT.split(clause):
-            v = _verdict(part, ctx) if _ANY_VERDICT.search(part) else lead
+            # A part whose only verdict word is about something else takes the clause's ("Granting Defendant's 42 Motion in
+            # Limine and 43 Motion for Summary Judgment ... The plaintiff's claims are dismissed with prejudice",
+            # 2:17-cv-03124 doc 57).
+            v = (_verdict(part, ctx) if _ANY_VERDICT.search(part) else "") or lead
             if not v:
                 continue
             motions = [m.start() for m in _MOTION.finditer(part)]
             # Each number with the motion's name after it ("12 Motion to Dismiss"), up to the next number that names one;
             # or with the name before it ("motion for summary judgment (R. Doc. 18)").
             marks = list(_NUMS_BEFORE_MOTION.finditer(part))
+            # A number inside another motion's name is that motion's object ("129 Motion to Strike Salvage Plaintiffs'
+            # Late-Filed 127 Motion for Partial Summary Judgment is GRANTED": 127 was stricken, 2:22-cv-02874 doc 135).
+            marks = [m for m in marks if not _MONTH_BEFORE.search(part[:m.start()])]
+            objects = {n for i, m in enumerate(marks) if i and _nested(part[marks[i - 1].start():m.start()]) for n in _numbers(m.group(1))}
+            marks = [m for m in marks if not set(_numbers(m.group(1))) & objects]
             for i, m in enumerate(marks):
                 end = marks[i + 1].start() if i + 1 < len(marks) else len(part)
                 out += [(n, v, part[m.start():end].strip()) for n in _numbers(m.group(1))]
