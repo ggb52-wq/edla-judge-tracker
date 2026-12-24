@@ -52,12 +52,29 @@ async function load() {
   const OPTIONAL = { pending: {}, briefing: {}, cjra: {}, ao_trials: {}, trial_judges: { judges: {} }, idb_trials: { rows: [] }, magistrates: {}, magistrate_pages: { judges: [] }, trials: { trials: [], decisions: [] }, outcomes: [], motions: [], feed: [], hearings: [], dockets: [], judge_pages: { judges: [] }, status: {}, notices: {}, submission_dates: {}, appeals: {}, case_activity: {}, trade_secrets: { cases: [] } };
   $('status').textContent = 'Loading the docket data…';
   try {
-    const files = await Promise.all(names.map((n) => fetch('data/' + n + '.json', { cache: 'no-cache' })
-      .then((r) => { if (!r.ok) { if (n in OPTIONAL) return OPTIONAL[n]; throw new Error(n + ' ' + r.status); } return r.json(); })));
+    // GitHub Pages can serve a data file mid-publish (a data commit lands every 15 minutes): a file that fails or does
+    // not parse is asked again, then from the repository copy, before the page gives up.
+    const one = async (n) => {
+      const tries = ['data/', RAW || 'data/', 'data/'];
+      let last = null;
+      for (let i = 0; i < tries.length; i++) {
+        if (i) await new Promise((ok) => setTimeout(ok, 1500 * i));
+        try {
+          const r = await fetch(tries[i] + n + '.json' + (i ? '?r=' + Date.now() : ''), { cache: 'no-cache' });
+          if (r.status === 404 && n in OPTIONAL) return OPTIONAL[n];
+          if (!r.ok) throw new Error(n + ' ' + r.status);
+          return await r.json();
+        } catch (e) { last = e; }
+      }
+      if (n in OPTIONAL) { console.warn('Data file left out:', n, last); return OPTIONAL[n]; }
+      throw last;
+    };
+    const files = await Promise.all(names.map(one));
     state.data = Object.fromEntries(names.map((n, i) => [n, files[i]]));
     state.cases = buildCases(state.data);
     state.pages = Object.fromEntries(((state.data.judge_pages || {}).judges || []).map((r) => [r.code, r]));
   } catch (e) {
+    console.error('Data load failed:', e);
     const s = $('status'); s.textContent = 'The data files did not load. Reload the page to try again.'; s.className = 'status err';
     return;
   }
