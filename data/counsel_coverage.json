@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-24T00:34-06:00",
+ "updated": "2026-12-24T07:46-06:00",
  "tracked": {
   "total": 6365,
   "with_attorney": 3937,
@@ -191,5 +191,5 @@
   "new_items": "2026-12-24"
  },
  "opinion_texts_read": 8738,
- "cl_calls_24h": 18
+ "cl_calls_24h": 13
 }
