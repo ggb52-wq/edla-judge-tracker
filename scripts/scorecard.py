@@ -32,6 +32,9 @@ Counsel tied to the motion (data/counsel_index.json, the Counsel page's records)
   A movant the reader names without a side takes the side of the records that name it (record_side()).
   A relationship that ended (withdrawal, substitution, termination) before the ruling's date is left out, and so is one
   whose first dated source (a docket entry, a signed filing, a party list, a news report) comes after the ruling.
+  A party the ruling calls self-represented ("pro se plaintiff Alford Lee Rose", "Plaintiff—now acting pro se") has no
+  counsel tied: the Westlaw lists name a lawyer who withdrew before the ruling or enrolled after it, without dates
+  (movant.pro_se_sides(), pro_se_cut()). A ruling that says counsel enrolled for a party is not read for this.
   `dated` marks a relationship whose first dated source comes on or before the ruling; the rest rest on a record read
   later (a Westlaw list read Dec. 18, 2026), which does not show when the attorney entered the case.
 
@@ -60,13 +63,14 @@ import import_written_opinions
 import movant as M
 import outcome_text
 
-VERSION = 4          # raise when the reader or the rules change: every ruling is read again on the next pass
+VERSION = 5          # raise when the reader or the rules change: every ruling is read again on the next pass
 VOCAB_MIN = 5        # the fewest times a word is seen to be kept in the word-count cache (vocab())
 VOCAB_REFRESH = 300  # texts added since the cache was built before it is built again
 RESULT = {"granted": "won", "granted_leave": "won", "denied": "lost", "partial": "split"}
 DATED_FIRST = 1 | 2 | 8 | 16 | 32 | 64 | 256    # the methods whose first date is a dated source (CN_DATED_FIRST in counsel.js)
 ENDED = {"W", "S", "T"}
 SIDE = {"plaintiff": "p", "defendant": "d"}
+FULL = {"p": "plaintiff", "d": "defendant"}
 # Roles whose motion is aimed at a party on the movant's own side: no opposing counsel is tied.
 SAME_SIDE_ROLES = {"cross-claimant", "cross-defendant"}
 # The stages a motion decided by written opinion passes on its way to the scorecard (coverage.funnel).
@@ -229,6 +233,19 @@ def tie(C: Counsel, rows: list[dict], side: str, mv_tokens: set, named: bool, pa
     return [], ""
 
 
+def pro_se_cut(rows: list[dict], names: list[str] | None) -> list[dict]:
+    """The relationships left on a side whose party the ruling calls self-represented (movant.pro_se_sides()): none when
+    the ruling gives the role alone ("Plaintiff—now acting pro se"), else those whose record names another party on the
+    side. Whitfield v. Pere Antoine (2:24-cv-00806 doc 128) rules on motions against "pro se Plaintiff" and her former
+    lawyer, whom a Westlaw list names as her attorney."""
+    if not names:
+        return rows
+    if "" in names:
+        return []
+    toks = [t for t in (M.tokens(n) for n in names) if t]
+    return [r for r in rows if r["party"] and not any(covered(r["party"], t) for t in toks)]
+
+
 def motions_of(row: dict) -> list[tuple[str, str]]:
     """(docket number, outcome) of each motion the ruling decides."""
     if row.get("motions"):
@@ -370,6 +387,8 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
             k = _key(o, row, w, text, wl)
         if cached and cached[0] == k:
             got = cached[1]
+            prose = cached[2] if len(cached) > 2 and isinstance(cached[2], dict) else \
+                M.pro_se_sides(text, (w or {}).get("text", ""))
         else:
             if text is None:
                 text = store.read(o["case"], o["doc"])[0] if store is not None else ""
@@ -384,8 +403,9 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
             read = M.read(text, (w or {}).get("text", ""), o.get("title", ""), wl, [d for d, _ in mlist], words)
             got = {d: [read[d]["side"], read[d]["movant"], int(read[d]["named"]), read[d]["source"], read[d]["pattern"],
                        read[d].get("roles", []), names.get(d, "")] for d, _ in mlist}
+            prose = M.pro_se_sides(text, (w or {}).get("text", ""))
             stats["read"] += 1
-        keep[key] = [k, got]
+        keep[key] = [k, got, prose]
         rows = at_ruling(C.by_case.get(o["case"], []), o.get("date", ""))
         listed_cache: dict = {}
 
@@ -416,6 +436,10 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
             other = "d" if s == "p" else "p"
             orows, ohow = ([], "") if set(roles or []) & SAME_SIDE_ROLES else \
                 tie(C, rows, other, set(), False, side_parties(o["case"], other, wl_lists, wl_dockets, rows), False)
+            # a party the ruling calls self-represented: its lawyers in the records had left the case or came later
+            cut_m, cut_o = pro_se_cut(mrows, prose.get(FULL[s])), pro_se_cut(orows, prose.get(FULL[other]))
+            stats["pro se ties dropped"] += len(mrows) - len(cut_m) + len(orows) - len(cut_o)
+            mrows, orows = cut_m, cut_o
             # an attorney on both sides of one motion is a records error: left out
             both = {C.pn(r) for r in mrows} & {C.pn(r) for r in orows}
             i = len(motions)

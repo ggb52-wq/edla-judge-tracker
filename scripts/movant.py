@@ -1217,6 +1217,63 @@ def role_sides(t, body_start, chars=8000):
     return {w: next(iter(v)) for w, v in seen.items() if len(v) == 1}
 
 
+# A party the ruling calls self-represented: "pro se plaintiff Alford Lee Rose" (2:25-cv-01943 doc 42), "Plaintiff—now
+# acting pro se—" (2:24-cv-00606 doc 35), "Plaintiff Brandon Keith Jackson, proceeding pro se", "Plaintiff filed a Motion
+# to Proceed Pro Se" (2:24-cv-00806 doc 128). Not read: a generic statement ("a pro se plaintiff is still claiming the
+# benefit of the courts", "a plaintiff proceeding pro se"; "pro se plaintiff" counts only before a name), and an earlier
+# status ("formerly pro se", "who was proceeding pro se").
+_PS_GENERIC = r"(?<!\ba )(?<!\ban )(?<!\bany )(?<!\bevery )(?<!\beach )"
+_PS_EARLIER = r"(?<!formerly )(?<!previously )(?<!originally )(?<!initially )(?<!then )(?<!then-)(?<!once )(?<!former )"
+_PS_ROLE = r"(?P<role>plaintiff|defendant|petitioner|respondent|claimant)s?"
+_PS_WORD = r"(?-i:[A-Z][A-Za-z'’\-]*\.?)"
+_PS_NAME = r"(?P<name>" + _PS_WORD + r"(?:\s+(?:" + _PS_WORD + r"|de|la|van|von|du|del|der)){0,5})"
+_PS_SELF = r"(?:pro\s+se|in\s+proper\s+person|without\s+(?:counsel|an\s+attorney))"
+PRO_SE = [
+    re.compile(r"(?i)" + _PS_GENERIC + _PS_EARLIER + r"\bpro\s+se\s+" + _PS_ROLE + r"\s+"
+               r"(?!(?-i:The|This|That|These|In|On|At|By|For|Is|Was|Has|Had|And|But|Or|To)\b)" + _PS_NAME),
+    re.compile(r"(?i)" + _PS_GENERIC + r"\b" + _PS_ROLE + r"\s*,?\s+" + _PS_NAME + r"\s*,?\s*(?:\([^()]{1,40}\)\s*,?\s*)?"
+               r"(?:who\s+is\s+|now\s+)?(?:proceeding|appearing|acting|litigating)\s+" + _PS_SELF),
+    re.compile(r"(?i)" + _PS_GENERIC + r"\b" + _PS_ROLE + r"\s*(?:—|–|--|-|,)\s*(?:now\s+|who\s+is\s+(?:now\s+)?)?"
+               r"(?:proceeding\s+|acting\s+|appearing\s+)?pro\s+se\b"),
+    re.compile(r"(?i)" + _PS_GENERIC + r"\b" + _PS_ROLE + r"\s+(?:is\s+(?:now\s+)?|now\s+)?(?:proceeds|proceeding|appears|appearing|"
+               r"represents\s+(?:himself|herself|themselves|itself))\s+(?:pro\s+se|in\s+proper\s+person)\b"),
+    re.compile(r"(?i)" + _PS_GENERIC + r"\b" + _PS_ROLE + r"(?:\s+" + _PS_NAME + r")?\s+(?:filed\s+a\s+motion|moved)\s+to\s+proceed\s+pro\s+se\b"),
+]
+_PS_SIDE = {"plaintiff": "plaintiff", "petitioner": "plaintiff", "claimant": "plaintiff", "defendant": "defendant", "respondent": "defendant"}
+# A ruling that states counsel enrolled or was retained for a party is not read for pro se status at all: "Pro se
+# Plaintiff Sybil K. Reed ... On March 31, 2026, Plaintiff's counsel was enrolled as counsel of record" (Reed v. Jefferson
+# Parish, 2:25-cv-01685 doc 21). A negated statement ("no other counsel has enrolled", 2:24-cv-02775 doc 61) does not count.
+ENROLLED = re.compile(
+    r"(?i)\b(?:counsel|attorneys?|lawyers?)\b(?:(?!\b(?:counsel|attorneys?|lawyers?)\b)[^.;]){0,60}?\benrolled\b"
+    r"|\benrolled\s+as\s+(?:counsel|(?:an?\s+)?attorneys?)\b"
+    r"|\b(?:retained|obtained|secured|hired)\s+(?:new\s+|an\s+|private\s+|his\s+own\s+|her\s+own\s+)?(?:counsel|an\s+attorney|a\s+lawyer)\b"
+    r"|\bnow\s+represented\s+by\b|\bcounsel\s+(?:was|were|has\s+been|had\s+been)\s+appointed\b"
+    r"|\b(?:court|judge)\s+(?:has\s+|had\s+)?appointed\s+(?:[\w.’']+\s+){0,4}?(?:counsel|an?\s+attorney)\b")
+_ENROLLED_NOT = re.compile(r"(?i)\b(?:no|not|never|nor|yet\s+to|unable|without|failed\s+to|whether)\b[^.;]{0,40}$")
+
+
+def _enrolled(t: str) -> bool:
+    return any(not _ENROLLED_NOT.search(t[max(0, m.start() - 50):m.start() + (m.end() - m.start()) // 2])
+               for m in ENROLLED.finditer(t))
+
+
+def pro_se_sides(*texts, limit=READ_CHARS) -> dict[str, list[str]]:
+    """{side: names} for each side ("plaintiff", "defendant") a ruling calls self-represented in the first `limit`
+    characters of each text (the opinion, the Written Opinions Report's docket text). A name is the party the ruling
+    names ("Alford Lee Rose"); "" stands for the role alone ("Plaintiff—now acting pro se"). {} when a text states that
+    counsel enrolled or was retained (ENROLLED)."""
+    clean = [re.sub(r"\s+", " ", (raw or "")[:limit]) for raw in texts]
+    if any(_enrolled(t) for t in clean):
+        return {}
+    out: dict[str, set] = {}
+    for t in clean:
+        for pat in PRO_SE:
+            for m in pat.finditer(t):
+                name = re.sub(r"[’']s?$", "", (m.groupdict().get("name") or "").strip(" .,"))
+                out.setdefault(_PS_SIDE[m.group("role").lower()], set()).add(name if tokens(name) else "")
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
 # "Plaintiffs have filed an opposition" in the motion's sentence or the next: the movant is on the other side ("Before the
 # Court is a Motion to Stay (Rec. Doc. 154) filed by Sparta Insurance Company ("Sparta"). Plaintiffs have filed an
 # opposition", 2:22-cv-02656 doc 325). Not when a third party, a cross-claim, or a counterclaim is in play.
