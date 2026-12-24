@@ -298,6 +298,54 @@ class ReadingsTest(unittest.TestCase):
                                  event="Order on Motion to Dismiss/Failure to State a Claim")
         self.assertEqual({t[1] for t in card["ties"] if t[3] == "m"}, set())
 
+    def test_a_pass_that_reads_no_ruling_rejoins_split_words_too(self):
+        """The opinion names a third defendant only once its split role word is rejoined ("Defen dants"): a pass that
+        reads no ruling must load the word counts, or that pass ties the lawyers the pass with the reading did not."""
+        self.ix = (Index().add("Dee Defense", "d", party="Acme Insurance Company", firm="D Firm")
+                   .add("Dee Defense", "d", party="Beta Corp.", firm="D Firm")
+                   .add("Dan Defense", "d", party="Acme Insurance Company", firm="E Firm")
+                   .add("Dan Defense", "d", party="Beta Corp.", firm="E Firm"))
+        text = ("UNITED STATES DISTRICT COURT\nORDER AND REASONS\nBefore the Court is a Motion to Dismiss (R. Doc. 12) filed by "
+                "Defen dants Acme Insurance Company, Beta Corp., and Gamma Holdings LLC. The motion is DENIED.\n")
+        words = Counter({"defendants": 400, "defen": 2, "dants": 1})
+        loads = []
+
+        def get_vocab():
+            loads.append(1)
+            return words
+        reading = {"12": {"movant": "", "named": False, "side": "defendant", "side_how": "", "source": "opinion", "pattern": "x",
+                          "quote": "", "roles": []}}
+        args = ([opinion(event="Order on Motion to Dismiss/Failure to State a Claim")],
+                {f"{CASE}|30": {"case": CASE, "doc": "30", "outcome": "denied", "motion_doc": "12", "rv": "3w"}}, {},
+                Store({(CASE, "30"): text}), self.ix.json(), {})
+        with mock.patch.object(SC.M, "read", return_value=reading):
+            card, state, stats = SC.build(*args, {}, update.rules_on_motion, update.opinion_flags, get_vocab=get_vocab)
+        self.assertEqual((stats["read"], len(loads)), (1, 1))
+        self.assertEqual({t[1] for t in card["ties"] if t[3] == "m"}, set())   # Gamma Holdings may be the movant
+        M.VOCAB = Counter()
+        card2, _, stats2 = SC.build(*args, state, update.rules_on_motion, update.opinion_flags, get_vocab=get_vocab)
+        self.assertEqual(card2, card)
+        self.assertEqual((stats2["read"], len(loads)), (0, 2))
+
+    def test_a_word_the_records_use_in_another_form_is_not_another_party(self):
+        def unlisted(opinion_names, *records):
+            return SC._unlisted(M.tokens(opinion_names), set().union(*[M.tokens(r) for r in records]))
+        self.assertEqual(unlisted("Monica S. Ramsey and Roger Dale Ramsey's", "Monica S. Ramsey", "Roger Dale Ramsey"), set())
+        self.assertEqual(unlisted("Acadia Healthcare Company, Inc., Red River Hospital, LLC, and Ochsner -Acadia, LLC",
+                                  "Acadia Healthcare Company, Inc.", "Red River Hospital, LLC", "Ochsner-Acadia LLC"), set())
+        self.assertEqual(unlisted("O'Neil Marine, LLC", "O’Neil Marine, LLC"), set())
+        self.assertEqual(unlisted("Smith-Jones Corp.", "John Smith"), {"smith-jones"})
+        self.assertEqual(unlisted("Jeff Landry and the City of New Orleans", "City of New Orleans"), {"jeff", "landry"})
+        # the forms reach the tie: "Acme's" and "Beta-Gamma" are the records' Acme and Beta-Gamma Corp.
+        self.ix = (Index().add("Dee Defense", "d", party="Acme Insurance Company", firm="D Firm")
+                   .add("Dee Defense", "d", party="Beta-Gamma Corp.", firm="D Firm")
+                   .add("Dan Defense", "d", party="Acme Insurance Company", firm="E Firm")
+                   .add("Dan Defense", "d", party="Beta-Gamma Corp.", firm="E Firm"))
+        with mock.patch.object(SC.M, "role_sides", return_value={"acme's": "defendant", "beta": "defendant", "gamma": "defendant"}):
+            card = self.run_read({"12": ("defendant", "")}, {"outcome": "denied", "motion_doc": "12", "rv": "3w"},
+                                 event="Order on Motion to Dismiss/Failure to State a Claim")
+        self.assertEqual({(t[1], t[4]) for t in card["ties"] if t[3] == "m"}, {("dee defense", "e"), ("dan defense", "e")})
+
     def test_a_named_movant_without_a_side_takes_the_side_of_its_records(self):
         card = self.run_read({"12": ("unknown", "Beta Corp.")}, {"outcome": "granted", "motion_doc": "12", "rv": "3w"},
                              event="Order on Motion to Dismiss/Failure to State a Claim")

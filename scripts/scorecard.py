@@ -188,6 +188,29 @@ def _party_key(x: str) -> str:
     return re.sub(r"[^a-z0-9 ]", "", re.sub(r"\s+", " ", (x or "").lower())).strip()
 
 
+def _forms(w: str) -> set:
+    """A distinctive word as itself, without a possessive's "s", and without its apostrophes and hyphens."""
+    w = re.sub(r"'s$", "", w)
+    return {w, w.replace("'", "").replace("-", "")}
+
+
+def _parts(w: str) -> set:
+    """The parts of a word joined by an apostrophe or a hyphen, three letters or more."""
+    return {p for p in re.split(r"['\-]", re.sub(r"'s$", "", w)) if len(p) >= 3}
+
+
+def _unlisted(listed: set, known: set) -> set:
+    """The words of the parties the opinion lists on a side (role_sides()) that the records' parties do not use. A word
+    the records use in another form counts as used: "Roger Dale Ramsey's motion" where the records name Roger Dale Ramsey
+    (2:23-cv-00632 doc 19), and "Ochsner -Acadia, LLC" in the opinion where the records name Ochsner-Acadia LLC (Hamm v.
+    Acadia Healthcare, 2:20-cv-01515 doc 258). A word joined by a hyphen or an apostrophe counts as used when the records
+    use each of its parts: the records keep a party's name as filed, and "O’Neil" there gives only "neil"."""
+    have = set()
+    for k in known:
+        have |= _forms(k) | _parts(k)
+    return {w for w in listed if not (_forms(w) & have) and not (_parts(w) and _parts(w) <= have)}
+
+
 def tie(C: Counsel, rows: list[dict], side: str, mv_tokens: set, named: bool, parties: list[str] | None,
         moving: bool, listed=None) -> tuple[list[dict], str]:
     """The relationships on one side tied to the motion, and how (a, p, s, f, e, or "" when none). listed() gives the
@@ -225,7 +248,7 @@ def tie(C: Counsel, rows: list[dict], side: str, mv_tokens: set, named: bool, pa
         # A movant named only by role ("Defendants") is taken for one of those parties only when the opinion names no other
         # party on the side: in Greenwald v. Landry (2:22-cv-02371 doc 98) the records name only the city defendants, and the
         # state defendants moved.
-        unlisted = moving and not (named and mv_tokens) and listed is not None and bool(listed() - known)
+        unlisted = moving and not (named and mv_tokens) and listed is not None and bool(_unlisted(listed(), known))
         if len(names) >= 2 and all(v == names for v in per.values()) and (
                 not parties or all(covered(x, known) for x in parties)) and (
                 not (moving and named and mv_tokens) or any(r["ptoks"] & mv_tokens for r in on)) and not unlisted:
@@ -349,6 +372,20 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
     span = {"from": ""}
     vocab_ready = bool(M.VOCAB)
 
+    def need_vocab():
+        """movant.VOCAB, loaded once. The movant reader and listed_on() both read text through movant.normalize(), which
+        rejoins split words by it, so a pass that reads no ruling loads it too: without it, the first pass after the
+        readings read "Ro ger Dale Ramsey" where the reading's pass read "Roger Dale Ramsey" (2:23-cv-00632 doc 19), and
+        the two passes tied different counsel."""
+        nonlocal vocab_ready
+        if vocab_ready:
+            return
+        if get_vocab is not None:
+            M.VOCAB = get_vocab()
+        elif store is not None:
+            M.VOCAB = M.build_vocab(sorted(Path(store.root).glob("*.txt")))
+        vocab_ready = True
+
     def stage(o, kind, n):
         """One motion through the first n stages of FUNNEL."""
         f = funnel.setdefault((kind, o.get("judge") or "", _yy(o["case"])), [0] * len(FUNNEL))
@@ -393,12 +430,7 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
             if text is None:
                 text = store.read(o["case"], o["doc"])[0] if store is not None else ""
             k = k or _key(o, row, w, text, wl)
-            if not vocab_ready:
-                if get_vocab is not None:
-                    M.VOCAB = get_vocab()
-                elif store is not None:
-                    M.VOCAB = M.build_vocab(sorted(Path(store.root).glob("*.txt")))
-                vocab_ready = True
+            need_vocab()
             words, names = _words(o, w, text, not single)
             read = M.read(text, (w or {}).get("text", ""), o.get("title", ""), wl, [d for d, _ in mlist], words)
             got = {d: [read[d]["side"], read[d]["movant"], int(read[d]["named"]), read[d]["source"], read[d]["pattern"],
@@ -411,6 +443,7 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
 
         def listed_on(sd, text=text):
             if "v" not in listed_cache:
+                need_vocab()
                 t = M.normalize(text or "", limit=M.READ_CHARS)
                 rs = M.role_sides(t, M.body_start_of(t)) if t else {}
                 listed_cache["v"] = {"p": {w for w, x in rs.items() if x == "plaintiff"}, "d": {w for w, x in rs.items() if x == "defendant"}}
