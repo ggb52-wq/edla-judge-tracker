@@ -19,7 +19,8 @@ const SC_FLIP = { won: 'lost', lost: 'won', split: 'split' };
 const SC_RES = [['won', 'Won'], ['split', 'Split'], ['lost', 'Lost']];
 const SC_ROLE = { m: 'Moving', o: 'Opposing' };
 const SC_VAR = { won: '--o-granted', split: '--o-partial', lost: '--o-denied' };   // the outcome colors: a win blue, a split gray, a loss orange
-const SC_HOW = { p: 'Counsel for the party that moved, by the party the record names', s: 'Counsel for the only party on that side',
+const SC_HOW = { a: 'Counsel on a side whose every party the ruling names as a movant',
+  p: 'Counsel for the party that moved, by the party the record names', s: 'Counsel for the only party on that side',
   f: 'The only firm on that side' };
 const SC_MIN = 10;      // the fewest decided motions behind a place by share won
 const SC_SHOW = 5; const SC_MAX = 25;
@@ -110,7 +111,7 @@ const scKind = (k) => mcatLabel[k] || 'Other motions';
 // The moving party as the opinion names it, tidied for a list: a word split at a hyphen joined ("Asante -Chioke"), a
 // possessive and what follows it dropped ("EMSCO Sales, LLC's", "STI's request to stay"), a bare role in lower case.
 function scMovant(name) {
-  let t = scStr(name).replace(/\s+-(?=\S)|(?<=\S)-\s+/g, '-').replace(/[\u2019']s\b.*$/, '').replace(/[\s,;:]+$/, '').trim();
+  let t = scStr(name).replace(/\s+-(?=\S)|(?<=\S)-\s+/g, '-').replace(/\s+(?=[,;])/g, '').replace(/[\u2019']s\b.*$/, '').replace(/[\s,;:]+$/, '').trim();
   if (/^(?:the\s+)?(?:plaintiffs?|defendants?|movants?|petitioners?|respondents?)$/i.test(t)) t = 'the ' + t.replace(/^the\s+/i, '').toLowerCase();
   return t;
 }

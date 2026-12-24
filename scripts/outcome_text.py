@@ -117,7 +117,8 @@ _REVIEW_LOSS = re.compile(r"\b(?:affirm(?:ed|s|ing)|overrul(?:ed|es)|upheld|upho
 _REVIEW_WIN = re.compile(r"\b(?:revers(?:ed|es)|vacat(?:ed|es)|sustain(?:ed|s)|modif(?:ied|ies))\b|\bset\s+aside\b", re.I)
 _REVIEWED = re.compile(r"\bmagistrate\s+judge|\bobjections?\b", re.I)
 # "the Court grants the request for attorneys' fees in part": "in part" after the motion's name, in the same clause.
-_IN_PART_AFTER = re.compile(r"[^,;.]{0,80}?\bin\s+part\b", re.I)
+# "is GRANTED, in part , as to Plaintiffs' claims for mental anguish ... and otherwise DENIED" (2:25-cv-00866 doc 71)
+_IN_PART_AFTER = re.compile(r"\s*,\s*in\s+part\b|[^,;.]{0,80}?\bin\s+part\b", re.I)
 _STAYED = re.compile(r"\b(?:is|are|be|hereby|herein)\s+(?:hereby\s+|further\s+)?stayed\b|\bstays\s+(?:this|the|all)\b", re.I)
 _CONTINUED = re.compile(r"\b(?:is|are|be)\s+(?:hereby\s+)?(?:continued|reset)\b", re.I)
 _FIXED = re.compile(r"\b(?:fixed|awarded|set)\s+(?:at|in\s+the\s+(?:amount|sum)\s+of)\s+\$|\baward(?:s|ed)?\b[^.;]{0,80}?\$\s?\d", re.I)
@@ -314,14 +315,15 @@ _NUMS_BEFORE_MOTION = re.compile(r"(?<!Rule\s)(?<!Rules\s)(?<!§\s)(?<!§)\b(\d{
                                  r"(?!(?:(?!motions?\b)[\w'’()/.-]+\s+){0,2}?(?:orders?|judgments?|report)\b)"
                                  r"(?=(?:[\w'’()/.-]{0,29}[\w'’()/-]\s+){0,3}motions?\b)", re.I)
 _REF = re.compile(r"\b(?:R\.?\s*Docs?\.?|Rec\.?\s*Docs?\.?|Record\s+Doc(?:ument)?s?\.?|ECF\s+(?:Nos?\.?|Docs?\.?)|Dkt\.?(?:\s*Nos?\.?)?|"
-                  r"Docs?\.|Documents?)\s*(?:Nos?\.?\s*)?#?\s*(\d{1,5}(?:\s*(?:,|and|&)\s*(?:R\.?\s*Doc\.?\s*)?\d{1,5})*)", re.I)
+                  r"Docs?\.|Documents?)\s*(?:Nos?\.?\s*)?#?\s*(\d{1,5}(?:\s*(?:,|and|&)\s*(?:R(?:ec)?\.?\s*Doc\.?\s*)?\d{1,5})*)", re.I)
 # Clauses of docket text: CM/ECF joins rulings with "; " and starts decretal sentences with "IT IS (FURTHER) ORDERED".
 _CLAUSE = re.compile(r";\s+|(?=\b(?:IT\s+IS\s+(?:FURTHER\s+|HEREBY\s+|ALSO\s+)*ORDERED|FURTHER\s+ORDERED|ORDERED\s+that)\b)"
                      r"|(?<!part and )(?=\b(?:granting|denying|finding\s+as\s+moot|mooting|deferring)\b)", re.I)
 # "6 Motion to Dismiss Case is GRANTED and 5 Motion ... is DENIED AS MOOT": another motion's number after "and".
 # "8 Motion ... is DENIED AS MOOT, 34 Motion ... is GRANTED" as well; a comma inside a list of numbers ("46 , 47 , 48 , 49
-# Motions to Dismiss") splits nothing.
-_AND_NEXT = re.compile(r"(?:\s+and|(?<![\d\s])\s*,(?:\s*and)?)\s+(?=(?:the\s+)?\d{1,5}\s+(?:[\w'’()/.-]{1,30}\s+){0,3}motions?\b)", re.I)
+# Motions to Dismiss") splits nothing, nor does "and" inside one ("defendants' 101 and 103 motions for summary judgment",
+# 2:20-cv-00996 doc 142).
+_AND_NEXT = re.compile(r"(?:(?<!\d)\s+and|(?<![\d\s])\s*,(?:\s*and)?)\s+(?=(?:the\s+)?\d{1,5}\s+(?:[\w'’()/.-]{1,30}\s+){0,3}motions?\b)", re.I)
 _NUMS = re.compile(r"\d{1,5}")
 _ANY_VERDICT = re.compile(r"\b(?:grant(?:ed|ing|s)|den(?:ied|ying|ies)|moot(?:ed)?|dismiss(?:ed|es)|affirm(?:ed|s)|overrul(?:ed|es)|"
                           r"revers(?:ed|es)|vacated|stayed|continued|stricken|struck)\b", re.I)
@@ -356,7 +358,7 @@ def _names_motion(segment: str, ref: re.Match, motions: list[int]) -> int | None
 # "Motion to Reopen Case and this Court's Order and Reasons compelling arbitration (Rec. Doc. 38)": 38 is the order. A number
 # after "the ... Order" in a motion's name is the motion's own ("Motion to Modify the Scheduling Order (R. Doc. 60)",
 # "Motion for Review of the Magistrate's Order, R. Doc. 122": 2:23-cv-01348 doc 70, 2:25-cv-01248 doc 150).
-_CITES_ORDER = re.compile(r"(?:Court|Judge)['’]s\s+(?:[\w,.-]+\s+){0,5}?(?:Order|Judgment|Ruling|Decision|Minute\s+Entry|Report)\b|"
+_CITES_ORDER = re.compile(r"(?:Court|Judge)['’]s\s+(?:[\w,.-]+\s+){0,5}?(?i:orders?|judgments?|rulings?|decisions?|minute\s+entr(?:y|ies)|reports?)\b|"
                           r"\bOrder\s+and\s+Reasons\b|\bReport\s+and\s+Recommendations?\b")
 
 
@@ -365,9 +367,15 @@ _CITES_ORDER = re.compile(r"(?:Court|Judge)['’]s\s+(?:[\w,.-]+\s+){0,5}?(?:Ord
 _TAKES_MOTION = re.compile(r"^\s*(?:[\w'’()/.-]+\s+){0,3}?motion\s+(?:to\s+strike|for\s+leave\s+to\s+file|for\s+(?:an\s+)?extension|"
                            r"to\s+(?:continue|expedite|extend|reset)|for\s+expedited|for\s+oral\s+argument|to\s+reconsider|"
                            r"for\s+reconsideration)\b[^.;]*$", re.I)
+# A rule in a list of rules: "Plaintiffs' Rule 59 or 60 motions (R. Docs. 460 ; 461 )" (2:19-cv-11793 doc 501).
+_RULE_LIST_BEFORE = re.compile(r"\bRules?\s+\d{1,3}(?:\([a-z0-9]{1,3}\))*\s*(?:,|or|and|&)\s*$", re.I)
 # A day of the month: "the December 3, 2024 9 Motion to Dismiss" (2:24-cv-02335 doc 22).
 _MONTH_BEFORE = re.compile(r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|"
                            r"Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s*$", re.I)
+
+
+_WITHDRAWN_BEFORE = re.compile(r"\bto\s+withdraw\s+(?:(?:its|their|his|her|the|document|doc\.?|r\.?\s*doc\.?|rec\.?\s*doc\.?|"
+                               r"record\s+doc(?:ument)?\.?|no\.?)\s*){0,2}$", re.I)
 
 
 def _nested(gap: str) -> bool:
@@ -378,34 +386,185 @@ def _nested(gap: str) -> bool:
         and not _ANY_VERDICT.search(gap)
 
 
+# A sentence end in docket text: a period before a capital, unless it ends an abbreviation or an initial ("R. Doc. 12",
+# "ABC Co. The"). The Written Opinions Report's docket text often repeats the order's decretal sentences ("defendants'
+# Motion for Summary Judgment (Rec. Doc. 77 ) is GRANTED. Plaintiffs Motion for Partial Summary Judgment ... (Rec. Doc.
+# 71 ) is DENIED as moot."); until Dec. 24, 2026 the two were read as one, and 71 read granted (2:21-cv-01302 doc 91).
+_DOCKET_SENTENCE = re.compile(r"[.!?]\s+(?=[A-Z])")
+_NOT_SENTENCE_END = re.compile(r"\b(?:[A-Za-z]|Fed|Civ|Pro|Proc|Rec|Doc|Docs|No|Nos|La|Stat|Ann|Inc|Co|Corp|Ltd|Bros|Assn|Mr|Ms|Mrs|"
+                               r"Dr|St|Jr|Sr|vs?|Cir|Supp|Ct|App|Dist|Dept|Gen|Admin|Sec|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|"
+                               r"Ex|Exh|Id|Nat'l|Int'l|U\.S|L\.L\.C|L\.P|N\.A|P\.C|[A-Z]\.[A-Z])$")
+
+
+def _docket_sentences(part: str) -> list[str]:
+    out, start = [], 0
+    for m in _DOCKET_SENTENCE.finditer(part):
+        head = part[start:m.start()]
+        # an abbreviation, or a period inside a citation ("(R ec. Doc. 52)", 2:17-cv-03649 doc 63)
+        if _NOT_SENTENCE_END.search(head[-12:]) or head.count("(") > head.count(")"):
+            continue
+        out.append(part[start:m.end()])
+        start = m.end()
+    out.append(part[start:])
+    return [s for s in out if s.strip()]
+
+
+# A verdict word that describes another order, not this ruling: "the magistrate judge's order denying him leave to amend",
+# "This Court's prior order, R. Doc. 200, granting in part Avondale's Motion" (2:25-cv-00243 doc 76, 2:25-cv-00555 doc 243).
+# "Motion for Summary Judgment and denying 412" is a list, not an order's description (2:22-cv-00504 doc 503).
+_ORDER_VERB = re.compile(r"(\b(?:orders?|judgments?|rulings?|decisions?)\b(?:\s*,?\s*(?:R\.?|Rec\.?)\s*Docs?\.?\s*\d{1,5}\s*,?)?\s+"
+                         r"(?:(?!(?:and|or|&)\s)[\w’'.-]+\s+){0,3}?)(?=(?:granting|denying)\b)", re.I)
+_PRIOR_ORDER = re.compile(r"\b(?:prior|previous|earlier|court['’]s|its|the\s+magistrate\s+judge['’]s)\s+(?:[\w’'.-]+\s+){0,2}?"
+                          r"(?:order|judgment|ruling)\b(?:[^.;]|(?<=\bR)\.|(?<=\bRec)\.|(?<=\bDoc)\.|(?<=\bDocs)\.|(?<=\bNo)\.){0,60}$", re.I)
+_LAST_VERDICT = re.compile(r"\b(?:grant(?:ed|ing|s)|den(?:ied|ying|ies)|moot(?:ed|ing)?|dismiss(?:ed|es|ing))\b", re.I)
+# A ruling's own heading
+_OWN_HEADING = re.compile(r"(?:ORDERS?|JUDGMENTS?)\b|(?i:orders?\s*(?:and|&)\s*reasons)\b")
+# A motion named after another order's verdict is that order's: "This Court's prior order, R. Doc. 200 , granting in part
+# Avondale's Motion for Partial Summary Judgment, R. Doc. 150 , is hereby CLARIFIED" (2:25-cv-00555 doc 243).
+_OTHER_ORDERS = re.compile(r"\b_(?:granting|denying)\b(?:(?!\b(?:grant(?:ed|ing|s)|den(?:ied|ying|ies))\b)[^.;]){0,160}$", re.I)
+_OWN_VERB_GAP = re.compile(r"\b(?:and|or|is|are|be|was|were|but)\b|[;,]", re.I)
+_ENDS_MOOT = re.compile(r"\b(?:as|for\s+being)\s+moot\W*$", re.I)
+_VERDICT_CHAIN = re.compile(r"\s+(?:as|for\s+being)\s+|\s+in\s+part\s*,?\s*(?:and|but)\s+", re.I)
+_CLAUSE_END = re.compile(r",?\s+and\s|;|\.(?=\s|$)", re.I)
+
+
+def _own_detail(v: str, own: str) -> str:
+    """The detail that a verdict stated before a motion's number takes from the motion's own words, up to the next verdict:
+    "denying 51 , 52 Motions to Exclude Expert Testimony without prejudice to the parties' rights to reassert the motions
+    at trial" (2:22-cv-03376 doc 57)."""
+    w = _LAST_VERDICT.search(own)
+    pre = own[:w.start()] if w else own
+    if v == "denied" and _WOP.search(pre):
+        return "denied_wop"
+    if v == "granted" and _LEAVE_YES.search(pre) and not _LEAVE_NO.search(pre):
+        return "granted_leave"
+    return v
+
+
+def _first_clause(span: str) -> str:
+    """span up to the end of the clause of its first verdict word."""
+    v = _LAST_VERDICT.search(span)
+    if not v:
+        return span
+    e = _CLAUSE_END.search(span, v.end())
+    return span[:e.start()] if e else span
+
+
+def _said(text: str) -> str:
+    """text with the verdict words that describe another order taken out of reading ("order denying" -> "order _denying").
+    The ruling's own heading is not another order: "ORDER AND REASONS granting in part and dismissing as moot in part 78
+    Motion in limine" (2:11-cv-01432 doc 96)."""
+    return _ORDER_VERB.sub(lambda m: m.group(1) if _OWN_HEADING.match(m.group(1)) or not text[:m.start()].strip()
+                           else m.group(1) + "_", text)
+
+
+# A later sentence that makes the denial one without prejudice: "This denial shall be without prejudice to Stelly's right to
+# reassert a motion for leave to amend" (2:23-cv-00772 doc 93). A dismissal without prejudice of claims or a petition
+# is not the motion's ("The petition for writ of habeas corpus is DISMISSED without prejudice", 2:21-cv-01207 doc 46).
+_TAIL_WOP = re.compile(r"\W*(?:this|the|such|that|said)\s+(?:denial|ruling)\b[^.]{0,60}?\bwithout\s+prejudice\b", re.I)
+
+
+def _detail(v: str, tail: str) -> str:
+    """A grant with leave to amend, or a denial without prejudice, stated in the sentences after the ruling's."""
+    if tail and v == "granted" and _LEAVE_YES.search(tail) and not _LEAVE_NO.search(tail):
+        return "granted_leave"
+    if tail and v == "denied" and _TAIL_WOP.match(tail):
+        return "denied_wop"
+    return v
+
+
+def _of(text: str, ctx: frozenset) -> str:
+    text = _said(text)
+    return _verdict(text, ctx) if _ANY_VERDICT.search(text) else ""
+
+
 def _docket_readings(text: str, ctx: frozenset) -> list[tuple[str, str, str]]:
     out = []
-    for clause in _CLAUSE.split(_prepared(text or "", "docket")):
+    # A semicolon inside a citation joins two numbers; it does not end a clause ("the Defendants' Motions for Summary Judgment
+    # (Rec. Doc. 255; Rec. Doc. 262) are GRANTED", 2:22-cv-04587 doc 283).
+    prepared = re.sub(r"\([^()]{0,120}\)", lambda m: m.group(0).replace(";", ","), _prepared(text or "", "docket"))
+    # a verdict word that describes another order starts no clause ("Motion for Review of the magistrate judge's order
+    # denying him leave to amend is GRANTED")
+    clauses = _CLAUSE.split(_said(prepared))
+    for ci, clause in enumerate(clauses):
         if not clause or not clause.strip():
             continue
+        # a clause that describes an earlier order ("This Court's prior order, R. Doc. 200, | granting in part Avondale's
+        # Motion for Partial Summary Judgment, R. Doc. 150, is hereby CLARIFIED"): its motion is that order's, not this one's
+        if ci and _PRIOR_ORDER.search(clauses[ci - 1] or "") and re.match(r"\s*(?:granting|denying)\b", clause, re.I):
+            continue
         lead = _verdict(clause, ctx)
-        for part in _AND_NEXT.split(clause):
-            # A part whose only verdict word is about something else takes the clause's ("Granting Defendant's 42 Motion in
-            # Limine and 43 Motion for Summary Judgment ... The plaintiff's claims are dismissed with prejudice",
-            # 2:17-cv-03124 doc 57).
-            v = (_verdict(part, ctx) if _ANY_VERDICT.search(part) else "") or lead
-            if not v:
-                continue
-            motions = [m.start() for m in _MOTION.finditer(part)]
-            # Each number with the motion's name after it ("12 Motion to Dismiss"), up to the next number that names one;
-            # or with the name before it ("motion for summary judgment (R. Doc. 18)").
-            marks = list(_NUMS_BEFORE_MOTION.finditer(part))
-            # A number inside another motion's name is that motion's object ("129 Motion to Strike Salvage Plaintiffs'
-            # Late-Filed 127 Motion for Partial Summary Judgment is GRANTED": 127 was stricken, 2:22-cv-02874 doc 135).
-            marks = [m for m in marks if not _MONTH_BEFORE.search(part[:m.start()])]
-            objects = {n for i, m in enumerate(marks) if i and _nested(part[marks[i - 1].start():m.start()]) for n in _numbers(m.group(1))}
-            marks = [m for m in marks if not set(_numbers(m.group(1))) & objects]
-            for i, m in enumerate(marks):
-                end = marks[i + 1].start() if i + 1 < len(marks) else len(part)
-                out += [(n, v, part[m.start():end].strip()) for n in _numbers(m.group(1))]
-            for r in _REF.finditer(part):
-                if (start := _names_motion(part, r, motions)) is not None:
-                    out += [(n, v, part[start:r.end()].strip()) for n in _numbers(r.group(1))]
+        # A number inside another motion's name is that motion's object ("129 Motion to Strike Salvage Plaintiffs'
+        # Late-Filed 127 Motion for Partial Summary Judgment is GRANTED": 127 was stricken, 2:22-cv-02874 doc 135), anywhere
+        # in the clause.
+        cmarks = [m for m in _NUMS_BEFORE_MOTION.finditer(clause) if not _MONTH_BEFORE.search(clause[:m.start()])
+                  and not _RULE_LIST_BEFORE.search(clause[:m.start()])]
+        objects = {n for i, m in enumerate(cmarks) if i and _nested(clause[cmarks[i - 1].start():m.start()]) for n in _numbers(m.group(1))}
+        # "GRANTS 45 defendants Absobeautly and Edwards's motion to withdraw document 43 MOTION to Dismiss" (2:25-cv-00631
+        # doc 58): 43 was withdrawn, not decided
+        objects |= {n for m in cmarks if _WITHDRAWN_BEFORE.search(clause[:m.start()]) for n in _numbers(m.group(1))}
+        # A sentence's verdict may be stated in the sentences after it that cite no motion ("Defendant Sonic's 10 Motion to
+        # Dismiss is GRANTED. Plaintiff may file an amended complaint within 14 days", 2:22-cv-03594 doc 30; "... R. Doc. 88,
+        # is DENIED. This denial shall be without prejudice", 2:23-cv-00772 doc 93). A part whose only verdict word is about
+        # something else takes the sentence's, else the clause's ("Granting Defendant's 42 Motion in Limine and 43 Motion for
+        # Summary Judgment ... The plaintiff's claims are dismissed with prejudice", 2:17-cv-03124 doc 57).
+        sentences = _docket_sentences(clause)
+        numbered = [bool(_NUMS_BEFORE_MOTION.search(s) or _REF.search(s)) for s in sentences]
+        tails = []
+        for i in range(len(sentences)):
+            j = i + 1
+            while j < len(sentences) and not numbered[j]:
+                j += 1
+            tails.append("".join(sentences[i + 1:j]))
+        lead_of = [_of(s, ctx) or _of(s + t, ctx) or lead for s, t in zip(sentences, tails)]
+        for i, s in enumerate(sentences):
+            parts = _AND_NEXT.split(s)
+            for k, part in enumerate(parts):
+                tail = tails[i] if k == len(parts) - 1 else ""
+                said = part + tail
+                v = _detail(_of(part, ctx) or lead_of[i], tail)
+                if not v:
+                    continue
+                motions = [m.start() for m in _MOTION.finditer(said)]
+                # Each number with the motion's name after it ("12 Motion to Dismiss"), up to the next number that names
+                # one, with the verdict last stated before the number ("The Court DENIES the request for pre-filing
+                # injunction ... and DENIES AS MOOT the 18 Motion to Stay Discovery", 2:25-cv-01047 doc 37), else the one
+                # after it; or with the name before it ("motion for summary judgment (R. Doc. 18)").
+                marks = [m for m in _NUMS_BEFORE_MOTION.finditer(part) if not _MONTH_BEFORE.search(part[:m.start()])
+                         and not _RULE_LIST_BEFORE.search(part[:m.start()]) and not _OTHER_ORDERS.search(part[:m.start()])
+                         and not set(_numbers(m.group(1))) & objects]
+                for mi, m in enumerate(marks):
+                    end = marks[mi + 1].start() if mi + 1 < len(marks) else len(part)
+                    span = said[m.start():end if mi + 1 < len(marks) else len(said)]
+                    before = _said(part[marks[mi - 1].end() if mi else 0:m.start()])
+                    last = list(_LAST_VERDICT.finditer(before))
+                    # the verdict before the number is the number's own only when nothing but its filer stands between
+                    # them: "Brooks's 59 motion ... is DENIED and Defendants' 63 motion ... is GRANTED" (2:21-cv-02280
+                    # doc 91) gives 63 the verdict after it
+                    if last and _OWN_VERB_GAP.search(before[last[-1].end():]):
+                        last = []
+                    # and it is the whole run of verdicts: "granting in part and dismissing as moot in part 78 Motion in
+                    # limine" (2:11-cv-01432 doc 96) is a partial grant
+                    j = len(last) - 1
+                    while j > 0 and _VERDICT_CHAIN.fullmatch(before[last[j - 1].end():last[j].start()]):
+                        j -= 1
+                    own = part[m.start():end]
+                    vm = _own_detail(_of(before[last[j].start():], ctx), own) if last else ""
+                    vm = vm or _of(own, ctx)
+                    vm = _detail(vm, said[len(part):] if mi + 1 == len(marks) else "") if vm else v
+                    # "The court DENIES 23 Motion to amend ... as MOOT" (2:24-cv-02385 doc 25); the "as moot" must end the
+                    # motion's own clause: "9 motion to dismiss ... is DENIED without prejudice, and Defendant's
+                    # alternative request for a more definite statement ... is DENIED as moot" (2:23-cv-05837 doc 19)
+                    if FAMILY.get(vm, vm) == "denied" and _ENDS_MOOT.search(_first_clause(span)):
+                        vm = "moot"
+                    out += [(n, vm, part[m.start():end].strip()) for n in _numbers(m.group(1))]
+                for r in _REF.finditer(part):
+                    if (start := _names_motion(part, r, motions)) is not None and not _OTHER_ORDERS.search(part[:start]):
+                        # the verdict after the citation, up to the next motion: "the motion in limine regarding Dr. Ledet
+                        # (Rec. Doc. 107) should be GRANTED, and the motion in limine regarding Dr. Patel (Rec. Doc. 108)
+                        # should be GRANTED in part and DENIED in part" (2:21-cv-01806 doc 138)
+                        vr = _of(said[r.end():next((p for p in motions if p > r.end()), len(said))], ctx) or v
+                        out += [(n, vr, part[start:r.end()].strip()) for n in _numbers(r.group(1)) if n not in objects]
     seen, kept = set(), []
     for n, v, words in out:
         if (n, v) not in seen:
@@ -414,12 +573,19 @@ def _docket_readings(text: str, ctx: frozenset) -> list[tuple[str, str, str]]:
     return kept
 
 
+# The name after a bare "motion" and its citation: "Plaintiff's motion (Rec. Doc. 43) for reconsideration is DENIED".
+_NAME_AFTER = re.compile(r"\)?\s*((?:to|for|in)\s+[^.;:]{1,90}?)(?=\s+(?:is|are|be|was|were|filed|brought|submitted|which|that|"
+                         r"seeking|requesting|pursuant|under)\b|[,;.(]|$)", re.I)
+
+
 def _order_readings(segment: str, ctx: frozenset) -> list[tuple[str, str, str]]:
     """Each docket number cited beside a motion's name in one decretal paragraph, with the verdict the paragraph gives that
     motion: the verdict after the number, up to the next motion; else the next verdict in the paragraph; else the verdict
     before the motion's name. A number cited beside something else (the magistrate judge's order under review, the
     complaint, a footnote) is passed over: the motion's name must come before it in the same sentence, with no verdict
-    between them (2:25-cv-00526 doc 253, where the first number in the paragraph was the order under review)."""
+    between them (2:25-cv-00526 doc 253, where the first number in the paragraph was the order under review). A verdict word
+    that describes another order is not read ("Plaintiff's motion (Rec. Doc. 47) requesting this Court's review of the
+    magistrate judge's order denying him leave to amend", dismissed as moot, 2:25-cv-00243 doc 76)."""
     out = []
     motions = [m.start() for m in _MOTION.finditer(segment)]
     for r in _REF.finditer(segment):
@@ -427,12 +593,56 @@ def _order_readings(segment: str, ctx: frozenset) -> list[tuple[str, str, str]]:
         if start is None:
             continue
         nxt = next((p for p in motions if p > r.end()), len(segment))
-        v = _verdict(segment[r.end():nxt], ctx) if _ANY_VERDICT.search(segment[r.end():nxt]) else ""
-        v = v or (_verdict(segment[r.end():], ctx) if _ANY_VERDICT.search(segment[r.end():]) else "")
-        v = v or (_verdict(segment[:start], ctx) if _ANY_VERDICT.search(segment[:start]) else "")
+        v = _of(segment[r.end():nxt], ctx) or _of(segment[r.end():], ctx) or _of(segment[:start], ctx)
         if v:
-            out += [(n, v, segment[start:r.end()]) for n in _numbers(r.group(1))]
+            words = segment[start:r.end()]
+            if re.fullmatch(r"(?i)motions?\s*\(?\s*", segment[start:r.start()]) and (nm := _NAME_AFTER.match(segment, r.end())):
+                words += ") " + nm.group(1)            # a bare "motion": its name follows the citation
+            out += [(n, v, words) for n in _numbers(r.group(1))]
     return out
+
+
+# A footnote that cites a record document ("136 Rec. Doc. 22."), at the start of a line of the order's text.
+_FOOTNOTE_CITE = re.compile(r"(?m)^[ \t]*(\d{1,3})[ \t]+(?:See[ \t]+)?(?:R\.|Rec\.|Record|ECF)[ \t]*(?:Doc(?:ument)?s?\.?|Nos?\.?)[ \t]*"
+                            r"(?:Nos?\.?[ \t]*)?(\d{1,5}(?:[ \t]*(?:,|and|&)[ \t]*\d{1,5})*)\b")
+# A footnote marker set against the words before it ("Defendants' Rule 12(b)(6) Motion to Dismiss First Amended
+# Complaint136 is GRANTED"), or one space after them before the verb ("Plaintiff's Motion for Leave to File Second Amended
+# Complaint 138 is DENIED"), or after a bare "motion" ("Plaintiff's motion 120 for sanctions is DENIED", 2:23-cv-07048 doc 73):
+# Lingle v. Sher Garner, 2:26-cv-00261 doc 63, whose decree cites its three motions only so.
+_MARKER = re.compile(r"(?<=[a-z)\]\"'’”])(\d{1,3})(?=[\s,.;:)])|(?<=[a-z]) (\d{1,3})(?=\s+(?:is|are|be|was|were)\b)|"
+                     r"(?<=[Mm]otion) (\d{1,3})(?=\s+(?:to|for|in)\s)")
+# A number that belongs to the word before it is not a marker: "Rule 12 is", "Count 3 is", "Section 5 is".
+_NOT_MARKER = re.compile(r"\b(?:Rules?|Sections?|§+|Art(?:icle)?s?|Titles?|Counts?|Nos?|Docs?|Para(?:graph)?s?|Pages?|pp?|Acts?|"
+                         r"Codes?|Vol(?:ume)?s?|Exhibits?|Exh?|Claims?|Interrogator(?:y|ies)|Requests?|Topics?|Items?|"
+                         r"Amendments?|Chapters?|Parts?|Phases?|Days?|Years?|Months?|Hours?|Weeks?|Tracts?|Lots?|Units?)\.?\s*$", re.I)
+_CITE_BEFORE = re.compile(r"(?:Docs?\.?|Nos?\.?)\s*\d{1,5}(?:\s*(?:,|and|&)\s*\d{1,5})*\s*\)$", re.I)
+
+
+def footnote_cites(text: str) -> dict[str, str]:
+    """Footnote number -> the record document (or list) its footnote cites, the first footnote of each number."""
+    out: dict[str, str] = {}
+    for m in _FOOTNOTE_CITE.finditer(text or ""):
+        out.setdefault(m.group(1), m.group(2))
+    return out
+
+
+def footnoted(text: str, cites: dict[str, str]) -> str:
+    """text with each footnote marker set against words replaced by the record document its footnote cites ("Complaint136
+    is GRANTED" -> "Complaint (Rec. Doc. 22) is GRANTED"), so a motion cited only by footnote is read by its number. A
+    marker after a record cite is left as it is."""
+    if not cites:
+        return text
+
+    def repl(m: re.Match) -> str:
+        n = m.group(1) or m.group(2) or m.group(3)
+        if n not in cites:
+            return m.group(0)
+        before = text[max(0, m.start() - 40):m.start()]
+        if _NOT_MARKER.search(before) or _CITE_BEFORE.search(before):
+            return m.group(0)
+        many = bool(re.search(r"\D", cites[n]))
+        return f" (Rec. Doc{'s' if many else ''}. {cites[n]})"
+    return _MARKER.sub(repl, text)
 
 
 def per_motion(text: str | None, event: str = "", source: str = "order", own_doc: str = "") -> list[tuple[str, str, str]]:
@@ -447,7 +657,7 @@ def per_motion(text: str | None, event: str = "", source: str = "order", own_doc
     if source == "docket":
         found = _docket_readings(text, ctx)
     else:
-        prepared = _prepared(text, source)
+        prepared = footnoted(_prepared(text, source), footnote_cites(unspace(text)))
         found = [x for seg in _segments(prepared, source) for x in _order_readings(seg, ctx)]
         if not found:
             found = [x for seg in _conclusion(prepared) for x in _order_readings(seg, ctx)]

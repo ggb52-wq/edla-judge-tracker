@@ -122,6 +122,7 @@ test('the moving party\u2019s name is tidied for a list and kept whole', () => {
   assert.equal(H.scMovant('Plaintiffs'), 'the plaintiffs');
   assert.equal(H.scMovant('the Defendant'), 'the defendant');
   assert.equal(H.scMovant('C.P. and J.B., minors'), 'C.P. and J.B., minors');
+  assert.equal(H.scMovant('Widget Roe Cahill LLC , James Roe, and Stu Moe'), 'Widget Roe Cahill LLC, James Roe, and Stu Moe');
   assert.equal(H.scMovant(null), '');
 });
 

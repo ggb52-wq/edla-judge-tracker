@@ -47,7 +47,7 @@ import import_written_opinions
 import movant as M
 import outcome_text
 
-VERSION = 2          # raise when the reader or the rules change: every ruling is read again on the next pass
+VERSION = 3          # raise when the reader or the rules change: every ruling is read again on the next pass
 VOCAB_MIN = 5        # the fewest times a word is seen to be kept in the word-count cache (vocab())
 VOCAB_REFRESH = 300  # texts added since the cache was built before it is built again
 RESULT = {"granted": "won", "granted_leave": "won", "denied": "lost", "partial": "split"}
@@ -135,12 +135,29 @@ def side_parties(case: str, side: str, wl_lists: dict, wl_dockets: dict, rows: l
     return None
 
 
+def covered(party: str, mv_tokens: set) -> bool:
+    """True when the movant's words name the party: its last distinctive word (a person's surname: "James M. Garner" is
+    named by "James Garner", not by "James Smith"), else any distinctive word of it."""
+    pt = M.tokens(party)
+    if not pt:
+        return False
+    words = [w.strip("'-") for w in re.findall(r"[A-Za-z][A-Za-z'&\-]{2,}", (party or "").lower())]
+    last = words[-1] if words else ""
+    return last in mv_tokens if last in pt else bool(pt & mv_tokens)
+
+
 def tie(C: Counsel, rows: list[dict], side: str, mv_tokens: set, named: bool, parties: list[str] | None,
         moving: bool) -> tuple[list[dict], str]:
-    """The relationships on one side tied to the motion, and how (p, s, f, or "" when none)."""
+    """The relationships on one side tied to the motion, and how (a, p, s, f, or "" when none)."""
     on = [r for r in rows if r["side"] == side]
     if not on:
         return [], ""
+    # Every party on the side is a named movant ("by which Defendants Sher Garner Cahill Richter Klein & Hilbert LLC, James
+    # Garner, Joshua Force, and Stuart Kottle seek dismissal", Lingle v. Sher Garner, 2:26-cv-00261 doc 63): every lawyer on
+    # the side represents a movant, though the records name no party for the lawyer.
+    if moving and named and mv_tokens and parties and all(covered(x, mv_tokens) for x in parties) \
+            and not any(r["party"] and not covered(r["party"], mv_tokens) for r in on):
+        return on, "a"
     if moving and named and mv_tokens:
         hit = [r for r in on if r["ptoks"] and r["ptoks"] & mv_tokens]
         if hit:

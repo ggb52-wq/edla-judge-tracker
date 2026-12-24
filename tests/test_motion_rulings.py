@@ -195,6 +195,90 @@ class NumberedMotionsTest(unittest.TestCase):
         self.assertEqual(self.docs(text, own="57"), [("42", "granted"), ("43", "granted")])
 
 
+    def test_motions_cited_by_footnote(self):
+        # Lingle v. Sher Garner, 2:26-cv-00261 doc 63: the decree names each motion by a footnote marker glued to the word
+        # before it, and the footnotes cite the record documents
+        text = ("For the foregoing reasons, IT IS ORDERED that Defendants' Rule 12(b)(6) Motion to Dismiss First Amended "
+                "Complaint136 is GRANTED. IT IS FURTHER ORDERED that Plaintiff's Motion for Leave to File Supplemental Memorandum "
+                "Regarding New Circumstances137 is DENIED. IT IS FURTHER ORDERED that Plaintiff's Motion to Strike Exhibits "
+                "Attached to Defendants' Motion to Dismiss First Amended Complaint 138 is DENIED.\n"
+                "New Orleans, Louisiana, this 30th day of October, 2026.\n"
+                "136 Rec. Doc. 22.\n137 Rec. Doc. 29.\n138 Rec. Doc. 25.\n")
+        self.assertEqual(self.docs(text, own="63", source="order"), [("22", "granted"), ("29", "denied"), ("25", "denied")])
+        # a rule number or a count is not a marker
+        self.assertEqual(ot.footnoted("dismissed under Rule 12 is GRANTED", {"12": ["5"]}), "dismissed under Rule 12 is GRANTED")
+
+    def test_each_motion_takes_its_own_verdict(self):
+        # 2:21-cv-02280 doc 91: until Dec. 24, 2026 the second motion took the first one's verdict and read denied
+        text = ("ORDER AND REASONS: IT IS ORDERED that Brooks's 59 motion for partial summary judgment is DENIED and Defendants' "
+                "63 motion for partial summary judgment is GRANTED. Brooks's Section 1983 false-arrest claim against Deputy "
+                "Kahrs is DIS MISSED WITHOUT PREJUDICE under Heck. Signed by Judge Brandon S. Long on 3/20/2025. (meb)")
+        self.assertEqual(self.docs(text, own="91"), [("59", "denied"), ("63", "granted")])
+        text = ("ORDER AND REASONS - The Court GRANTS the CDFI Fund's 19 motion for summary judgment, and DENIES OnPath's 52 "
+                "motion for summary judgment. Plaintiff's complaint is hereby DISMISSED. Signed by Judge Sarah S. Vance.")
+        self.assertEqual(self.docs(text, own="75"), [("19", "granted"), ("52", "denied")])
+        # a run of verdicts before the number is one verdict
+        text = ("ORDER AND REASONS granting in part and dismissing as moot in part 78 Motion in limine to exclude the opinions "
+                "of Conn; dismissing as moot 79 Motion in limine to exclude the expert opinions of Andrews; granting 81 Motion "
+                "for Summary Judgment. Signed by Judge Lance M Africk on 3/9/2023. (blg)")
+        self.assertEqual(self.docs(text, own="96"), [("78", "partial"), ("79", "moot"), ("81", "granted")])
+
+    def test_sentences_of_docket_text(self):
+        # 2:21-cv-01302 doc 91: the report repeats two decretal sentences; until Dec. 24, 2026 they were read as one
+        text = ("ORDER AND REASONS: defendants' Motion for Summary Judgment (Rec. Doc. 77 ) is GRANTED. Plaintiffs Motion for "
+                "Partial Summary Judgment Against Defendants (Rec. Doc. 71 ) is DENIED as moot. Signed by Judge X. (ab)")
+        self.assertEqual(self.docs(text, own="91"), [("77", "granted"), ("71", "moot")])
+        # a later sentence that cites no motion states the detail of the one before it
+        text = ("ORDER AND REASONS: IT IS ORDERED that Defendant Sonic's 10 Motion to Dismiss is GRANTED. Plaintiff may file an "
+                "amended complaint within 14 days. Signed by Judge X. (ab)")
+        self.assertEqual(self.docs(text, own="30"), [("10", "granted_leave")])
+        # a dismissal of the case without prejudice is not the motion's
+        text = ("ORDER AND REASONS: IT IS ORDERED that petitioner's 43 Motion for Reconsideration is DENIED. The petition for "
+                "writ of habeas corpus is DISMISSED without prejudice. Signed by Judge X. (pp)")
+        self.assertEqual(self.docs(text, own="46"), [("43", "denied")])
+
+    def test_numbers_and_clauses_kept_together(self):
+        # "101 and 103 Motions" is one list; a semicolon inside a citation does not end the clause
+        self.assertEqual(self.docs("IT IS ORDERED that the 101 and 103 Motions to Dismiss are GRANTED.", own="142"),
+                         [("101", "granted"), ("103", "granted")])
+        self.assertEqual(self.docs("IT IS ORDERED that the Defendants' Motions for Summary Judgment (Rec. Doc. 255; Rec. Doc. "
+                                   "262) are GRANTED.", own="283"), [("255", "granted"), ("262", "granted")])
+        # a rule in a list of rules is not a docket number
+        self.assertEqual(self.docs("IT IS ORDERED that Plaintiffs' Rule 59 or 60 motions (R. Docs. 460 ; 461 ) are DENIED.",
+                                   own="501"), [("460", "denied"), ("461", "denied")])
+
+    def test_moot_and_without_prejudice_belong_to_their_clause(self):
+        # 2:23-cv-05837 doc 19: the alternative request was moot; the motion was denied without prejudice
+        text = ("ORDER AND REASONS: IT IS ORDERED that Defendant Safeport Insurance Company's Rule 12(b)(6) 9 motion to dismiss "
+                "for failure to state a claim is DENIED without prejudice, and Defendant's alternative request for a more "
+                "definite statement under Rule 12(e) is DENIED as moot. Signed by Judge Brandon S. Long. (js)")
+        self.assertEqual(self.docs(text, own="19"), [("9", "denied_wop")])
+        # 2:22-cv-03376 doc 57: the verdict before the numbers, the detail after the motion's name
+        text = ("ORDER AND REASONS denying 51 , 52 Motions to Exclude Expert Testimony without prejudice to the parties' rights "
+                "to reassert the motions at trial. Signed by Judge Lance M Africk on 09/13/2023. (ko)")
+        self.assertEqual(self.docs(text, own="57"), [("51", "denied_wop"), ("52", "denied_wop")])
+        self.assertEqual(self.docs("ORDER AND REASONS: The court DENIES 23 Motion to amend the complaint as MOOT.", own="25"),
+                         [("23", "moot")])
+
+    def test_partial_grant_after_a_comma(self):
+        # 2:24-cv-00592 doc 74
+        text = ("ORDER AND REASONS: IT IS HEREBY ORDERED that Hallite Seals Americas, LLC's 34 Motion to Dismiss Third-Party "
+                "Complaint of Hydradyne, LLC is GRANTED, in part, as to Hydradyne's detrimental reliance claim, and otherwise "
+                "DENIED. Signed by Judge Wendy B Vitter on 3/27/2025. (mmv)")
+        self.assertEqual(self.docs(text, own="74"), [("34", "partial")])
+
+    def test_another_order_and_a_withdrawn_motion(self):
+        # "order denying" describes another order; the ruling's own heading does not
+        self.assertEqual(self.docs("IT IS ORDERED that Plaintiff's 30 Motion for Review of the magistrate judge's order "
+                                   "denying him leave to amend is GRANTED.", own="40"), [("30", "granted")])
+        # 2:25-cv-00631 doc 58: 43 was withdrawn on the defendants' motion, not decided
+        text = ("ORDER AND REASONS: The Court GRANTS 50 plaintiff's motion to substitute real party in interest, GRANTS 45 "
+                "defendants Absobeautly and Edwards's motion to withdraw document 43 MOTION to Dismiss for Failure to State a "
+                "Claim, and DISMISSES as MOOT 46 motion of Absobeautly and Edwards to dismiss for lack of subject matter "
+                "jurisdiction. Signed by Judge Sarah S Vance on 09/19/2025.(go)")
+        self.assertEqual(self.docs(text, own="58"), [("50", "granted"), ("46", "moot")])
+
+
 class ImporterTest(unittest.TestCase):
     def test_recommends_only(self):
         tail = " The undersigned recommends that the motion be granted."
@@ -348,6 +432,27 @@ class RereadTest(unittest.TestCase):
         wo[(CASE, "21")]["motions"] = [{"doc": "20", "name": "Motion to Dismiss for Failure to State a Claim"}]
         self.reread(ops, outcomes, wo, force=True)
         self.assertEqual((ops[0]["r12"], ops[0]["merits"], "r41" in ops[0]), (1, 1, False))
+
+    def test_motion_numbers_that_stay_and_go(self):
+        # a lone Rule 41 motion keeps its number (2:25-cv-01176 doc 27), without a Written Opinions Report link
+        ops = [opinion("27", "Order on Motion to Dismiss")]
+        texts = {(CASE, "27"): "IT IS ORDERED that Defendant's Motion to Dismiss for Lack of Prosecution (Rec. Doc. 25) is GRANTED. "
+                               "The above-captioned matter is DISMISSED WITHOUT PREJUDICE for failure to prosecute."}
+        outcomes = {f"{CASE}|27": {"case": CASE, "doc": "27", "outcome": "granted", "src": "govinfo_text", "at": "2026-11-14",
+                                   "motion_doc": "2", "motion_filed": "2025-06-10"}}
+        self.reread(ops, outcomes, {}, texts)
+        row = outcomes[f"{CASE}|27"]
+        self.assertEqual((row["outcome"], row["motion_doc"], "motion_filed" in row), ("granted", "25", False))
+        # the number on file stays while the ruling decides that motion with the ruling's outcome, beside another
+        ops = [opinion("34", "Order on Motion for Summary Judgment")]
+        wo = self.wo("34", "ORDER AND REASONS: The Court GRANTS 31 defendants' motion for summary judgment and DENIES as moot 26 "
+                           "defendants' motion to dismiss. Signed by Judge X.", [])
+        outcomes = {f"{CASE}|34": {"case": CASE, "doc": "34", "outcome": "granted", "src": "docket_text", "at": "2026-06-02",
+                                   "motion_doc": "31", "motion_filed": "2026-03-01"}}
+        self.reread(ops, outcomes, wo)
+        row = outcomes[f"{CASE}|34"]
+        self.assertEqual((row["motion_doc"], row["motion_filed"]), ("31", "2026-03-01"))
+        self.assertEqual(row["motions"], [["31", "granted"], ["26", "moot"]])
 
     def test_order_text_states_leave_to_amend(self):
         ops = [opinion("23", "Order on Motion to Dismiss")]

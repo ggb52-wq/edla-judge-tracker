@@ -31,7 +31,7 @@ import import_written_opinions
 import outcome_text
 
 DETAIL = ("granted_leave", "denied_wop")
-READER = 3      # raise when outcome_text's readings change: every automatic row is read again on the next pass
+READER = 4      # raise when outcome_text's readings change: every automatic row is read again on the next pass
 EVENT_CHARS = 160
 
 
@@ -175,9 +175,19 @@ def reread(opinions: list[dict], outcomes: dict, wo: dict, store, today: str, ru
         counted = [d for _, _, _, d in sorted((outcome_text.FAMILY.get(v, v) != fam, v == "moot", i, d)
                                               for i, (d, v) in enumerate(got["counted"]))]
         kept = (old or {}).get("motion_doc", "")
-        if got["readings"] and kept not in {d for d, _, _ in got["readings"]}:
+        read = {d for d, _, _ in got["readings"]}
+        if got["readings"] and kept not in read:
             kept = ""                                  # the earlier reading's number is not a motion this ruling decides
-        md = links[0] if len(links) == 1 else (counted[0] if counted else kept)
+        elif got["counted"] and kept not in {d for d, _ in got["counted"]}:
+            kept = ""                                  # a motion decided beside the one the ruling is counted for
+        # The earlier number stays while it is a counted motion with the ruling's outcome, so its filing date (a
+        # CourtListener call) stays with it.
+        same = {d for d, v in got["counted"] if outcome_text.FAMILY.get(v, v) == fam}
+        # A ruling on one Rule 41 motion alone is not counted for a Rule 12 motion, and its number is that motion's
+        # ("Defendant's Motion to Dismiss for Lack of Prosecution (Rec. Doc. 25) is GRANTED", 2:25-cv-01176 doc 27).
+        vol = set(map(str, got["rule41"] or []))
+        alone = next(iter(read)) if not got["counted"] and len(read) == 1 and read <= vol else ""
+        md = links[0] if len(links) == 1 else (kept if kept in same else counted[0] if counted else kept or alone)
         new["motion_doc"] = "" if md == o["doc"] else md
         if old and old.get("motion_doc") == new["motion_doc"] and "motion_filed" in old:
             new["motion_filed"] = old["motion_filed"]
