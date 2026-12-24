@@ -1,4 +1,7 @@
 [
+{"at":"2026-12-24T14:08-06:00","case":"2:26-cv-01526","doc":"25","event":"Stipulation","title":"Coleman v. Fortunato et al","judge":"LMA"},
+{"at":"2026-12-24T13:49-06:00","case":"2:26-cv-00588","doc":"36","event":"Compel","title":"Torrent Gulf Coast III, LLC v. Gulf Oceanic Marine Contractors, Inc. et al","judge":"BSL"},
+{"at":"2026-12-24T13:27-06:00","case":"2:26-cv-02038","doc":"28","event":"Answer to Complaint","title":"Couvillion et al v. Smith et al","judge":"EEF"},
 {"at":"2026-12-24T10:51-06:00","case":"2:26-cv-01037","doc":"48","event":"Continue","title":"Madere & Sons Towing, LLC et al v. U.S. Specialty Insurance Company","judge":"LMA"},
 {"at":"2026-12-24T08:42-06:00","case":"2:25-cv-02039","doc":"40","event":"Notice (Other)","title":"3612 Edenborn, LLC v. Chaucer Insurance Company DAC","judge":"SM"},
 {"at":"2026-12-23T23:59-06:00","case":"2:25-cv-02550","doc":"55","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Sears v. Slidell City et al","judge":"GGG"},
@@ -2340,22 +2343,5 @@
 {"at":"2026-12-10T15:17-06:00","case":"2:26-cv-00807","doc":"13","event":"Enroll as Counsel of Record","title":"Denesse v. Alabama Great Southern Railroad Company","judge":"ASJ","src":"cl"},
 {"at":"2026-12-10T15:17-06:00","case":"2:26-cv-00240","doc":"20","event":"Extension of Time to File Response/Reply","title":"Waller v. Hartford Life and Accident Insurance Company","judge":"WBV","src":"cl"},
 {"at":"2026-12-10T15:17-06:00","case":"2:25-cv-01627","doc":"31","event":"Order AND ~Util - Add and Terminate Parties","title":"Glencore Limited v. Schneider National Carriers, Inc.","judge":"BSL","src":"cl"},
-{"at":"2026-12-10T15:17-06:00","case":"2:25-cv-00550","doc":"25","event":"Order AND ~Util - Add and Terminate Parties","title":"Nunez v. Jones","judge":"BSL","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-02811","doc":"2","event":"Proceed In Forma Pauperis","title":"Jackson v. Social Security Administration","judge":"JCZ","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-02784","doc":"10","event":"Response/Memorandum in Opposition to Motion","title":"C.P. v. Orleans Parish School Board","judge":"SM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-02767","doc":"4","event":"Order AND Set Hearings","title":"Smith v. Shields","judge":"","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-02360","doc":"21","event":"Order on Motion for Leave to File AND Order on Motion for Leave to File AND Order on Motion for Leave to File","title":"Bourg v. LeBoeuf","judge":"SM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-01743","doc":"8","event":"Stipulation of Dismissal","title":"Williams v. Harbor Freight Tools USA, Inc.","judge":"ILRL","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-01494","doc":"14","event":"Order on Motion to Continue","title":"Torrence v. Lyft, Inc.","judge":"SSV","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-01298","doc":"25","event":"Order on Motion for Leave to Appeal In Forma Pauperis","title":"Davis v. Kirkpatrick","judge":"SSV","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:26-cv-01139","doc":"24","event":"Order on Motion to Enroll as Counsel of Record","title":"Lucerto v. Primoris Services Corporation","judge":"SM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-02050","doc":"42","event":"Order AND Set Hearings","title":"Purnell v. Harley-Davidson Motor Company, Inc.","judge":"","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-02005","doc":"67","event":"Response/Memorandum in Opposition to Motion","title":"Allen v. W&T Offshore Inc","judge":"JTM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-02005","doc":"66","event":"Order on Motion to Strike","title":"Allen v. W&T Offshore Inc","judge":"JTM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-01462","doc":"78","event":"Order on Motion for Leave to File AND Order on Motion to Strike","title":"Agee v. Hilton New Orleans, LLC","judge":"SM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-01418","doc":"45","event":"Response/Memorandum in Opposition to Motion","title":"Youngblood v. Turner","judge":"BWA","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-01418","doc":"44","event":"Order on Motion for Leave to File","title":"Youngblood v. Turner","judge":"BWA","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-01300","doc":"54","event":"Order AND ~Util - Set/Reset Motion and R&R Deadlines/Hearings AND ~Util - Terminate Motions","title":"In Re: Stewart Barge Number Twelve, L.L.C. as Owner of the SC 740 Barge, Petitioning for Exoneration from or Limitation of Liability","judge":"BWA","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-01150","doc":"58","event":"Order on Motion to Enroll as Counsel of Record","title":"Smith v. Schindler Elevator Corporation","judge":"SM","src":"cl"},
-{"at":"2026-12-10T14:14-06:00","case":"2:25-cv-00524","doc":"62","event":"Order on Motion to Dismiss Case","title":"In the Matter of L&G Towing, LLC","judge":"SM","src":"cl"}
+{"at":"2026-12-10T15:17-06:00","case":"2:25-cv-00550","doc":"25","event":"Order AND ~Util - Add and Terminate Parties","title":"Nunez v. Jones","judge":"BSL","src":"cl"}
 ]
