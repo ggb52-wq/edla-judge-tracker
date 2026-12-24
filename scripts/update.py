@@ -44,6 +44,7 @@ import procedure
 import scorecard
 import search_index
 import citations
+import cl_bulk
 import counsel
 import counsel_appellate
 import counsel_mdl
@@ -1183,6 +1184,17 @@ def main() -> int:
     # Written Opinions Reports the owner saved from PACER (data/imports/wo_*.json): opinions, signers, outcomes.
     import_written_opinions.apply_imports(DATA, opinions, outcomes, dockets, calendar, judges, today, note,
                                           opinion_flags, judge_code)
+    # CourtListener's quarterly bulk snapshot (data/cl_bulk.json, scripts/cl_bulk.py, no API call): docket ids, PACER ids,
+    # judges, and case details where the rows have none, and rows for cases the site shows that dockets.json lacks.
+    try:
+        known = {r.get("case", "") for r in orders + opinions}
+        known.update(r.get("case", "") for r in (load("motions") if (DATA / "motions.json").exists() else []))
+        known.update(r[0] for r in (court_info.load_json(DATA / "pending.json", {}).get("cases") or []) if r)
+        filled = cl_bulk.fill_dockets(dockets, cl_bulk.load(DATA), judge_code, set(bench), known)
+        if filled:
+            log(f"CourtListener bulk snapshot filled {filled} docket rows")
+    except Exception as e:  # noqa: BLE001 - a bad snapshot file never stops a pass
+        print(f"bulk snapshot not applied: {e}", file=sys.stderr)
     wo_rows = import_written_opinions.load_rows(DATA)
     opinion_keys = {(o["case"], o["doc"]) for o in opinions}
     # --- Written opinions (free on PACER), checked first and on their own schedule, so a long order search or a spent
@@ -1695,7 +1707,7 @@ def main() -> int:
     sections = {j["code"]: (j.get("contact") or {}).get("section", "") for j in jp.get("judges", []) if j.get("code") in bench}
     for name, fn in (("submission_dates", lambda old: court_info.update_submission_dates(old, http_get, sections, now, note, holidays)),
                      ("notices", lambda old: court_info.update_notices(old, http_get, now, note)),
-                     ("appeals", lambda old: court_info.update_appeals(old, http_get, now, note))):
+                     ("appeals", lambda old: court_info.update_appeals(old, http_get, now, note, cl_bulk.load(DATA)))):
         old = court_info.load_json(DATA / f"{name}.json", {})
         new = fn(old)
         if new is not old:

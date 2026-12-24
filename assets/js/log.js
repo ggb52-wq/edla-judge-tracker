@@ -78,7 +78,7 @@ function sourceRows() {
   const calSeen = (D.hearings || []).filter((h) => h.src === 'court_calendar' && h.seen).reduce((m, h) => (h.seen > m ? h.seen : m), '');
   const { waiting } = feedOrdersWaiting();
   const ap = ((D.appeals || {}).appeals || []).reduce((m, a) => (a.seen > m ? a.seen : m), '');
-  const P = D.pending || {}; const cj = D.cjra || {}; const idb = D.idb_trials || {}; const ao = D.ao_trials || {};
+  const P = D.pending || {}; const cj = D.cjra || {}; const idb = D.idb_trials || {}; const ao = D.ao_trials || {}; const bk = (D.appeals || {}).bulk || {};
   const late = (age, max) => (age == null ? 'none' : age > max ? 'late' : 'ok');
   return [
     { name: 'The court\'s RSS feed', what: 'Every civil docket entry, motions filed, and the Activity page', at: st.checked, covers: st.rss_ok === false ? 'The feed did not answer the last check' : plural(st.rss_civil || 0, 'civil entry', 'civil entries') + ' in the feed\'s last 24 hours',
@@ -94,6 +94,7 @@ function sourceRows() {
     { name: 'Magistrate judges\' pages', what: 'Chambers and posted requirements', at: (D.magistrate_pages || {}).checked, covers: plural(((D.magistrate_pages || {}).judges || []).length, 'magistrate judge'), every: 'Daily; the file is rewritten on a change or weekly', status: late(daysSince((D.magistrate_pages || {}).checked), 8) },
     { name: 'Pending civil cases', what: 'Pending cases by judge', at: P.built, covers: P.as_of ? 'The FJC list as of ' + fmtDate(P.as_of) + ', carried forward with closings since' : '', every: 'Every pass', status: late(daysSince(P.built), 2) },
     { name: 'Fifth Circuit opinions feed', what: 'Fifth Circuit decisions in civil appeals from this court', at: '', covers: ap ? 'Latest decision first seen ' + fmtDate(ap) : '', every: 'Every pass; the file is rewritten on a change', status: 'per' },
+    { name: 'CourtListener bulk files', what: 'Docket and PACER numbers, judges, and case details; earlier Fifth Circuit decisions', at: bk.read, covers: bk.snapshot ? 'Snapshot of ' + fmtDate(bk.snapshot) + '; ' + fmt.int(bk.tried || 0) + ' of ' + fmt.int(bk.appeals || 0) + ' Louisiana appeals decided since ' + fmtDate(bk.since) + ' read' : '', every: 'Thursdays; CourtListener posts a snapshot quarterly', status: 'per' },
     { name: 'FJC Integrated Database', what: 'Closed trials and the pending-case list', at: idb.read, covers: idb.modified ? 'File of ' + fmtDate(new Date(Date.parse(idb.modified)).toISOString().slice(0, 10)) : '', every: 'Mondays; the FJC replaces the file about quarterly', status: 'per' },
     { name: 'CJRA report', what: 'Matters pending over six months and cases over three years', at: cj.read || cj.run, covers: cj.period ? 'Report as of ' + fmtDate(cj.period) : '', every: 'Tuesdays; the AO posts a report twice a year', status: 'per' },
     { name: 'AO trial tables', what: 'Trials completed and time to trial', at: ao.read, covers: ao.period ? 'Twelve months to ' + fmtDate(ao.period) : '', every: 'Tuesdays; the AO posts the tables quarterly', status: 'per' },

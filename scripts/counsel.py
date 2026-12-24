@@ -2340,6 +2340,14 @@ class Pass:
         did = (self.st["cases"].get(case) or {}).get("docket_id") or ((self.ctx.dockets or {}).get(case) or {}).get("docket_id")
         return did if isinstance(did, int) and did else None
 
+    def _pid(self, case: str):
+        """The case's PACER id: from CourtListener's search results (state), else its quarterly bulk snapshot
+        (dockets.json `pacer_id`, scripts/cl_bulk.py)."""
+        pid = (self.st["cases"].get(case) or {}).get("pacer_id")
+        if not isinstance(pid, int):
+            pid = ((self.ctx.dockets or {}).get(case) or {}).get("pacer_id")
+        return pid if isinstance(pid, int) and pid else None
+
     def _anchors(self) -> list[tuple]:
         """(case parts, PACER id) of every case whose PACER id is known, by case number."""
         anchors = []
@@ -2347,7 +2355,7 @@ class Pass:
             p = case_parts(case)
             if not p:
                 continue
-            pid = c.get("pacer_id")
+            pid = self._pid(case)
             iast = c.get("ia") or {}
             if not isinstance(pid, int) and iast.get("verified") is True:
                 m = cs.IDENT_RE.match(iast.get("id", ""))
@@ -2387,7 +2395,7 @@ class Pass:
         for case in cases:
             c = self.st["cases"].get(case, {})
             iast = c.get("ia") or {}
-            pid = c.get("pacer_id")
+            pid = self._pid(case)
             did = self._did(case)
             hit = pid if isinstance(pid, int) and pid in items else by_did.get(did) if did else None
             if hit is None:

@@ -1,0 +1,55 @@
+name: Read CourtListener's quarterly bulk snapshot
+
+on:
+  schedule:
+    # Thursdays, 5:17 AM Central in daylight time. CourtListener posts a snapshot at the end of each quarter
+    # (the last was dated Sept. 30, 2026); most runs find the snapshot already read and stop after one listing.
+    - cron: "17 10 * * 4"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Read the latest snapshot again even when it is already on file"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cl-bulk
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lbzip2 (parallel decompression of the 5 GB docket file)
+        run: sudo apt-get install -y lbzip2
+
+      - name: Download the snapshot when it is new and keep this court's dockets and Fifth Circuit decisions
+        run: python -u scripts/cl_bulk.py --work "$RUNNER_TEMP/clbulk" ${{ inputs.force && '--force' || '' }}
+
+      - name: Commit when the file changed
+        run: |
+          if [ -z "$(git status --porcelain -- data/cl_bulk.json)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cl_bulk.json
+          git commit -m "CourtListener bulk snapshot $(date -u +%Y-%m-%d)"
+          # main may have moved during the run (the data update commits every 15 minutes); rebase onto it.
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "Could not push after 4 tries" >&2
+          exit 1

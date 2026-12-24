@@ -8,7 +8,9 @@
 - Fifth Circuit decisions in cases from this court: the Fifth Circuit's opinions feed, read on every pass. Each
   Louisiana appeal (docket numbers 26-30xxx) has its PDF read for the district ("Appeal from the United States
   District Court for the Eastern District of Louisiana"), the district case number ("USDC No. 2:24-CV-1933"), and
-  the disposition in capitals at the end ("AFFIRMED."). Written to data/appeals.json.
+  the disposition in capitals at the end ("AFFIRMED."). Written to data/appeals.json. Earlier decisions come from the
+  Louisiana appeals CourtListener's quarterly bulk snapshot lists (data/cl_bulk.json, scripts/cl_bulk.py), each PDF
+  read once from the Fifth Circuit's site, a few a pass (`backfill_appeals`).
 
 Everything read here is data, matched with regular expressions, never interpreted as instructions.
 """
@@ -20,6 +22,7 @@ import html
 import io
 import json
 import re
+import time
 import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -34,6 +37,8 @@ NOTICES_HOURS = 6
 SUBMISSION_HOURS = 20
 CA5_PDF_BUDGET = 12        # PDFs read per pass
 SEEN_DAYS = 120            # how long a Fifth Circuit item read once is remembered
+CA5_BACKFILL_GETS = 30     # requests a pass spends on earlier decisions listed in CourtListener's bulk snapshot
+CA5_BACKFILL_SECONDS = 120 # and at most this long
 NEWS_KEEP = 60
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                       "september", "october", "november", "december"], 1)}
@@ -282,7 +287,75 @@ def read_ca5_pdf(data: bytes) -> dict:
             "disposition": disposition(full), "pages": len(reader.pages)}
 
 
-def update_appeals(old: dict, http_get, now: dt.datetime, note: list) -> dict:
+def ca5_urls(num: str, status: str) -> list[str]:
+    """Where the Fifth Circuit posts a decision's PDF: published civil opinions as pub/YY/YY-NNNNN-CV0.pdf (CV1 once
+    revised; a criminal appeal is -CR0 and is not asked for), unpublished as unpub/YY/YY-NNNNN.0.pdf."""
+    yy = num[:2]
+    pub = [f"{CA5_PDF}pub/{yy}/{num}-CV0.pdf", f"{CA5_PDF}pub/{yy}/{num}-CV1.pdf"]
+    unpub = [f"{CA5_PDF}unpub/{yy}/{num}.0.pdf", f"{CA5_PDF}unpub/{yy}/{num}.1.pdf"]
+    return pub + unpub if status == "Published" else unpub + pub
+
+
+def backfill_appeals(appeals: list, done: dict, decisions: list, http_get, today: str, note: list,
+                     gets: int = CA5_BACKFILL_GETS, seconds: float = CA5_BACKFILL_SECONDS) -> int:
+    """Earlier Fifth Circuit decisions in Louisiana appeals, from CourtListener's bulk snapshot (data/cl_bulk.json
+    `ca5`): each appeal not yet on file has its PDF read once, newest first, and is kept when the PDF names this court
+    and a civil case. `done` records each appeal tried: [date, "cv" kept, "other" another court or a criminal case,
+    "none" no PDF at the Fifth Circuit's addresses]. Returns the number added."""
+    have = {a.get("ca5") for a in appeals}
+    latest: dict[str, list] = {}
+    for d in decisions or []:
+        if len(d) >= 6 and d[5] in ("", "laed") and d[0] not in latest:
+            latest[d[0]] = d          # rows come newest first: the latest decision in each appeal
+    added = 0
+    stop = time.monotonic() + seconds
+    for num, d in latest.items():
+        if gets <= 0 or time.monotonic() > stop:
+            break
+        if num in have or num in done:
+            continue
+        got = None
+        for url in ca5_urls(num, d[2]):
+            if gets <= 0:
+                break
+            gets -= 1
+            try:
+                data = http_get(url, {"Accept": "application/pdf"}, 60)
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    continue
+                note.append(f"Fifth Circuit backfill stopped ({err_name(e)})")
+                return added
+            except Exception as e:  # noqa: BLE001 - network trouble: the rest wait for the next pass
+                note.append(f"Fifth Circuit backfill stopped ({err_name(e)})")
+                return added
+            if data[:4] == b"%PDF":
+                got = (url, data)
+                break
+        if got is None:
+            if gets > 0:
+                done[num] = [today, "none"]
+            continue
+        try:
+            info = read_ca5_pdf(got[1])
+        except Exception:  # noqa: BLE001 - an unreadable PDF is not tried again
+            done[num] = [today, "other"]
+            continue
+        if info["district"] == "Eastern District of Louisiana" and "-cv-" in info["usdc"]:
+            kind = {"Published": "Published Opinion", "Unpublished": "Unpublished Opinion"}.get(d[2], "")
+            appeals.append({"ca5": num, "caption": d[4], "pdf": got[0], "kind": kind, "date": d[1], **info,
+                            "case": info["usdc"], "seen": today, "src": "cl_bulk"})
+            have.add(num)
+            done[num] = [today, "cv"]
+            added += 1
+        else:
+            done[num] = [today, "other"]
+    if added:
+        note.append(f"{added} earlier Fifth Circuit decisions in civil cases from this court (bulk snapshot)")
+    return added
+
+
+def update_appeals(old: dict, http_get, now: dt.datetime, note: list, bulk: dict | None = None) -> dict:
     today = now.date().isoformat()
     cutoff = (now.date() - dt.timedelta(days=SEEN_DAYS)).isoformat()
     seen = {k: v for k, v in old.get("seen", {}).items() if v >= cutoff}
@@ -317,8 +390,18 @@ def update_appeals(old: dict, http_get, now: dt.datetime, note: list) -> dict:
             added += 1
     if added:
         note.append(f"{added} Fifth Circuit decisions in civil cases from this court")
+    done = dict(old.get("backfill") or {})
+    decisions = (bulk or {}).get("ca5") or []
+    if decisions:
+        backfill_appeals(appeals, done, decisions, http_get, today, note)
     appeals.sort(key=lambda a: (a["date"], a["ca5"]), reverse=True)
     out = {"seen": dict(sorted(seen.items())), "appeals": appeals}
+    if done:
+        out["backfill"] = dict(sorted(done.items()))
+    if decisions:   # for the update log: the snapshot, and how many of its appeals have been read
+        listed = {d[0] for d in decisions if len(d) >= 6 and d[5] in ("", "laed")}
+        out["bulk"] = {"snapshot": bulk.get("snapshot", ""), "read": bulk.get("read", ""), "appeals": len(listed),
+                       "tried": sum(1 for k in done if k in listed), "since": min(d[1] for d in decisions)}
     return old if out == old else out  # rewritten only when something changed, so a quiet pass commits nothing
 
 
@@ -347,9 +430,12 @@ def note_docket(dockets: dict, case: str, judge: str, d: dict, today: str) -> No
     if d.get("docket_id"):
         row["docket_id"] = d["docket_id"]
     if judge:
-        if row.get("judge") and row["judge"] != judge:
+        # A judge from CourtListener's quarterly snapshot (jsrc "b") gives way to a live search without a reassignment
+        # entry: the snapshot can be months old, so the date of the change is not known.
+        if row.get("judge") and row["judge"] != judge and row.get("jsrc") != "b":
             row.setdefault("reassigned", []).append({"date": today, "from": row["judge"], "to": judge})
         row["judge"] = judge
+        row.pop("jsrc", None)
     row["seen"] = today
 
 

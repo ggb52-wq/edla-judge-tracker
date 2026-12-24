@@ -175,7 +175,7 @@ function ca5Measure(code) {
   const rows = S.opinions.map((o) => ({ code: o.code, name: o.name, v: n(o.code), few: n(o.code) < FEW }));
   const mine = n(code); const rev = R.filter((a) => a.signer === code && a.cls === 'reversed').length;
   return { label: 'Fifth Circuit decisions', rows, fmt: (v) => fmt.int(v), lowFirst: false,
-    cap: 'Fifth Circuit decisions on appeal from a ruling the judge signed, since ' + fmtDate(ca5Since()) + '. Fewer than ' + FEW + ' decisions per judge, so the row gives counts and no place.',
+    cap: 'Fifth Circuit decisions on appeal from a ruling the judge signed, since ' + fmtDate(ca5Since()) + '. The row gives counts and no place.',
     placeNode: el('a', { className: 'sc-place', href: '#judges/appeals', textContent: plural(mine, 'decision') + (rev ? ', ' + fmt.int(rev) + ' reversed or vacated' : '') }) };
 }
 
@@ -438,7 +438,9 @@ function caseIndex() {
   D.orders.forEach((o) => { if (ors[o.judge] && o.date >= ors[o.judge] && o.date <= S.through) add(o.judge, o.case); });
   const dk = new Map((D.dockets || []).map((r) => [r.case, r]));
   const owner = new Map(state.cases.map((c) => [c.case, c.judge]));
-  (D.dockets || []).forEach((r) => { if (S.names[r.judge]) owner.set(r.case, r.judge); });
+  // A judge from CourtListener's quarterly bulk snapshot (jsrc "b") is months old: it fills a case without one and
+  // gives way to the judge on the case's orders and opinions.
+  (D.dockets || []).forEach((r) => { if (S.names[r.judge] && !(r.jsrc === 'b' && owner.get(r.case))) owner.set(r.case, r.judge); });
   caseIdx = { S, dk: D.dockets, byJudge, docket: dk, owner };
   return caseIdx;
 }
