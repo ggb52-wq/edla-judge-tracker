@@ -698,6 +698,249 @@
 "pages":13,
 "case":"2:24-cv-02409",
 "seen":"2026-10-19"
+},
+{
+"ca5":"25-30705",
+"caption":"Neal v. Vannoy",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30705.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-09-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:25-cv-02000",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:25-cv-02000",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"26-30226",
+"caption":"Aries Marine v. American Longshore",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/26/26-30226.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-09-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-10850",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:19-cv-10850",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"26-30185",
+"caption":"Simms v. Dynamic Industries",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/26/26-30185.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-09-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:25-cv-01381",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:25-cv-01381",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30700",
+"caption":"Payne v. Hammond City",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30700.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-09-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01857",
+"disposition":"Affirmed",
+"pages":12,
+"case":"2:24-cv-01857",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30263",
+"caption":"Sahs v. Loyola Univ New Orleans",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30263-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-09-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01379",
+"disposition":"Affirmed",
+"pages":21,
+"case":"2:24-cv-01379",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30372",
+"caption":"Transportation Conslt v. Certain Undwr",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30372-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-09-03",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-06585",
+"disposition":"Remanded, affirmed and vacated",
+"pages":8,
+"case":"2:23-cv-06585",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30326",
+"caption":"St. Charles-Guillot v. One Source",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30326.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-09-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-00030",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:23-cv-00030",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30408",
+"caption":"LA Shrimp Association v. Lutnick",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30408.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-28",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00156",
+"disposition":"Affirmed",
+"pages":17,
+"case":"2:24-cv-00156",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"26-30228",
+"caption":"Rodriguez v. Meta Platforms",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/26/26-30228.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:25-cv-00197",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:25-cv-00197",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
+],
+"backfill":{
+"23-30454":[
+"2026-12-24",
+"none"
+],
+"24-30097":[
+"2026-12-24",
+"other"
+],
+"25-30263":[
+"2026-12-24",
+"cv"
+],
+"25-30326":[
+"2026-12-24",
+"cv"
+],
+"25-30350":[
+"2026-12-24",
+"other"
+],
+"25-30372":[
+"2026-12-24",
+"cv"
+],
+"25-30408":[
+"2026-12-24",
+"cv"
+],
+"25-30422":[
+"2026-12-24",
+"other"
+],
+"25-30490":[
+"2026-12-24",
+"other"
+],
+"25-30546":[
+"2026-12-24",
+"other"
+],
+"25-30576":[
+"2026-12-24",
+"other"
+],
+"25-30657":[
+"2026-12-24",
+"other"
+],
+"25-30700":[
+"2026-12-24",
+"cv"
+],
+"25-30704":[
+"2026-12-24",
+"other"
+],
+"25-30705":[
+"2026-12-24",
+"cv"
+],
+"25-30710":[
+"2026-12-24",
+"other"
+],
+"25-30741":[
+"2026-12-24",
+"other"
+],
+"26-30019":[
+"2026-12-24",
+"other"
+],
+"26-30053":[
+"2026-12-24",
+"other"
+],
+"26-30073":[
+"2026-12-24",
+"other"
+],
+"26-30081":[
+"2026-12-24",
+"other"
+],
+"26-30098":[
+"2026-12-24",
+"other"
+],
+"26-30185":[
+"2026-12-24",
+"cv"
+],
+"26-30189":[
+"2026-12-24",
+"other"
+],
+"26-30206":[
+"2026-12-24",
+"other"
+],
+"26-30226":[
+"2026-12-24",
+"cv"
+],
+"26-30228":[
+"2026-12-24",
+"cv"
 ]
+},
+"bulk":{
+"snapshot":"2026-09-30",
+"read":"2026-12-24",
+"appeals":1473,
+"tried":27,
+"since":"2022-01-03"
+}
 }
