@@ -1,15 +1,16 @@
 {
- "updated": "2026-12-23T10:57Z",
+ "updated": "2026-12-24T00:32Z",
  "lead": {
-  "title": "Federal officer removal and immunity tests dominate the week",
-  "dek": "The court’s recent decisions clarify removal jurisdiction, qualified immunity, and forum‑selection defenses across diverse civil disputes.",
+  "title": "Rule 37(e) sanctions and jurisdictional tests dominate the week",
+  "dek": "The week’s rulings reveal the court’s strict enforcement of spoliation sanctions and its consistent application of jurisdictional standards across diverse contexts.",
   "paragraphs": [
-   "In Olmstead v. Huntington Ingalls [9] Judge Lemelle denied the plaintiffs’ motion to remand and granted their motion for partial summary judgment. The court applied the Fifth Circuit’s broad construction of the federal officer removal statute, relying on Latiolais and Williams, and found no genuine dispute of material fact on the discretion element of the defenses, keeping the case in federal court.",
-   "In Plaquemines Parish v. Total Petrochemicals [5] Judge Zainey granted the defendants’ motion to vacate a prior remand order, applying the three‑prong test for federal officer removal under 28 U.S.C. §1442(a)(1) as articulated in Chevron USA. By overturning the Fifth Circuit’s earlier conclusion, the court demonstrated willingness to follow Supreme Court guidance and to reopen cases when the statutory test is clarified.",
-   "Geraci v. Tregre [1] saw the court grant in part a Rule 12(b)(6) motion, dismissing claims that failed the Fifth Circuit’s two‑prong qualified‑immunity test, while allowing amendment of others. In Goff v. Burlington Coat Factory [4] Judge St. John applied the Fifth Circuit’s three‑part specific personal‑jurisdiction test, finding sufficient purpose‑ful contacts for jurisdiction and dismissing unrelated negligence claims. Both rulings illustrate the court’s strict adherence to established statutory tests when evaluating immunity and jurisdiction defenses.",
-   "Cuiellette v. Hyatt Hotels [6] resulted in dismissal based on an exclusive forum‑selection clause, with the court applying the mandatory clause test from Atlantic Marine and Sinochem. In Lycee Francais International v. Agence Pour L'enseigne [3] Judge Milazzo dismissed the breach‑of‑contract suit under the FSIA, holding that accreditation decisions constitute a sovereign function. Together these cases show the court’s readiness to enforce contractual forum agreements and sovereign‑immunity doctrines when the factual basis aligns with the governing standards."
+   "In Vogel v. 1 Percent Lists Franchises [8] the court granted in part the motion for sanctions under Rule 37(e). It found prejudice, relevance, and that the defendant destroyed eight email accounts, adopted the magistrate’s findings, and authorized reasonable attorneys’ fees and costs.",
+   "In Young v. Bogalusa City School District [1] the court dismissed the summary‑judgment motion as moot and dismissed the action for lack of subject‑matter jurisdiction, applying the Fifth Circuit’s mandatory sua sponte dismissal rule and finding the plaintiff lacked standing. In Lycee Francais International De La Louisiane [4] the court granted a 12(b)(1) motion, holding that accreditation decisions are sovereign functions and thus the defendant is immune under the FSIA. In Goff v. Burlington Coat Factory Warehouse Corp. [5] the court applied the Fifth Circuit’s three‑part specific personal‑jurisdiction test and found sufficient contacts for jurisdiction, while dismissing certain negligence claims. In Cuiellette v. Hyatt Hotels Corp. [7] the court enforced an exclusive forum‑selection clause, finding the clause satisfied the exclusive intent requirement and granting dismissal on forum‑non‑conveniens grounds.",
+   "In Geraci v. Tregre [2] the court granted in part a 12(b)(6) motion, applying the two‑prong qualified‑immunity test and dismissing claims that failed to show clearly excessive force or direct participation. In Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc. [6] the court granted a motion to vacate remand, applying the three‑prong federal‑officer removal test and finding all elements satisfied after the Supreme Court’s Chevron USA decision. In Olmstead v. Huntington Ingalls Inc. [10] the court denied a remand and granted partial summary judgment, using the same broad construction of the removal statute and finding no genuine dispute on the discretion element of the defenses.",
+   "In Muslow et al v. LSU [9] the court fixed an attorney‑fees award using the lodestar method and adjusting under the Johnson factors, demonstrating a detailed quantitative approach. In Karl Senner, LLC v. Steerprop, Ltd. [3] the court denied a motion to remand and ordered an amended notice of removal, applying Fifth Circuit precedent that permits amendment of technical jurisdictional defects rather than dismissal. Together these rulings show the court’s willingness to fine‑tune discretionary calculations while preserving jurisdiction where procedural defects are curable."
   ],
   "keys": [
+   "2:25-cv-01042|78",
    "2:26-cv-02364|13",
    "2:26-cv-01368|35",
    "2:26-cv-00946|43",
@@ -18,21 +19,48 @@
    "2:26-cv-00638|28",
    "2:25-cv-00631|155",
    "2:19-cv-11793|704",
-   "2:26-cv-01412|82",
-   "2:25-cv-00941|33"
+   "2:26-cv-01412|82"
   ],
   "from": "2026-12-16",
-  "to": "2026-12-21",
+  "to": "2026-12-22",
   "model": "openai/gpt-oss-120b",
-  "written": "2026-12-23",
+  "written": "2026-12-24",
   "v": 4,
-  "sig": "938f56ef8b32"
+  "sig": "dc8d8c008646"
  },
  "usage": {
   "2026-12-22": 52,
-  "2026-12-23": 25
+  "2026-12-23": 25,
+  "2026-12-24": 16
  },
  "items": {
+  "2:25-cv-01042|78": {
+   "date": "2026-12-22",
+   "case": "2:25-cv-01042",
+   "doc": "78",
+   "judge": "BWA",
+   "judge_name": "Judge Ashe",
+   "title": "Young v. Bogalusa City School District et al",
+   "chars": 5323,
+   "movant": "Eddie Walker",
+   "motion": "motion for summary judgment",
+   "disposition_quote": "IT IS FURTHER ORDERED that Walker’s pending summary-judgment motion (R. Doc. 48) is DISMISSED as moot.",
+   "topic": "Summary judgment mootness",
+   "headline": "Walker’s summary‑judgment motion tossed as moot; case dismissed for lack of jurisdiction",
+   "summary": "Judge Ashe dismissed Eddie Walker’s motion for summary judgment as moot and dismissed the action without prejudice for lack of subject‑matter jurisdiction. The court applied the Fifth Circuit’s mandatory sua sponte dismissal rule from Atwood and Fed. R. Civ. P. 12(h)(3). It held that the plaintiff lacked standing because the parent, Brittany McLemore, proceeded pro se on behalf of her minor daughter under § 1983, citing Raskin and Johnson. Substitution of Ire’Onna Young did not cure the jurisdictional defect, following Fed. Recovery Servs., Inc. v. United States. Walker’s argument that the claims were ripe for summary judgment failed because the underlying case could not survive the jurisdictional bar.",
+   "quote": "Courts that have considered the issue have found that a parent may not proceed pro se on behalf of their child to raise claims under § 1983.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Atwood",
+    "Raskin v. Dallas Independent School District",
+    "Johnson v. Harris Cnty",
+    "Fed. Recovery Servs., Inc. v. United States"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-24",
+   "v": 4
+  },
   "2:26-cv-02364|13": {
    "date": "2026-12-21",
    "case": "2:26-cv-02364",
@@ -428,18 +456,18 @@
    "motion": "motion for extension of time under Rule 6(b)(1)",
    "disposition_quote": "IT IS ORDERED that Mohamed Zaghia’s motion for extension of time (R. Doc. 33) is DENIED.",
    "topic": "Extension of time",
-   "headline": "Court denies pro se defendant’s request for further deadline extensions",
-   "summary": "Judge Barry W. Ashe denied Mohamed Zaghia’s motion for extension of time, rejecting the request to extend all deadlines pending as of November 13, 2026. The court applied the “good cause” standard for extensions under Rule 6(b)(1), citing Clinton v. Jones and Landis v. N. Am. Co. for the discretionary analysis. Zaghia, who had already been granted several extensions—including an October 23 order to November 16 and leave to file a late response on November 18—argued that the Court’s prior rulings were at issue, but the court found disagreement with its decisions does not constitute good cause. The court therefore concluded that no sufficient good cause existed to warrant another extension.",
+   "headline": "Mohamed Zaghia denied further deadline extensions in Lycée Français case",
+   "summary": "Judge Ashe denied Mohamed Zaghia’s motion for extension of time. The court applied the broad discretion analysis set out in Clinton v. Jones and Landis v. N. Am. Co., noting that Fed. R. Civ. P. 6(b)(1) permits extensions only for good cause. Zaghia, who had already received multiple extensions—including a November 16 deadline and leave to file a late response—failed to demonstrate sufficient good cause for another delay. His argument that disagreement with the court’s prior rulings constituted good cause was rejected. Balancing equities, the court concluded that further extensions would prejudice Lycée Français and were therefore unwarranted.",
    "quote": "Disagreement with the Court’s rulings (which lies at the core of Zaghia’s request for an extension, R. Docs. 33; 33-1) does not constitute good cause.",
-   "significance": 2,
+   "significance": 3,
    "routine": true,
    "authorities": [
     "Clinton v. Jones",
-    "Landis v. N. Am. Co."
+    "Landis v. N. Am. Co"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:26-cv-02109|50": {
    "date": "2026-12-15",
@@ -528,21 +556,21 @@
    "movant": "SafePoint Insurance Company",
    "motion": "motion to stay pursuant to La. Rev. Stat. § 22:1892.2",
    "disposition_quote": "IT IS ORDERED that the motion to stay23 is denied.",
-   "topic": "Statutory stay provision",
-   "headline": "Court rejects SafePoint’s attempt to invoke Louisiana stay statute",
-   "summary": "Judge Africk denied SafePoint Insurance Company's motion to stay the case. The court applied the conflict preemption analysis, holding that Louisiana Rev. Stat. §22:1892.2 cannot override Federal Rule of Civil Procedure 16(b). The court relied on Ziifle v. Garrison Prop. & Cas. Ins. Co., Klocke, All Plaintiffs v. All Defendants, and Passmore v. Baylor Health Care Sys. for the rule‑making authority analysis.",
+   "topic": "Statutory stay",
+   "headline": "SafePoint's statutory stay request denied, court cites FRCP 16(b) conflict",
+   "summary": "Judge Africk denied SafePoint Insurance Company's motion to stay the case in its entirety. The court applied the conflict analysis between Louisiana § 1892.2 and Federal Rule of Civil Procedure 16(b), relying on Ziifle v. Garrison Prop. & Cas. Ins. Co. for the controlling precedent. SafePoint argued that the suit must be automatically stayed until sixty days after receipt of a cure‑period notice under the state statute. The court found that § 1892.2 duplicates the scheduling function of Rule 16(b) and that a stay would require modifying the court's scheduling order without the good‑cause standard required by Rule 16(b). Because the federal rule is a valid exercise of congressional authority, the state‑law stay provision could not prevail, and the motion was denied.",
    "quote": "Rule 16(b) is also clearly a “valid exercise of Congress’s rulemaking authority.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Ziifle v. Garrison Prop. & Cas. Ins. Co.",
+    "Ziifle",
     "Klocke",
     "All Plaintiffs v. All Defendants",
-    "Passmore v. Baylor Health Care Sys."
+    "Passmore"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:25-cv-02498|44": {
    "date": "2026-12-14",
@@ -583,20 +611,20 @@
    "motion": "motion for summary judgment",
    "disposition_quote": "For the foregoing reasons, Defendant’s Motion for Summary Judgment is DENIED as premature.",
    "topic": "Louisiana anti-indemnity act",
-   "headline": "Court blocks W&T’s summary judgment, holding LOAIA makes indemnity claim premature",
-   "summary": "Judge Milazzo denied Defendant W&T Offshore, Inc.’s motion for summary judgment on QPS’s cross‑claim for defense and indemnity, finding the motion premature and granting no relief. The court applied the OCSLA three‑part test and the Louisiana Oilfield Anti‑Indemnity Act, relying on Meloy v. Conoco Inc. and Fifth Circuit precedent that indemnity issues are non‑justiciable until liability is resolved. Plaintiff QPS argued material fact disputes over whether the MSC “pertains to a well,” while W&T argued LOAIA voids the indemnity provision; the court held that without a finding of fault the indemnity claim cannot be decided.",
+   "headline": "W&T Offshore’s summary judgment bid on LOAIA indemnity denied as premature",
+   "summary": "Judge Milazzo denied Defendant W&T Offshore, Inc.'s motion for summary judgment as premature. The court applied the standard that summary judgment is proper only when no genuine issue of material fact exists, citing the Fifth Circuit’s guidance on the burden of proof. The court relied on the three‑part OCSLA test and Fifth Circuit authority that Louisiana law applies, and on Louisiana Supreme Court precedent interpreting the Louisiana Oilfield Anti‑Indemnity Act. The court found the parties had not yet determined whether QPS was at fault for Plaintiff Allen's injuries, making any determination of the MSC’s indemnity provisions premature. Consequently, the motion was denied without prejudice, leaving the indemnity claim alive for later adjudication.",
    "quote": "The court observed that LOAIA “only prohibits indemnity for cost of defense where there is ‘negligence or fault (strict liability) on the part of the indemnitee.’",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Meloy v. Conoco Inc.",
+    "Meloy v. Conoco",
     "Lexington Ins. Co. v. St. Bernard Par. Gov’t",
-    "Bennett v. DEMCO Energy Servs., LLC",
-    "Grand Isle Shipyard, Inc. v. Seacor Marine, LLC"
+    "Bennett v. DEMCO Energy Servs",
+    "Grand Isle Shipyard, Inc. v. Seacor Marine"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:25-cv-01686|42": {
    "date": "2026-12-14",
@@ -607,23 +635,23 @@
    "title": "Lacour v. Walmart Inc. et al",
    "chars": 24356,
    "movant": "Walmart Inc.",
-   "motion": "motion for summary judgment",
+   "motion": "motion for summary judgment under Rule 56",
    "disposition_quote": "IT IS ORDERED that Walmart’s motion for summary judgment (R. Doc. 37) is GRANTED, and LaCour’s claims are DISMISSED WITH PREJUDICE.",
    "topic": "Constructive notice",
-   "headline": "Walmart wins summary judgment on lizard‑feces slip‑and‑fall case",
-   "summary": "Judge Ashe granted Walmart’s motion for summary judgment and dismissed LaCour’s claims with prejudice. The court applied the constructive‑notice standard under La. R.S. 9:2800.6(C)(1) and relied on Fifth Circuit precedent that slip‑and‑fall plaintiffs bear a heavy burden of proof, citing Bagley v. Albertsons. Walmart argued LaCour offered no positive evidence that the lizard feces existed long enough for a reasonable employee to discover it, and the court found her deposition and surveillance video insufficient. LaCour’s best argument—that a maintenance worker had cleaned lizard feces elsewhere and that the video showed the lizard in the aisle 28 minutes before the fall—failed because the court said it was speculative and did not establish the hazard’s presence at the fall site.",
+   "headline": "Walmart wins summary judgment, plaintiff’s constructive‑notice claim dismissed with prejudice",
+   "summary": "Judge Ashe granted Walmart Inc.’s motion for summary judgment and dismissed LaCour’s claims with prejudice. The court applied the constructive‑notice standard under La. R.S. 9:2800.6(C)(1) and relied on Fifth Circuit precedent that slip‑and‑fall plaintiffs must produce positive evidence of the hazard’s duration (Bagley v. Albertsons). Walmart argued, and the court accepted, that LaCour offered no evidence showing the lizard feces existed long enough for a reasonable employee to have discovered it. The court highlighted that LaCour’s deposition testimony admitted she saw no feces, no animal defecating, and no employee knowledge, and that surveillance video did not capture the hazard at the fall site. LaCour’s attempt to invoke Rule 56(d) for additional discovery was rejected because she lacked an affidavit and the proposed evidence would not create a genuine issue of material fact.",
    "quote": "LaCour does not offer any evidence showing that Walmart created the hazard or had actual notice of it.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Bagley v. Albertsons, Inc.",
-    "White v. Wal‑Mart Stores, Inc.",
-    "Oliver v. Belle of Orleans, LLC",
-    "Hamilton v. Lowe’s Home Centers, LLC"
+    "Bagley v. Albertsons",
+    "White v. Wal‑Mart Stores",
+    "Oliver v. Belle of Orleans",
+    "Hamilton v. Lowe’s Home Centers"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:25-cv-00792|75": {
    "date": "2026-12-14",
@@ -634,22 +662,23 @@
    "title": "Harold v. Joshlin et al",
    "chars": 20133,
    "movant": "Sanchaz Harold",
-   "motion": "motion to amend his complaint under Rule 16 and Rule 15",
+   "motion": "Motion to Amend his Complaint (rec. doc. 71) under Rule 16 and Rule 15",
    "disposition_quote": "IT IS FURTHER ORDERED that the Motion to Amend his Complaint (rec. doc. 71) is GRANTED AS UNOPPOSED as outlined above.",
    "topic": "Leave to amend",
-   "headline": "Court grants unopposed amendment adding new defendants",
-   "summary": "Magistrate Judge Michael B. North granted Plaintiff Sanchaz Harold's unopposed motion to amend his complaint on Dec. 14, 2026 and ordered him to file a complete amended complaint within fourteen days. The court applied the Rule 16 balancing test and the Rule 15 factors, relying on Rivera v. Robinson and Bayou Liberty Prop., L.L.C. v. Best Buy Stores, LP. Plaintiff sought to add Turnkey Health Clinics and Deputy Jacy Hayden after discovery revealed their involvement, and no defendant objected or demonstrated prejudice. The court found no undue delay, no bad‑faith motive, and no prior repeated amendments, so the amendment was allowed.",
+   "headline": "Harold wins unopposed leave to amend complaint",
+   "summary": "Magistrate Judge North granted Plaintiff Sanchaz Harold's motion to amend his complaint as unopposed, ordering him to file a complete amended complaint within fourteen days. The court applied the Rule 16 amendment factors and the Rule 15 balancing test, citing Rivera v. Robinson and Mack v. Sosa for good‑cause analysis. Harold argued that newly discovered information about Turnkey Health Clinics and Deputy Jacy Hayden justified the amendment, and the court found no undue delay, prejudice, or bad‑faith motive. Defendants offered no opposition, and the court noted the upcoming pretrial schedule left ample time for any continuance. Consequently, the amendment was allowed without prejudice.",
    "quote": "The balance of the Rule 16 factors weighs in favor of amendment.",
    "significance": 4,
    "routine": false,
    "authorities": [
     "Rivera v. Robinson",
-    "Bayou Liberty Prop., L.L.C. v. Best Buy Stores, LP",
-    "Mack v. Sosa"
+    "Mack v. Sosa",
+    "Mayeaux v. La. Health Serv. & Indem. Co",
+    "Shaw Grp. Inc. v. Zurich Am. Ins. Co"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:24-cv-00714|63": {
    "date": "2026-12-11",
@@ -659,24 +688,24 @@
    "judge_name": "Judge St. John",
    "title": "Wilson v. City of Bogalusa et al",
    "chars": 53977,
-   "movant": "Defendants (City of Bogalusa and its officers)",
+   "movant": "City of Bogalusa",
    "motion": "motion for summary judgment under Rule 56",
    "disposition_quote": "IT IS ORDERED that Defendant’s Motion for Summary Judgment 148 is GRANTED IN PART.",
-   "topic": "Summary judgment: constitutional claims",
-   "headline": "Defendants win partial summary judgment, dropping most 1983 claims over inmate death",
-   "summary": "Judge St. John granted in part Defendant’s motion for summary judgment, dismissing Counts I, II, III, V, and VII against Captain Janice Johnson, Counts I‑III against Officer Lisa Erwin, Counts I‑III, VII, and VI against Chief Kendall Bullen, and Counts I‑III‑IV against the City of Bogalusa, with Counts V and VII remaining pending against Erwin and Count VII pending against the City. The court applied the Fifth Circuit’s standards for municipal liability under §1983, requiring a municipal policy or custom for failure‑to‑train and a showing of deliberate indifference, citing Hutcheson v. Dallas Cty., Sligh v. City of Conroe, Benfer v. City of Bay Town, and Stacy v. Lewisville Indep. Sch. Dist. Plaintiff’s evidence showed only isolated omissions by jail staff and no municipal policy, so the court found the failure‑to‑train and episodic acts‑or‑omissions theories foreclosed. The ratification argument failed because the court held Bullen’s refusal to release records was not the extreme factual situation the Fifth Circuit requires for ratification liability.",
+   "topic": "Summary judgment Monell",
+   "headline": "City of Bogalusa wins partial summary judgment, erasing most claims",
+   "summary": "Judge St. John granted the defendants’ motion for summary judgment in part, dismissing Counts I, II, III, V, and VII against Chief Kendall Bullen, Counts I‑III against Officer Lisa Erwin, Counts I‑III‑V against Captain Janice Johnson, and Counts I‑II‑III‑IV against the City of Bogalusa, while leaving Counts V and VII against Erwin and Count VII against the City pending. The court applied the Fifth Circuit’s Monell framework, requiring a municipal policy, causation, and deliberate indifference, and relied on Hutcheson, Sligh, Benfer, and Stacy for the standards on failure‑to‑train, policy liability, and ratification. Plaintiff’s failure‑to‑train theory was rejected because the record showed no municipal policy or training deficiency linking the defendants to the alleged constitutional violation. The ratification claim was dismissed as the court found Bullen’s refusal to release records did not constitute actual approval of Erwin’s actions, citing the narrow Fifth Circuit approach to ratification. The court held that the remaining claims against Erwin raise genuine issues of material fact regarding her alleged deliberate indifference and the relevance of budget constraints, thus surviving summary judgment.",
    "quote": "A policymaker’s ratification may form the basis of municipal liability if the authorized policymaker approves a subordinate’s decision and the basis for it.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Hutcheson v. Dallas Cty.",
-    "Sligh v. City of Conroe",
-    "Benfer v. City of Bay Town",
-    "Stacy v. Lewisville Indep. Sch. Dist."
+    "Hutcheson",
+    "Sligh",
+    "Benfer",
+    "Stacy"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:23-cv-01775|167": {
    "date": "2026-12-11",
@@ -687,23 +716,23 @@
    "title": "Hughes v. Uber Technologies, Inc. et al",
    "chars": 10261,
    "movant": "United Financial Casualty Company and Briana E. Gordon",
-   "motion": "Defendants’ Rule 12(b)(6) Motion to Dismiss for Failure to State a Claim, or, Alternatively Rule 12(e) Definitive Statement",
+   "motion": "Rule 12(b)(6) Motion to Dismiss for Failure to State a Claim, or, Alternatively Rule 12(e) Definitive Statement",
    "disposition_quote": "IT IS ORDERED that Defendants’ Rule 12(b)(6) Motion to Dismiss for Failure to State a Claim, or, Alternatively Rule 12(e) Definitive Statement (R. Doc. 159) is DENIED.",
    "topic": "Rule 12(b)(6) dismissal",
-   "headline": "Defendants’ dismissal and definite‑statement motions denied, keeping Hughes case alive",
-   "summary": "Judge William J. Crain denied Defendants’ Rule 12(b)(6) motion to dismiss for failure to state a claim (and the alternative Rule 12(e) definitive‑statement motion) in Hughes v. Uber Technologies, Inc. The court applied the plausibility standard articulated in Bell Atlantic Corp. v. Twombly and Ashcroft v. Iqbal. Plaintiffs alleged that a December 21, 2022 vehicle‑entry accident caused Hughes’ injuries, subsequent seizures, and death, while defendants argued the factual allegations were insufficiently plausible and vague. The court found the amended complaint contained enough specific facts to support a survival and wrongful‑death claim and that no ambiguity existed to warrant a more‑definite‑statement order. Defendants’ best argument—that the causal link between the accident and death was speculative—failed because the court held the pleadings met the facial plausibility threshold.",
+   "headline": "United Financial and Gordon defeat Rule 12(b)(6) motion, case proceeds",
+   "summary": "Judge Crain denied United Financial Casualty Company and Briana E. Gordon's Rule 12(b)(6) motion to dismiss for failure to state a claim, and also denied their alternative Rule 12(e) definitive‑statement request. The court applied the Twombly‑Iqbal plausibility standard, citing Bell Atlantic Corp. v. Twombly and Ashcroft v. Iqbal. Plaintiffs alleged that a December 21, 2022 vehicle incident caused Hughes' severe injuries and death, invoking Louisiana Civil Code articles 2315.1 and 2315.2. Defendants argued the factual allegations were insufficient to plausibly infer causation of death, but the court found the amended pleading provided enough specific facts and no ambiguity, rendering the motion untenable.",
    "quote": "A claim has facial plausibility when the plaintiff pleads the factual content that allows the court to draw the reasonable inference that the defendant is liable for the misconduct alleged.",
-   "significance": 4,
+   "significance": 3,
    "routine": false,
    "authorities": [
-    "Bell Atlantic Corp. v. Twombly",
-    "Ashcroft v. Iqbal",
-    "Cuvillier v. Taylor",
-    "Kennedy v. Chase Manhattan Bank"
+    "Twombly",
+    "Iqbal",
+    "Cuvillier",
+    "Kennedy"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:26-cv-02352|13": {
    "date": "2026-12-10",
@@ -841,8 +870,14 @@
  "skipped": {
   "2:25-cv-00631|154": [
    "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
+   2,
+   "2026-12-24",
+   4
+  ],
+  "2:25-cv-02498|44": [
+   "the phrase \"emphasizing\" is barred",
    1,
-   "2026-12-23",
+   "2026-12-24",
    4
   ]
  }
