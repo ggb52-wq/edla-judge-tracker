@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T00:32Z",
+ "updated": "2026-12-24T01:25Z",
  "lead": {
   "title": "Rule 37(e) sanctions and jurisdictional tests dominate the week",
   "dek": "The week’s rulings reveal the court’s strict enforcement of spoliation sanctions and its consistent application of jurisdictional standards across diverse contexts.",
@@ -31,7 +31,7 @@
  "usage": {
   "2026-12-22": 52,
   "2026-12-23": 25,
-  "2026-12-24": 16
+  "2026-12-24": 24
  },
  "items": {
   "2:25-cv-01042|78": {
@@ -742,24 +742,24 @@
    "judge_name": "Judge Lemelle",
    "title": "Warner et al v. Cabrera et al",
    "chars": 9673,
-   "movant": "Lori Warner and Todd Warner",
-   "motion": "Motion to Remand",
+   "movant": "Lori Warner et al",
+   "motion": "motion to remand",
    "disposition_quote": "IT IS ORDERED that Plaintiffs ’ Motion to Remand (Rec. Doc. 7) is GRANTED remanding this case to the 40th Judicial District Court for the Parish of St. John the Baptist.",
    "topic": "Removal timing",
-   "headline": "Untimely removal forces case back to St. John the Baptist court",
-   "summary": "Judge Lemelle granted Plaintiffs Lori and Todd Warner’s Motion to Remand, sending the case back to the 40th Judicial District Court for the Parish of St. John the Baptist without prejudice. The court applied the strict‑construction standard of 28 U.S.C. § 1447(c) and relied on Manguno v. Prudential and the Fifth Circuit’s removal timing analysis. It found that service under Louisiana’s Long‑Arm Statute is complete upon delivery of the certified mailing, following Jumonville v. MDS Services Group Corp., and therefore the thirty‑day removal clock began on August 31, 2026. The defendant’s argument that actual personal receipt was required was rejected as contrary to Louisiana law and Murphy Bros., Inc. v. Michetti Pipe Stringing, Inc.",
+   "headline": "Warner plaintiffs win remand as certified service triggers untimely removal",
+   "summary": "Judge Lemelle granted Plaintiffs’ motion to remand, sending the case back to the 40th Judicial District Court for St. John the Baptist Parish. The court applied the standard that removal must be timely under 28 U.S.C. §§1446(b) and 1447(c), relying on Fifth Circuit precedent such as Manguno and Chapman. It found that service under Louisiana’s Long‑Arm Statute was complete on August 31 2026 when the certified mailing was delivered, so the thirty‑day removal clock began then. Because the defendants filed the notice of removal on October 9 2026, more than thirty days after service, the removal was untimely. The court rejected Cabrera’s argument that personal receipt was required, citing Jumonville and related Louisiana cases that treat delivery of certified mail as effective service.",
    "quote": "",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Jumonville v. MDS Services Group Corp.",
-    "Murphy Bros., Inc. v. Michetti Pipe Stringing, Inc.",
-    "Manguno v. Prudential Property and Cas. Ins. Co.",
-    "Howery v. Allstate Ins. Co."
+    "Manguno",
+    "Chapman",
+    "Jumonville",
+    "Murphy Bros"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:26-cv-01207|14": {
    "date": "2026-12-10",
@@ -771,22 +771,22 @@
    "chars": 18285,
    "movant": "Zuffa, LLC",
    "motion": "motion for default judgment under Rule 55(b)",
-   "disposition_quote": "For the foregoing reasons, the Motion is GRANTED.",
+   "disposition_quote": "For the following reasons, the Motion is GRANTED.",
    "topic": "Default judgment",
-   "headline": "Court grants Zuffa's default judgment, awards statutory and willful damages",
-   "summary": "Judge Milazzo granted Zuffa, LLC's motion for default judgment in full, entering judgment against Jean Lafitte Harbor, LLC and Maria Couevas on its Federal Communications Act and Copyright Act claims without prejudice. The court applied Federal Rule of Civil Procedure 55(b) and the Fifth Circuit's Lindsey factors, citing Lindsey v. Prive Corp. and related authority. Because the defendants failed to appear, the clerk entered default and the court found no material issues of fact, clear grounds for default, and no excusable neglect. The court concluded the statutory‑damage award of $1,960 and willfulness damages of $3,920 were supported by the undisputed evidence of an unauthorized broadcast and a Facebook advertisement.",
+   "headline": "Zuffa secures default judgment, $1,960 statutory damages for unauthorized UFC broadcast",
+   "summary": "Judge Milazzo granted Zuffa, LLC's motion for default judgment on Dec. 10, 2026, entering judgment against Jean Lafitte Harbor, LLC and Maria Couevas on the Federal Communications Act and Copyright Act claims, awarding statutory and willfulness damages, attorney’s fees and interest. The court applied Federal Rule of Civil Procedure 55(b) and the Fifth Circuit’s Lindsey factors, citing Meyer v. Bayles, Nishimatsu Const. Co., Lacy v. Sitel, and Lewis v. Lynn. The defendants had failed to appear after service on June 22, 2026, resulting in a clerk’s entry of default on September 8, 2026, and the plaintiff presented undisputed evidence of an unauthorized broadcast of UFC 324 at Harbor Bar. Defendants offered no substantive defense and could not rebut the plaintiff’s affidavit and photographic evidence, and their argument that damages were unliquidated was rejected because the court could calculate statutory damages based on the sublicensing fee. Accordingly, the court found no material factual issues, clear grounds for default, and no reason to set aside the judgment, and entered damages of $1,960 statutory, $3,920 willfulness, $750 copyright, plus fees and interest.",
    "quote": "The Court finds that Plaintiff has established that Defendants’ violation of § 605 was willful where its advertisement of the event on Facebook shows that the interception was intentional and made for the purpose of commercial gain.",
    "significance": 4,
    "routine": false,
    "authorities": [
     "Meyer v. Bayles",
     "Nishimatsu Const. Co. v. Houston Nat. Bank",
-    "Lindsey v. Prive Corp.",
-    "James v. Frame"
+    "Lacy v. Sitel Corp",
+    "Lewis v. Lynn"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:26-cv-00097|22": {
    "date": "2026-12-10",
@@ -800,20 +800,20 @@
    "motion": "motion for summary judgment under Rule 56",
    "disposition_quote": "IT IS ORDERED that the Motion for Summary Judgment (Rec. Doc. 18) be DENIED.",
    "topic": "Limitation action timeliness",
-   "headline": "Court denies summary judgment on timing of limitation filing",
-   "summary": "Senior United States District Judge Lemelle denied Sherrod Headspeth's motion for summary judgment on the timeliness of Belle Chasse Marine Transportation's limitation action, without prejudice. The court applied the Rule 56 summary‑judgment standard and the Fifth Circuit’s bipartite test for 46 U.S.C. §30529, citing In re Alsem Constr., LLC and In re Eckstein Marine Serv., L.L.C. Headspeth argued that BCMT filed its limitation complaint nine months after receiving written notices, contending the letters of representation and medical‑record emails triggered the six‑month period. The court found those communications did not convey a reasonable possibility of a claim exceeding the vessel’s $500,000 value and therefore did not start the statutory clock. Consequently, the motion was denied because Headspeth failed to meet the reasonable‑possibility standard.",
-   "quote": "Mr. Headspeth’s letter is not preceded by lengthy communications between Parties nor does it reference “damages” or a similar term which could be construed as placing BCMT on notice that he seeks recovery separate from maintenance and cure.",
+   "headline": "Headspeth's summary judgment on limitation timing denied",
+   "summary": "Judge Lemelle denied Sherrod Headspeth’s motion for summary judgment on the timeliness of Belle Chasse Marine Transportation’s limitation action, leaving the claims alive. The court applied the Fed. R. Civ. P. 56 standard and the Fifth Circuit’s bipartite test for 46 U.S.C. § 30529, citing In re Alsem Constr., LLC and In re Eckstein Marine Serv., L.L.C. Headspeth argued that a representation letter dated April 16, 2025 and subsequent emails triggered the six‑month period, asserting BCMT filed its limitation complaint nine months late. The court found the letter merely notified BCMT of maintenance‑and‑cure obligations and did not convey a reasonable possibility of a claim exceeding the vessel’s $500,000 value, so the statutory clock did not start. Viewing the evidence in the light most favorable to BCMT, the court concluded no genuine issue of material fact existed on timeliness and therefore denied summary judgment.",
+   "quote": "The letter fails to communicate a reasonable possibility that Mr. Headspeth was seeking a claim other than the agreed upon maintenance and cure.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Celotex Corp. v. Catrett",
-    "LSR Consulting, LLC v. Wells Fargo Bank, N.A.",
+    "Celotex",
     "In re Alsem Constr., LLC",
-    "In re Eckstein Marine Serv., L.L.C."
+    "In re Eckstein Marine Serv., L.L.C",
+    "Delta & Pine Land Co"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:25-cv-01152|67": {
    "date": "2026-12-10",
@@ -827,8 +827,8 @@
    "motion": "Motion for Leave to File Suit Against Receiver",
    "disposition_quote": "IT IS ORDERED that the Motion for Leave to File Suit Against Receiver (Rec. Doc. 60) filed by D’Anna Martin, individually and on behalf of her minor son, K.J., is GRANTED as explained above.",
    "topic": "Leave to sue receiver",
-   "headline": "Court grants minor’s mother leave to sue court‑appointed receiver for alleged negligence",
-   "summary": "Judge Zainey granted D’Anna Martin’s motion for leave to file suit against the court‑appointed receiver, Rampart, on December 10, 2026. The court relied on Barton v. Barbour, 104 U.S. 126 (1881), distinguishing it on the basis that the receiver was not acting as a judicial officer. Martin seeks damages for a shooting of her son that occurred while Rampart was serving as receiver; Rampart and Hancock Whitney argued the motion was procedurally improper and that Rampart enjoyed immunity as a court officer, but the court rejected both arguments, finding the motion procedurally proper and that no such immunity applies. The court emphasized that the recovery sought is damages, not property, and that any limits on liability must be litigated in state court.",
+   "headline": "Martin granted leave to sue receiver for alleged negligence",
+   "summary": "Judge Zainey granted D’Anna Martin’s motion for leave to file suit against the court‑appointed receiver, Rampart, on December 10, 2026. The court applied the standard that a party may sue a receiver when the alleged tort occurs during the receiver’s tenure and rejected any claim of judicial‑officer immunity, citing Barton v. Barbour as distinguishable. Martin argued the shooting of her son while Rampart was in possession created a cause of action for gross negligence, and the opposition contended the receiver was immune and that the court lacked jurisdiction. The court found the motion procedurally proper, held that Rampart was not acting as a judicial officer and that subject‑matter jurisdiction was proper, and therefore allowed the state‑court suit to proceed. The court left any substantive liability issues to be litigated in the state action.",
    "quote": "The Court specifically finds that Martin’s motion is procedurally proper, and the alleged tort against Rampart occurred while it was continuing to serve as receiver.",
    "significance": 4,
    "routine": false,
@@ -836,8 +836,8 @@
     "Barton v. Barbour"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
   },
   "2:25-cv-00838|29": {
    "date": "2026-12-10",
@@ -851,20 +851,47 @@
    "motion": "motion for summary judgment under Rule 56",
    "disposition_quote": "IT IS ORDERED that Treasure Chest’s motion for summary judgment (R. Doc. 21) is DENIED.",
    "topic": "Merchant liability summary judgment",
-   "headline": "Court denies Treasure Chest’s summary judgment, keeping slip‑and‑fall facts alive",
-   "summary": "Judge Ashe denied Treasure Chest Casino, L.L.C.’s motion for summary judgment on the slip‑and‑fall claim. The court applied the standard that summary judgment is proper only when no genuine issue of material fact exists, citing Celotex Corp. v. Catrett and Anderson v. Liberty Lobby, Inc. It also relied on Louisiana merchant liability statute La. R.S. 9:2800.6 and Martin v. Boyd Racing for the elements of negligence. The court found disputed facts on whether the floor was wet, whether Treasure Chest created the hazard, and whether its permanent wet‑floor signs satisfied the reasonable‑care requirement. Treasure Chest’s argument that dry‑mopping and signage eliminated liability was rejected because the signs lack specificity and the evidence raises genuine issues on each element.",
-   "quote": "The Court is skeptical that a merchant can absolve itself of slip-and-fall liability by attaching permanent wet floor signs to a bathroom wall, especially where the merchant is alleged to have created the hazard.",
+   "headline": "Treasure Chest’s summary judgment bid denied, material facts remain on slip‑and‑fall",
+   "summary": "Judge Ashe denied Treasure Chest’s motion for summary judgment in its entirety, finding material fact disputes on each element of the Louisiana merchant liability claim. The court applied the Celotex standard and Fed. R. Civ. P. 56, requiring no genuine issue of material fact. It relied on Fifth Circuit authority such as Martin v. Boyd Racing and the statutory elements in La. R.S. 9:2800.6. Conflicting testimony—Treasure Chest’s employee said she dry‑mopped while the plaintiff alleged wet mopping and a slippery floor—created a genuine issue that the plaintiff could plausibly prove the hazardous condition, notice, and unreasonable care. Hills’ argument that permanent wet‑floor signs do not cure liability and that the employee’s testimony was not credible was accepted, and the court rejected Treasure Chest’s contention that there was no evidence of a wet floor or a mop bucket.",
+   "quote": "The Court is skeptical that a merchant can absolve itself of slip‑and‑fall liability by attaching permanent wet floor signs to a bathroom wall, especially where the merchant is alleged to have created the hazard.",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "Celotex Corp. v. Catrett",
-    "Anderson v. Liberty Lobby, Inc.",
-    "Delta & Pine Land Co. v. Nationwide Agribusiness Ins. Co.",
-    "Martin v. Boyd Racing, L.L.C."
+    "Martin v. Boyd Racing",
+    "Celotex",
+    "Delta & Pine Land Co",
+    "Tolan"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-24",
+   "v": 4
+  },
+  "2:25-cv-01724|55": {
+   "date": "2026-12-09",
+   "case": "2:25-cv-01724",
+   "doc": "55",
+   "judge": "EEF",
+   "judge_name": "Judge Fallon",
+   "title": "Great American Assurance Company v. Weed et al",
+   "chars": 53124,
+   "movant": "Terry Weed",
+   "motion": "motion to dismiss under Fed. R. Civ. P. 12(b)(1)",
+   "disposition_quote": "IT IS ORDERED that Weed’s Motion to Dismiss, R. Doc. 43, is hereby DENIED.",
+   "topic": "Ripeness and jurisdiction",
+   "headline": "Weed’s dismissal bid denied, leaving indemnity dispute alive",
+   "summary": "Judge Fallon denied Terry Weed’s motion to dismiss under Rule 12(b)(1) in full, while also denying Great American’s motion for summary judgment, leaving the declaratory judgment claims pending. The court applied the ripeness analysis set forth in Vantage Trailers, Inc. v. Beall Corp. and examined the amount‑in‑controversy requirement under 28 U.S.C. §1332, finding Great American’s estimates satisfied the $75,000 threshold. Weed’s argument that the claim was unripe because no underlying suit existed was rejected, and his reliance on Vantage Trailers to cure unripe status was found misplaced. On the summary‑judgment side, the court held that the insurance policy’s business‑use exclusion did not unambiguously bar coverage for routine maintenance, distinguishing Empire Fire & Marine Ins. v. Brantley Trucking, Inc., and therefore Great American could not obtain summary judgment on its duty‑to‑defend and duty‑to‑indemnify claims.",
+   "quote": "The business use exclusion contains a list of activities that fall within its scope, such as “picking up, delivering or transporting cargo” and “traveling between a … garage[] and any terminal or facility of any lessee.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Vantage Trailers, Inc. v. Beall Corp",
+    "Empire Fire & Marine Ins. v. Brantley Trucking, Inc",
+    "Mahaffey",
+    "In re Katrina Canal Breaches Litig"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-24",
+   "v": 4
   }
  },
  "skipped": {
@@ -875,6 +902,12 @@
    4
   ],
   "2:25-cv-02498|44": [
+   "the phrase \"emphasizing\" is barred",
+   1,
+   "2026-12-24",
+   4
+  ],
+  "2:26-cv-01298|25": [
    "the phrase \"emphasizing\" is barred",
    1,
    "2026-12-24",
