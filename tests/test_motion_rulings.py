@@ -298,6 +298,23 @@ class RereadTest(unittest.TestCase):
         self.assertEqual(self.reread(ops, outcomes, wo, texts), {})
         self.assertEqual(outcomes, before)
 
+    def test_a_change_in_the_motions_decided_counts_as_changed(self):
+        # The ruling's outcome stays granted in part; the outcome of each motion it decides is read for the first time.
+        ops = [opinion("30", "Order on Motion to Dismiss, Order on Motion for Partial Summary Judgment")]
+        wo = self.wo("30", "ORDER AND REASONS: 19 Motion to Dismiss is DENIED; 21 Motion for Partial Summary Judgment is GRANTED. "
+                           "Signed by Judge X on 12/1/2025. (lag)",
+                     [{"doc": "19", "name": "Motion to Dismiss"}, {"doc": "21", "name": "Motion for Partial Summary Judgment"}])
+        outcomes = {f"{CASE}|30": {"case": CASE, "doc": "30", "outcome": "mixed", "src": "docket_text", "at": "2026-01-01"}}
+        stats = self.reread(ops, outcomes, wo)
+        row = outcomes[f"{CASE}|30"]
+        self.assertEqual(row["motions"], [["19", "denied"], ["21", "granted"]])
+        self.assertEqual(stats["changed"], 1)
+        outcomes[f"{CASE}|30"] = {**row, "motions": [["19", "granted"], ["21", "granted"]], "rv": "1"}
+        prior = outcomes[f"{CASE}|30"]["outcome"]
+        stats = self.reread(ops, outcomes, wo)
+        self.assertEqual(outcomes[f"{CASE}|30"]["outcome"], prior)
+        self.assertEqual(stats["changed"], 1)          # the outcome stayed; the reading of motion 19 changed
+
     def test_motion_filed_kept_with_its_motion(self):
         ops = [opinion("30", "Order on Motion to Compel")]
         wo = self.wo("30", "ORDER granting 25 Motion to Compel. Signed by Judge X on 6/1/2026. (ab)", [{"doc": "25", "name": "Motion to Compel"}])

@@ -195,8 +195,8 @@ def reread(opinions: list[dict], outcomes: dict, wo: dict, store, today: str, ru
             _restore_r12(o)
         if old is None:
             stats["added"] += 1
-        elif old.get("outcome") != value:
-            stats["changed"] += 1
+        elif old.get("outcome") != value or old.get("motions") != new.get("motions"):
+            stats["changed"] += 1                      # the ruling's outcome, or the outcome of a motion it decides
         if old and old.get("motion_doc") != new["motion_doc"] and old.get("motion_doc"):
             stats["motion_doc"] += 1
         outcomes[key] = new
