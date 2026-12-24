@@ -908,6 +908,76 @@
 "case":"2:24-cv-01287",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"25-30583",
+"caption":"Spinks v. United States",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30583.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-01261",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:22-cv-01261",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30678",
+"caption":"Toliver v. NFCU",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30678.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-07-21",
+"district":"Eastern District of Louisiana",
+"usdc":"2:25-cv-01420",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:25-cv-01420",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30305",
+"caption":"Local 1374, Jefferson Parish v. Roberts",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30305-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-07-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-02139",
+"disposition":"Vacated and remanded",
+"pages":6,
+"case":"2:24-cv-02139",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30541",
+"caption":"Brown v. Burmaster",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30541-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-07-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00847",
+"disposition":"Remanded, affirmed and reversed",
+"pages":13,
+"case":"2:22-cv-00847",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30661",
+"caption":"Rey v. LCMC Health Care Partners",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30661-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-07-09",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01188",
+"disposition":"Dismissed",
+"pages":8,
+"case":"2:21-cv-01188",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -927,11 +997,19 @@
 "2026-12-24",
 "other"
 ],
+"24-30347":[
+"2026-12-24",
+"none"
+],
 "24-30684":[
 "2026-12-24",
 "none"
 ],
 "24-30772":[
+"2026-12-24",
+"other"
+],
+"25-30078":[
 "2026-12-24",
 "other"
 ],
@@ -947,6 +1025,18 @@
 "2026-12-24",
 "cv"
 ],
+"25-30304":[
+"2026-12-24",
+"other"
+],
+"25-30305":[
+"2026-12-24",
+"cv"
+],
+"25-30324":[
+"2026-12-24",
+"none"
+],
 "25-30326":[
 "2026-12-24",
 "cv"
@@ -958,6 +1048,14 @@
 "25-30372":[
 "2026-12-24",
 "cv"
+],
+"25-30383":[
+"2026-12-24",
+"other"
+],
+"25-30407":[
+"2026-12-24",
+"other"
 ],
 "25-30408":[
 "2026-12-24",
@@ -971,11 +1069,23 @@
 "2026-12-24",
 "cv"
 ],
+"25-30469":[
+"2026-12-24",
+"other"
+],
 "25-30490":[
 "2026-12-24",
 "other"
 ],
+"25-30523":[
+"2026-12-24",
+"other"
+],
 "25-30536":[
+"2026-12-24",
+"cv"
+],
+"25-30541":[
 "2026-12-24",
 "cv"
 ],
@@ -986,6 +1096,10 @@
 "25-30576":[
 "2026-12-24",
 "other"
+],
+"25-30583":[
+"2026-12-24",
+"cv"
 ],
 "25-30592":[
 "2026-12-24",
@@ -999,7 +1113,35 @@
 "2026-12-24",
 "cv"
 ],
+"25-30625":[
+"2026-12-24",
+"other"
+],
+"25-30634":[
+"2026-12-24",
+"other"
+],
 "25-30657":[
+"2026-12-24",
+"other"
+],
+"25-30661":[
+"2026-12-24",
+"cv"
+],
+"25-30673":[
+"2026-12-24",
+"other"
+],
+"25-30678":[
+"2026-12-24",
+"cv"
+],
+"25-30680":[
+"2026-12-24",
+"other"
+],
+"25-30697":[
 "2026-12-24",
 "other"
 ],
@@ -1019,7 +1161,15 @@
 "2026-12-24",
 "other"
 ],
+"25-30711":[
+"2026-12-24",
+"other"
+],
 "25-30730":[
+"2026-12-24",
+"other"
+],
+"25-30737":[
 "2026-12-24",
 "other"
 ],
@@ -1027,7 +1177,19 @@
 "2026-12-24",
 "other"
 ],
+"25-30753":[
+"2026-12-24",
+"other"
+],
+"25-30756":[
+"2026-12-24",
+"other"
+],
 "25-30760":[
+"2026-12-24",
+"other"
+],
+"25-30761":[
 "2026-12-24",
 "other"
 ],
@@ -1091,6 +1253,10 @@
 "2026-12-24",
 "other"
 ],
+"26-30205":[
+"2026-12-24",
+"other"
+],
 "26-30206":[
 "2026-12-24",
 "other"
@@ -1112,7 +1278,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":49,
+"tried":73,
 "since":"2022-01-03"
 }
 }
