@@ -1468,9 +1468,125 @@
 "case":"2:24-cv-02191",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30382",
+"caption":"Bommarito v. Belle Chasse Marine Trans",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30382-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-11-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00204",
+"disposition":"Reversed and remanded",
+"pages":18,
+"case":"2:21-cv-00204",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30048",
+"caption":"Coupel v. Kfoury",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30048.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-11-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01275",
+"disposition":"Affirmed",
+"pages":12,
+"case":"2:24-cv-01275",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30791",
+"caption":"Johnson v. Smith",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30791.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-11-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00170",
+"disposition":"Affirmed",
+"pages":15,
+"case":"2:24-cv-00170",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30689",
+"caption":"Legendre v. Harrah's Casino",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30689.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-30",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-03674",
+"disposition":"Reversed and remanded",
+"pages":5,
+"case":"2:23-cv-03674",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30110",
+"caption":"Barnum v. Welch",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30110.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-22",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00203",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:24-cv-00203",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30112",
+"caption":"P v. Bisignano",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30112.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-20",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-02080",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:24-cv-02080",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30212",
+"caption":"Nall v. Strain",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30212.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-05197",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:23-cv-05197",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30494",
+"caption":"Vaughn v. American Cml Barge Line",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30494.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-07735",
+"disposition":"Vacated, remanded and affirmed",
+"pages":14,
+"case":"2:18-cv-07735",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
+"22-30382":[
+"2026-12-24",
+"cv"
+],
 "23-30218":[
 "2026-12-24",
 "none"
@@ -1483,11 +1599,23 @@
 "2026-12-24",
 "cv"
 ],
+"23-30448":[
+"2026-12-24",
+"other"
+],
 "23-30454":[
 "2026-12-24",
 "none"
 ],
 "23-30466":[
+"2026-12-24",
+"other"
+],
+"23-30494":[
+"2026-12-24",
+"cv"
+],
+"23-30641":[
 "2026-12-24",
 "other"
 ],
@@ -1527,6 +1655,10 @@
 "2026-12-24",
 "none"
 ],
+"24-30318":[
+"2026-12-24",
+"other"
+],
 "24-30347":[
 "2026-12-24",
 "none"
@@ -1554,6 +1686,10 @@
 "24-30554":[
 "2026-12-24",
 "cv"
+],
+"24-30565":[
+"2026-12-24",
+"other"
 ],
 "24-30586":[
 "2026-12-24",
@@ -1583,6 +1719,14 @@
 "2026-12-24",
 "none"
 ],
+"24-30689":[
+"2026-12-24",
+"cv"
+],
+"24-30723":[
+"2026-12-24",
+"other"
+],
 "24-30730":[
 "2026-12-24",
 "none"
@@ -1590,6 +1734,10 @@
 "24-30732":[
 "2026-12-24",
 "cv"
+],
+"24-30740":[
+"2026-12-24",
+"other"
 ],
 "24-30744":[
 "2026-12-24",
@@ -1611,6 +1759,10 @@
 "2026-12-24",
 "cv"
 ],
+"24-30791":[
+"2026-12-24",
+"cv"
+],
 "24-30799":[
 "2026-12-24",
 "cv"
@@ -1627,6 +1779,10 @@
 "2026-12-24",
 "other"
 ],
+"24-30811":[
+"2026-12-24",
+"other"
+],
 "25-30009":[
 "2026-12-24",
 "other"
@@ -1639,7 +1795,15 @@
 "2026-12-24",
 "other"
 ],
+"25-30023":[
+"2026-12-24",
+"other"
+],
 "25-30028":[
+"2026-12-24",
+"other"
+],
+"25-30040":[
 "2026-12-24",
 "other"
 ],
@@ -1651,11 +1815,31 @@
 "2026-12-24",
 "cv"
 ],
+"25-30048":[
+"2026-12-24",
+"cv"
+],
 "25-30050":[
 "2026-12-24",
 "other"
 ],
 "25-30054":[
+"2026-12-24",
+"other"
+],
+"25-30058":[
+"2026-12-24",
+"other"
+],
+"25-30059":[
+"2026-12-24",
+"other"
+],
+"25-30061":[
+"2026-12-24",
+"other"
+],
+"25-30065":[
 "2026-12-24",
 "other"
 ],
@@ -1684,6 +1868,14 @@
 "cv"
 ],
 "25-30107":[
+"2026-12-24",
+"cv"
+],
+"25-30110":[
+"2026-12-24",
+"cv"
+],
+"25-30112":[
 "2026-12-24",
 "cv"
 ],
@@ -1731,6 +1923,10 @@
 "2026-12-24",
 "other"
 ],
+"25-30150":[
+"2026-12-24",
+"other"
+],
 "25-30152":[
 "2026-12-24",
 "other"
@@ -1755,6 +1951,10 @@
 "2026-12-24",
 "cv"
 ],
+"25-30199":[
+"2026-12-24",
+"other"
+],
 "25-30202":[
 "2026-12-24",
 "other"
@@ -1763,11 +1963,35 @@
 "2026-12-24",
 "cv"
 ],
+"25-30206":[
+"2026-12-24",
+"other"
+],
+"25-30207":[
+"2026-12-24",
+"other"
+],
 "25-30210":[
 "2026-12-24",
 "cv"
 ],
+"25-30212":[
+"2026-12-24",
+"cv"
+],
 "25-30214":[
+"2026-12-24",
+"other"
+],
+"25-30216":[
+"2026-12-24",
+"other"
+],
+"25-30218":[
+"2026-12-24",
+"other"
+],
+"25-30221":[
 "2026-12-24",
 "other"
 ],
@@ -1780,6 +2004,14 @@
 "cv"
 ],
 "25-30240":[
+"2026-12-24",
+"other"
+],
+"25-30250":[
+"2026-12-24",
+"other"
+],
+"25-30252":[
 "2026-12-24",
 "other"
 ],
@@ -2376,7 +2608,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":225,
+"tried":255,
 "since":"2022-01-03"
 }
 }
