@@ -1328,6 +1328,90 @@
 "case":"2:24-cv-00120",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"25-30107",
+"caption":"Apex Hospitality v. Indep Specialty",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30107.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-02-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-02060",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:23-cv-02060",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30384",
+"caption":"Eurings v. Tucker",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30384.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-01-27",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-02232",
+"disposition":"Reversed in part, affirmed and reversed",
+"pages":8,
+"case":"2:22-cv-02232",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30210",
+"caption":"Jordan v. American Security Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30210.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-01-19",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01208",
+"disposition":"Dismissed",
+"pages":3,
+"case":"2:24-cv-01208",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30205",
+"caption":"Genesis Marine v. Darrow",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30205-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-01-16",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-02881",
+"disposition":"Affirmed",
+"pages":18,
+"case":"2:24-cv-02881",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30306",
+"caption":"Tijerino v. Miller",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30306.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-01-12",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-07391",
+"disposition":"Dismissed and affirmed",
+"pages":5,
+"case":"2:23-cv-07391",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30085",
+"caption":"Santo Guerrera v. Untd Fin Cslty",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30085-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-12-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01354",
+"disposition":"Affirmed",
+"pages":14,
+"case":"2:24-cv-01354",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -1342,6 +1426,10 @@
 "23-30454":[
 "2026-12-24",
 "none"
+],
+"23-30466":[
+"2026-12-24",
+"other"
 ],
 "23-30658":[
 "2026-12-24",
@@ -1375,6 +1463,14 @@
 "2026-12-24",
 "none"
 ],
+"24-30390":[
+"2026-12-24",
+"other"
+],
+"24-30413":[
+"2026-12-24",
+"other"
+],
 "24-30554":[
 "2026-12-24",
 "cv"
@@ -1403,6 +1499,10 @@
 "2026-12-24",
 "other"
 ],
+"24-30758":[
+"2026-12-24",
+"other"
+],
 "24-30772":[
 "2026-12-24",
 "other"
@@ -1427,9 +1527,25 @@
 "2026-12-24",
 "other"
 ],
+"25-30009":[
+"2026-12-24",
+"other"
+],
+"25-30010":[
+"2026-12-24",
+"other"
+],
+"25-30022":[
+"2026-12-24",
+"other"
+],
 "25-30044":[
 "2026-12-24",
 "cv"
+],
+"25-30050":[
+"2026-12-24",
+"other"
 ],
 "25-30067":[
 "2026-12-24",
@@ -1439,11 +1555,27 @@
 "2026-12-24",
 "other"
 ],
+"25-30081":[
+"2026-12-24",
+"other"
+],
+"25-30085":[
+"2026-12-24",
+"cv"
+],
 "25-30101":[
 "2026-12-24",
 "cv"
 ],
+"25-30107":[
+"2026-12-24",
+"cv"
+],
 "25-30113":[
+"2026-12-24",
+"other"
+],
+"25-30114":[
 "2026-12-24",
 "other"
 ],
@@ -1467,11 +1599,23 @@
 "2026-12-24",
 "other"
 ],
+"25-30138":[
+"2026-12-24",
+"other"
+],
+"25-30146":[
+"2026-12-24",
+"other"
+],
 "25-30148":[
 "2026-12-24",
 "other"
 ],
 "25-30152":[
+"2026-12-24",
+"other"
+],
+"25-30162":[
 "2026-12-24",
 "other"
 ],
@@ -1490,6 +1634,22 @@
 "25-30193":[
 "2026-12-24",
 "cv"
+],
+"25-30205":[
+"2026-12-24",
+"cv"
+],
+"25-30210":[
+"2026-12-24",
+"cv"
+],
+"25-30214":[
+"2026-12-24",
+"other"
+],
+"25-30222":[
+"2026-12-24",
+"other"
 ],
 "25-30228":[
 "2026-12-24",
@@ -1511,11 +1671,27 @@
 "2026-12-24",
 "cv"
 ],
+"25-30269":[
+"2026-12-24",
+"other"
+],
+"25-30274":[
+"2026-12-24",
+"other"
+],
+"25-30277":[
+"2026-12-24",
+"other"
+],
 "25-30280":[
 "2026-12-24",
 "other"
 ],
 "25-30285":[
+"2026-12-24",
+"other"
+],
+"25-30292":[
 "2026-12-24",
 "other"
 ],
@@ -1532,6 +1708,10 @@
 "other"
 ],
 "25-30305":[
+"2026-12-24",
+"cv"
+],
+"25-30306":[
 "2026-12-24",
 "cv"
 ],
@@ -1575,6 +1755,10 @@
 "2026-12-24",
 "other"
 ],
+"25-30353":[
+"2026-12-24",
+"other"
+],
 "25-30354":[
 "2026-12-24",
 "other"
@@ -1614,6 +1798,10 @@
 "25-30383":[
 "2026-12-24",
 "other"
+],
+"25-30384":[
+"2026-12-24",
+"cv"
 ],
 "25-30390":[
 "2026-12-24",
@@ -2048,7 +2236,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":178,
+"tried":204,
 "since":"2022-01-03"
 }
 }

@@ -1,4 +1,5 @@
 [
+{"at":"2026-12-24T15:58-06:00","case":"2:26-cv-01227","doc":"17","event":"Response/Memorandum in Opposition to Motion","title":"Hamed v. Emergency Staffing Solutions, Inc. et al","judge":"BSL"},
 {"at":"2026-12-24T14:08-06:00","case":"2:26-cv-01526","doc":"25","event":"Stipulation","title":"Coleman v. Fortunato et al","judge":"LMA"},
 {"at":"2026-12-24T13:49-06:00","case":"2:26-cv-00588","doc":"36","event":"Compel","title":"Torrent Gulf Coast III, LLC v. Gulf Oceanic Marine Contractors, Inc. et al","judge":"BSL"},
 {"at":"2026-12-24T13:27-06:00","case":"2:26-cv-02038","doc":"28","event":"Answer to Complaint","title":"Couvillion et al v. Smith et al","judge":"EEF"},
@@ -2315,21 +2316,5 @@
 {"at":"2026-12-10T17:16-06:00","case":"2:25-cv-00526","doc":"372","event":"Order on Motion for Leave to File","title":"Bourgeois v. Huntington Ingalls Incorporated","judge":"NJB","src":"cl"},
 {"at":"2026-12-10T17:16-06:00","case":"2:21-cv-00258","doc":"976","event":"Judgment","title":"All Coast, LLC v. Shore Offshore Services, LLC","judge":"JCZ","src":"cl"},
 {"at":"2026-12-10T17:16-06:00","case":"2:18-cv-05259","doc":"99","event":"Order","title":"Plaquemines Parish v. Palm Energy Offshore, L.L.C.","judge":"EEF","src":"cl"},
-{"at":"2026-12-10T17:16-06:00","case":"2:18-cv-05238","doc":"99","event":"USCA Order","title":"Plaquemines Parish v. Goodrich Petroleum Company, LLC","judge":"JCZ","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-02808","doc":"8","event":"Order on Motion to Appoint/Substitute Custodian","title":"Milaha Explorer PTE LTD v. Petrolog Ltd.","judge":"WJC","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-02808","doc":"7","event":"Order on Motion for Miscellaneous Relief","title":"Milaha Explorer PTE LTD v. Petrolog Ltd.","judge":"WJC","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-02808","doc":"6","event":"Order on Motion for Writ","title":"Milaha Explorer PTE LTD v. Petrolog Ltd.","judge":"WJC","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-01679","doc":"67","event":"Enroll as Counsel of Record","title":"Cortez v. Huntington Ingalls Incorporated","judge":"JCZ","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-01609","doc":"7","event":"Order to Show Cause AND ~Util - Set Deadlines/Hearings","title":"Schmidt v. Schmidt","judge":"JCZ","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-01118","doc":"20","event":"Continue","title":"Jordan v. Westbank Fishing, LLC","judge":"","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-00523","doc":"186","event":"Enroll as Counsel of Record","title":"Carter v. Taylor-Seidenbach, Inc.","judge":"WJC","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-00431","doc":"35","event":"Order AND Terminate Deadlines and Hearings AND ~Util - Terminate Motions","title":"Ratliff v. Curtis Callais Welding, Inc.","judge":"GGG","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-00317","doc":"44","event":"Scheduling Order","title":"Guidry v. Walmart, Inc.","judge":"GGG","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:26-cv-00291","doc":"21","event":"Scheduling Order","title":"Campbell v. Howard","judge":"GGG","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:25-cv-02205","doc":"103","event":"Substitute Attorney","title":"Fitch v. Anco Insulations, Inc.","judge":"WBV","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:25-cv-02121","doc":"44","event":"Order","title":"Phillips v. St. James Parish Hospital","judge":"ILRL","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:25-cv-02121","doc":"43","event":"Order","title":"Phillips v. St. James Parish Hospital","judge":"ILRL","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:25-cv-00987","doc":"39","event":"Order AND Terminate Deadlines and Hearings AND ~Util - Terminate Motions","title":"Kendrick Troy Investments, LLC v. St. John The Baptist Parish Government","judge":"","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:25-cv-00931","doc":"","event":"Text Order","title":"Exactdistribution, LLC v. Bergeron Freight Service, Inc.","judge":"BSL","src":"cl"},
-{"at":"2026-12-10T16:14-06:00","case":"2:20-cv-01290","doc":"205","event":"Order on Motion to Dismiss","title":"BY Equities, LLC v. Carver Theater Productions, LLC","judge":"CJB","src":"cl"}
+{"at":"2026-12-10T17:16-06:00","case":"2:18-cv-05238","doc":"99","event":"USCA Order","title":"Plaquemines Parish v. Goodrich Petroleum Company, LLC","judge":"JCZ","src":"cl"}
 ]
