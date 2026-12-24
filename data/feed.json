@@ -2411,15 +2411,5 @@
 {"at":"2026-12-10T11:13-06:00","case":"2:26-cv-01813","doc":"13","event":"Order Dismissing Case","title":"West v. Great Lakes Insurance SE","judge":"JTM","src":"cl"},
 {"at":"2026-12-10T11:13-06:00","case":"2:26-cv-01395","doc":"15","event":"Scheduling Order","title":"CSX Transportation, Inc. v. Associated Terminals, LLC","judge":"SM","src":"cl"},
 {"at":"2026-12-10T11:13-06:00","case":"2:26-cv-00159","doc":"28","event":"Scheduling Order","title":"South Louisiana Electric Cooperative Association v. Virginia Transformer Corporation","judge":"JTM","src":"cl"},
-{"at":"2026-12-10T11:13-06:00","case":"2:25-cv-02333","doc":"64","event":"Miscellaneous Relief","title":"Gibbs v. Byron Energy LLC","judge":"JCZ","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:26-cv-02687","doc":"12","event":"Order","title":"Corley v. Ochsner Health Systems, Inc.","judge":"","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:26-cv-02334","doc":"6","event":"Order","title":"In Re: Perrilloux","judge":"JTM","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:26-cv-02201","doc":"12","event":"Consent/Order to Jurisdiction by US Magistrate Judge","title":"Ditta v. Social Security Administration","judge":"LMA","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:26-cv-02130","doc":"12","event":"Extension of Time to Answer","title":"Henry v. Edenborn Properties, LLC","judge":"EEF","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:26-cv-01722","doc":"19","event":"Scheduling Order","title":"Kinsale Insurance Company v. Greg Cantrell, Inc.","judge":"LMA","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:26-cv-01435","doc":"29","event":"Order on Motion to Enroll as Counsel of Record AND Order on Motion to Substitute Attorney","title":"Custodio v. Young Audiences Charter Association","judge":"SSV","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:25-cv-01355","doc":"322","event":"Order on Motion to Dismiss Party","title":"Landix v. Taylor Seidenbach, Inc.","judge":"BSL","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:23-cv-07179","doc":"286","event":"Order on Motion to Dismiss Party","title":"Deroche v. Anco Insulations, Inc.","judge":"BSL","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:23-cv-06900","doc":"132","event":"Enroll as Counsel of Record","title":"Becker v. Huntington Ingalls Incorporated","judge":"BSL","src":"cl"},
-{"at":"2026-12-10T10:11-06:00","case":"2:12-cv-00859","doc":"1854","event":"Order on Motion to Enroll as Counsel of Record","title":"Jones v. Gusman","judge":"LMA","src":"cl"}
+{"at":"2026-12-10T11:13-06:00","case":"2:25-cv-02333","doc":"64","event":"Miscellaneous Relief","title":"Gibbs v. Byron Energy LLC","judge":"JCZ","src":"cl"}
 ]
