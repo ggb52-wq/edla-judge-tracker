@@ -43,7 +43,7 @@ assert.equal(ranked[1].stance, 'other'); assert.equal(ranked[1].why, 'Bold text'
 // Routes, with Groq faked.
 const calls = []; let mode = 'ok';
 globalThis.fetch = async (url, init) => {
-  const body = JSON.parse(init.body); calls.push({ model: body.model, effort: body.reasoning_effort, user: body.messages[1].content });
+  const body = JSON.parse(init.body); calls.push({ model: body.model, effort: body.reasoning_effort, user: body.messages[1].content, system: body.messages[0].content, max: body.max_completion_tokens });
   if (mode === 'busy' && body.model !== 'qwen/qwen3.8-27b') return new Response('{}', { status: 429, headers: { 'retry-after': '20' } });
   if (mode === 'allbusy') return new Response('{}', { status: 429, headers: { 'retry-after': '20' } });
   const sys = body.messages[0].content;
@@ -58,6 +58,13 @@ const json = async (r) => ({ status: r.status, body: await r.json() });
 let r = await json(await worker.fetch(req('/research/plan', { question: 'Find cases where Africk rejected a reading that rendered a provision meaningless', judges: ['Africk', 'Vance'] }), env));
 assert.equal(r.status, 200); assert.equal(r.body.plan.searches.length, 1); assert.equal(r.body.model, 'openai/gpt-oss-120b');
 assert.equal(calls[0].effort, 'medium'); assert.match(calls[0].user, /Judges of the court: Africk, Vance\./);
+assert.equal(calls[0].max, 5000); assert.doesNotMatch(calls[0].system, /Method notes/);
+calls.length = 0;
+const guide = 'WORKED EXAMPLE\u0001 ' + 'x'.repeat(12000);
+r = await json(await worker.fetch(req('/research/plan', { question: 'q', guide }), env));
+assert.equal(r.status, 200); assert.match(calls[0].system, /Method notes and worked examples:\nWORKED EXAMPLE  x/, 'the site\'s notes follow the rules, control characters out');
+assert.ok(calls[0].system.length < 5769 + 9100, 'the notes are cut at 9,000 characters');
+assert.ok(calls[0].max < 5000 && calls[0].max >= 1500, 'the answer allowance shrinks so prompt and answer fit 8,000 tokens a minute');
 calls.length = 0;
 
 r = await json(await worker.fetch(req('/research/rank', { question: 'q', criteria: 'c', want: 'rejected', lane: 1, items: [{ id: 0, text: 'A ⟦renders meaningless⟧ passage.' }, { id: 1, text: 'Heading.' }, { id: 'x', text: 'bad' }] }), env));
@@ -76,4 +83,7 @@ mode = 'ok';
 assert.equal((await worker.fetch(req('/research/rank', { question: 'q', items: [] }), env)).status, 400);
 assert.equal((await worker.fetch(req('/research/plan', { question: ' ' }), env)).status, 400);
 assert.equal((await worker.fetch(req('/research/plan', { question: 'q' }, 'https://evil.example'), env)).status, 403);
+// A word boundary beside punctuation is dropped, since it fails before a space.
+assert.equal(cleanPattern('\\bNotwithstanding,\\b[^"]').src, '\\bNotwithstanding,[^"]');
+assert.equal(cleanPattern('\\bword\\b').src, '\\bword\\b');
 console.log('research worker: all assertions passed');

@@ -37,19 +37,29 @@ async function post(route, body, ms) {
 }
 
 // ---- the plan: the searches, checked again here (the same rules as the Worker's cleanPattern)
+// A word boundary beside punctuation fails before a space; the same function is in cloudflare/ask-worker.js.
+const fixBoundaries = (src) => src.replace(/((?:\\[.?!)\]])|[,;:"“”’'])\\b/g, '$1').replace(/\\b([,;:"“”’']|\\[.?!(\[])/g, '$1');
 function safeRe(src, flags) { if (typeof src !== 'string' || !src || src.length > 400) return null; try { const re = new RegExp(src, flags); return re.test('') ? null : re; } catch (e) { return null; } }
 function checkPlan(p) {
   if (!p || !Array.isArray(p.searches)) return null;
-  const searches = p.searches.filter((s) => s && safeRe(s.regex, s.flags || '') && (!s.near || safeRe(s.near, s.near_flags || '')))
+  const searches = p.searches.filter((s) => s && typeof s.regex === 'string').map((s) => ({ ...s, regex: fixBoundaries(s.regex), near: s.near ? fixBoundaries(String(s.near)) : null }))
+    .filter((s) => safeRe(s.regex, s.flags || '') && (!s.near || safeRe(s.near, s.near_flags || '')))
     .map((s) => ({ label: String(s.label || ''), regex: s.regex, flags: /^i?$/.test(s.flags || '') ? s.flags || '' : '', near: s.near || null, near_flags: s.near_flags === 'i' ? 'i' : '', near_chars: Math.max(100, Math.min(1500, +s.near_chars || 400)),
       all: (s.all || []).map(String), any: (s.any || []).map(String), weight: [1, 2, 3].includes(+s.weight) ? +s.weight : 2 }));
   return searches.length ? { ...p, searches } : null;
 }
 const judgeNames = () => state.data.judges.map((j) => j.name).concat(magJudges().map((j) => j.short));
+// Method notes and worked examples sent with each question (assets/research_guide.txt), so the searches can be tuned
+// without a new Worker. A plan made under another version of the notes is made again.
+let guideP = null;
+const guideText = () => guideP || (guideP = fetch(new URL('../research_guide.txt', import.meta.url).href, { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.text() : '')).catch(() => ''));
+const sig = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return t.length + '.' + h.toString(36); };
 async function getPlan(q) {
-  const c = cached(q); if (c && c.plan) return { plan: checkPlan(c.plan), model: c.model };
-  const r = await post('research/plan', { question: q, today: todayIso(), judges: judgeNames() }, 90000);
-  if (r.status === 200 && r.body.plan) { const plan = checkPlan(r.body.plan); if (plan) { remember(q, { plan, model: r.body.model, rates: {} }); return { plan, model: String(r.body.model || '') }; } }
+  const guide = await guideText(); const g = sig(guide);
+  const c = cached(q); if (c && c.plan && c.g === g) return { plan: checkPlan(c.plan), model: c.model };
+  const r = await post('research/plan', { question: q, today: todayIso(), judges: judgeNames(), guide }, 90000);
+  if (r.status === 200 && r.body.plan) { const plan = checkPlan(r.body.plan); if (plan) { remember(q, { plan, g, model: r.body.model, rates: {} }); return { plan, model: String(r.body.model || '') }; } }
   if (r.status === 200 && r.body.query) throw new Error('The research service on the Worker has not been updated yet. Paste the new cloudflare/ask-worker.js into the Worker and deploy it.');
   if (r.status === 429) { const e = new Error('The free research allowance is used up for the moment. Try again in a minute.'); e.retry = true; throw e; }
   const e = new Error(r.status ? 'The research service could not turn the question into searches. Rephrase the question, or try again.' : 'The research service did not answer. Try again.'); e.retry = true; throw e;

@@ -289,6 +289,10 @@ const RANK_MODELS = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-1
 const MAX_SEARCHES = 8;
 const MAX_ITEMS = 12;
 const MAX_ITEM_CHARS = 900;
+const MAX_GUIDE = 9000;
+// Groq's free tier refuses a request whose prompt and max_completion_tokens together pass the model's 8,000 tokens a minute.
+const TPM_BUDGET = 7600;
+const fitTokens = (system, user, want) => Math.max(1500, Math.min(want, TPM_BUDGET - Math.ceil((system.length + user.length) / 3.2)));
 const STANCES = ['adopted', 'rejected', 'recounted', 'other'];
 // The owner's drafting rules (CLAUDE.md, "Writing on the site"); a sentence holding one is dropped.
 const BARRED = ['delve', 'navigate', 'explore', 'unpack', 'illuminate', 'pivot', 'foster', 'enhance', 'weave', 'tailor', 'resonate', 'testament', 'elevate', 'landscape',
@@ -317,6 +321,7 @@ Return one JSON object:
 }
 
 How to design the searches:
+- Picture the passage, not the question. Judges rarely name the technique the question describes ("the court supplied the missing language," "the court distinguished"); the technique shows in the passage's own words and form. Never search for the question's own wording.
 - Think about how judges in this court write. Anticipate the court's own words: "renders ... meaningless", "superfluous", "surplusage", "nugatory", "give effect to every provision", "La. Civ. Code art. 2050"; "mischaracterizes", "misstates the holding", "misreads", "does not stand for the proposition"; quote the doctrines, statutes, and Latin terms judges use.
 - Combine kinds of searches: an exact phrase, a proximity search (word A within a few words of word B, in either order), synonyms and inflections, the doctrine's citation, and the grammar or punctuation the question describes.
 - Proximity: \\bcapital contributions?\\b(?:\\W+\\w+){0,20}?\\W+loans?\\b, and a second pattern in the other order, or one alternation holding both orders.
@@ -325,6 +330,8 @@ How to design the searches:
 - The opinions are text drawn from PDFs: quotation marks are usually curly (“ ” ‘ ’), sometimes straight; apostrophes are ’ or '. Write ["“”] and [’'] where quotation marks or apostrophes matter. Line breaks are spaces. A word is now and then split by a stray space ("speci fically"), so match short distinctive words or stems, and keep patterns forgiving.
 - "all" and "any" narrow the opinions read, through a word index, before the regular expressions run. Give each search at least one word in "all" or "any" that every match must contain (the distinctive word of the regex is best). Use only words of two or more letters. Never put common words ("court", "the", "motion", "plaintiff") in "all".
 - "near" confirms the setting: contract language is near (?:contract|agreement|provision|clause|policy|lease|section|paragraph|article|term)s?; criticism of counsel is near (?:counsel|attorney|plaintiffs?|defendants?|party|parties)’?s?.
+- Put \\b only beside a letter or digit: never write ",\\b" or "\\b," (a comma followed by \\b fails before a space); after punctuation use \\s*.
+- "all" holds only words the regex itself requires. Never put words from the question that the passage need not contain ("court", "judge", "distinguish", "precedent", "interpretation") in "all" or "any".
 - Patterns must be efficient: no nested unbounded repetition such as (\\w+\\s*)+ or (a|b)*c*; bound gaps with {0,N} and lazy quantifiers; at most 300 characters each. Do not use lookbehind. Do not use inline flags such as (?i); use case_sensitive.
 - A judge's name in the question goes in "judge", never in a search.
 
@@ -364,6 +371,9 @@ function riskyPattern(src) {
   }
   return false;
 }
+// A word boundary beside punctuation fails before a space ("Notwithstanding,\\b" never matches "Notwithstanding, the"):
+// the boundary is dropped. assets/js/research.js holds the same function.
+const fixBoundaries = (src) => src.replace(/((?:\\[.?!)\]])|[,;:"“”’'])\\b/g, '$1').replace(/\\b([,;:"“”’']|\\[.?!(\[])/g, '$1');
 // A pattern the site can run: compiled here first (the Worker and the reader's browser use the same kind of engine).
 function cleanPattern(raw, caseSensitive) {
   let src = typeof raw === 'string' ? raw.trim() : '';
@@ -373,6 +383,7 @@ function cleanPattern(raw, caseSensitive) {
   if (lead) { if (lead[1].includes('i')) insensitive = true; src = src.slice(lead[0].length); }
   const slashed = src.match(/^\/(.*)\/([a-z]*)$/s);
   if (slashed) { src = slashed[1]; if (slashed[2].includes('i')) insensitive = true; }
+  src = fixBoundaries(src);
   if (/\(\?<[=!]/.test(src) || /\(\?[a-z]+[):]/.test(src) || riskyPattern(src)) return null;
   try { new RegExp(src, 'g' + (insensitive ? 'i' : '')); } catch (e) { return null; }
   if (new RegExp(src, insensitive ? 'i' : '').test('')) return null;   // a pattern that matches nothing at all would match everywhere
@@ -433,6 +444,10 @@ async function research(request, env, path, origin) {
   if (path === '/research/plan') {
     models = list('PLAN_MODELS', PLAN_MODELS); system = PLAN_SYSTEM; maxTokens = 5000; effort = 'medium';
     const judges = Array.isArray(input.judges) ? input.judges.map((j) => plain(j, 30)).filter(Boolean).slice(0, 40).join(', ') : '';
+    // The site may send method notes and worked examples (assets/js/research.js, PLAN_GUIDE), so the searches can be
+    // tuned without a new Worker. The notes only add to the rules above; the answer is still checked by cleanPlan().
+    const guide = typeof input.guide === 'string' ? input.guide.replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, MAX_GUIDE) : '';
+    if (guide) system = PLAN_SYSTEM + '\n\nMethod notes and worked examples:\n' + guide;
     user = 'Question: ' + question + (judges ? '\n\nJudges of the court: ' + judges + '.' : '');
     check = (j) => cleanPlan(j);
   } else {
@@ -448,6 +463,7 @@ async function research(request, env, path, origin) {
       + '\n\nPassages:\n' + items.map((x) => '[' + x.id + '] ' + x.text).join('\n\n');
     check = (j) => cleanRank(j, ids);
   }
+  maxTokens = fitTokens(system, user, maxTokens);
   let last = 502; let wait = 0;
   for (const model of models) {
     let out;
