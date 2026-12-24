@@ -1580,12 +1580,90 @@
 "case":"2:18-cv-07735",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"24-30794",
+"caption":"Taylor v. Ochsner Clinic Fdn",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30794.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01872",
+"disposition":"Reversed and remanded",
+"pages":4,
+"case":"2:24-cv-01872",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30278",
+"caption":"Robles v. Quirch Foods",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30278.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-10-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00251",
+"disposition":"Affirmed",
+"pages":1,
+"case":"2:24-cv-00251",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30659",
+"caption":"La Carriers v. Rigid Constructors",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30659.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-09-22",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-04987",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:22-cv-04987",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30164",
+"caption":"Taylor v. Garrett",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30164.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-09-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-02924",
+"disposition":"Dismissed",
+"pages":3,
+"case":"2:24-cv-02924",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30674",
+"caption":"Offshore Oil Svc v. Island Operating",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/24/24-30674-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-09-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01522",
+"disposition":"Affirmed",
+"pages":16,
+"case":"2:21-cv-01522",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
+"22-30125":[
+"2026-12-24",
+"other"
+],
 "22-30382":[
 "2026-12-24",
 "cv"
+],
+"23-30198":[
+"2026-12-24",
+"none"
 ],
 "23-30218":[
 "2026-12-24",
@@ -1647,6 +1725,14 @@
 "2026-12-24",
 "other"
 ],
+"24-30160":[
+"2026-12-24",
+"other"
+],
+"24-30233":[
+"2026-12-24",
+"other"
+],
 "24-30291":[
 "2026-12-24",
 "cv"
@@ -1659,9 +1745,17 @@
 "2026-12-24",
 "other"
 ],
+"24-30323":[
+"2026-12-24",
+"other"
+],
 "24-30347":[
 "2026-12-24",
 "none"
+],
+"24-30377":[
+"2026-12-24",
+"other"
 ],
 "24-30390":[
 "2026-12-24",
@@ -1679,6 +1773,10 @@
 "2026-12-24",
 "cv"
 ],
+"24-30493":[
+"2026-12-24",
+"other"
+],
 "24-30508":[
 "2026-12-24",
 "cv"
@@ -1695,11 +1793,19 @@
 "2026-12-24",
 "other"
 ],
+"24-30606":[
+"2026-12-24",
+"other"
+],
 "24-30613":[
 "2026-12-24",
 "other"
 ],
 "24-30637":[
+"2026-12-24",
+"other"
+],
+"24-30646":[
 "2026-12-24",
 "other"
 ],
@@ -1711,11 +1817,23 @@
 "2026-12-24",
 "other"
 ],
+"24-30659":[
+"2026-12-24",
+"cv"
+],
 "24-30661":[
 "2026-12-24",
 "cv"
 ],
+"24-30674":[
+"2026-12-24",
+"cv"
+],
 "24-30684":[
+"2026-12-24",
+"none"
+],
+"24-30685":[
 "2026-12-24",
 "none"
 ],
@@ -1743,11 +1861,19 @@
 "2026-12-24",
 "cv"
 ],
+"24-30752":[
+"2026-12-24",
+"other"
+],
 "24-30754":[
 "2026-12-24",
 "other"
 ],
 "24-30758":[
+"2026-12-24",
+"other"
+],
+"24-30765":[
 "2026-12-24",
 "other"
 ],
@@ -1759,7 +1885,15 @@
 "2026-12-24",
 "cv"
 ],
+"24-30789":[
+"2026-12-24",
+"other"
+],
 "24-30791":[
+"2026-12-24",
+"cv"
+],
+"24-30794":[
 "2026-12-24",
 "cv"
 ],
@@ -1800,6 +1934,10 @@
 "other"
 ],
 "25-30028":[
+"2026-12-24",
+"other"
+],
+"25-30033":[
 "2026-12-24",
 "other"
 ],
@@ -1915,11 +2053,19 @@
 "2026-12-24",
 "other"
 ],
+"25-30142":[
+"2026-12-24",
+"other"
+],
 "25-30146":[
 "2026-12-24",
 "other"
 ],
 "25-30148":[
+"2026-12-24",
+"other"
+],
+"25-30149":[
 "2026-12-24",
 "other"
 ],
@@ -1932,6 +2078,14 @@
 "other"
 ],
 "25-30162":[
+"2026-12-24",
+"other"
+],
+"25-30164":[
+"2026-12-24",
+"cv"
+],
+"25-30167":[
 "2026-12-24",
 "other"
 ],
@@ -2027,6 +2181,10 @@
 "2026-12-24",
 "cv"
 ],
+"25-30265":[
+"2026-12-24",
+"other"
+],
 "25-30269":[
 "2026-12-24",
 "other"
@@ -2042,6 +2200,10 @@
 "25-30277":[
 "2026-12-24",
 "other"
+],
+"25-30278":[
+"2026-12-24",
+"cv"
 ],
 "25-30280":[
 "2026-12-24",
@@ -2608,7 +2770,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":255,
+"tried":278,
 "since":"2022-01-03"
 }
 }
