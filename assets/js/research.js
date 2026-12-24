@@ -65,6 +65,11 @@ async function getPlan(q) {
   const e = new Error(r.status ? 'The research service could not turn the question into searches. Rephrase the question, or try again.' : 'The research service did not answer. Try again.'); e.retry = true; throw e;
 }
 
+// The reviewer reads two sentences on each side of a match. A court rejects or adopts a reading by explaining why it fails
+// or holds ("has an insurmountable defect", "would render the term meaningless") more often than by naming the act.
+const RATE_NOTE = ' Judge what the court itself does in the passage: a court rejects a reading when it explains why the reading fails, and adopts a point when it applies it, with or without the words "reject" or "adopt". A party\'s argument the court has not answered is recounted.';
+const rateCriteria = (p) => String(p.criteria || p.reading || '').slice(0, 690 - RATE_NOTE.length) + RATE_NOTE;
+
 // ---- which opinions to read: every filter on the page, the plan's judge and years, then the word index
 function universeFor(F, plan) {
   let rows = finderRows({ ...F, text: '', ask: '' });
@@ -148,7 +153,7 @@ async function rateRound(token) {
   RS.rating = take.length; RS.rateErr = ''; draw();
   const results = await Promise.all(batches.map((ks, lane) => {
     const items = ks.map((k, i) => ({ id: i, text: forModel(bestHit(k)) }));
-    return post('research/rank', { question: RS.q, criteria: RS.plan.criteria || RS.plan.reading || '', want: RS.plan.want, items, lane }, 90000).then((r) => ({ r, ks }));
+    return post('research/rank', { question: RS.q, criteria: rateCriteria(RS.plan), want: RS.plan.want, items, lane }, 90000).then((r) => ({ r, ks }));
   }));
   if (token !== RS.token) return;
   const saved = {};
