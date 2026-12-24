@@ -824,14 +824,122 @@
 "case":"2:25-cv-00197",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"23-30336",
+"caption":"Plaquemines Parish v. Chevron USA",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30336.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-24",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-05189",
+"disposition":"Vacated and remanded",
+"pages":2,
+"case":"2:18-cv-05189",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30603",
+"caption":"Hamm v. Ochsner-Acadia",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30603-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-08-19",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01515",
+"disposition":"Dismissed, affirmed and remanded",
+"pages":11,
+"case":"2:20-cv-01515",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30456",
+"caption":"Folks v. Sainato",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30456.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-00643",
+"disposition":"Affirmed",
+"pages":14,
+"case":"2:23-cv-00643",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30613",
+"caption":"Williamwest v. Richardson",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30613.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00800",
+"disposition":"Dismissed",
+"pages":2,
+"case":"2:21-cv-00800",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30536",
+"caption":"MAPP v. Floor and Decor",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/25/25-30536-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2026-08-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00444",
+"disposition":"Affirmed",
+"pages":11,
+"case":"2:24-cv-00444",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"26-30071",
+"caption":"Whiticar v. Parish Hosp Svc Dist",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/26/26-30071.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-08-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-01287",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:24-cv-01287",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
+"23-30336":[
+"2026-12-24",
+"cv"
+],
 "23-30454":[
 "2026-12-24",
 "none"
 ],
+"23-30658":[
+"2026-12-24",
+"other"
+],
 "24-30097":[
+"2026-12-24",
+"other"
+],
+"24-30684":[
+"2026-12-24",
+"none"
+],
+"24-30772":[
+"2026-12-24",
+"other"
+],
+"25-30132":[
+"2026-12-24",
+"other"
+],
+"25-30192":[
 "2026-12-24",
 "other"
 ],
@@ -859,9 +967,17 @@
 "2026-12-24",
 "other"
 ],
+"25-30456":[
+"2026-12-24",
+"cv"
+],
 "25-30490":[
 "2026-12-24",
 "other"
+],
+"25-30536":[
+"2026-12-24",
+"cv"
 ],
 "25-30546":[
 "2026-12-24",
@@ -870,6 +986,18 @@
 "25-30576":[
 "2026-12-24",
 "other"
+],
+"25-30592":[
+"2026-12-24",
+"other"
+],
+"25-30603":[
+"2026-12-24",
+"cv"
+],
+"25-30613":[
+"2026-12-24",
+"cv"
 ],
 "25-30657":[
 "2026-12-24",
@@ -891,17 +1019,45 @@
 "2026-12-24",
 "other"
 ],
+"25-30730":[
+"2026-12-24",
+"other"
+],
 "25-30741":[
 "2026-12-24",
 "other"
 ],
+"25-30760":[
+"2026-12-24",
+"other"
+],
+"26-30018":[
+"2026-12-24",
+"none"
+],
 "26-30019":[
+"2026-12-24",
+"other"
+],
+"26-30040":[
+"2026-12-24",
+"other"
+],
+"26-30052":[
 "2026-12-24",
 "other"
 ],
 "26-30053":[
 "2026-12-24",
 "other"
+],
+"26-30063":[
+"2026-12-24",
+"other"
+],
+"26-30071":[
+"2026-12-24",
+"cv"
 ],
 "26-30073":[
 "2026-12-24",
@@ -911,7 +1067,19 @@
 "2026-12-24",
 "other"
 ],
+"26-30085":[
+"2026-12-24",
+"other"
+],
 "26-30098":[
+"2026-12-24",
+"other"
+],
+"26-30139":[
+"2026-12-24",
+"other"
+],
+"26-30178":[
 "2026-12-24",
 "other"
 ],
@@ -934,13 +1102,17 @@
 "26-30228":[
 "2026-12-24",
 "cv"
+],
+"26-30410":[
+"2026-12-24",
+"other"
 ]
 },
 "bulk":{
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":27,
+"tried":49,
 "since":"2022-01-03"
 }
 }

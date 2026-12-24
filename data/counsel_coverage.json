@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-24T14:44-06:00",
+ "updated": "2026-12-24T14:59-06:00",
  "tracked": {
   "total": 7788,
   "with_attorney": 5706,
@@ -75,17 +75,17 @@
  },
  "all": {
   "total": 9193,
-  "with_attorney": 5971,
-  "with_plaintiff_counsel": 5342,
-  "with_defense_counsel": 4606,
-  "with_both": 3994,
-  "with_firm": 1678,
-  "pro_se_cases": 106,
+  "with_attorney": 5974,
+  "with_plaintiff_counsel": 5345,
+  "with_defense_counsel": 4608,
+  "with_both": 3996,
+  "with_firm": 1681,
+  "pro_se_cases": 107,
   "by_method": {
-   "docket_text": 515,
+   "docket_text": 518,
    "courtlistener_parties": 23,
-   "ia_docket_json": 103,
-   "document_signature": 908,
+   "ia_docket_json": 106,
+   "document_signature": 910,
    "civil_cover_sheet": 9,
    "opinion_text": 1,
    "contribution": 0,
@@ -95,7 +95,7 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 1899,
+    "relationships": 1910,
     "cases": 182
    },
    "courtlistener_parties": {
@@ -103,7 +103,7 @@
     "cases": 2
    },
    "ia_docket_json": {
-    "relationships": 1657,
+    "relationships": 1663,
     "cases": 0
    },
    "document_signature": {
@@ -135,15 +135,15 @@
     "cases": 3937
    }
   },
-  "structured_cases": 5254,
-  "docket_text_cases": 515,
-  "signature_cases": 908,
+  "structured_cases": 5257,
+  "docket_text_cases": 518,
+  "signature_cases": 910,
   "supplemental_cases": 905,
-  "pro_se_only": 40,
-  "no_information": 1077,
-  "awaiting": 2105,
-  "relationships": 41726,
-  "relationships_low": 810
+  "pro_se_only": 41,
+  "no_information": 1106,
+  "awaiting": 2072,
+  "relationships": 41772,
+  "relationships_low": 825
  },
  "sweeps": {
   "recent": {
@@ -182,14 +182,14 @@
   "mapped": 4483,
   "verified": 4483,
   "rejected": 0,
-  "listed": 4437,
-  "docket_json": 528,
-  "pdfs_read": 2622,
+  "listed": 4470,
+  "docket_json": 555,
+  "pdfs_read": 2634,
   "storage_pdfs": 34,
-  "ocr_pages": 824,
+  "ocr_pages": 828,
   "full_list": "2026-12-24",
   "new_items": "2026-12-24"
  },
- "opinion_texts_read": 8739,
+ "opinion_texts_read": 8740,
  "cl_calls_24h": 16
 }
