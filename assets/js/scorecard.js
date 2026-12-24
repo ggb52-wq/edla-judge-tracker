@@ -1,4 +1,4 @@
-import { FEW, OUTCOMES, css, cssIn, el, fmt, fmtDate, hashFor, inkOn, legendItem, linkKind, mcatLabel, opinionLink, plural, state } from './shared.js';
+import { FEW, OUTCOMES, css, cssIn, el, fmt, fmtDate, fmtMonth, hashFor, inkOn, legendItem, linkKind, mcatLabel, opinionLink, plural, state, todayIso } from './shared.js';
 import { cnFiltered, cnGen, cnGet, cnIndex } from './counsel.js';
 import { caseHref } from './cases.js';
 import { capShort } from './calendar.js';
@@ -21,16 +21,26 @@ const SC_ROLE = { m: 'Moving', o: 'Opposing' };
 const SC_VAR = { won: '--o-granted', split: '--o-partial', lost: '--o-denied' };   // the outcome colors: a win blue, a split gray, a loss orange
 const SC_HOW = { a: 'Counsel on a side whose every party the ruling names as a movant',
   p: 'Counsel for the party that moved, by the party the record names', s: 'Counsel for the only party on that side',
-  f: 'The only firm on that side' };
+  f: 'The only firm on that side', e: 'Counsel who appear for every party on that side' };
 const SC_MIN = 10;      // the fewest decided motions behind a place by share won
 const SC_SHOW = 5; const SC_MAX = 25;
 const scStr = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
 
-// The file, checked: motions with a case number, a scored outcome, and a side; ties to a motion on file.
+// The year in a case number: 2:22-cv is 2022, 2:99-cv 1999 (cnYear() in counsel.js).
+const scYear = (yy) => { if (!/^\d\d$/.test(yy)) return 0; const y = 2000 + +yy; return y > +todayIso().slice(0, 4) + 1 ? y - 100 : y; };
+const SC_FUNNEL = 'kind,judge,year,decided,scored,counsel,side,tied';
+// The file, checked: motions with a case number, a scored outcome, and a side; ties to a motion on file; the coverage
+// (coverage.funnel): every motion decided by written opinion, by motion type, judge, and year filed, through each stage.
 function scBuild(d) {
   const ok = !!d && typeof d === 'object' && Array.isArray(d.motions) && Array.isArray(d.ties);
-  const B = { none: !ok, updated: ok ? scStr(d.updated) : '', cov: ok && d.coverage && typeof d.coverage === 'object' ? d.coverage : {}, motions: [], ties: [] };
+  const B = { none: !ok, updated: ok ? scStr(d.updated) : '', cov: ok && d.coverage && typeof d.coverage === 'object' ? d.coverage : {}, motions: [], ties: [], funnel: [], from: '' };
   if (!ok) return B;
+  const fu = B.cov.funnel;
+  if (fu && typeof fu === 'object' && Array.isArray(fu.fields) && fu.fields.join() === SC_FUNNEL && Array.isArray(fu.rows)) {
+    B.from = /^\d{4}-\d\d-\d\d$/.test(scStr(fu.from)) ? fu.from : '';
+    B.funnel = fu.rows.filter((r) => Array.isArray(r) && r.length === 8 && r.slice(3).every((v) => Number.isInteger(v) && v >= 0))
+      .map((r) => ({ kind: Object.hasOwn(mcatLabel, scStr(r[0])) ? r[0] : 'othermotion', judge: scStr(r[1]), year: scYear(scStr(r[2])), c: r.slice(3) }));
+  }
   B.motions = d.motions.map((m) => (Array.isArray(m) && /^\d:\d\d-[a-z]{2}-\d{3,5}$/.test(scStr(m[0])) ? {
     case: scStr(m[0]), doc: scStr(m[1]), motion: scStr(m[2]), date: /^\d{4}-\d\d-\d\d$/.test(scStr(m[3])) ? m[3] : '', judge: scStr(m[4]),
     kind: Object.hasOwn(mcatLabel, scStr(m[5])) ? m[5] : 'othermotion', oc: scStr(m[6]), side: m[7] === 'p' || m[7] === 'd' ? m[7] : '', movant: scStr(m[8]).slice(0, 120) } : null));
@@ -158,6 +168,49 @@ function scDatedSwitch(again) {
 
 // What the CSV button exports: the board's list or one attorney's or firm's motions.
 const scView = { by: 'pn', role: '', kind: '', sort: 'n', dated: false, pick: '' };
+
+// ---- coverage: every motion decided by written opinion under the board's motion type, judge, and year filed, through
+// the stages on the way to the board, one bar per stage on one scale. The first four counts come from the updater's pass
+// (coverage.funnel); the last, counsel tied, from the ties themselves, so it follows the Moving, Opposing, and dated
+// switches. Definition: methodology.html#scorecard-coverage.
+const SC_STAGES = [
+  ['Decided by written opinion', ''],
+  ['Granted, denied, or granted in part', 'denied without prejudice, denied as moot, mixed, or an outcome not read'],
+  ['In a case with counsel on file', 'in cases whose counsel records on file do not name an attorney'],
+  ['Moving party placed on a side', 'joint motions, the court\u2019s own motions, movants on neither side (an intervenor, a third party, a claimant in limitation), and rulings that do not name the movant'],
+  ['Counsel tied', '']];
+const SC_TIED = { '': ['Counsel tied', 'counsel of record', 'the moving or the opposing party'], m: ['Moving party\u2019s counsel tied', 'the moving party\u2019s counsel', 'the moving party'],
+  o: ['Opposing counsel tied', 'opposing counsel', 'the opposing party'] };
+function scFunnel() {
+  const F = state.cn; const kind = scView.kind; const now = +todayIso().slice(0, 4);
+  const yearOk = (y) => !F.year || (F.year === 'tracked' ? y >= 2022 && y <= now : String(y) === F.year);
+  const inScope = (k, j, y) => (!kind || k === kind) && (!F.judge || j === F.judge) && yearOk(y);
+  const c = [0, 0, 0, 0, 0];
+  SC.funnel.forEach((r) => { if (inScope(r.kind, r.judge, r.year)) r.c.forEach((v, i) => { c[i] += v; }); });
+  if (!c[0]) return null;
+  c[4] = new Set(SC.ties.filter((t) => inScope(t.m.kind, t.m.judge, scYear(t.m.case.slice(2, 4))) && (!scView.role || t.role === scView.role)
+    && (!scView.dated || t.dated)).map((t) => t.m)).size;
+  const [lastLabel, who, party] = SC_TIED[scView.role] || SC_TIED[''];
+  const yearTxt = F.year === 'tracked' ? 'since 2022' : F.year ? 'in ' + F.year : '';
+  const jn = F.judge ? (state.stats.names || {})[F.judge] || F.judge : '';
+  const scope = jn ? ` in Judge ${jn}\u2019s cases` + (yearTxt ? ' filed ' + yearTxt : '') : yearTxt ? ' in cases filed ' + yearTxt : '';
+  // "since January 2022" goes without saying for cases filed since then
+  const since = SC.from && (!F.year || (F.year !== 'tracked' && +F.year < +SC.from.slice(0, 4))) ? ' since ' + fmtMonth(SC.from.slice(0, 7)) : '';
+  const finding = `Of the ${fmt.int(c[0])} ${scNoun(kind)} decided by written opinion${since}${scope}, the site ties ${who}${scView.dated ? ' by a dated appearance' : ''} to ${fmt.int(c[4])}.`;
+  const rows = SC_STAGES.map(([label, out], i) => {
+    const lbl = i === 4 ? lastLabel + (scView.dated ? ', dated' : '') : label;
+    const why = i === 4 ? `counsel on file, without a record that ties a lawyer to ${party}` + (scView.dated ? ', or tied only through a case list read after the ruling' : '') : out;
+    const n = c[i]; const lost = i ? c[i - 1] - n : 0;
+    const bar = el('i'); bar.style.width = (n / c[0]) * 100 + '%';
+    const r = el('div', { className: 'sc-fr' + (i === 4 ? ' last' : '') }, el('span', { className: 'sc-fl', textContent: lbl }), el('span', { className: 'sc-ft' }, bar),
+      el('b', { className: 'sc-fn', textContent: fmt.int(n) }), el('span', { className: 'sc-fp', textContent: i ? fmt.pct0(n / c[0]) : '' }));
+    r.setAttribute('role', 'listitem'); r.setAttribute('aria-label', `${lbl}: ${fmt.int(n)}`);
+    r.dataset.tip = [`${lbl}: ${fmt.int(n)} of ${plural(c[0], 'motion')} decided (${fmt.pct0(n / c[0])})`, lost && why ? `${fmt.int(lost)} out: ${why}` : ''].filter(Boolean).join('\n');
+    return r;
+  });
+  const list = el('div', { className: 'sc-fun-l' }, ...rows); list.setAttribute('role', 'list');
+  return el('div', { className: 'sc-fun' }, el('p', { className: 'sc-fun-h finding', textContent: finding }), list);
+}
 let scNow = { what: '', by: 'pn', rows: [] };
 
 // ---- Counsel home: attorneys or firms ranked on motions decided by written opinion. Follows the page's filters (side,
@@ -209,12 +262,10 @@ function drawScoreBoard(box) {
   };
   const list = L.length ? drawer(L.map(row), { limit: SC_SHOW, className: 'cn-lb sc-lb', more: (n) => 'Show the top ' + n })
     : el('p', { className: 'empty', textContent: share ? `Under these filters, every ${noun} has fewer than ${fmt.int(SC_MIN)} ${what}.` : `Under these filters, the counsel records do not tie any ${noun} to ${what}.` });
-  const c = SC.cov;
-  const cover = c.tied ? el('p', { className: 'foot-note sc-cover', textContent: `Counsel of record on file for ${fmt.int(c.tied)} of ${fmt.int(c.scored_outcome)} motions granted, denied, or granted in part by written opinion.` }) : null;
   scNow = { what: 'board', by: scView.by, rows: L, places: pl, X };
   box.replaceChildren(scHead('Motion record', head, 'h-sc-board', [scCsvBtn()]),
     el('div', { className: 'tc-sw sc-sw' }, byTabs.el, roleTabs.el, sel, sortTabs.el, scDatedSwitch(again), scLegend()),
-    el('div', { className: 'pb' }, list, cover));
+    el('div', { className: 'pb' }, scFunnel(), list));
 }
 
 // ---- one attorney's or firm's page: the record as movant's and opponent's counsel, by motion type or judge, one

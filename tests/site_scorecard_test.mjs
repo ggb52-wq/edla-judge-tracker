@@ -27,10 +27,11 @@ function lift(name) {
   throw new Error(`${name}: end of statement not found`);
 }
 
-const NAMES = ['SC_RESULT', 'SC_FLIP', 'SC_HOW', 'SC_MIN', 'scStr', 'scBuild', 'scZero', 'scTally', 'scGroup', 'scLeaders', 'scPlaces', 'scMovant'];
+const NAMES = ['SC_RESULT', 'SC_FLIP', 'SC_HOW', 'SC_MIN', 'scStr', 'scYear', 'SC_FUNNEL', 'scBuild', 'scZero', 'scTally', 'scGroup', 'scLeaders', 'scPlaces', 'scMovant'];
 const body = NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')} };`;
 const mcatLabel = { r12: 'Rule 12', r56: 'Rule 56', remand: 'Remand', othermotion: 'Other motions' };
-const H = new Function('mcatLabel', body)(mcatLabel);
+const todayIso = () => '2026-12-24';
+const H = new Function('mcatLabel', 'todayIso', body)(mcatLabel, todayIso);
 
 let n = 0;
 const test = (name, f) => { f(); n += 1; console.log('ok -', name); };
@@ -124,6 +125,20 @@ test('the moving party\u2019s name is tidied for a list and kept whole', () => {
   assert.equal(H.scMovant('C.P. and J.B., minors'), 'C.P. and J.B., minors');
   assert.equal(H.scMovant('Widget Roe Cahill LLC , James Roe, and Stu Moe'), 'Widget Roe Cahill LLC, James Roe, and Stu Moe');
   assert.equal(H.scMovant(null), '');
+});
+
+test('the coverage of every motion decided is read by motion type, judge, and year filed', () => {
+  const funnel = { from: '2022-01-03', fields: ['kind', 'judge', 'year', 'decided', 'scored', 'counsel', 'side', 'tied'],
+    rows: [['r12', 'EEF', '24', 10, 9, 5, 4, 3], ['constructor', 'BSL', '99', 2, 2, 1, 1, 0], ['r56', 'EEF', '26', 4, 4, -1, 0, 0],
+      ['r56', 'EEF', '25', 1, 1, 1, 1], 'junk', ['r56', 'EEF', 'xx', 3, 3, 2, 2, 1.5]] };
+  const B = H.scBuild({ ...FILE, coverage: { tied: 3, funnel } });
+  assert.equal(B.from, '2022-01-03');
+  assert.deepEqual(B.funnel, [{ kind: 'r12', judge: 'EEF', year: 2024, c: [10, 9, 5, 4, 3] }, { kind: 'othermotion', judge: 'BSL', year: 1999, c: [2, 2, 1, 1, 0] }]);
+  assert.deepEqual(H.scBuild({ ...FILE, coverage: { funnel: { ...funnel, fields: ['kind', 'judge'] } } }).funnel, []);   // another layout: not read
+  assert.deepEqual(H.scBuild(FILE).funnel, []);
+  assert.equal(H.scYear('27'), 2027);
+  assert.equal(H.scYear('28'), 1928);                                // more than a year ahead: the last century
+  assert.equal(H.scYear('x1'), 0);
 });
 
 console.log(`${n} tests passed`);

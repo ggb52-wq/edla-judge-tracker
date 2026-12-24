@@ -37,7 +37,20 @@
 .sc-lb .sc-lr { grid-template-columns: 22px minmax(0, 1.25fr) minmax(0, 1fr) 46px; }
 .sc-lr .cn-nm small { display: flex; gap: 0; align-items: baseline; }
 .sc-lr .cn-nm small .sc-rec { flex: none; margin-right: 4px; font-size: 11.5px; }
-.sc-cover { margin: 8px 6px 0; }
+
+/* coverage: every motion decided by written opinion, down to the motions tied, one bar per stage on one scale */
+.sc-fun { margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+.sc-fun-h { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.sc-fun-l { display: grid; gap: 3px; }
+.sc-fr { display: grid; grid-template-columns: minmax(0, 15.5em) minmax(0, 1fr) 54px 38px; gap: 10px; align-items: center; font-size: 12.5px; padding: 1px 2px; border-radius: 3px; }
+.sc-fr:hover { background: var(--hover); }
+.sc-fl { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-ft { display: block; height: 10px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.sc-ft > i { display: block; height: 100%; background: var(--court); }
+.sc-fr.last .sc-ft > i { background: var(--judge); }
+.sc-fr.last .sc-fl { color: var(--ink); font-weight: 600; }
+.sc-fn { font: 600 12px var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.sc-fp { font: 11.5px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-3); text-align: right; }
 
 /* one attorney's or firm's record */
 .sc-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 32px; align-items: start; }
@@ -96,5 +109,7 @@
   .sc-lane { grid-template-columns: 78px minmax(0, 1fr); }
   .sc-span { margin-left: 90px; }
   .sc-lb .sc-lr { grid-template-columns: 20px minmax(0, 1fr) 64px 38px; }
+  .sc-fr { grid-template-columns: minmax(0, 1fr) 50px 34px; gap: 2px 8px; }
+  .sc-fl { grid-column: 1 / -1; }
 }
 @media print { .sc-dated, .sc-csv, .sc-mh { display: none; } }

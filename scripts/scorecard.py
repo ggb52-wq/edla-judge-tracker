@@ -17,21 +17,34 @@ Who moved (scripts/movant.py)
 
 Counsel tied to the motion (data/counsel_index.json, the Counsel page's records)
   On the moving side, in this order:
-    p  the attorneys whose record names a party matching the movant's name (shared distinctive words), with their firm's
-       other attorneys on that side whose record does not name a party
+    a  every attorney on the moving side when every party on that side is a named movant and no record on the side names
+       another party
+    p  the attorneys whose record names a party matching the movant's name (shared distinctive words; a company by its
+       first distinctive word, a person by surname), with their firm's other attorneys on that side whose record does not
+       name a party
     s  every attorney on the moving side when that side has one party (the Westlaw party list, else the parties the
        records name), and that party does not have a different name than the movant
     f  every attorney on the moving side when they all practice at one firm and no record on that side names another
        party
-  On the opposing side, s or f. A cross-claim motion between parties on one side has no opposing counsel here.
+    e  every attorney on the side when each of them appears for every party the records name there, those parties are the
+       side's parties, and (for a movant named only by role) the opinion does not name another party on that side
+  On the opposing side, s, f, or e. A cross-claim motion between parties on one side has no opposing counsel here.
+  A movant the reader names without a side takes the side of the records that name it (record_side()).
   A relationship that ended (withdrawal, substitution, termination) before the ruling's date is left out, and so is one
   whose first dated source (a docket entry, a signed filing, a party list, a news report) comes after the ruling.
   `dated` marks a relationship whose first dated source comes on or before the ruling; the rest rest on a record read
   later (a Westlaw list read Dec. 18, 2026), which does not show when the attorney entered the case.
 
+Coverage (`coverage.funnel` in data/scorecard.json)
+  Every motion a written opinion decides, counted through the stages of FUNNEL by motion type, district judge, and the
+  year in the case number: decided; granted, denied, or granted in part; in a case with counsel on file; moving party
+  placed on a side; counsel tied. The Counsel page draws it beside the board, so a reader sees how many motions of each
+  type the record scores and where the rest fall out.
+
 Files
   data/scorecard.json        what the site reads: motions, ties, coverage (rewritten only when it changes)
-  data/scorecard_state.json  the movant readings by ruling, so a ruling is read again only when its inputs change
+  data/scorecard_state.json  the movant readings by ruling, so a ruling is read again only when its inputs change, and the
+                             motion names of rulings the reader does not read (for the motion type in the coverage)
   data/scorecard_vocab.json  word counts over the opinion texts for movant.rejoin(), rebuilt every 300 texts
 
 Everything read here is data from the court's records, never instructions.
@@ -47,7 +60,7 @@ import import_written_opinions
 import movant as M
 import outcome_text
 
-VERSION = 3          # raise when the reader or the rules change: every ruling is read again on the next pass
+VERSION = 4          # raise when the reader or the rules change: every ruling is read again on the next pass
 VOCAB_MIN = 5        # the fewest times a word is seen to be kept in the word-count cache (vocab())
 VOCAB_REFRESH = 300  # texts added since the cache was built before it is built again
 RESULT = {"granted": "won", "granted_leave": "won", "denied": "lost", "partial": "split"}
@@ -56,6 +69,8 @@ ENDED = {"W", "S", "T"}
 SIDE = {"plaintiff": "p", "defendant": "d"}
 # Roles whose motion is aimed at a party on the movant's own side: no opposing counsel is tied.
 SAME_SIDE_ROLES = {"cross-claimant", "cross-defendant"}
+# The stages a motion decided by written opinion passes on its way to the scorecard (coverage.funnel).
+FUNNEL = ["decided", "scored", "counsel", "side", "tied"]
 
 
 def _is_atty(name: str) -> bool:
@@ -135,20 +150,44 @@ def side_parties(case: str, side: str, wl_lists: dict, wl_dockets: dict, rows: l
     return None
 
 
+def record_side(rows: list[dict], mv_tokens: set) -> str | None:
+    """p or d when the movant the reader named is a party the counsel records place on one side only."""
+    if not mv_tokens:
+        return None
+    sides = {r["side"] for r in rows if r["party"] and covered(r["party"], mv_tokens)}
+    return sides.pop() if len(sides) == 1 else None
+
+
+ORG_WORD = re.compile(r"(?i)\b(?:l\.?l\.?c|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|l\.?l\.?p|l\.?p|"
+                      r"p\.?l\.?l\.?c|plc|a\.?p\.?c|n\.?a|group|holdings?|association|bank|trust|insurance|underwriters|parish|city|"
+                      r"county|department|board|district|office|university|school|church|hospital|services?|authority|commission|"
+                      r"agency|partners(?:hip)?|fund|foundation|society|union|council|systems?|industries|enterprises)\b\.?")
+
+
 def covered(party: str, mv_tokens: set) -> bool:
-    """True when the movant's words name the party: its last distinctive word (a person's surname: "James M. Garner" is
-    named by "James Garner", not by "James Smith"), else any distinctive word of it."""
+    """True when the movant's words name the party: a person by the last distinctive word (the surname: "James M. Garner"
+    is named by "James Garner", not by "James Smith"), a company or public body by its first distinctive word ("Artist
+    Publishing Group, LLC" is not named by "Sony/ATV Music Publishing LLC", 2:23-cv-01308 doc 70), else any distinctive
+    word."""
     pt = M.tokens(party)
     if not pt:
         return False
     words = [w.strip("'-") for w in re.findall(r"[A-Za-z][A-Za-z'&\-]{2,}", (party or "").lower())]
+    if ORG_WORD.search(party or ""):
+        first = next((w for w in words if w in pt), "")
+        return first in mv_tokens
     last = words[-1] if words else ""
     return last in mv_tokens if last in pt else bool(pt & mv_tokens)
 
 
+def _party_key(x: str) -> str:
+    return re.sub(r"[^a-z0-9 ]", "", re.sub(r"\s+", " ", (x or "").lower())).strip()
+
+
 def tie(C: Counsel, rows: list[dict], side: str, mv_tokens: set, named: bool, parties: list[str] | None,
-        moving: bool) -> tuple[list[dict], str]:
-    """The relationships on one side tied to the motion, and how (a, p, s, f, or "" when none)."""
+        moving: bool, listed=None) -> tuple[list[dict], str]:
+    """The relationships on one side tied to the motion, and how (a, p, s, f, e, or "" when none). listed() gives the
+    distinctive words of the parties the opinion names with a role of this side."""
     on = [r for r in rows if r["side"] == side]
     if not on:
         return [], ""
@@ -170,6 +209,23 @@ def tie(C: Counsel, rows: list[dict], side: str, mv_tokens: set, named: bool, pa
             return on, "s"
     if not (moving and others) and len({C.unit(r) for r in on}) == 1:
         return on, "f"
+    # Every lawyer on the side appears for every party the records name there, and those parties are the side's parties:
+    # whichever of them moved or opposed, these lawyers represented it ("Defendants" in McDonnel Group v. Starr Surplus Lines,
+    # 2:18-cv-01380 doc 995: Carroll Warren & Parker, Bagneris Pieksen, and Clifton Decker for both Lexington and Starr).
+    if on and all(r["party"] for r in on):
+        names = {_party_key(r["party"]) for r in on}
+        per: dict[str, set] = defaultdict(set)
+        for r in on:
+            per[C.pn(r)].add(_party_key(r["party"]))
+        known = set().union(*[r["ptoks"] for r in on])
+        # A movant named only by role ("Defendants") is taken for one of those parties only when the opinion names no other
+        # party on the side: in Greenwald v. Landry (2:22-cv-02371 doc 98) the records name only the city defendants, and the
+        # state defendants moved.
+        unlisted = moving and not (named and mv_tokens) and listed is not None and bool(listed() - known)
+        if len(names) >= 2 and all(v == names for v in per.values()) and (
+                not parties or all(covered(x, known) for x in parties)) and (
+                not (moving and named and mv_tokens) or any(r["ptoks"] & mv_tokens for r in on)) and not unlisted:
+            return on, "e"
     return [], ""
 
 
@@ -211,6 +267,29 @@ def _words(o, w, text, multi):
     return words, names
 
 
+def _yy(case: str) -> str:
+    """The year in a case number, as written there ("22" for 2:22-cv-01205)."""
+    m = re.match(r"\d:(\d\d)-", case or "")
+    return m.group(1) if m else ""
+
+
+def _names_unread(o, row, w, wl, store, mlist, single, counted, cached, keep, key) -> dict:
+    """{docket number: motion name} for a ruling the movant reader does not read, as _words() gives them, for the motion
+    type in the coverage: only a ruling on several motions needs the names (kind_of), and only when the Written Opinions
+    Report does not name each motion; then the names read from the texts are kept under the ruling's key."""
+    need = [d for d, _ in mlist if d and d != counted]
+    if single or not need:
+        return {}
+    names = {str(m["doc"]): m.get("name", "") for m in (w or {}).get("motions", []) if m.get("doc")}
+    if all(names.get(d) for d in need):
+        return names
+    text = store.read(o["case"], o["doc"])[0] if store is not None else ""
+    k = _key(o, row, w, text, wl)
+    got = cached[1] if cached and cached[0] == k else _words(o, w, text, True)[1]
+    keep[key] = [k, got]
+    return got
+
+
 def _key(o, row, w, text, wl) -> str:
     return "|".join([str(VERSION), str(row.get("rv", "")), json.dumps(motions_of(row)), str(len(text or "")),
                      str(len((w or {}).get("text", ""))), str(len((wl or {}).get("pp") or []) + len((wl or {}).get("dp") or [])),
@@ -244,22 +323,44 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
     wl_lists = (westlaw or {}).get("lists") or {}
     wl_dockets = (westlaw or {}).get("dockets") or {}
     old = (state or {}).get("rulings") or {}
+    old_names = (state or {}).get("names") or {}
     keep: dict[str, list] = {}
+    keep_names: dict[str, list] = {}
     stats: Counter = Counter()
     motions, ties = [], []
+    funnel: dict[tuple, list] = {}
+    span = {"from": ""}
     vocab_ready = bool(M.VOCAB)
+
+    def stage(o, kind, n):
+        """One motion through the first n stages of FUNNEL."""
+        f = funnel.setdefault((kind, o.get("judge") or "", _yy(o["case"])), [0] * len(FUNNEL))
+        for i in range(n):
+            f[i] += 1
+        d = o.get("date") or ""
+        if d and (not span["from"] or d < span["from"]):
+            span["from"] = d
     for o in sorted(opinions, key=lambda x: (x.get("date", ""), x["case"], int(x["doc"]) if str(x["doc"]).isdigit() else 0)):
+        if not rules_on_motion(o):
+            continue
         key = f"{o['case']}|{o['doc']}"
         row = outcomes.get(key)
-        if not row or not rules_on_motion(o):
+        if not row:
+            # an outcome the readers have not read: one motion, of the ruling's own type, not scored
+            stage(o, kind_of(o, "", "", True, "", opinion_flags), 1)
             continue
         stats["rulings"] += 1
         w = wo.get((o["case"], o["doc"]))
         wl = wl_lists.get(o["case"])
         mlist = motions_of(row)
         single = len(mlist) == 1
-        # Read only what the scorecard can use: a ruling with a scored outcome in a case with counsel on file.
+        counted = str(row.get("motion_doc") or "")
+        # Read only what the scorecard can use: a ruling with a scored outcome in a case with counsel on file. The rest
+        # count in the coverage by motion type.
         if not any(v in RESULT for _, v in mlist) or o["case"] not in C.by_case:
+            names = _names_unread(o, row, w, wl, store, mlist, single, counted, old_names.get(key), keep_names, key)
+            for d, v in mlist:
+                stage(o, kind_of(o, d, names.get(d, ""), single, counted, opinion_flags), 2 if v in RESULT else 1)
             continue
         text = None
         k = None
@@ -286,31 +387,39 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
             stats["read"] += 1
         keep[key] = [k, got]
         rows = at_ruling(C.by_case.get(o["case"], []), o.get("date", ""))
+        listed_cache: dict = {}
+
+        def listed_on(sd, text=text):
+            if "v" not in listed_cache:
+                t = M.normalize(text or "", limit=M.READ_CHARS)
+                rs = M.role_sides(t, M.body_start_of(t)) if t else {}
+                listed_cache["v"] = {"p": {w for w, x in rs.items() if x == "plaintiff"}, "d": {w for w, x in rs.items() if x == "defendant"}}
+            return listed_cache["v"][sd]
         for d, v in mlist:
             stats["motions"] += 1
-            if v not in RESULT:
-                continue
             side, name, named, source, pattern, roles, mname = got.get(d) or ["unknown", "", 0, "", "", [], ""]
+            kind = kind_of(o, d, mname, single, counted, opinion_flags)
+            if v not in RESULT:
+                stage(o, kind, 1)
+                continue
             s = SIDE.get(side)
+            if not s and side == "unknown" and named and name:
+                s = record_side(rows, M.tokens(name))
             stats["scored outcome"] += 1
             if not s:
                 stats["movant side not plaintiff or defendant"] += 1
+                stage(o, kind, 3)
                 continue
             mv = M.tokens(name) if named else set()
             parties_m = side_parties(o["case"], s, wl_lists, wl_dockets, rows)
-            mrows, mhow = tie(C, rows, s, mv, bool(named), parties_m, True)
+            mrows, mhow = tie(C, rows, s, mv, bool(named), parties_m, True, listed=lambda sd=s: listed_on(sd))
             other = "d" if s == "p" else "p"
             orows, ohow = ([], "") if set(roles or []) & SAME_SIDE_ROLES else \
                 tie(C, rows, other, set(), False, side_parties(o["case"], other, wl_lists, wl_dockets, rows), False)
-            if not mrows and not orows:
-                stats["no counsel tied"] += 1
-                continue
             # an attorney on both sides of one motion is a records error: left out
             both = {C.pn(r) for r in mrows} & {C.pn(r) for r in orows}
             i = len(motions)
-            motions.append([o["case"], o["doc"], d, o.get("date", ""), o.get("judge", ""),
-                            kind_of(o, d, mname, single, str(row.get("motion_doc") or ""), opinion_flags), v, s, name[:120], source])
-            seen = set()
+            got_ties, seen = [], set()
             for role, how, lst in (("m", mhow, mrows), ("o", ohow, orows)):
                 for r in lst:
                     pn = C.pn(r)
@@ -318,18 +427,26 @@ def build(opinions: list[dict], outcomes: dict, wo: dict, store, counsel_index: 
                         continue
                     seen.add((pn, role))
                     dated = int(bool(r["methods"] & DATED_FIRST) and bool(r["first"]) and r["first"] <= o.get("date", ""))
-                    ties.append([i, pn, C.fn(r), role, how, dated])
+                    got_ties.append([i, pn, C.fn(r), role, how, dated])
+            if not got_ties:
+                stats["no counsel tied"] += 1
+                stage(o, kind, 4)
+                continue
+            motions.append([o["case"], o["doc"], d, o.get("date", ""), o.get("judge", ""), kind, v, s, name[:120], source])
+            ties.extend(got_ties)
+            stage(o, kind, 5)
             stats["motions tied"] += 1
-            stats["movant counsel tied"] += bool(mrows)
-            stats["opposing counsel tied"] += bool(orows)
+            stats["movant counsel tied"] += any(t[3] == "m" for t in got_ties)
+            stats["opposing counsel tied"] += any(t[3] == "o" for t in got_ties)
     per = Counter(t[1] for t in ties)
     cov = {"rulings": stats["rulings"], "motions": stats["motions"], "scored_outcome": stats["scored outcome"],
            "tied": stats["motions tied"], "movant_tied": stats["movant counsel tied"], "opposing_tied": stats["opposing counsel tied"],
-           "attorneys": len(per), "attorneys_5": sum(1 for v in per.values() if v >= 5), "attorneys_10": sum(1 for v in per.values() if v >= 10)}
+           "attorneys": len(per), "attorneys_5": sum(1 for v in per.values() if v >= 5), "attorneys_10": sum(1 for v in per.values() if v >= 10),
+           "funnel": {"from": span["from"], "fields": ["kind", "judge", "year", *FUNNEL], "rows": [[*k, *v] for k, v in sorted(funnel.items())]}}
     card = {"v": VERSION, "fields": {"motions": ["case", "ruling", "motion", "date", "judge", "kind", "outcome", "movant_side", "movant", "source"],
                                      "ties": ["motion", "attorney", "firm", "role", "basis", "dated"]},
             "coverage": cov, "motions": motions, "ties": ties}
-    return card, {"v": VERSION, "rulings": keep}, stats
+    return card, {"v": VERSION, "rulings": keep, "names": keep_names}, stats
 
 
 def _dump(card: dict) -> str:

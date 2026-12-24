@@ -24,6 +24,7 @@ import collections
 import re
 
 OPENING_CHARS = 4000
+READ_CHARS = 14000  # characters of an opinion read for the movant
 
 # --------------------------------------------------------------------------------------------- text normalization
 
@@ -114,8 +115,13 @@ ROLE_PATTERNS = [
      r"counterclaim[\s-]*defendants?", "counter-defendant"),
     (r"cross[\s-]*claim(?:ant|ing[\s-]*(?:plaintiff|defendant|party))s?|cross[\s-]*(?:claim[\s-]*)?plaintiffs?", "cross-claimant"),
     (r"cross[\s-]*(?:claim[\s-]*)?defendants?", "cross-defendant"),
-    (r"(?:plaintiffs?[\s-]*)?intervenors?(?:[\s-]*(?:plaintiffs?|defendants?))?|intervening[\s-]*(?:plaintiffs?|defendants?|part(?:y|ies))|"
-     r"plaintiffs?[\s-]*in[\s-]*intervention|defendants?[\s-]*in[\s-]*intervention|(?:defendant[\s-]*)intervenors?", "intervenor"),
+    # an intervenor-plaintiff takes the plaintiff side and an intervenor-defendant the defendant side, as the counsel records
+    # do ("Intervenor -Defendant Talos QN Exploration LLC", 2:20-cv-03097 doc 110); a bare intervenor has no side
+    (r"intervenors?[\s-]*plaintiffs?|plaintiffs?[\s-]*intervenors?|intervening[\s-]*plaintiffs?|plaintiffs?[\s-]*in[\s-]*intervention",
+     "intervenor-plaintiff"),
+    (r"intervenors?[\s-]*defendants?|defendants?[\s-]*intervenors?|intervening[\s-]*defendants?|defendants?[\s-]*in[\s-]*intervention",
+     "intervenor-defendant"),
+    (r"intervenors?|intervening[\s-]*part(?:y|ies)", "intervenor"),
     (r"plaintiffs?|plaintiff\(s\)", "plaintiff"),
     (r"defendants?|defendant\(s\)", "defendant"),
     (r"petitioners?", "petitioner"),
@@ -136,6 +142,7 @@ ROLE_SIDE = {
     "plaintiff": "plaintiff", "defendant": "defendant", "third-party plaintiff": "third-party plaintiff",
     "third-party defendant": "third-party defendant", "limitation petitioner": "plaintiff", "claimant": "claimant",
     "counter-plaintiff": "defendant", "counter-defendant": "plaintiff", "intervenor": "intervenor",
+    "intervenor-plaintiff": "plaintiff", "intervenor-defendant": "defendant",
     "petitioner": "plaintiff", "respondent": "defendant", "relator": "plaintiff",
     "cross-claimant": "defendant", "cross-defendant": "defendant", "nonparty": "nonparty",
 }
@@ -264,6 +271,7 @@ def clean_name(raw):
 ABBREV_WORDS = set("""inc co corp ltd jr sr bros assn dept dist no nos doc docs rec r v vs dr mr mrs ms st ft mt hon fed civ p la
 ct app cir supp f s ann stat art seq al e.g i.e cf id ecf ex exh para pp rev sec u.s l.l.c llc l.p p.c n.a s.a apc a.p.l.c
 d.d.s m.d ph.d u.s.a nat'l int'l ass'n com'n comm'n dep't gov't sup jan feb mar apr aug sept sep oct nov dec gen admin
+capt lt sgt det cpl col maj cmdr adm prof sen rep gov atty ofc insp supt lieut
 cv crim a.m p.m e.d w.d m.d n.d s.d la. tex miss ala fla cal va""".split())
 
 
@@ -344,12 +352,14 @@ LOOSE_BY_RE = re.compile(r"\bfiled\s+(?:in\s+this\s+(?:matter|case|action|procee
                          r"(?:on|in)\s+[A-Z][a-z]+\.?\s+(?:\d{1,2},\s+)?\d{4},?\s+|separately\s+|jointly\s+|respectively\s+)by\s+"
                          r"(?!and\s+through|the\s+court\b|counsel\b|this\s+court\b)", re.I)
 OF_BY_RE = re.compile(r"^\s*(?:\d{1,4}\s+)?(?:\([^()]*\)\s*)?(?:,\s*)?(?:of|by|from)\s+(?!the\s+court\b|this\s+court\b|law\b|right\b|"
-                      r"limine\b|reconsideration\b|its\b|his\b|her\b|their\b)", re.I)
+                      r"limine\b|reconsideration\b|its\b|his\b|her\b|their\b|\d|"
+                      # "Ochsner's motion by April 21, 2026" is a deadline (2:25-cv-01927 doc 45)
+                      r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d)", re.I)
 NAME_END = re.compile(
-    r"\(|;|:|\s-\s|\"|\.(?=\s+[A-Z(\"0-9])|\.$|\.(?=\d{1,3}(?:\s|$))|,\s+(?=\d)|\s\.\d{0,3}(?=\s)|\s\d{1,3}(?=\s+[a-z])|\s\d{1,3}\s*$"
+    r"\(|;|:|\s-\s|\"|\.(?=\s+[A-Z(\"0-9])|\.$|\.(?=\d{1,3}(?:\s|$))|,\s+(?=\d)|\s\.\d{0,3}(?=\s)|\s\d{1,3}(?=\s+(?-i:[a-z]))|\s\d{1,3}\s*$|,?\s+and\s+the\s+other\b"
     r"|,?\s+(?:who|which|that|seeks?|seeking|asks?|asking|requesting|requests|pursuant|in\s+which|wherein|whereby|arguing|contending|asserting|"
     r"alleging|urging|claiming|praying|moving|moves|move|filed|has|have|had|is|are|was|were|be|been|to|for|under|against|regarding|"
-    r"proceeding|appearing|based|"
+    r"proceeding|appearing|based|joins|adopts|"
     r"oppose[sd]?|respond(?:s|ed)?|repl(?:y|ies|ied)|argue[sd]?|contend(?:s|ed)?|object(?:s|ed)?|submit(?:s|ted)?|"
     r"concerning|as\s+to|on\s+(?:the|its|his|her|their|grounds|behalf|\w+\s+\d)|in\s+(?:opposition|response|support|connection|its|his|her|their|this|the|both)|"
     r"at\s+(?:R|Rec|ECF|Doc|record)|R\.\s*Doc|Rec\.\s*Doc|ECF\s+No|Doc\.|Record\s+Doc|with\s+respect|because|after|before|since|"
@@ -386,9 +396,11 @@ OF_BAD_WORD = re.compile(r"\b(?:claims?|complaint|petition|testimony|opinions?|r
                          r"injur(?:y|ies)|death|estate|rights?|status|capacity|liability|negligence|conduct|actions?|"
                          r"responses?|answers?|discovery|requests?|interrogatories|production|claim)\s*$", re.I)
 BARE_BY_RE = re.compile(r"\bby\s+(?=(?:pro\s+se\s+)?(?:the\s+)?(?:(?i:plaintiffs?|defendants?|third[\s-]party|intervenors?|claimants?|petitioners?|"
-                        r"respondents?|movants?|limitation|counter)|[A-Z][a-z]|[A-Z]{2,}))(?!the\s+Court\b|The\s+Court\b|Court\b|Rule\b|Local\b|Order\b)")
+                        r"respondents?|movants?|limitation|counter)|[A-Z][a-z]|[A-Z]{2,}))(?!the\s+Court\b|The\s+Court\b|Court\b|Rule\b|Local\b|Order\b|"
+                        # a deadline: "Ochsner's motion by April 21, 2026" (2:25-cv-01927 doc 45)
+                        r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d)")
 BARE_BY_BAD = re.compile(r"\b(?:oppos\w*|support\w*|responded|response|served|caused|injur\w*|owned|operated|employed|issued|"
-                         r"against|asserted|brought|alleged|claims?|complaint|petition|reply|replies|memorand\w*|sustained|suffered|"
+                         r"against|asserted|brought|alleged|\w*claims?\d{0,3}|\w*complaints?\d{0,3}|petition|reply|replies|memorand\w*|sustained|suffered|"
                          r"represented|retained|hired|made|taken|signed|executed|sent|paid|denied|granted|entered|issued|ordered|"
                          r"followed|joined|adopted|accompanied|testimony|report|opinion|deposition|counsel)\b", re.I)
 ALIAS_MOTION_RE = re.compile(r"\(\s*(?:collectively|together|jointly)?,?\s*(?:the\s+)?(?P<alias>\"[^\"()]{1,60}\")\s*\)\s*,?\s*"
@@ -408,7 +420,12 @@ def by_blocked(before, by_text):
     nouns = r"opposition|response|reply|memorandum|objections?|brief|notice|answer"
     if not by_text.lower().startswith("filed"):
         nouns += r"|claims?|causes?\s+of\s+action|allegations?|complaint|petition|counterclaims?|suit|lawsuit|action"
-    return bool(re.search(r"\b(?:" + nouns + r")\s*(?:\(\s*R[^)]*\)\s*)?,?\s*$", before, re.I))
+    if re.search(r"\b(?:" + nouns + r")\s*(?:\(\s*R[^)]*\)\s*)?,?\s*$", before, re.I):
+        return True
+    # A claim pleading right before "filed by", without a comma, is what that party filed: "the motion1 of plaintiff Aasha
+    # Dennis to strike or, alternatively, dismiss the third-party complaint2 filed by defendant Westbank Fishing" (2:25-cv-01963
+    # doc 63). "Motion for Partial Dismissal of Plaintiff's Complaint, filed by Defendant Ochsner" names the motion's filer.
+    return bool(re.search(r"\b(?:cross-?\s?claims?|counter-?\s?claims?|third-party\s+(?:complaint|demand)s?)\d{0,3}\s*$", before, re.I))
 
 
 def sent_end(seg):
@@ -472,6 +489,21 @@ def _cut_name_simple(s):
     return s[:260]
 
 
+def _after_sentence_end(seg):
+    """The text after the last sentence end in seg: "... all claims against him are DISMISSED WITH PREJUDICE. Hollier's 372
+    motion" names Hollier, not "PREJUDICE. Hollier" (2:19-cv-11793 doc 451). A period after an abbreviation, an initial, or a
+    short capitalized entity word ("LLC.") does not end a sentence."""
+    last = None
+    for m in re.finditer(r"([A-Za-z.'&]+)\.\s+(?=[A-Z\"(])", seg):
+        word = m.group(1)
+        core = word.strip(".").lower()
+        if core in ABBREV_WORDS or len(core) <= 1 or re.search(r"(?:[a-z]\.){1,}[a-z]$", core) or (
+                word.isupper() and len(core) <= 3 and core.isalpha()):
+            continue
+        last = m
+    return seg[last.end():] if last else seg
+
+
 def _left_name(seg):
     """The movant before a possessive: the text after the last delimiter."""
     seg = re.sub(r"\s+", " ", seg)
@@ -487,7 +519,8 @@ def _left_name(seg):
                             r"\b(?:response|opposition|reply|objections?|addition|prior|pursuant|due|according|subject|related|relating|pertaining|"
                             r"regard|respect)\s+to\b|\b(?:granted|denied|grants|denies|grant|deny|given|when|they|was|were|been|"
                             r"reasons?|because|since|while|where|moot|considered|considers|reviewed|addresses|resolves|decides|"
-                            r"rules|ruled|contained|including|regarding|concerning|addressing|dismiss|dismisses|dismissed|dismissing)\b)",
+                            r"rules|ruled|contained|including|regarding|concerning|addressing|dismiss|dismisses|dismissed|dismissing|joins|adopts)\b|"
+                            r"\bset\s+forth\s+by\b)",
                             seg, re.I))
     if cuts:
         seg = seg[cuts[-1].end():]
@@ -495,6 +528,7 @@ def _left_name(seg):
     mm = list(re.finditer(r"\bmotions?\b[^']*?\band\b", seg, re.I))
     if mm:
         seg = seg[mm[-1].end():]
+    seg = _after_sentence_end(seg)
     lc = list(re.finditer(r",\s+", seg))
     if lc:
         before = seg[:lc[-1].start()]
@@ -545,7 +579,7 @@ def motion_doc_near(s, mpos, mend, fn):
         more = LIST_MORE.match(seg2, c.end())
         return ",".join([first] + (re.findall(r"\d{1,5}", more.group(0)) if more else []))
     mw = s[mpos:mend]
-    g = re.search(r"(\d{1,3})$", mw)
+    g = re.search(r"(\d{1,3})$", mw) or re.match(r"\s(\d{1,3})(?=\s)", s[mend:mend + 5])
     if g and g.group(1) in fn:
         return fn[g.group(1)]
     # after a comma too: "Plaintiff's Motion for Ruling of Exceptional Circumstances,4 which Defendants opposed" (2:26-cv-00261
@@ -562,6 +596,10 @@ def _both_sides_before(s, pos):
     """A plaintiff and a defendant named before a possessive since the last motion word or "Before the Court is"."""
     lead = re.split(r"(?i)\bmotions?\b|\bbefore\s+(?:the\s+court|me)\s+(?:is|are)\b", s[max(0, pos - 300):pos])[-1]
     return bool(re.search(r"(?i)\bplaintiffs?\b", lead) and re.search(r"(?i)\bdefendants?\b", lead))
+
+
+ROLE_ALIAS = re.compile(r'\(\s*(?:collectively|together|jointly)?\s*,?\s*(?:the\s+)?["“]((?:[\w-]+\s+)?(?:Plaintiffs?|Defendants?|'
+                        r'Third[\s-]Party\s+(?:Plaintiffs?|Defendants?)|Intervenors?|Claimants?))["”]\s*\)', re.I)
 
 
 def sentence_mentions(s, a, fn):
@@ -593,7 +631,8 @@ def sentence_mentions(s, a, fn):
         if re.fullmatch(r"(?i)(?:the\s+)?(?:court|courts|it|he|she|this\s+court|magistrate\s+judge|undersigned)", left.strip()) or \
                 re.search(r"(?i)\b(?:court|judge|clerk|counsel|attorneys?)$", left.strip()):
             continue
-        ms.append({"raw": left, "pattern": "possessive", "pos": a + pm.start(),
+        ra = ROLE_ALIAS.search(between)
+        ms.append({"raw": left + (' ("' + ra.group(1) + '")' if ra else ""), "pattern": "possessive", "pos": a + pm.start(),
                    "doc": motion_doc_near(s, pm.end() + mo.start(), pm.end() + mo.end(), fn)})
     # "<motion> ... filed by X", "motion of X", "motion by X"
     for mo in MOTION_RE.finditer(s):
@@ -727,6 +766,243 @@ def doc_matched_mentions(t, body_start, target, limit=6000):
     return out
 
 
+# A record cite of one motion in the opening of a ruling on several, and the clause it closes or opens. Before Dec. 24, 2026
+# a motion's number was read only after the motion's own words, so a ruling that names each filer first and cites the
+# motion after it read no moving party for that motion: "one filed by Defendant Officer Nicholas Dowdle (Rec. Doc. 262)"
+# (2:22-cv-04587 doc 283), "The second is a Motion to Confirm Arbitration Award filed by Chrysler Capital. R. Doc. 15."
+# (2:24-cv-00775 doc 20), "Defendant Crowley Marine Services, Inc. ("CMS") has joined the Motion to Transfer in a separate
+# motion.2" (2:23-cv-01708 doc 29), "In the second (R. Doc. 53), Defendant Subsea 7 Marine (US) Inc. ("Subsea 7") requests
+# leave" (2:25-cv-00890 doc 59), "a Motion to Dismiss filed by each defendant in this action: Artist Publishing Group, LLC,
+# R. Doc. 46; Antonio Anderson, Jr., R. Doc. 47; ..." (2:23-cv-01308 doc 70).
+CITE_ANY = re.compile(r"\(?\s*(?:R\.|Rec\.|Record)\s*(?:Doc(?:ument)?s?\.?)\s*(?:Nos?\.?\s*)?"
+                      r"(\d{1,5}(?:\s*(?:,|and|&)\s*(?:and\s+)?\d{1,5}\b(?![./-]\d))*)\s*\)?"
+                      r"|\(\s*ECF\s+Nos?\.?\s*(\d{1,5}(?:\s*(?:,|and|&)\s*(?:and\s+)?\d{1,5}\b)*)\s*\)"
+                      # "(Doc. 72)", the form some chambers use (2:22-cv-02371 doc 98)
+                      r"|\(\s*Docs?\.\s*(?:Nos?\.?\s*)?(\d{1,5}(?:\s*(?:,|and|&)\s*(?:and\s+)?\d{1,5}\b)*)\s*\)", re.I)
+CLAUSE_START = re.compile(r";|:|(?<=[,)])\s+(?:\d{1,3}\s+)?(?:and\s+)?(?=(?:one|another|the\s+other|the\s+(?:first|second|third|fourth|fifth|last))\b)|"
+                          r"\band\s+(?=(?:one|another)\b)|\b(?:also|additionally),?\s+before\s+the\s+court\s+(?:is|are)\b", re.I)
+OPENS_CLAUSE = re.compile(r"(?i)^\s*(?:,|and|;)?\s*(?:in\s+)?(?:the\s+)?(?:first|second|third|fourth|fifth|last|other|latter|former)"
+                          r"(?:\s+(?:motion|one))?\s*,?\s*$")
+CLAUSE_BY = re.compile(r"\b(?:filed|brought|urged|submitted|made|presented|lodged)\s+(?:pro\s+se\s+|separately\s+|jointly\s+|"
+                       r"collectively\s+|herein\s+)?(?:by|on\s+behalf\s+of)\s+(?!the\s+court\b|counsel\b|this\s+court\b)|"
+                       r"\b(?:motions?|one|another)\s+(?:from|by)\s+(?!the\s+court\b|this\s+court\b|\d|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d)",
+                       re.I)
+CLAUSE_VERB = re.compile(r"\s*,?\s*(?i:now\s+|also\s+|further\s+|separately\s+|jointly\s+|has\s+also\s+|have\s+also\s+)?"
+                         r"(?i:moves?|seeks?|requests?|asks?|has\s+(?:filed|joined|moved)|have\s+(?:filed|joined|moved)|filed|joins?|joined)\b")
+LIST_HEAD = re.compile(r"\bby\s+(?:each|all|the\s+following|several|various)\b(?P<rest>[^:;]{0,120}?):", re.I)
+LIST_ROLE = re.compile(r"(?i)\b(plaintiffs?|defendants?|third[\s-]party\s+defendants?|intervenors?|claimants?)\b")
+
+
+def _clause_mention(clause, head):
+    """The filer named in one clause: "filed by X", "X's Motion", "X moves" or "X has filed", or, in a list that a "by each
+    defendant:" heading opens, the bare name (with the heading's role)."""
+    c = re.sub(r"\s+", " ", clause).strip(" ,;")
+    c = re.sub(r"(?i)^(?:and\s+)?(?:(?:(?:in|for|as\s+to|with|regarding|on|through|under)\s+)?(?:the|its|his|her|their)\s+"
+               r"(?:first|second|third|fourth|fifth|last|other)(?:\s+(?:motion|one))?\s*,?\s*(?:is\s+)?)?", "", c)
+    if not c:
+        return None
+    for m in CLAUSE_BY.finditer(c):
+        if by_blocked(c[:m.start()], m.group(0)):
+            continue
+        raw = cut_name(c[m.end():])
+        if raw.strip():
+            return raw, "cite_filed_by"
+    pms = list(POSSESSIVE_RE.finditer(c))
+    for j, pm in enumerate(pms):
+        mo = MOTION_RE.search(c, pm.end())
+        if not mo:
+            continue
+        if j + 1 < len(pms) and pms[j + 1].start() < mo.start():
+            # a later possessive stands nearer the motion: "Al's Pest Control Service, Inc.'s Motion" (2:23-cv-00752 doc 9)
+            continue
+        between = ALIAS_RE.sub(" ", c[pm.end():mo.start()])
+        if BETWEEN_BAD.search(between) or len(between.split()) > 14:
+            continue
+        left = _left_name(c[:pm.start() + (1 if pm.group(0) == "s'" else 0)])
+        if left and len(left) <= 260 and not re.fullmatch(r"(?i)(?:the\s+)?(?:court|it|this\s+court)", left.strip()):
+            return left, "cite_possessive"
+    lead = re.match(r"(?:(?:the|a|an)\s+)?(?:[A-Z][\w.&'\-]*|(?i:plaintiffs?|defendants?|third[\s-]party\s+\w+|intervenors?|claimants?|"
+                    r"petitioners?|respondents?|movants?))", c)
+    if lead:
+        cut = cut_name(c)
+        v = CLAUSE_VERB.match(c, len(cut)) if cut else None
+        if not v:
+            # the verb after an alias: 'Defendant Crowley Marine Services, Inc. ("CMS") has joined'
+            al = re.match(r"(.{3,260}?\(\s*(?:collectively,?\s*|together,?\s*)?(?:the\s+)?[\"“][^\"“”()]{1,60}[\"”']\s*\))", c)
+            if al and CLAUSE_VERB.match(c, al.end()):
+                return al.group(1), "cite_subject"
+        elif cut.strip():
+            return cut, "cite_subject"
+        if head is not None and len(c.split()) <= 30 and not re.search(r"(?i)\b(?:motions?|oppos\w*|respon\w*|repl\w*|memorand\w*)\b", c):
+            role = LIST_ROLE.search(head)
+            name = cut_name(c) or c
+            if name.strip():
+                return ((role.group(1).rstrip("s") + " " if role and not LIST_ROLE.match(name) else "") + name), "cite_list"
+    # 'Defendant Marquette Transportation Company ("Marquette') has filed a Motion in Limine' (2:22-cv-00237 doc 285)
+    for m in sentence_mentions(c, 0, {}):
+        if m["pattern"] in ("subject_verb", "filed_by", "motion_of", "motion_by", "alias_possessive"):
+            return m["raw"], "cite_" + m["pattern"]
+    return None
+
+
+DATE_DAY_BEFORE = re.compile(r"(?i)\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s?$")
+DATE_YEAR_AFTER = re.compile(r",\s*(?:19|20)\d\d\b")
+CITE_MARK = re.compile(r"(?<=[A-Za-z.,)\"'”])\s?(\d{1,3})(?=[\s,.;]|$)(?!\s+(?:See\s+(?:also\s+)?)?(?:R\.|Rec\.|Record|ECF)\b)")
+FOOTNOTE_BODY = re.compile(r"(?:^|\s)\d{1,3}\s+(?:See\s+(?:also\s+)?)?$")
+
+
+def cite_hits(t, start, end, fn):
+    """(start, end, record numbers) of each record cite and each footnote marker whose footnote cites the record, in
+    t[start:end]. A footnote's own text, set where the page broke ("... to 1 R. Doc. 9."), is not a cite of the words before
+    it (2:23-cv-01708 doc 29)."""
+    hits = []
+    for c in CITE_ANY.finditer(t, start, end):
+        if FOOTNOTE_BODY.search(t[max(0, c.start() - 14):c.start()]):
+            continue
+        hits.append((c.start(), c.end(), re.findall(r"\d{1,5}", c.group(1) or c.group(2) or c.group(3) or "")))
+    for m in CITE_MARK.finditer(t, start, end):
+        # the day of a date is not a footnote marker: "Ochsner's motion by April 21, 2026" (2:25-cv-01927 doc 45)
+        if DATE_DAY_BEFORE.search(t, max(0, m.start(1) - 12), m.start(1)) or DATE_YEAR_AFTER.match(t, m.end(1)):
+            continue
+        if m.group(1) in fn and not any(x[0] <= m.start(1) < x[1] for x in hits):
+            hits.append((m.start(1), m.end(1), fn[m.group(1)].split(",")))
+    return sorted(hits)
+
+
+def _cite_clause(s, prev, cs, ce, lh, fn):
+    """The filer named in the clause of sentence s that the cite at s[cs:ce] closes (or opens); prev is the end of the
+    sentence's cite before it."""
+    before = s[prev:cs]
+    bounds = list(CLAUSE_START.finditer(before))
+    clause = before[bounds[-1].end():] if bounds else before
+    head = lh.group(0) if lh and lh.end() <= prev + (bounds[-1].end() if bounds else 0) + 1 else None
+    if OPENS_CLAUSE.match(clause) or not re.search(r"[A-Za-z]{3}", clause):
+        # "In the second (R. Doc. 53), Defendant Subsea 7 ... requests leave"
+        after = s[ce:]
+        nxt = CITE_ANY.search(after)
+        return _clause_mention(after[:nxt.start()] if nxt else after, None)
+    got = _clause_mention(clause, head)
+    if not got and re.match(r"(?i)\s*,?\s*(?:and|or)\s+(?:(?:a|an|the|its|his|her|their)\s+)?(?:[\w\-()]+\s+){0,4}?motions?\b", clause):
+        # 'Plaintiff Willie Davis's ("Plaintiff") Motion to Remand1 and Motion for Leave to File an Amended
+        # Complaint.2' (2:25-cv-00030 doc 15): one filer for both motions
+        sm = [m for m in sentence_mentions(s[:prev], 0, fn) if m["pattern"] in ("possessive", "filed_by", "alias_possessive")]
+        if sm:
+            got = (sm[-1]["raw"], "cite_shared")
+    if not got and prev:
+        # a list that one "filed by" opens: "filed by Intervenor-Defendant Talos QN Exploration LLC (Rec. Docs.
+        # 73, 74), Defendant Ecopetrol America, LLC (Rec. Doc. 77), ..." (2:20-cv-03097 doc 110)
+        byl = [m for m in CLAUSE_BY.finditer(s[:prev]) if re.match(r"(?i)filed|brought|submitted", m.group(0))]
+        gap = CITE_ANY.sub(" ", s[byl[-1].end():cs]) if byl else ""
+        if byl and not by_blocked(s[:byl[-1].start()], byl[-1].group(0)) and \
+                not re.search(r"(?i)\b(?:motions?|oppos\w*|respon\w*|repl\w*|memorand\w*|moves?|seeks?|requests?|filed|"
+                              r"which|who|that|whose|while|because|after|before)\b", gap):
+            got = _clause_mention(clause, "filed by")
+    return got
+
+
+def cite_mentions(t, body_start, target, limit=OPENING_CHARS):
+    """The filer of the motion `target` from the clause its record cite closes (or opens) in the opening."""
+    if not target:
+        return []
+    fn = footnote_docs(t)
+    sents = sentences(t, body_start, limit)
+    if not sents:
+        return []
+    hits = cite_hits(t, sents[0][0], sents[-1][1], fn)
+    for i, (a, b) in enumerate(sents):
+        s = t[a:b]
+        lh = LIST_HEAD.search(s)
+        prev = 0
+        for hs, he, nums in hits:
+            if not a <= hs < b:
+                continue
+            cs, ce = hs - a, he - a
+            if target not in nums:
+                prev = ce
+                continue
+            own = not re.search(r"[A-Za-z]{3}", s[:cs]) and i > 0
+            if own:
+                # the cite is a sentence of its own, or a marker that opens the next sentence: "... filed by Chrysler
+                # Capital. R. Doc. 15." (2:24-cv-00775 doc 20), "... and M. Suzanne Montero. 1" (2:23-cv-05394 doc 36).
+                # The clause is the sentence before's last, after its own cites: "filed by plaintiffs Katherine Muslow and
+                # Meredith Cunningham (together, "Plaintiffs") 1 and defendant Board of Supervisors ... ("LSU"). 2"
+                # (2:19-cv-11793 doc 581)
+                pa, pb = sents[i - 1]
+                src = t[pa:pb]
+                pprev = max([h[1] - pa for h in hits if pa <= h[0] < pb] or [0])
+                if pprev:
+                    got = _cite_clause(src, pprev, len(src), len(src), LIST_HEAD.search(src), fn)
+                else:
+                    bounds = list(CLAUSE_START.finditer(src))
+                    got = _clause_mention(src[bounds[-1].end():] if bounds else src, None) or (_clause_mention(src, None) if bounds else None)
+            else:
+                src = s[prev:cs]
+                got = _cite_clause(s, prev, cs, ce, lh, fn)
+            pair = ONE_OTHER.search(src)
+            if pair:
+                # "two motions to dismiss ..., one by Heath Martin and the other by the City of Hammond. 1 R. Docs. 30, 31."
+                # (2:24-cv-02866 doc 47): the cite lists the two motions in the order the sentence names their filers
+                got = (cut_name(pair.group("a" if nums.index(target) == 0 else "b")), "cite_one_other") if len(nums) == 2 else None
+            if got and _both_sides(got[0]):
+                # "cross motions ... filed by Plaintiff Joy Banner, Ph.D. ("Plaintiff") and Defendants Michael Wright, ...
+                # (collectively "Defendants"). 1" (2:23-cv-07296 doc 118): one cite for two sides' motions names no one filer
+                got = None
+            if got:
+                raw, pattern = got
+                # a cite set as its own sentence belongs with the sentence before it, which named the filer
+                span = (sents[i - 1][0], b) if own else (a, b)
+                return [{"raw": raw, "pattern": pattern, "pos": hs, "doc": target, "quote": t[span[0]:span[1]].strip()[:400], "sent": span}]
+            prev = ce
+    return []
+
+
+ONE_OTHER = re.compile(r"(?i)\bone\s+(?:(?:filed|brought|submitted)\s+)?by\s+(?P<a>.+?)\s*,?\s+and\s+the\s+other\s+"
+                       r"(?:(?:filed|brought|submitted)\s+)?by\s+(?P<b>[^.;:]+)")
+
+
+def _role_label(word):
+    for rx, lab in ROLE_RES:
+        if rx.fullmatch(word):
+            return lab
+    return None
+
+
+def _both_sides(raw):
+    """True when a name list carries a plaintiff-side role and a defendant-side role."""
+    sides = {ROLE_SIDE.get(_role_label(m.group(0))) for m in ROLE_ANY.finditer(raw)}
+    return "plaintiff" in sides and "defendant" in sides
+
+
+# One filer for every motion the opening names: "Before the Court are two motions filed by Gregory St. Angelo" (2:22-cv-00009
+# doc 458), "The following motions, filed by Plaintiff Hiran Rodriguez, proceeding pro se" (2:25-cv-00197 doc 77), "two motions
+# from Dr. Cook" (2:17-cv-05368 doc 346), "a Motion for Summary Judgment (Rec. Doc. 40) and a Motion in Limine (Rec. Doc. 42),
+# both filed by the defendant" (2:20-cv-00805 doc 57).
+ALL_BY_RE = re.compile(r"\b(?:(?:two|three|four|five|six|seven|eight|several|various|multiple|these|the\s+following|both)\s+(?:[\w\-()]+\s+){0,5}?)?"
+                       r"motions\b[^.;:]{0,200}?,?\s*(?:(?:both|all|each)\s+)?(?:filed|brought|urged|submitted)\s+(?:pro\s+se\s+|jointly\s+)?by\s+"
+                       r"|\bmotions\s+(?:from|of)\s+(?!the\s+court\b|this\s+court\b)|\b(?:both|each|all)\s+(?:of\s+which\s+were\s+)?filed\s+by\s+", re.I)
+
+
+def all_by_mention(t, body_start, first_sent):
+    """The one filer of every motion before the court, when the first motion sentence names one by-phrase for plural motions."""
+    if not first_sent:
+        return None
+    s = t[first_sent[0]:first_sent[1]]
+    m = ALL_BY_RE.search(s)
+    if not m or re.search(r"(?i)\bseparately\b|\brespectively\b|\bcross[\s-]*motions?\b", s) or \
+            len(list(BY_RE.finditer(s))) + len(list(LOOSE_BY_RE.finditer(s))) > 2:
+        return None
+    # "filed by plaintiffs Alvin Hills, ... and defendants PAC Housing Group" names two sides (2:23-cv-05740 doc 284)
+    tail = s[m.end():]
+    if re.search(r"(?i)\bplaintiffs?\b", tail) and re.search(r"(?i)\bdefendants?\b", tail):
+        return None
+    if not re.search(r"(?i)\bmotions\b|\bboth\b|\beach\b|\ball\b", s[:m.end()]):
+        return None
+    raw = cut_name(s[m.end():])
+    if not raw.strip() or re.match(r"(?i)\s*(?:the\s+)?(?:court|parties)\b", raw):
+        return None
+    return {"raw": raw, "pattern": "all_by", "pos": first_sent[0] + m.start(), "doc": None, "quote": s.strip()[:400], "sent": first_sent}
+
+
 def body_start_of(t):
     """Index after the caption heading ("ORDER AND REASONS", "REPORT AND RECOMMENDATION", ...), else 0."""
     m = re.search(r"\b(?:ORDER\s*(?:A\s?ND|&)\s*REASONS?|ORDER\s+AND\s+OPINION|MEMORANDUM\s+(?:ORDER|OPINION|AND\s+ORDER|RULING)(?:\s+AND\s+REASONS)?|"
@@ -806,12 +1082,17 @@ def wo_mentions(text):
             continue
         if re.search(r"\b(?:complaint|petition|notice\s+of\s+removal|answer|amended\s+complaint)\b(?:(?!motion).){0,60}$", before, re.I):
             continue
+        # the thing filed is named after the decree's last sentence break: "IT IS ORDERED that the Notice of Claim of Lien
+        # filed by Larry Fitch ... shall be STRICKEN" (2:19-cv-12264 doc 95) names a lien notice, not the motion
+        clause = re.split(r"(?:\.\s+|;\s*|\bORDERED\b|\bthat\s+the\b)", before)[-1]
+        if not re.search(r"motion|objection|appeal", clause, re.I):
+            continue
         prev = [x for x in nums if x[1] <= m.start() and m.start() - x[1] < 240]
         doc = prev[-1][2] if prev else None
         out.append({"raw": raw, "pattern": "wo_filed_by", "doc": doc, "pos": m.start(), "quote": t[max(0, m.start() - 160):m.end() + 160]})
     for pm in POSSESSIVE_RE.finditer(t):
         after = t[pm.end():pm.end() + 160]
-        mo = re.match(r"\s*(?:\(\s*\"[^\"]+\"\s*\)\s*)?(?:(\d{1,5})\s+)?(?:[\w\-()/\"]+\s+){0,8}?(?:motions?|objections?|appeal)\b", after, re.I)
+        mo = re.match(r"\s*(?:\(\s*\"[^\"]+\"\s*\)\s*)?(?:(\d{1,5})((?:\s*(?:,|and|&)\s*\d{1,5})*)\s+)?(?:[\w\-()/\"]+\s+){0,8}?(?:motions?|objections?|appeal)\b", after, re.I)
         if not mo:
             continue
         between = after[:mo.end()]
@@ -833,6 +1114,8 @@ def wo_mentions(text):
         # "plaintiffs' re-opened motions to remand (Rec. Docs. 30 and 33)": the mention names every motion cited
         dl = REF_LIST.match(t[pm.end() + mo.end():])
         docs = re.findall(r"\d{1,5}", dl.group(1)) if dl else ([doc] if doc else [])
+        if mo.group(2):
+            docs = [mo.group(1)] + re.findall(r"\d{1,5}", mo.group(2))
         out.append({"raw": left, "pattern": "wo_possessive", "doc": doc, "docs": docs, "pos": pm.start(), "end": pm.end() + mo.end(),
                     "quote": t[max(0, pm.start() - 160):pm.end() + 160]})
     for m in re.finditer(r"\bMOTION\b[^.;]{0,160}?\bby\s+(?!the\s+court|consent|and\s+through)", t):
@@ -859,12 +1142,17 @@ def party_context(title, t, wl=None):
     tl, tr = (parts[0], parts[1]) if len(parts) == 2 else ("", "")
     cl, cr = caption(t or "")
     wl = wl or {}
+    inre = bool(re.match(r"(?i)\s*(?:in\s+re|in\s+the\s+matter)", title)) and len(parts) < 2
+    if inre and not (wl.get("pp") and wl.get("dp")):
+        # a limitation proceeding's Westlaw list puts the petitioners and every claimant under one heading ("In Re: The
+        # Matter of Associated Federal Pilots ...", 2:25-cv-02368 doc 31), so the heading states no side
+        wl = {}
     return {
         "title_left": tl, "title_right": tr, "cap_left": cl, "cap_right": cr,
         "wl_pp": wl.get("pp") or [], "wl_dp": wl.get("dp") or [],
         "p_tokens": tokens(tl) | tokens(cl) | set().union(*[tokens(x) for x in (wl.get("pp") or [])] or [set()]),
         "d_tokens": tokens(tr) | tokens(cr) | set().union(*[tokens(x) for x in (wl.get("dp") or [])] or [set()]),
-        "inre": bool(re.match(r"(?i)\s*(?:in\s+re|in\s+the\s+matter)", title)) and len(parts) < 2,
+        "inre": inre,
         "ssa": bool(re.search(r"(?i)social\s+security|commissioner", tr)),
     }
 
@@ -894,6 +1182,86 @@ ALIAS_DEF = re.compile(
     r"\s*(?:'s|s')?\s*" + ALIAS_PAREN)
 
 
+# Names a role word heads, or a role alias closes, in the opening and background: "Individual co-defendants Thomas Skinner,
+# John Harman, Carlton "Trey" Jones, III, and Larry Hollier (collectively, the "individual Defendants")" (2:19-cv-11793 doc
+# 451), "defendants PAC Housing Group, LLC ("PAC"), ..., and Richard Hamlet (collectively, "Defendants")" (2:23-cv-05740 doc
+# 284). A word listed on both sides is dropped.
+LIST_WORD = r"(?:[A-Z][\w.&'\-]*|&|and|of|the|de|du|la|van|von|d/b/a|f/k/a|a/k/a|n/k/a)"
+LIST_GAP = r"(?:\s+|\s*,\s*|\s*\([^()]{0,60}\)\s*,?\s*|\s*[\"“][^\"“”]{1,30}[\"”]\s*)"
+ROLE_LIST = re.compile(r"(?<![\w-])(?P<role>(?i:co-?\s?)?(?i:" + ROLE_ANY.pattern + r"))\s*,?\s+(?P<names>[A-Z][\w.&'\-]*(?:" + LIST_GAP + LIST_WORD + r"){0,40})")
+ALIAS_LIST = re.compile(r"(?P<names>[A-Z][\w.&'\-]*(?:" + LIST_GAP + LIST_WORD + r"){0,40}?)\s*\(\s*(?:collectively|together|jointly)\s*,?\s*"
+                        r"(?:the\s+)?[\"“](?P<alias>[^\"“”]{1,40})[\"”]\s*\)")
+
+
+def role_sides(t, body_start, chars=8000):
+    """{distinctive word: side} for the names listed with a role in t[body_start:body_start+chars]."""
+    seen: dict = collections.defaultdict(set)
+    seg_end = min(len(t), body_start + chars)
+
+    def note(names, label):
+        side = ROLE_SIDE.get(label)
+        if side not in ("plaintiff", "defendant"):
+            return
+        for w in tokens(names):
+            seen[w].add(side)
+    for m in ROLE_LIST.finditer(t, body_start, seg_end):
+        roles, _, _ = split_roles(re.sub(r"(?i)^co-?\s?", "", m.group("role")))
+        if roles:
+            note(m.group("names"), roles[0])
+    for m in ALIAS_LIST.finditer(t, body_start, seg_end):
+        am = re.search(r"(?<![A-Za-z])(" + ROLE_ANY.pattern + r")\s*$", m.group("alias"), re.I)
+        if am:
+            roles, _, _ = split_roles(am.group(1))
+            if roles:
+                note(m.group("names"), roles[0])
+    return {w: next(iter(v)) for w, v in seen.items() if len(v) == 1}
+
+
+# "Plaintiffs have filed an opposition" in the motion's sentence or the next: the movant is on the other side ("Before the
+# Court is a Motion to Stay (Rec. Doc. 154) filed by Sparta Insurance Company ("Sparta"). Plaintiffs have filed an
+# opposition", 2:22-cv-02656 doc 325). Not when a third party, a cross-claim, or a counterclaim is in play.
+OPPOSER = re.compile(r"(?i)\b(?:the\s+)?(?P<role>plaintiffs?|defendants?)\b(?-i:(?:\s+(?:[A-Z][\w.'\-]*|and|&)){0,8}?)"
+                     r"(?:\s*\([^()]{0,40}\))?\s*(?:,\s*)?(?:has|have|had)?\s*(?:timely\s+)?"
+                     r"(?:filed\s+(?:an?\s+|their\s+|his\s+|her\s+|its\s+)?(?:memorandum\s+in\s+)?(?:opposition|response\s+in\s+opposition)|"
+                     r"oppose[sd]?\b|opposed\b|respond(?:s|ed)?\s+in\s+opposition)")
+
+
+# "Six of those motions were filed by various Defendants in this case: a motion to dismiss ... by Hilcorp Energy Company
+# ...; a 12(b)(6) motion by Chevron Pipeline Company ..." (2:22-cv-01345 doc 156): the heading's role is every listed filer's
+HEAD_ROLE = re.compile(r"(?i)\b(?:filed|brought)\s+by\s+(?:each|all|the\s+following|several|various|different|the)?\s*(?:of\s+the\s+)?"
+                       r"(?:(?:groups?|sets?)\s+of\s+)?(?P<role>plaintiffs?|defendants?)\b[^:;.]{0,60}:")
+
+
+def head_side(t, m):
+    """The side a "filed by various Defendants:" heading gives a mention that its list holds, when the list names no
+    other role."""
+    a, b = m["sent"]
+    h = HEAD_ROLE.search(t, a, b)
+    if not h or not (h.end() <= m.get("pos", -1) < b):
+        return None
+    d = h.group("role").lower().startswith("d")
+    other = r"plaintiffs?" if d else r"defendants?"
+    if re.search(r"(?i)\b(?:" + other + r"|third[\s-]party|intervenors?|claimants?|limitation|cross[\s-]?claim\w*|counter[\s-]?\w+)\b",
+                 t[h.end():b]):
+        return None
+    return "defendant" if d else "plaintiff"
+
+
+def opposed_by(t, sent):
+    """The movant's side from who opposes the motion, in the mention's sentence or the next."""
+    a, b = sent
+    seg = t[a:min(len(t), b + 400)]
+    nxt = re.search(r"(?<=[a-z\d)\"”])\.\s+(?=[A-Z])", seg[b - a:])
+    if nxt:
+        seg = seg[:b - a + nxt.end()]
+    if re.search(r"(?i)third[\s-]party|cross[\s-]?(?:claim|motion)|counter[\s-]?(?:claim|plaintiff|defendant)|intervenor|limitation|claimants?\b", seg):
+        return None
+    sides = {("plaintiff" if m.group("role").lower().startswith("plaintiff") else "defendant") for m in OPPOSER.finditer(seg)}
+    if len(sides) != 1:
+        return None
+    return "defendant" if sides.pop() == "plaintiff" else "plaintiff"
+
+
 def _short_key(x):
     return re.sub(r"^the\s+", "", re.sub(r"\s+", " ", x or "").strip().lower())
 
@@ -912,6 +1280,28 @@ def alias_sides(t, body_start, chars=6000):
         if len(sides) == 1 and key and not ROLE_ANY.fullmatch(key):
             seen.setdefault(key, set()).update(sides)
     return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+
+
+# "one filed by Cemetery Tours NOLA, LLC ("CTN"), 1 the other filed by New Orleans Archdiocesan Cemeteries ... ("NOAC")2
+# (together, "Defendants")" (2:21-cv-02051 doc 83): the collective role the sentence gives the named filers, read before
+# the title's words, which a plaintiff with a like name can share ("Witches Brew Tours")
+COLLECTIVE_ROLE = re.compile(r'\(\s*(?:collectively|together|jointly)\s*,?\s*(?:the\s+)?["“](?P<role>(?:moving\s+)?(?:plaintiffs|defendants))["”]\s*\)', re.I)
+
+
+def collective_role(t, mention):
+    """plaintiff / defendant from a "(collectively, "Defendants")" that closes the opening mention's list."""
+    pos = mention.get("pos")
+    if not t or pos is None or str(mention.get("pattern", "")).startswith(("wo_", "decretal_words")):
+        return None
+    end = t.find(". ", pos)
+    seg = t[pos:end if end > 0 and end - pos < 700 else pos + 700]
+    cm = COLLECTIVE_ROLE.search(seg)
+    if not cm:
+        return None
+    d = cm.group("role").lower().endswith("defendants")
+    if re.search(r"(?i)\b(?:" + (r"plaintiffs?" if d else r"defendants?") + r"|third[\s-]party|intervenors?|claimants?)\b", seg[:cm.start()]):
+        return None
+    return "defendant" if d else "plaintiff"
 
 
 def side_of(mention, ctx):
@@ -941,11 +1331,18 @@ def side_of(mention, ctx):
         al = (ctx.get("alias_sides") or {}).get(_short_key(name))
         if al:
             return al, "short_name_defined"
+        cr = collective_role(ctx.get("t"), mention)
+        if cr:
+            return cr, "collective_role"
         s, how = name_side(name, ctx)
         if s:
             if GOV_START.search(name) and s:
                 return s, how
             return s, how
+        rs = ctx.get("role_sides") or {}
+        hits = {rs[w] for w in tokens(name) if w in rs}
+        if len(hits) == 1:
+            return hits.pop(), "role_list"
         if GOV_RE.search(name):
             return "government", "government_name"
     return "unknown", None
@@ -1073,16 +1470,30 @@ def read(text_raw, wo_text, title, wl, targets, words=None):
     can be another motion's filer (Vogel, 2:25-cv-00631 doc 58).
     Returns {target: {movant, named, side, side_how, source, pattern, quote}}."""
     targets = list(dict.fromkeys(str(x or "") for x in targets)) or [""]
-    t = normalize(text_raw, limit=14000) if text_raw else ""
+    t = normalize(text_raw, limit=READ_CHARS) if text_raw else ""
     ctx = party_context(title, t, wl)
+    ctx["t"] = t
     wo_text = wo_text or ""
     wm = _cleaned(wo_mentions(wo_text)[0]) if wo_text else []
     wflat = re.sub(r"\s+", " ", wo_text)
     wnum = [(x.start(), x.end(), x.group(1)) for x in WO_NUM_MOTION.finditer(wflat)]
     bs = body_start_of(t) if t else 0
     ctx["alias_sides"] = alias_sides(t, bs) if t else {}
-    om = _cleaned(opening_mentions(t, bs)[0]) if t else []
+    ctx["role_sides"] = role_sides(t, bs) if t else {}
+    om_raw, first_sent = opening_mentions(t, bs) if t else ([], None)
+    om = _cleaned(om_raw)
     single = len(targets) == 1
+    all_by = None
+    if t and not single:
+        ab = all_by_mention(t, bs, first_sent)
+        named = {frozenset(tokens(m["clean"]["name"])) for m in om if m.get("clean") and m["clean"]["name"] and not m.get("court")}
+        if ab:
+            ab = (_cleaned([ab]) or [None])[0]
+        # every other filer the opening names must be the same party, and every role it names the same side
+        ab_side = side_of(ab, ctx)[0] if ab else None
+        if ab and all(not x or x & tokens(ab["clean"]["name"]) for x in named) and all(
+                side_of(m, ctx)[0] in (ab_side, "unknown", "court") for m in om if m.get("clean")):
+            all_by = ab
     out = {}
     for target in targets:
         if single:
@@ -1094,6 +1505,22 @@ def read(text_raw, wo_text, title, wl, targets, words=None):
                     opick = dm[0]
                 elif dm and opick is None:
                     opick = dm[0]
+            if t and target and (opick is None or not _cites(opick, target)):
+                # the filer in the clause the motion's own cite closes: "Defendant HF Hunter Shipping Pte. Ltd. 's Emergency
+                # Motion ... (Doc. 78) and Plaintiff's Motion to Stay Release of Vessel Pending Appeal (Doc. 90)"
+                # (2:25-cv-00974 doc 92)
+                cm = _cleaned(cite_mentions(t, bs, target))
+                if cm and (opick is None or (opick.get("doc") not in (None, target)) or
+                           cm[0]["sent"][0] <= opick.get("pos", -1) < cm[0]["sent"][1] or
+                           # the opening's motion sentence cites this motion, and the first mention comes later (2:25-cv-00974
+                           # doc 92: "Defendant HF Hunter ... moves" in a later paragraph)
+                           (first_sent and cm[0]["sent"][0] <= first_sent[0] < cm[0]["sent"][1] and opick.get("pos", -1) >= cm[0]["sent"][1]) or
+                           # the cite's clause and the first mention give different sides ("Currently pending for decision is Ashley
+                           # Baustert's Amended Motion for Fees and Costs (Rec. Doc. 82)" after "Plaintiffs ... show cause",
+                           # 2:24-cv-02158 doc 84)
+                           (opick.get("doc") is None and side_of(cm[0], ctx)[0] in ("plaintiff", "defendant") and
+                            side_of(opick, ctx)[0] not in ("unknown", side_of(cm[0], ctx)[0]))):
+                    opick = cm[0]
             if t and opick is None:
                 dm = _cleaned(decretal_mentions(t, bs))
                 if dm:
@@ -1108,13 +1535,28 @@ def read(text_raw, wo_text, title, wl, targets, words=None):
             if t and target and opick is None:
                 dm = _cleaned(doc_matched_mentions(t, bs, target))
                 opick = dm[0] if dm else None
+            if t and target and (opick is None or not opick["clean"]["named"]):
+                # a named filer beside the motion's cite outranks a role alone ("by the following defendants and groups of
+                # defendants: Phillips 66 Pipeline, LLC (R. Doc. 42); ...", 2:22-cv-01345 doc 94)
+                cm = _cleaned(cite_mentions(t, bs, target))
+                if cm and (opick is None or (cm[0]["clean"]["named"] and side_of(cm[0], ctx)[0] == side_of(opick, ctx)[0])):
+                    opick = cm[0]
             if opick is None and words and words.get(target):
                 opick = words_mention(words[target])
+            if all_by is not None and wpick is None and (opick is None or (
+                    not opick["clean"]["named"] and side_of(opick, ctx)[0] == side_of(all_by, ctx)[0])):
+                opick = all_by
         per = {label: _result(m, ctx, label) for label, m in (("wo", wpick), ("opinion", opick)) if m}
         chosen = "wo" if "wo" in per else "opinion" if "opinion" in per else None
         # a docket text "X's Motion" that names only a role while the opening names the party: keep the opening's name
         if chosen == "wo" and "opinion" in per and not per["wo"]["named"] and per["opinion"]["named"] and (
                 per["opinion"]["side"] == per["wo"]["side"] or per["wo"]["side"] == "unknown"):
+            chosen = "opinion"
+        # docket text that lists several motions under several filers ("PPG's and DOTD's 14, 17 Motions to Remand") yields to
+        # the opening's filer of this motion alone ("plaintiff Plaquemines Parish Government's ("PPG") Motion to Remand (Rec.
+        # Doc. 14)", 2:26-cv-00132 doc 39)
+        if chosen == "wo" and "opinion" in per and not single and len(wpick.get("docs") or []) > 1 and per["opinion"]["named"] and \
+                _cites(opick, target):
             chosen = "opinion"
         if chosen:
             r = dict(per[chosen])
@@ -1123,6 +1565,14 @@ def read(text_raw, wo_text, title, wl, targets, words=None):
                     if label in per and per[label]["side"] != "unknown":
                         r["side"], r["side_how"] = per[label]["side"], per[label]["side_how"] + "_from_" + label
                         break
+            if r["side"] == "unknown" and t and opick is not None and opick.get("sent"):
+                side = head_side(t, opick)
+                if side:
+                    r["side"], r["side_how"] = side, "list_head_role"
+            if r["side"] == "unknown" and t and opick is not None and opick.get("sent"):
+                side = opposed_by(t, opick["sent"])
+                if side:
+                    r["side"], r["side_how"] = side, "opposed_by_role"
             out[target] = r
             continue
         # Several motions and no mention tied to this one: not read. (A fallback that took the one party every mention
