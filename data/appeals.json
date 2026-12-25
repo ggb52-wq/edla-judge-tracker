@@ -2098,6 +2098,90 @@
 "case":"2:20-cv-01350",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"24-30342",
+"caption":"Mitchell v. Dudek",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/24/24-30342-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-03-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-02493",
+"disposition":"Affirmed",
+"pages":7,
+"case":"2:23-cv-02493",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30187",
+"caption":"Jones v. AT&T",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30187.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-03-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02337",
+"disposition":"Affirmed",
+"pages":9,
+"case":"2:20-cv-02337",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30366",
+"caption":"Wimsatt v. Jaber",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30366.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-03-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-01012",
+"disposition":"Affirmed",
+"pages":11,
+"case":"2:22-cv-01012",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30245",
+"caption":"AIG Specialty Insurance v. Agee",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30245.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-02-28",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-05410",
+"disposition":"Affirmed",
+"pages":12,
+"case":"2:22-cv-05410",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30691",
+"caption":"Frickey v. Nelson",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30691.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-02-26",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-02212",
+"disposition":"Dismissed",
+"pages":3,
+"case":"2:24-cv-02212",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30111",
+"caption":"Rampart Resrc v. Rampart/Wurth Hold",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30111.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-02-24",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-06895",
+"disposition":"Affirmed",
+"pages":12,
+"case":"2:23-cv-06895",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -2197,6 +2281,10 @@
 "2026-12-24",
 "none"
 ],
+"23-30684":[
+"2026-12-24",
+"other"
+],
 "23-30721":[
 "2026-12-24",
 "none"
@@ -2214,6 +2302,10 @@
 "other"
 ],
 "23-30815":[
+"2026-12-24",
+"other"
+],
+"23-30829":[
 "2026-12-24",
 "other"
 ],
@@ -2253,13 +2345,29 @@
 "2026-12-24",
 "none"
 ],
+"24-30046":[
+"2026-12-24",
+"other"
+],
+"24-30053":[
+"2026-12-24",
+"other"
+],
 "24-30097":[
+"2026-12-24",
+"other"
+],
+"24-30101":[
 "2026-12-24",
 "other"
 ],
 "24-30107":[
 "2026-12-24",
 "other"
+],
+"24-30111":[
+"2026-12-24",
+"cv"
 ],
 "24-30121":[
 "2026-12-24",
@@ -2285,6 +2393,18 @@
 "2026-12-24",
 "other"
 ],
+"24-30179":[
+"2026-12-24",
+"other"
+],
+"24-30187":[
+"2026-12-24",
+"cv"
+],
+"24-30192":[
+"2026-12-24",
+"other"
+],
 "24-30201":[
 "2026-12-24",
 "cv"
@@ -2301,11 +2421,23 @@
 "2026-12-24",
 "none"
 ],
+"24-30240":[
+"2026-12-24",
+"other"
+],
+"24-30245":[
+"2026-12-24",
+"cv"
+],
 "24-30255":[
 "2026-12-24",
 "other"
 ],
 "24-30273":[
+"2026-12-24",
+"other"
+],
+"24-30283":[
 "2026-12-24",
 "other"
 ],
@@ -2317,6 +2449,10 @@
 "2026-12-24",
 "cv"
 ],
+"24-30294":[
+"2026-12-24",
+"none"
+],
 "24-30295":[
 "2026-12-24",
 "cv"
@@ -2325,7 +2461,23 @@
 "2026-12-24",
 "other"
 ],
+"24-30299":[
+"2026-12-24",
+"other"
+],
+"24-30303":[
+"2026-12-24",
+"other"
+],
+"24-30309":[
+"2026-12-24",
+"other"
+],
 "24-30310":[
+"2026-12-24",
+"other"
+],
+"24-30311":[
 "2026-12-24",
 "other"
 ],
@@ -2365,15 +2517,27 @@
 "2026-12-24",
 "other"
 ],
+"24-30342":[
+"2026-12-24",
+"cv"
+],
 "24-30343":[
 "2026-12-24",
 "cv"
+],
+"24-30345":[
+"2026-12-24",
+"other"
 ],
 "24-30347":[
 "2026-12-24",
 "none"
 ],
 "24-30349":[
+"2026-12-24",
+"other"
+],
+"24-30354":[
 "2026-12-24",
 "other"
 ],
@@ -2384,6 +2548,10 @@
 "24-30364":[
 "2026-12-24",
 "none"
+],
+"24-30366":[
+"2026-12-24",
+"cv"
 ],
 "24-30371":[
 "2026-12-24",
@@ -2414,6 +2582,10 @@
 "cv"
 ],
 "24-30398":[
+"2026-12-24",
+"other"
+],
+"24-30403":[
 "2026-12-24",
 "other"
 ],
@@ -2457,6 +2629,10 @@
 "2026-12-24",
 "other"
 ],
+"24-30454":[
+"2026-12-24",
+"other"
+],
 "24-30456":[
 "2026-12-24",
 "other"
@@ -2490,6 +2666,10 @@
 "cv"
 ],
 "24-30473":[
+"2026-12-24",
+"other"
+],
+"24-30480":[
 "2026-12-24",
 "other"
 ],
@@ -2538,6 +2718,10 @@
 "other"
 ],
 "24-30530":[
+"2026-12-24",
+"other"
+],
+"24-30534":[
 "2026-12-24",
 "other"
 ],
@@ -2677,6 +2861,10 @@
 "2026-12-24",
 "cv"
 ],
+"24-30625":[
+"2026-12-24",
+"other"
+],
 "24-30627":[
 "2026-12-24",
 "other"
@@ -2774,6 +2962,10 @@
 "none"
 ],
 "24-30689":[
+"2026-12-24",
+"cv"
+],
+"24-30691":[
 "2026-12-24",
 "cv"
 ],
@@ -3826,7 +4018,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":430,
+"tried":457,
 "since":"2022-01-03"
 }
 }
