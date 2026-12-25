@@ -3470,6 +3470,118 @@
 "case":"2:20-cv-01177",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30608",
+"caption":"O'Reilly v. US Army Corps of Eng",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30608.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-10-12",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01027",
+"disposition":"Reversed, vacated and remanded",
+"pages":19,
+"case":"2:21-cv-01027",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30752",
+"caption":"Otkins v. Gilboy",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30752.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-10-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01275",
+"disposition":"Affirmed, vacated and remanded",
+"pages":9,
+"case":"2:21-cv-01275",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30556",
+"caption":"Wilkinson v. Pinnacle Lodging",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30556.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-10-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-03427",
+"disposition":"Affirmed in part, vacated in part and remanded",
+"pages":12,
+"case":"2:20-cv-03427",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30360",
+"caption":"Sonder USA v. 635 N. Scott Street",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30360.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-10-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-13891",
+"disposition":"Affirmed",
+"pages":15,
+"case":"2:18-cv-13891",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30260",
+"caption":"Fleming v. Bayou Steel",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30260-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-09-27",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01476",
+"disposition":"Remanded, affirmed in part and reversed in part",
+"pages":31,
+"case":"2:20-cv-01476",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30422",
+"caption":"Johnson-Luster v. Wormuth",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30422.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-09-18",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-02235",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:19-cv-02235",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30609",
+"caption":"LA Fair Housing Action v. Azalea Garden",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30609-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-09-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00074",
+"disposition":"Remanded and dismissed",
+"pages":25,
+"case":"2:22-cv-00074",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30003",
+"caption":"Sylvester v. Chaffe McCall",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30003.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-09-08",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-02065",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:22-cv-02065",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -3490,6 +3602,10 @@
 "other"
 ],
 "21-30658":[
+"2026-12-24",
+"other"
+],
+"21-30702":[
 "2026-12-24",
 "other"
 ],
@@ -3529,6 +3645,10 @@
 "2026-12-24",
 "none"
 ],
+"22-30260":[
+"2026-12-24",
+"cv"
+],
 "22-30261":[
 "2026-12-24",
 "cv"
@@ -3561,6 +3681,14 @@
 "2026-12-24",
 "cv"
 ],
+"22-30360":[
+"2026-12-24",
+"cv"
+],
+"22-30364":[
+"2026-12-24",
+"other"
+],
 "22-30371":[
 "2026-12-24",
 "cv"
@@ -3573,9 +3701,17 @@
 "2026-12-24",
 "cv"
 ],
+"22-30408":[
+"2026-12-24",
+"other"
+],
 "22-30421":[
 "2026-12-24",
 "none"
+],
+"22-30422":[
+"2026-12-24",
+"cv"
 ],
 "22-30442":[
 "2026-12-24",
@@ -3593,6 +3729,14 @@
 "2026-12-24",
 "other"
 ],
+"22-30475":[
+"2026-12-24",
+"other"
+],
+"22-30480":[
+"2026-12-24",
+"other"
+],
 "22-30487":[
 "2026-12-24",
 "cv"
@@ -3605,11 +3749,23 @@
 "2026-12-24",
 "other"
 ],
+"22-30556":[
+"2026-12-24",
+"cv"
+],
 "22-30564":[
 "2026-12-24",
 "cv"
 ],
+"22-30568":[
+"2026-12-24",
+"other"
+],
 "22-30574":[
+"2026-12-24",
+"other"
+],
+"22-30577":[
 "2026-12-24",
 "other"
 ],
@@ -3624,6 +3780,14 @@
 "22-30607":[
 "2026-12-24",
 "other"
+],
+"22-30608":[
+"2026-12-24",
+"cv"
+],
+"22-30609":[
+"2026-12-24",
+"cv"
 ],
 "22-30630":[
 "2026-12-24",
@@ -3697,6 +3861,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30752":[
+"2026-12-24",
+"cv"
+],
 "22-30756":[
 "2026-12-24",
 "other"
@@ -3714,6 +3882,18 @@
 "other"
 ],
 "22-30764":[
+"2026-12-24",
+"other"
+],
+"22-30772":[
+"2026-12-24",
+"other"
+],
+"22-30779":[
+"2026-12-24",
+"other"
+],
+"22-30787":[
 "2026-12-24",
 "other"
 ],
@@ -3737,7 +3917,15 @@
 "2026-12-24",
 "none"
 ],
+"23-30003":[
+"2026-12-24",
+"cv"
+],
 "23-30005":[
+"2026-12-24",
+"other"
+],
+"23-30016":[
 "2026-12-24",
 "other"
 ],
@@ -3757,6 +3945,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30042":[
+"2026-12-24",
+"other"
+],
 "23-30047":[
 "2026-12-24",
 "other"
@@ -3764,6 +3956,14 @@
 "23-30050":[
 "2026-12-24",
 "cv"
+],
+"23-30057":[
+"2026-12-24",
+"other"
+],
+"23-30067":[
+"2026-12-24",
+"other"
 ],
 "23-30076":[
 "2026-12-24",
@@ -3797,6 +3997,10 @@
 "2026-12-24",
 "cv"
 ],
+"23-30095":[
+"2026-12-24",
+"other"
+],
 "23-30096":[
 "2026-12-24",
 "other"
@@ -3826,6 +4030,10 @@
 "cv"
 ],
 "23-30116":[
+"2026-12-24",
+"other"
+],
+"23-30120":[
 "2026-12-24",
 "other"
 ],
@@ -3861,6 +4069,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30148":[
+"2026-12-24",
+"other"
+],
 "23-30149":[
 "2026-12-24",
 "none"
@@ -3873,7 +4085,15 @@
 "2026-12-24",
 "other"
 ],
+"23-30154":[
+"2026-12-24",
+"other"
+],
 "23-30155":[
+"2026-12-24",
+"other"
+],
+"23-30157":[
 "2026-12-24",
 "other"
 ],
@@ -3986,6 +4206,10 @@
 "cv"
 ],
 "23-30278":[
+"2026-12-24",
+"other"
+],
+"23-30279":[
 "2026-12-24",
 "other"
 ],
@@ -7022,7 +7246,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":886,
+"tried":914,
 "since":"2022-01-03"
 }
 }
