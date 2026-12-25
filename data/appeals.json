@@ -3218,6 +3218,76 @@
 "case":"2:19-cv-12823",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"23-30687",
+"caption":"Wallace v. Louisiana State",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30687.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-12-21",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-05242",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:23-cv-05242",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30082",
+"caption":"U.S. Alliance Grp v. Cardtronics USA",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30082.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-12-18",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01074",
+"disposition":"Affirmed",
+"pages":1,
+"case":"2:21-cv-01074",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30513",
+"caption":"Pruco Life Insurance v. Dwyer",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30513.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-12-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00087",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:22-cv-00087",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30459",
+"caption":"Galan v. Deepwater Horizon Medical",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30459.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-12-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00109",
+"disposition":"Vacated and remanded",
+"pages":5,
+"case":"2:21-cv-00109",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30328",
+"caption":"Moore v. Tangipahoa Parish Sch Bd",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30328.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-12-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:65-cv-15556",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:65-cv-15556",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -3256,6 +3326,10 @@
 "22-30218":[
 "2026-12-24",
 "cv"
+],
+"22-30238":[
+"2026-12-24",
+"none"
 ],
 "22-30242":[
 "2026-12-24",
@@ -3333,6 +3407,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30690":[
+"2026-12-24",
+"none"
+],
 "22-30699":[
 "2026-12-24",
 "cv"
@@ -3342,6 +3420,10 @@
 "other"
 ],
 "22-30710":[
+"2026-12-24",
+"other"
+],
+"22-30723":[
 "2026-12-24",
 "other"
 ],
@@ -3381,9 +3463,17 @@
 "2026-12-24",
 "other"
 ],
+"23-30047":[
+"2026-12-24",
+"other"
+],
 "23-30076":[
 "2026-12-24",
 "other"
+],
+"23-30082":[
+"2026-12-24",
+"cv"
 ],
 "23-30084":[
 "2026-12-24",
@@ -3396,6 +3486,10 @@
 "23-30087":[
 "2026-12-24",
 "cv"
+],
+"23-30088":[
+"2026-12-24",
+"other"
 ],
 "23-30093":[
 "2026-12-24",
@@ -3421,9 +3515,21 @@
 "2026-12-24",
 "other"
 ],
+"23-30122":[
+"2026-12-24",
+"other"
+],
 "23-30126":[
 "2026-12-24",
 "none"
+],
+"23-30129":[
+"2026-12-24",
+"other"
+],
+"23-30141":[
+"2026-12-24",
+"other"
 ],
 "23-30142":[
 "2026-12-24",
@@ -3565,6 +3671,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30328":[
+"2026-12-24",
+"cv"
+],
 "23-30329":[
 "2026-12-24",
 "other"
@@ -3576,6 +3686,10 @@
 "23-30336":[
 "2026-12-24",
 "cv"
+],
+"23-30337":[
+"2026-12-24",
+"other"
 ],
 "23-30339":[
 "2026-12-24",
@@ -3645,7 +3759,23 @@
 "2026-12-24",
 "other"
 ],
+"23-30381":[
+"2026-12-24",
+"other"
+],
+"23-30382":[
+"2026-12-24",
+"other"
+],
+"23-30383":[
+"2026-12-24",
+"other"
+],
 "23-30384":[
+"2026-12-24",
+"other"
+],
+"23-30387":[
 "2026-12-24",
 "other"
 ],
@@ -3666,6 +3796,14 @@
 "other"
 ],
 "23-30398":[
+"2026-12-24",
+"other"
+],
+"23-30401":[
+"2026-12-24",
+"other"
+],
+"23-30402":[
 "2026-12-24",
 "other"
 ],
@@ -3728,6 +3866,10 @@
 "23-30454":[
 "2026-12-24",
 "none"
+],
+"23-30459":[
+"2026-12-24",
+"cv"
 ],
 "23-30460":[
 "2026-12-24",
@@ -3792,6 +3934,10 @@
 "23-30510":[
 "2026-12-24",
 "other"
+],
+"23-30513":[
+"2026-12-24",
+"cv"
 ],
 "23-30514":[
 "2026-12-24",
@@ -4032,6 +4178,10 @@
 "23-30685":[
 "2026-12-24",
 "other"
+],
+"23-30687":[
+"2026-12-24",
+"cv"
 ],
 "23-30691":[
 "2026-12-24",
@@ -6486,7 +6636,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":815,
+"tried":835,
 "since":"2022-01-03"
 }
 }
