@@ -2000,6 +2000,104 @@
 "case":"2:19-cv-11803",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"23-30908",
+"caption":"Inclusive Louisiana v. St. James Parish",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30908-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-04-09",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-00987",
+"disposition":"Reversed and remanded",
+"pages":23,
+"case":"2:23-cv-00987",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30340",
+"caption":"Dang v. Toyota Motor",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30340.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-04-02",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-04607",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:22-cv-04607",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30316",
+"caption":"Schexnayder v. Hooper",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30316.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-03-26",
+"district":"Eastern District of Louisiana",
+"usdc":"2:99-cv-00093",
+"disposition":"Dismissed",
+"pages":2,
+"case":"2:99-cv-00093",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30406",
+"caption":"Williams v. Integon National Insurance",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/24/24-30406-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-03-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-05977",
+"disposition":"Reversed and remanded",
+"pages":10,
+"case":"2:23-cv-05977",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30295",
+"caption":"Johnson v. Jefferson Parish Sheriff",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30295.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-03-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00080",
+"disposition":"Reversed and remanded",
+"pages":5,
+"case":"2:24-cv-00080",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30609",
+"caption":"Spriggs v. United States",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/24/24-30609-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-03-21",
+"district":"Eastern District of Louisiana",
+"usdc":"2:24-cv-00741",
+"disposition":"Vacated and remanded",
+"pages":6,
+"case":"2:24-cv-00741",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30562",
+"caption":"Mackey v. American Multi-Cinema",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30562.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-03-20",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01350",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:20-cv-01350",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -2115,11 +2213,19 @@
 "2026-12-24",
 "other"
 ],
+"23-30815":[
+"2026-12-24",
+"other"
+],
 "23-30848":[
 "2026-12-24",
 "other"
 ],
 "23-30854":[
+"2026-12-24",
+"other"
+],
+"23-30877":[
 "2026-12-24",
 "other"
 ],
@@ -2135,6 +2241,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30908":[
+"2026-12-24",
+"cv"
+],
 "24-30036":[
 "2026-12-24",
 "other"
@@ -2144,6 +2254,10 @@
 "none"
 ],
 "24-30097":[
+"2026-12-24",
+"other"
+],
+"24-30107":[
 "2026-12-24",
 "other"
 ],
@@ -2164,6 +2278,10 @@
 "other"
 ],
 "24-30170":[
+"2026-12-24",
+"other"
+],
+"24-30173":[
 "2026-12-24",
 "other"
 ],
@@ -2199,9 +2317,25 @@
 "2026-12-24",
 "cv"
 ],
+"24-30295":[
+"2026-12-24",
+"cv"
+],
+"24-30296":[
+"2026-12-24",
+"other"
+],
+"24-30310":[
+"2026-12-24",
+"other"
+],
 "24-30315":[
 "2026-12-24",
 "none"
+],
+"24-30316":[
+"2026-12-24",
+"cv"
 ],
 "24-30318":[
 "2026-12-24",
@@ -2223,6 +2357,14 @@
 "2026-12-24",
 "cv"
 ],
+"24-30340":[
+"2026-12-24",
+"cv"
+],
+"24-30341":[
+"2026-12-24",
+"other"
+],
 "24-30343":[
 "2026-12-24",
 "cv"
@@ -2231,9 +2373,21 @@
 "2026-12-24",
 "none"
 ],
+"24-30349":[
+"2026-12-24",
+"other"
+],
+"24-30358":[
+"2026-12-24",
+"other"
+],
 "24-30364":[
 "2026-12-24",
 "none"
+],
+"24-30371":[
+"2026-12-24",
+"other"
 ],
 "24-30377":[
 "2026-12-24",
@@ -2259,6 +2413,18 @@
 "2026-12-24",
 "cv"
 ],
+"24-30398":[
+"2026-12-24",
+"other"
+],
+"24-30404":[
+"2026-12-24",
+"other"
+],
+"24-30406":[
+"2026-12-24",
+"cv"
+],
 "24-30413":[
 "2026-12-24",
 "other"
@@ -2275,6 +2441,10 @@
 "2026-12-24",
 "other"
 ],
+"24-30441":[
+"2026-12-24",
+"other"
+],
 "24-30442":[
 "2026-12-24",
 "other"
@@ -2287,9 +2457,21 @@
 "2026-12-24",
 "other"
 ],
+"24-30456":[
+"2026-12-24",
+"other"
+],
 "24-30457":[
 "2026-12-24",
 "none"
+],
+"24-30459":[
+"2026-12-24",
+"other"
+],
+"24-30462":[
+"2026-12-24",
+"other"
 ],
 "24-30464":[
 "2026-12-24",
@@ -2342,6 +2524,14 @@
 "24-30517":[
 "2026-12-24",
 "cv"
+],
+"24-30520":[
+"2026-12-24",
+"other"
+],
+"24-30525":[
+"2026-12-24",
+"other"
 ],
 "24-30526":[
 "2026-12-24",
@@ -2399,6 +2589,10 @@
 "2026-12-24",
 "none"
 ],
+"24-30562":[
+"2026-12-24",
+"cv"
+],
 "24-30563":[
 "2026-12-24",
 "other"
@@ -2412,6 +2606,10 @@
 "other"
 ],
 "24-30570":[
+"2026-12-24",
+"other"
+],
+"24-30571":[
 "2026-12-24",
 "other"
 ],
@@ -2446,6 +2644,10 @@
 "24-30608":[
 "2026-12-24",
 "other"
+],
+"24-30609":[
+"2026-12-24",
+"cv"
 ],
 "24-30611":[
 "2026-12-24",
@@ -2490,6 +2692,10 @@
 "24-30639":[
 "2026-12-24",
 "other"
+],
+"24-30642":[
+"2026-12-24",
+"none"
 ],
 "24-30646":[
 "2026-12-24",
@@ -3620,7 +3826,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":403,
+"tried":430,
 "since":"2022-01-03"
 }
 }
