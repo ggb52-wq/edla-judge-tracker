@@ -5346,6 +5346,104 @@
 "case":"2:20-cv-02274",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"20-30568",
+"caption":"Weinhoffer v. Davie Shoring",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30568-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-01-20",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-11175",
+"disposition":"Reversed and remanded",
+"pages":9,
+"case":"2:19-cv-11175",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30364",
+"caption":"O'Brien's Resp Manage v. BP Expl & Prod, et",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30364-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-01-19",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-01418",
+"disposition":"Remanded, affirmed in part and reversed in part",
+"pages":31,
+"case":"2:19-cv-01418",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30186",
+"caption":"Sylvester v. Chaffe McCall",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30186-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-01-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02469",
+"disposition":"Vacated and remanded",
+"pages":10,
+"case":"2:20-cv-02469",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30056",
+"caption":"BlueTarp Fincl v. Robertson",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30056.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-01-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-13006",
+"disposition":"",
+"pages":4,
+"case":"2:19-cv-13006",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30101",
+"caption":"Betts v. Brennan",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30101-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-01-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-14680",
+"disposition":"Reversed and remanded",
+"pages":12,
+"case":"2:19-cv-14680",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30176",
+"caption":"Gilbert v. Cortazzo",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30176.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-01-07",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-03428",
+"disposition":"",
+"pages":3,
+"case":"2:20-cv-03428",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30347",
+"caption":"Taylor v. B & J Martin",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30347.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-01-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-08941",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:18-cv-08941",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -5360,6 +5458,10 @@
 "17-30611":[
 "2026-12-25",
 "none"
+],
+"18-30699":[
+"2026-12-25",
+"other"
 ],
 "19-30199":[
 "2026-12-25",
@@ -5394,6 +5496,18 @@
 "other"
 ],
 "19-30783":[
+"2026-12-25",
+"other"
+],
+"20-30001":[
+"2026-12-25",
+"other"
+],
+"20-30019":[
+"2026-12-25",
+"other"
+],
+"20-30045":[
 "2026-12-25",
 "other"
 ],
@@ -5461,6 +5575,10 @@
 "2026-12-25",
 "cv"
 ],
+"20-30364":[
+"2026-12-25",
+"cv"
+],
 "20-30382":[
 "2026-12-25",
 "other"
@@ -5485,6 +5603,10 @@
 "2026-12-25",
 "other"
 ],
+"20-30438":[
+"2026-12-25",
+"other"
+],
 "20-30502":[
 "2026-12-25",
 "cv"
@@ -5504,6 +5626,10 @@
 "20-30527":[
 "2026-12-25",
 "other"
+],
+"20-30568":[
+"2026-12-25",
+"cv"
 ],
 "20-30592":[
 "2026-12-25",
@@ -5550,6 +5676,10 @@
 "other"
 ],
 "20-30731":[
+"2026-12-25",
+"other"
+],
+"20-30732":[
 "2026-12-25",
 "other"
 ],
@@ -5621,6 +5751,14 @@
 "2026-12-25",
 "cv"
 ],
+"21-30056":[
+"2026-12-25",
+"cv"
+],
+"21-30059":[
+"2026-12-25",
+"other"
+],
 "21-30060":[
 "2026-12-25",
 "other"
@@ -5660,6 +5798,10 @@
 "21-30100":[
 "2026-12-25",
 "none"
+],
+"21-30101":[
+"2026-12-25",
+"cv"
 ],
 "21-30102":[
 "2026-12-25",
@@ -5721,9 +5863,17 @@
 "2026-12-25",
 "other"
 ],
+"21-30176":[
+"2026-12-25",
+"cv"
+],
 "21-30179":[
 "2026-12-25",
 "other"
+],
+"21-30186":[
+"2026-12-25",
+"cv"
 ],
 "21-30188":[
 "2026-12-25",
@@ -5737,7 +5887,15 @@
 "2026-12-25",
 "none"
 ],
+"21-30195":[
+"2026-12-25",
+"other"
+],
 "21-30196":[
+"2026-12-25",
+"other"
+],
+"21-30199":[
 "2026-12-25",
 "other"
 ],
@@ -5769,6 +5927,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30216":[
+"2026-12-25",
+"other"
+],
 "21-30219":[
 "2026-12-25",
 "other"
@@ -5793,6 +5955,10 @@
 "2026-12-25",
 "cv"
 ],
+"21-30234":[
+"2026-12-25",
+"other"
+],
 "21-30237":[
 "2026-12-25",
 "cv"
@@ -5806,6 +5972,10 @@
 "other"
 ],
 "21-30250":[
+"2026-12-25",
+"other"
+],
+"21-30252":[
 "2026-12-25",
 "other"
 ],
@@ -5873,6 +6043,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30311":[
+"2026-12-25",
+"other"
+],
 "21-30314":[
 "2026-12-25",
 "cv"
@@ -5932,6 +6106,10 @@
 "21-30345":[
 "2026-12-25",
 "other"
+],
+"21-30347":[
+"2026-12-25",
+"cv"
 ],
 "21-30353":[
 "2026-12-25",
@@ -11158,7 +11336,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1451,
+"tried":1471,
 "since":"2022-01-03"
 }
 }
