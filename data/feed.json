@@ -2260,13 +2260,5 @@
 {"at":"2026-12-11T12:22-06:00","case":"2:25-cv-02250","doc":"26","event":"Order","title":"Smith v. Hancock Whitney Bank","judge":"DJP","src":"cl"},
 {"at":"2026-12-11T12:22-06:00","case":"2:25-cv-01185","doc":"17","event":"Order Dismissing Case","title":"Gemechu v. Stotler","judge":"JCZ","src":"cl"},
 {"at":"2026-12-11T12:22-06:00","case":"2:23-cv-03111","doc":"200","event":"Order AND ~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Juluke v. Davis","judge":"BSL","src":"cl"},
-{"at":"2026-12-11T12:22-06:00","case":"2:22-cv-03963","doc":"41","event":"Order AND Set Hearings","title":"United Fire and Casualty Company v. James Monte' Contractor, Inc.","judge":"CJB","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:26-cv-02821","doc":"6","event":"Order","title":"White v. Collins, III","judge":"SSV","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:26-cv-02816","doc":"3","event":"Extension of Time to Answer","title":"Champlin v. East Jefferson Physicians Group, LLC","judge":"WBV","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:26-cv-02812","doc":"2","event":"Proceed In Forma Pauperis","title":"Harris v. Youth Villages, Inc.","judge":"NJB","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:26-cv-02672","doc":"117","event":"Order","title":"In the Matter of Nave Shipping S.A.","judge":"WBV","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:26-cv-02162","doc":"28","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Pearson v. Bourg","judge":"JCZ","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:26-cv-00240","doc":"","event":"Order on Motion for Extension of Time to File Response/Reply","title":"Waller v. Hartford Life and Accident Insurance Company","judge":"WBV","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:25-cv-02250","doc":"25","event":"Order Setting/Resetting Hearing on Motion","title":"Smith v. Hancock Whitney Bank","judge":"DJP","src":"cl"},
-{"at":"2026-12-11T11:20-06:00","case":"2:23-cv-01775","doc":"167","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"Hughes v. Uber Technologies, Inc.","judge":"WJC","src":"cl"}
+{"at":"2026-12-11T12:22-06:00","case":"2:22-cv-03963","doc":"41","event":"Order AND Set Hearings","title":"United Fire and Casualty Company v. James Monte' Contractor, Inc.","judge":"CJB","src":"cl"}
 ]
