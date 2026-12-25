@@ -3582,6 +3582,118 @@
 "case":"2:22-cv-02065",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30245",
+"caption":"Phillips v. L. Brands Service",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30245-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-09-08",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00844",
+"disposition":"Affirmed",
+"pages":19,
+"case":"2:21-cv-00844",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30572",
+"caption":"Larpenter v. Vera",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30572.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-08-29",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00376",
+"disposition":"Affirmed, reversed and remanded",
+"pages":16,
+"case":"2:21-cv-00376",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30407",
+"caption":"Lousteau v. Holy Cross College",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30407-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-08-28",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01457",
+"disposition":"Vacated and remanded",
+"pages":4,
+"case":"2:21-cv-01457",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30061",
+"caption":"Reddick v. Medtronic",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30061.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-08-24",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-02715",
+"disposition":"Affirmed",
+"pages":7,
+"case":"2:22-cv-02715",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30585",
+"caption":"Muslow v. LA State Univ & Agri",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30585.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-08-24",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-11793",
+"disposition":"Remanded, reversed and affirmed",
+"pages":28,
+"case":"2:19-cv-11793",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30526",
+"caption":"Jack v. Evonik Corporation",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30526-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-08-22",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-01520",
+"disposition":"Reversed, remanded and vacated",
+"pages":28,
+"case":"2:22-cv-01520",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30602",
+"caption":"AKD Invsts v. Magazine Invsts I",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30602-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-08-18",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00619",
+"disposition":"Affirmed",
+"pages":12,
+"case":"2:22-cv-00619",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30399",
+"caption":"McIntosh v. Goings",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30399.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-08-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01719",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:21-cv-01719",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -3625,6 +3737,14 @@
 "2026-12-24",
 "other"
 ],
+"22-30143":[
+"2026-12-24",
+"other"
+],
+"22-30169":[
+"2026-12-24",
+"other"
+],
 "22-30172":[
 "2026-12-24",
 "other"
@@ -3645,6 +3765,10 @@
 "2026-12-24",
 "none"
 ],
+"22-30245":[
+"2026-12-24",
+"cv"
+],
 "22-30260":[
 "2026-12-24",
 "cv"
@@ -3653,15 +3777,27 @@
 "2026-12-24",
 "cv"
 ],
+"22-30271":[
+"2026-12-24",
+"other"
+],
 "22-30277":[
 "2026-12-24",
 "none"
+],
+"22-30280":[
+"2026-12-24",
+"other"
 ],
 "22-30294":[
 "2026-12-24",
 "other"
 ],
 "22-30302":[
+"2026-12-24",
+"other"
+],
+"22-30309":[
 "2026-12-24",
 "other"
 ],
@@ -3673,6 +3809,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30318":[
+"2026-12-24",
+"other"
+],
 "22-30320":[
 "2026-12-24",
 "cv"
@@ -3680,6 +3820,10 @@
 "22-30327":[
 "2026-12-24",
 "cv"
+],
+"22-30329":[
+"2026-12-24",
+"other"
 ],
 "22-30360":[
 "2026-12-24",
@@ -3701,6 +3845,18 @@
 "2026-12-24",
 "cv"
 ],
+"22-30383":[
+"2026-12-24",
+"none"
+],
+"22-30399":[
+"2026-12-24",
+"cv"
+],
+"22-30407":[
+"2026-12-24",
+"cv"
+],
 "22-30408":[
 "2026-12-24",
 "other"
@@ -3713,6 +3869,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30436":[
+"2026-12-24",
+"other"
+],
 "22-30442":[
 "2026-12-24",
 "none"
@@ -3722,6 +3882,10 @@
 "cv"
 ],
 "22-30457":[
+"2026-12-24",
+"other"
+],
+"22-30461":[
 "2026-12-24",
 "other"
 ],
@@ -3741,11 +3905,23 @@
 "2026-12-24",
 "cv"
 ],
+"22-30526":[
+"2026-12-24",
+"cv"
+],
 "22-30539":[
 "2026-12-24",
 "cv"
 ],
+"22-30540":[
+"2026-12-24",
+"other"
+],
 "22-30547":[
+"2026-12-24",
+"other"
+],
+"22-30553":[
 "2026-12-24",
 "other"
 ],
@@ -3761,6 +3937,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30572":[
+"2026-12-24",
+"cv"
+],
 "22-30574":[
 "2026-12-24",
 "other"
@@ -3773,9 +3953,21 @@
 "2026-12-24",
 "none"
 ],
+"22-30585":[
+"2026-12-24",
+"cv"
+],
+"22-30588":[
+"2026-12-24",
+"other"
+],
 "22-30599":[
 "2026-12-24",
 "other"
+],
+"22-30602":[
+"2026-12-24",
+"cv"
 ],
 "22-30607":[
 "2026-12-24",
@@ -3798,6 +3990,10 @@
 "other"
 ],
 "22-30643":[
+"2026-12-24",
+"other"
+],
+"22-30653":[
 "2026-12-24",
 "other"
 ],
@@ -3937,6 +4133,10 @@
 "2026-12-24",
 "none"
 ],
+"23-30035":[
+"2026-12-24",
+"other"
+],
 "23-30038":[
 "2026-12-24",
 "other"
@@ -3961,11 +4161,19 @@
 "2026-12-24",
 "other"
 ],
+"23-30061":[
+"2026-12-24",
+"cv"
+],
 "23-30067":[
 "2026-12-24",
 "other"
 ],
 "23-30076":[
+"2026-12-24",
+"other"
+],
+"23-30077":[
 "2026-12-24",
 "other"
 ],
@@ -4006,6 +4214,10 @@
 "other"
 ],
 "23-30100":[
+"2026-12-24",
+"other"
+],
+"23-30101":[
 "2026-12-24",
 "other"
 ],
@@ -4173,6 +4385,10 @@
 "2026-12-24",
 "cv"
 ],
+"23-30243":[
+"2026-12-24",
+"other"
+],
 "23-30244":[
 "2026-12-24",
 "other"
@@ -4218,6 +4434,10 @@
 "other"
 ],
 "23-30288":[
+"2026-12-24",
+"other"
+],
+"23-30292":[
 "2026-12-24",
 "other"
 ],
@@ -7246,7 +7466,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":914,
+"tried":941,
 "since":"2022-01-03"
 }
 }
