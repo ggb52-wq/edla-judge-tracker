@@ -4100,6 +4100,104 @@
 "case":"2:18-cv-04844",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30153",
+"caption":"Collins v. Ingle",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30153.1.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-27",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-07465",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:18-cv-07465",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30678",
+"caption":"Autin v. Goings",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30678.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-19",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01214",
+"disposition":"Reversed and vacated",
+"pages":10,
+"case":"2:20-cv-01214",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30418",
+"caption":"Ratley v. Beck",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30418.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-18",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-02362",
+"disposition":"Vacated and remanded",
+"pages":2,
+"case":"2:21-cv-02362",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30053",
+"caption":"Vallee v. Crown Equipment",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30053.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-16",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01571",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:20-cv-01571",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30404",
+"caption":"Wilkins v. Liberto",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30404.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02728",
+"disposition":"Dismissed",
+"pages":1,
+"case":"2:20-cv-02728",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30148",
+"caption":"Wightman v. Ameritas Life Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30148.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-11628",
+"disposition":"",
+"pages":10,
+"case":"2:19-cv-11628",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30705",
+"caption":"Exceptional Dental v. Bankers Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30705.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00003",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:22-cv-00003",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -4131,6 +4229,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30148":[
+"2026-12-25",
+"cv"
+],
 "21-30179":[
 "2026-12-25",
 "other"
@@ -4143,9 +4245,17 @@
 "2026-12-25",
 "none"
 ],
+"21-30607":[
+"2026-12-25",
+"other"
+],
 "21-30620":[
 "2026-12-24",
 "cv"
+],
+"21-30637":[
+"2026-12-25",
+"other"
 ],
 "21-30638":[
 "2026-12-24",
@@ -4155,9 +4265,17 @@
 "2026-12-24",
 "other"
 ],
+"21-30666":[
+"2026-12-25",
+"none"
+],
 "21-30672":[
 "2026-12-25",
 "other"
+],
+"21-30678":[
+"2026-12-25",
+"cv"
 ],
 "21-30702":[
 "2026-12-24",
@@ -4195,6 +4313,10 @@
 "2026-12-25",
 "other"
 ],
+"22-30053":[
+"2026-12-25",
+"cv"
+],
 "22-30080":[
 "2026-12-25",
 "cv"
@@ -4206,6 +4328,10 @@
 "22-30110":[
 "2026-12-25",
 "cv"
+],
+"22-30114":[
+"2026-12-25",
+"none"
 ],
 "22-30125":[
 "2026-12-24",
@@ -4223,11 +4349,19 @@
 "2026-12-25",
 "other"
 ],
+"22-30153":[
+"2026-12-25",
+"cv"
+],
 "22-30162":[
 "2026-12-25",
 "cv"
 ],
 "22-30164":[
+"2026-12-25",
+"other"
+],
+"22-30168":[
 "2026-12-25",
 "other"
 ],
@@ -4254,6 +4388,10 @@
 "22-30221":[
 "2026-12-25",
 "cv"
+],
+"22-30236":[
+"2026-12-25",
+"other"
 ],
 "22-30238":[
 "2026-12-24",
@@ -4371,6 +4509,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30361":[
+"2026-12-25",
+"other"
+],
 "22-30364":[
 "2026-12-24",
 "other"
@@ -4427,6 +4569,10 @@
 "2026-12-25",
 "other"
 ],
+"22-30404":[
+"2026-12-25",
+"cv"
+],
 "22-30405":[
 "2026-12-25",
 "cv"
@@ -4443,9 +4589,17 @@
 "2026-12-25",
 "other"
 ],
+"22-30411":[
+"2026-12-25",
+"other"
+],
 "22-30412":[
 "2026-12-25",
 "other"
+],
+"22-30418":[
+"2026-12-25",
+"cv"
 ],
 "22-30421":[
 "2026-12-24",
@@ -4511,6 +4665,10 @@
 "2026-12-25",
 "other"
 ],
+"22-30489":[
+"2026-12-25",
+"other"
+],
 "22-30491":[
 "2026-12-24",
 "other"
@@ -4543,6 +4701,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30551":[
+"2026-12-25",
+"other"
+],
 "22-30552":[
 "2026-12-25",
 "cv"
@@ -4571,6 +4733,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30569":[
+"2026-12-25",
+"other"
+],
 "22-30572":[
 "2026-12-24",
 "cv"
@@ -4585,6 +4751,10 @@
 ],
 "22-30577":[
 "2026-12-24",
+"other"
+],
+"22-30580":[
+"2026-12-25",
 "other"
 ],
 "22-30581":[
@@ -4627,6 +4797,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30613":[
+"2026-12-25",
+"other"
+],
 "22-30614":[
 "2026-12-25",
 "cv"
@@ -4634,6 +4808,10 @@
 "22-30615":[
 "2026-12-24",
 "cv"
+],
+"22-30616":[
+"2026-12-25",
+"other"
 ],
 "22-30620":[
 "2026-12-24",
@@ -4727,6 +4905,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30705":[
+"2026-12-25",
+"cv"
+],
 "22-30708":[
 "2026-12-24",
 "other"
@@ -4752,6 +4934,10 @@
 "other"
 ],
 "22-30728":[
+"2026-12-25",
+"other"
+],
+"22-30732":[
 "2026-12-25",
 "other"
 ],
@@ -4897,6 +5083,10 @@
 ],
 "23-30035":[
 "2026-12-24",
+"other"
+],
+"23-30036":[
+"2026-12-25",
 "other"
 ],
 "23-30038":[
@@ -8240,7 +8430,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1033,
+"tried":1056,
 "since":"2022-01-03"
 }
 }
