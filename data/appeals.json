@@ -3848,6 +3848,146 @@
 "case":"2:21-cv-02106",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30080",
+"caption":"OnPath Fed Crdt Un v. US Dept of Trea",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30080-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-07-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01367",
+"disposition":"Affirmed",
+"pages":10,
+"case":"2:20-cv-01367",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30753",
+"caption":"Winston v. USPS",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30753.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-29",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01402",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:20-cv-01402",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30221",
+"caption":"Robert v. Maurice",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30221.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-28",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-11632",
+"disposition":"Affirmed",
+"pages":9,
+"case":"2:18-cv-11632",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30790",
+"caption":"Matarrese v. Zurich American Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30790.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-21",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01651",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:21-cv-01651",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30027",
+"caption":"Pittman v. 22nd Judicial District Ct",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30027.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-19",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-02242",
+"disposition":"Dismissed",
+"pages":2,
+"case":"2:22-cv-02242",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30799",
+"caption":"Louisiana State v. NOAA",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30799-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-06-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01523",
+"disposition":"Affirmed",
+"pages":18,
+"case":"2:21-cv-01523",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30767",
+"caption":"Bright v. Martin",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30767.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-03232",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:20-cv-03232",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30388",
+"caption":"Kimble v. Correcthealth Jefferson",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30388.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-12",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00409",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:21-cv-00409",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30162",
+"caption":"McKnight v. Janssen Biotech",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30162.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-06-12",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01399",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:21-cv-01399",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30761",
+"caption":"Barrosse v. Huntington Ingalls",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30761-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-06-12",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02042",
+"disposition":"Reversed and remanded",
+"pages":16,
+"case":"2:20-cv-02042",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -3863,6 +4003,10 @@
 "2026-12-24",
 "other"
 ],
+"21-30105":[
+"2026-12-25",
+"other"
+],
 "21-30179":[
 "2026-12-25",
 "other"
@@ -3870,6 +4014,10 @@
 "21-30359":[
 "2026-12-24",
 "other"
+],
+"21-30501":[
+"2026-12-25",
+"none"
 ],
 "21-30620":[
 "2026-12-24",
@@ -3881,6 +4029,10 @@
 ],
 "21-30658":[
 "2026-12-24",
+"other"
+],
+"21-30672":[
+"2026-12-25",
 "other"
 ],
 "21-30702":[
@@ -3899,8 +4051,16 @@
 "2026-12-24",
 "none"
 ],
+"21-30761":[
+"2026-12-25",
+"cv"
+],
 "22-30041":[
 "2026-12-24",
+"cv"
+],
+"22-30080":[
+"2026-12-25",
 "cv"
 ],
 "22-30125":[
@@ -3914,6 +4074,10 @@
 "22-30147":[
 "2026-12-25",
 "other"
+],
+"22-30162":[
+"2026-12-25",
+"cv"
 ],
 "22-30164":[
 "2026-12-25",
@@ -3937,6 +4101,10 @@
 ],
 "22-30218":[
 "2026-12-24",
+"cv"
+],
+"22-30221":[
+"2026-12-25",
 "cv"
 ],
 "22-30238":[
@@ -4063,6 +4231,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30377":[
+"2026-12-25",
+"other"
+],
 "22-30382":[
 "2026-12-24",
 "cv"
@@ -4070,6 +4242,10 @@
 "22-30383":[
 "2026-12-24",
 "none"
+],
+"22-30388":[
+"2026-12-25",
+"cv"
 ],
 "22-30391":[
 "2026-12-25",
@@ -4096,6 +4272,10 @@
 "other"
 ],
 "22-30409":[
+"2026-12-25",
+"other"
+],
+"22-30412":[
 "2026-12-25",
 "other"
 ],
@@ -4303,11 +4483,23 @@
 "2026-12-24",
 "cv"
 ],
+"22-30663":[
+"2026-12-25",
+"other"
+],
 "22-30690":[
 "2026-12-24",
 "none"
 ],
+"22-30692":[
+"2026-12-25",
+"other"
+],
 "22-30693":[
+"2026-12-25",
+"other"
+],
+"22-30696":[
 "2026-12-25",
 "other"
 ],
@@ -4331,6 +4523,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30709":[
+"2026-12-25",
+"other"
+],
 "22-30710":[
 "2026-12-24",
 "other"
@@ -4345,6 +4541,10 @@
 ],
 "22-30723":[
 "2026-12-24",
+"other"
+],
+"22-30728":[
+"2026-12-25",
 "other"
 ],
 "22-30734":[
@@ -4363,6 +4563,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30753":[
+"2026-12-25",
+"cv"
+],
 "22-30756":[
 "2026-12-24",
 "other"
@@ -4379,9 +4583,17 @@
 "2026-12-24",
 "other"
 ],
+"22-30763":[
+"2026-12-25",
+"other"
+],
 "22-30764":[
 "2026-12-24",
 "other"
+],
+"22-30767":[
+"2026-12-25",
+"cv"
 ],
 "22-30772":[
 "2026-12-24",
@@ -4395,6 +4607,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30790":[
+"2026-12-25",
+"cv"
+],
 "22-30793":[
 "2026-12-24",
 "other"
@@ -4402,6 +4618,14 @@
 "22-30794":[
 "2026-12-24",
 "other"
+],
+"22-30795":[
+"2026-12-25",
+"other"
+],
+"22-30799":[
+"2026-12-25",
+"cv"
 ],
 "22-30806":[
 "2026-12-24",
@@ -4447,6 +4671,10 @@
 "2026-12-25",
 "other"
 ],
+"23-30027":[
+"2026-12-25",
+"cv"
+],
 "23-30030":[
 "2026-12-24",
 "none"
@@ -4474,6 +4702,10 @@
 "23-30050":[
 "2026-12-24",
 "cv"
+],
+"23-30054":[
+"2026-12-25",
+"other"
 ],
 "23-30057":[
 "2026-12-24",
@@ -7788,7 +8020,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":983,
+"tried":1006,
 "since":"2022-01-03"
 }
 }
