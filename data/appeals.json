@@ -2938,6 +2938,132 @@
 "case":"2:22-cv-04391",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"23-30773",
+"caption":"Burke v. GeoVera Spclty Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30773.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-04-16",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-02352",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:23-cv-02352",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30657",
+"caption":"Ross v. Ceres Gulf",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30657.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-04-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-13929",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:19-cv-13929",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30449",
+"caption":"Ackel v. Martynenko",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30449.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-04-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00542",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:21-cv-00542",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30393",
+"caption":"Miller v. Michaels Stores",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30393-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2024-04-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00359",
+"disposition":"Affirmed",
+"pages":11,
+"case":"2:22-cv-00359",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30820",
+"caption":"Kelton Spann v. Bogalusa Clerk of Court",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30820.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-03-28",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00519",
+"disposition":"Dismissed",
+"pages":4,
+"case":"2:21-cv-00519",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30087",
+"caption":"Fucich Contracting, Inc v. Travelers Cslty",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30087.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-03-28",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-02885",
+"disposition":"Affirmed",
+"pages":1,
+"case":"2:18-cv-02885",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30392",
+"caption":"Mackey v. American Multi-Cinema",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30392.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-03-20",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01350",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:20-cv-01350",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30566",
+"caption":"Weinhoffer v. Davie Shoring",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30566.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-03-19",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-11175",
+"disposition":"Rendered, affirmed and reversed in part",
+"pages":13,
+"case":"2:19-cv-11175",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30707",
+"caption":"Smith v. Bogalusa City",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30707.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-03-18",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-03380",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:22-cv-03380",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -2962,6 +3088,10 @@
 "none"
 ],
 "22-30125":[
+"2026-12-24",
+"other"
+],
+"22-30194":[
 "2026-12-24",
 "other"
 ],
@@ -3029,7 +3159,15 @@
 "2026-12-24",
 "none"
 ],
+"23-30076":[
+"2026-12-24",
+"other"
+],
 "23-30085":[
+"2026-12-24",
+"cv"
+],
+"23-30087":[
 "2026-12-24",
 "cv"
 ],
@@ -3056,6 +3194,10 @@
 "23-30142":[
 "2026-12-24",
 "cv"
+],
+"23-30149":[
+"2026-12-24",
+"none"
 ],
 "23-30151":[
 "2026-12-24",
@@ -3085,6 +3227,10 @@
 "2026-12-24",
 "cv"
 ],
+"23-30231":[
+"2026-12-24",
+"none"
+],
 "23-30244":[
 "2026-12-24",
 "other"
@@ -3108,6 +3254,10 @@
 "23-30277":[
 "2026-12-24",
 "cv"
+],
+"23-30281":[
+"2026-12-24",
+"other"
 ],
 "23-30288":[
 "2026-12-24",
@@ -3157,6 +3307,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30356":[
+"2026-12-24",
+"other"
+],
 "23-30357":[
 "2026-12-24",
 "other"
@@ -3168,6 +3322,14 @@
 "23-30379":[
 "2026-12-24",
 "other"
+],
+"23-30392":[
+"2026-12-24",
+"cv"
+],
+"23-30393":[
+"2026-12-24",
+"cv"
 ],
 "23-30397":[
 "2026-12-24",
@@ -3181,6 +3343,10 @@
 "2026-12-24",
 "none"
 ],
+"23-30419":[
+"2026-12-24",
+"other"
+],
 "23-30424":[
 "2026-12-24",
 "cv"
@@ -3193,6 +3359,10 @@
 "2026-12-24",
 "cv"
 ],
+"23-30430":[
+"2026-12-24",
+"other"
+],
 "23-30444":[
 "2026-12-24",
 "other"
@@ -3200,6 +3370,10 @@
 "23-30448":[
 "2026-12-24",
 "other"
+],
+"23-30449":[
+"2026-12-24",
+"cv"
 ],
 "23-30452":[
 "2026-12-24",
@@ -3214,6 +3388,10 @@
 "other"
 ],
 "23-30467":[
+"2026-12-24",
+"other"
+],
+"23-30475":[
 "2026-12-24",
 "other"
 ],
@@ -3269,6 +3447,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30535":[
+"2026-12-24",
+"other"
+],
 "23-30552":[
 "2026-12-24",
 "cv"
@@ -3285,9 +3467,25 @@
 "2026-12-24",
 "other"
 ],
+"23-30564":[
+"2026-12-24",
+"other"
+],
 "23-30565":[
 "2026-12-24",
 "cv"
+],
+"23-30566":[
+"2026-12-24",
+"cv"
+],
+"23-30567":[
+"2026-12-24",
+"other"
+],
+"23-30574":[
+"2026-12-24",
+"other"
 ],
 "23-30583":[
 "2026-12-24",
@@ -3302,6 +3500,10 @@
 "other"
 ],
 "23-30596":[
+"2026-12-24",
+"other"
+],
+"23-30603":[
 "2026-12-24",
 "other"
 ],
@@ -3336,6 +3538,10 @@
 "23-30620":[
 "2026-12-24",
 "cv"
+],
+"23-30621":[
+"2026-12-24",
+"other"
 ],
 "23-30629":[
 "2026-12-24",
@@ -3374,6 +3580,10 @@
 "other"
 ],
 "23-30655":[
+"2026-12-24",
+"cv"
+],
+"23-30657":[
 "2026-12-24",
 "cv"
 ],
@@ -3436,6 +3646,10 @@
 "23-30704":[
 "2026-12-24",
 "other"
+],
+"23-30707":[
+"2026-12-24",
+"cv"
 ],
 "23-30709":[
 "2026-12-24",
@@ -3505,6 +3719,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30773":[
+"2026-12-24",
+"cv"
+],
 "23-30774":[
 "2026-12-24",
 "other"
@@ -3556,6 +3774,10 @@
 "23-30815":[
 "2026-12-24",
 "other"
+],
+"23-30820":[
+"2026-12-24",
+"cv"
 ],
 "23-30822":[
 "2026-12-24",
@@ -5838,7 +6060,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":723,
+"tried":747,
 "since":"2022-01-03"
 }
 }
