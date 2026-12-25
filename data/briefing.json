@@ -1,15 +1,17 @@
 {
- "updated": "2026-12-24T01:25Z",
+ "updated": "2026-12-25T01:51Z",
  "lead": {
-  "title": "Rule 37(e) sanctions and jurisdictional tests dominate the week",
-  "dek": "The week’s rulings reveal the court’s strict enforcement of spoliation sanctions and its consistent application of jurisdictional standards across diverse contexts.",
+  "title": "Jurisdiction, venue, and sanctions dominate the week",
+  "dek": "The court’s recent orders reveal a strict application of jurisdictional tests, venue analyses, and spoliation sanctions across diverse contexts.",
   "paragraphs": [
-   "In Vogel v. 1 Percent Lists Franchises [8] the court granted in part the motion for sanctions under Rule 37(e). It found prejudice, relevance, and that the defendant destroyed eight email accounts, adopted the magistrate’s findings, and authorized reasonable attorneys’ fees and costs.",
-   "In Young v. Bogalusa City School District [1] the court dismissed the summary‑judgment motion as moot and dismissed the action for lack of subject‑matter jurisdiction, applying the Fifth Circuit’s mandatory sua sponte dismissal rule and finding the plaintiff lacked standing. In Lycee Francais International De La Louisiane [4] the court granted a 12(b)(1) motion, holding that accreditation decisions are sovereign functions and thus the defendant is immune under the FSIA. In Goff v. Burlington Coat Factory Warehouse Corp. [5] the court applied the Fifth Circuit’s three‑part specific personal‑jurisdiction test and found sufficient contacts for jurisdiction, while dismissing certain negligence claims. In Cuiellette v. Hyatt Hotels Corp. [7] the court enforced an exclusive forum‑selection clause, finding the clause satisfied the exclusive intent requirement and granting dismissal on forum‑non‑conveniens grounds.",
-   "In Geraci v. Tregre [2] the court granted in part a 12(b)(6) motion, applying the two‑prong qualified‑immunity test and dismissing claims that failed to show clearly excessive force or direct participation. In Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc. [6] the court granted a motion to vacate remand, applying the three‑prong federal‑officer removal test and finding all elements satisfied after the Supreme Court’s Chevron USA decision. In Olmstead v. Huntington Ingalls Inc. [10] the court denied a remand and granted partial summary judgment, using the same broad construction of the removal statute and finding no genuine dispute on the discretion element of the defenses.",
-   "In Muslow et al v. LSU [9] the court fixed an attorney‑fees award using the lodestar method and adjusting under the Johnson factors, demonstrating a detailed quantitative approach. In Karl Senner, LLC v. Steerprop, Ltd. [3] the court denied a motion to remand and ordered an amended notice of removal, applying Fifth Circuit precedent that permits amendment of technical jurisdictional defects rather than dismissal. Together these rulings show the court’s willingness to fine‑tune discretionary calculations while preserving jurisdiction where procedural defects are curable."
+   "In Knieper v. United States of America [1], Judge Fallon granted the United States’ motion to dismiss in part, holding that the Empire NOLA employee is an independent contractor and therefore the FTCA waiver does not apply. The court applied the sovereign‑immunity waiver framework and the Fifth Circuit’s independent‑contractor exception, citing Gonzalez and Montez, and denied jurisdictional discovery.",
+   "In Geraci v. Tregre [4], Judge Fallon likewise dismissed claims in part, applying the Fifth Circuit’s two‑prong qualified‑immunity test and concluding that the plaintiff failed to show clearly excessive force or a constitutional violation. The comparison shows that Judge Fallon requires a precise statutory or constitutional ground—whether the FTCA independent‑contractor exception or the qualified‑immunity test—before allowing a claim to proceed.",
+   "In In Re: Magnolia Midstream, LLC [2], Judge Zainey granted a transfer to Texas after applying the Fifth Circuit’s private‑ and public‑interest factor test and finding the accident location and witness pool favored transfer. In Cuiellette v. Hyatt Hotels Corporation [9], Judge St. John dismissed the case on an exclusive forum‑selection clause, using the mandatory clause test and private/public interest analysis to confirm the Dominican Republic as the proper forum. Together these rulings illustrate that the court will move a case when factual convenience outweighs public‑interest concerns, but will keep a case where the parties have contractually designated an exclusive forum.",
+   "In Vogel v. 1 Percent Lists Franchises, LLC [10], Judge Vance adopted the magistrate’s findings and granted partial Rule 37(e) sanctions, finding prejudice from the destruction of eight email accounts and allowing recovery of reasonable fees. The order demonstrates the court’s readiness to impose sanctions when spoliation is proven and the relevance of the lost evidence is established."
   ],
   "keys": [
+   "2:26-cv-01710|24",
+   "2:26-cv-00753|35",
    "2:25-cv-01042|78",
    "2:26-cv-02364|13",
    "2:26-cv-01368|35",
@@ -17,23 +19,76 @@
    "2:25-cv-01205|77",
    "2:18-cv-05256|155",
    "2:26-cv-00638|28",
-   "2:25-cv-00631|155",
-   "2:19-cv-11793|704",
-   "2:26-cv-01412|82"
+   "2:25-cv-00631|155"
   ],
-  "from": "2026-12-16",
-  "to": "2026-12-22",
+  "from": "2026-12-18",
+  "to": "2026-12-23",
   "model": "openai/gpt-oss-120b",
-  "written": "2026-12-24",
+  "written": "2026-12-25",
   "v": 4,
-  "sig": "dc8d8c008646"
+  "sig": "7baa1ef4a0c0"
  },
  "usage": {
   "2026-12-22": 52,
   "2026-12-23": 25,
-  "2026-12-24": 24
+  "2026-12-24": 24,
+  "2026-12-25": 7
  },
  "items": {
+  "2:26-cv-01710|24": {
+   "date": "2026-12-23",
+   "case": "2:26-cv-01710",
+   "doc": "24",
+   "judge": "EEF",
+   "judge_name": "Judge Fallon",
+   "title": "Knieper v. United States of America",
+   "chars": 24397,
+   "movant": "United States of America",
+   "motion": "Motion to Dismiss for Lack of Subject Matter Jurisdiction under Fed. R. Civ. P. 12(b)(1)",
+   "disposition_quote": "IT IS ORDERED that the United States’ Motion to Dismiss, R. Doc. 16, is hereby GRANTED IN PART. Knieper’s claims against the United States based on the negligent conduct of the Empire NOLA employee assigned to transport Plaintiff are hereby DISMISSED with prejudice for lack of jurisdiction.",
+   "topic": "FTCA jurisdiction",
+   "headline": "United States partially dismisses FTCA claim over Empire NOLA employee",
+   "summary": "Judge Fallon granted in part and denied in part the United States’ motion to dismiss under Rule 12(b)(1), dismissing the Empire NOLA employee claim with prejudice while leaving the VA direct‑negligence claim alive. The court applied the FTCA sovereign‑immunity waiver framework and the Fifth Circuit’s independent‑contractor exception, citing Gonzalez, United States v. Orleans, Linkous, and Montez. Knieper was injured when his mobility scooter fell from a ramp during transport by Empire NOLA, a subcontractor of Navarre under a VA contract. Knieper argued the employee was a federal employee and sought jurisdictional discovery, but the court found the record showed a hands‑off relationship and that discovery would not likely change the status analysis. Accordingly, the court resolved the independent‑contractor issue on the motion and denied discovery, granting dismissal of that claim, and ordered supplemental briefing on the discretionary‑function exception and the direct‑negligence claim.",
+   "quote": "The Court will deny this request because Knieper has not demonstrated this production is likely to lead to a finding that the Empire NOLA employee was a federal employee.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Gonzalez",
+    "United States v. Orleans",
+    "Linkous",
+    "Montez"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-25",
+   "v": 4
+  },
+  "2:26-cv-00753|35": {
+   "date": "2026-12-23",
+   "case": "2:26-cv-00753",
+   "doc": "35",
+   "judge": "JCZ",
+   "judge_name": "Judge Zainey",
+   "title": "In Re: Magnolia Midstream, LLC",
+   "chars": 19138,
+   "movant": "Victor De La Fuente",
+   "motion": "motion to transfer",
+   "disposition_quote": "IT IS ORDERED that Claimant Victor De La Fuente’s Motion to Transfer (R. Doc. 19). is GRANTED.",
+   "topic": "Venue transfer",
+   "headline": "Victor De La Fuente wins venue transfer to Texas",
+   "summary": "Judge Zainey granted Claimant Victor De La Fuente’s motion to transfer the limitation action to the Southern District of Texas. The court applied the Fifth Circuit’s private‑ and public‑interest factor test, citing In re Tik Tok, Inc., Volkswagen and In re Radmax, Ltd. It found good cause because the accident occurred in Galveston, most non‑party witnesses reside in Texas, and electronic evidence is equally accessible, making the private factors slightly to strongly favor transfer. Petitioner Magnolia Midstream argued that the barge and its facilities remain in Louisiana and that moving the case would inconvenience its employees, but the court rejected that, noting the barge’s mobility and the predominance of Texas‑based evidence and witnesses. Although the public‑interest factor of docket congestion weighed against transfer, the court concluded the marginal gain in convenience was significant enough to justify the venue change.",
+   "quote": "",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "In re Tik Tok, Inc",
+    "Volkswagen",
+    "In re Radmax, Ltd",
+    "Trinity Tugs, LLC"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-25",
+   "v": 4
+  },
   "2:25-cv-01042|78": {
    "date": "2026-12-22",
    "case": "2:25-cv-01042",
@@ -581,23 +636,23 @@
    "title": "Nationwide Mutual Insurance Company v. Fortier",
    "chars": 11152,
    "movant": "Rigid Constructors, LLC",
-   "motion": "motion to disqualify counsel under Rule 72(a)",
+   "motion": "Motion to Disqualify Counsel under Rule 72(a)",
    "disposition_quote": "IT IS ORDERED that the Third-Party Defendant Rigid Constructors, LLC’s Motion to Disqualify Counsel35 is GRANTED. Alan Breaud and Bread & Meyers, APLC are disqualified from representing Cody Fortier.",
-   "topic": "Attorney disqualification",
-   "headline": "Rigid Constructors wins disqualification of Fortier’s counsel over operating agreement overlap",
-   "summary": "Judge Anna St. John granted Rigid Constructors, LLC’s motion to disqualify counsel, ordering that Alan Breaud and Bread & Meyers, APLC be removed as Cody Fortier’s attorneys and giving Fortier until Jan. 28, 2027 to retain new counsel. The court applied the federal standard for disqualification under Rule 72(a) and relied on Louisiana Rule of Professional Conduct 1.9 as interpreted by the Fifth Circuit’s broader “same subject matter” test and the district’s precedent in Parker v. Rowan Companies. The magistrate found the firm’s prior work on Rigid’s operating agreement substantially related to the present dispute over Fortier’s authority to bind Rigid, and the court accepted the appearance‑of‑impropriety rationale. Fortier argued the firm never advised Rigid on the indemnity agreement and that no operating agreement was produced, but the court held the billing entries to a general Rigid file and the centrality of the operating agreement proved the substantial relationship.",
+   "topic": "Counsel disqualification",
+   "headline": "Rigid Constructors wins disqualification of Fortier’s counsel over operating agreement conflict",
+   "summary": "Judge St. John granted Rigid Constructors, LLC’s motion to disqualify counsel and ordered that Alan Breaud and Bread & Meyers, APLC be removed as Fortier’s attorneys, giving Fortier until Jan. 28, 2027 to retain new counsel. The court applied the Rule 72(a) standard for nondispositive motions and relied on the substantial‑relationship test articulated in Louisiana Rule of Professional Conduct 1.9 and the Fifth Circuit’s broader “same subject matter” standard. It found that the firm’s prior work on Rigid’s operating agreement was substantially related to the present dispute over Fortier’s authority to bind Rigid, satisfying both the factual and subject‑matter prongs. Fortier’s arguments that the firm never advised on the indemnity agreement and that no operating agreement was produced were rejected because the firm’s invoices showed billing to a general Rigid file covering the operating agreement, creating an appearance of impropriety. The court distinguished Drumm v. Drumm, holding that here the overlap involved a specific common issue—interpretation of the operating agreement—thus warranting disqualification.",
    "quote": "",
    "significance": 4,
    "routine": false,
    "authorities": [
-    "In re Am. Airlines, Inc.",
-    "Walker v. State, Dep't of Transp. & Dev.",
-    "Parker v. Rowan Companies, Inc.",
+    "In re Am. Airlines",
+    "Walker v. State",
+    "Parker v. Rowan Companies",
     "Drumm v. Drumm"
    ],
    "model": "openai/gpt-oss-120b",
-   "written": "2026-12-22",
-   "v": 2
+   "written": "2026-12-25",
+   "v": 4
   },
   "2:25-cv-02005|68": {
    "date": "2026-12-14",
@@ -761,6 +816,33 @@
    "written": "2026-12-24",
    "v": 4
   },
+  "2:26-cv-01298|25": {
+   "date": "2026-12-10",
+   "case": "2:26-cv-01298",
+   "doc": "25",
+   "judge": "SSV",
+   "judge_name": "Judge Vance",
+   "title": "Davis v. Kirkpatrick et al",
+   "chars": 3772,
+   "movant": "Derek Anthony Davis",
+   "motion": "motion for leave to appeal in forma pauperis",
+   "disposition_quote": "Accordingly, Davis’s motion for leave to appeal in forma pauperis is DENIED.",
+   "topic": "In forma pauperis appeal",
+   "headline": "Davis denied in forma pauperis appeal after court finds frivolous issue",
+   "summary": "Judge Vance denied Derek Anthony Davis’s motion for leave to appeal in forma pauperis. The court applied the three‑part test for in forma pauperis appeals—affidavit of indigence, statement of issues, and good‑faith basis—citing 28 U.S.C. §1915(a) and Fed. R. App. P. 24, with Prows v. Kastner and Howard v. King as authority. Davis, a pro se litigant, offered no affidavit and his notice of appeal merely contained a vague, conclusory statement that he would “keep trying” and would not give up. He argued that the appeal would cause financial hardship, but the court found the lack of a non‑frivolous issue rendered the appeal not taken in good faith and therefore frivolous. Accordingly, the motion was denied.",
+   "quote": "Good faith is demonstrated when a party seeks appellate review of any issue ‘not frivolous.’",
+   "significance": 3,
+   "routine": false,
+   "authorities": [
+    "Prows v. Kastner",
+    "Howard v. King",
+    "United States v. Arroyo-Jurado",
+    "Kingery v. Hale"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-25",
+   "v": 4
+  },
   "2:26-cv-01207|14": {
    "date": "2026-12-10",
    "case": "2:26-cv-01207",
@@ -897,20 +979,8 @@
  "skipped": {
   "2:25-cv-00631|154": [
    "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
-   2,
-   "2026-12-24",
-   4
-  ],
-  "2:25-cv-02498|44": [
-   "the phrase \"emphasizing\" is barred",
-   1,
-   "2026-12-24",
-   4
-  ],
-  "2:26-cv-01298|25": [
-   "the phrase \"emphasizing\" is barred",
-   1,
-   "2026-12-24",
+   3,
+   "2026-12-25",
    4
   ]
  }
