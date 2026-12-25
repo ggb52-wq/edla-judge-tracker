@@ -1,5 +1,5 @@
 {
-"discovered":"2026-12-25T20:19:31+00:00",
+"discovered":"2026-12-25T20:34:30+00:00",
 "granules":{
 "USCOURTS-laed-2_00-cv-02854-0":{
 "date":"2024-09-27",
@@ -48879,7 +48879,7 @@
 ]
 },
 "USCOURTS-laed-2_19-cv-11793":{
-"checked":"2026-12-24",
+"checked":"2026-12-25",
 "granules":[
 "USCOURTS-laed-2_19-cv-11793-0",
 "USCOURTS-laed-2_19-cv-11793-1",
@@ -48903,7 +48903,7 @@
 "USCOURTS-laed-2_19-cv-11793-19",
 "USCOURTS-laed-2_19-cv-11793-20"
 ],
-"modified":"2026-12-24T20:31:52Z"
+"modified":"2026-12-25T20:21:32Z"
 },
 "USCOURTS-laed-2_19-cv-11803":{
 "checked":"2026-10-21",
@@ -71972,7 +71972,7 @@
 ]
 },
 "USCOURTS-laed-2_25-cv-00526":{
-"checked":"2026-12-24",
+"checked":"2026-12-25",
 "granules":[
 "USCOURTS-laed-2_25-cv-00526-0",
 "USCOURTS-laed-2_25-cv-00526-1",
@@ -71981,7 +71981,7 @@
 "USCOURTS-laed-2_25-cv-00526-4",
 "USCOURTS-laed-2_25-cv-00526-5"
 ],
-"modified":"2026-12-24T20:32:38Z"
+"modified":"2026-12-25T20:20:55Z"
 },
 "USCOURTS-laed-2_25-cv-00527":{
 "checked":"2026-10-19",
@@ -72120,7 +72120,7 @@
 ]
 },
 "USCOURTS-laed-2_25-cv-00631":{
-"checked":"2026-12-24",
+"checked":"2026-12-25",
 "granules":[
 "USCOURTS-laed-2_25-cv-00631-0",
 "USCOURTS-laed-2_25-cv-00631-1",
@@ -72132,7 +72132,7 @@
 "USCOURTS-laed-2_25-cv-00631-7",
 "USCOURTS-laed-2_25-cv-00631-8"
 ],
-"modified":"2026-12-24T20:24:06Z"
+"modified":"2026-12-25T20:18:59Z"
 },
 "USCOURTS-laed-2_25-cv-00635":{
 "checked":"2026-10-20",
@@ -72657,13 +72657,13 @@
 ]
 },
 "USCOURTS-laed-2_25-cv-00941":{
-"checked":"2026-12-24",
+"checked":"2026-12-25",
 "granules":[
 "USCOURTS-laed-2_25-cv-00941-0",
 "USCOURTS-laed-2_25-cv-00941-1",
 "USCOURTS-laed-2_25-cv-00941-2"
 ],
-"modified":"2026-12-24T20:26:05Z"
+"modified":"2026-12-25T20:20:59Z"
 },
 "USCOURTS-laed-2_25-cv-00942":{
 "checked":"2026-10-19",
