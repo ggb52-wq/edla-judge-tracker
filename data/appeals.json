@@ -4842,12 +4842,132 @@
 "case":"2:12-cv-00859",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"21-30141",
+"caption":"Simmons v. Jackson",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30141.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-06-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-00873",
+"disposition":"Dismissed",
+"pages":2,
+"case":"2:20-cv-00873",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30520",
+"caption":"XL Insurance America v. Turn Services",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30520-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-06-10",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-00427",
+"disposition":"Affirmed, vacated and remanded",
+"pages":6,
+"case":"2:20-cv-00427",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30672",
+"caption":"Mitchell v. Goings",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30672-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-06-09",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01333",
+"disposition":"Reversed and remanded",
+"pages":7,
+"case":"2:20-cv-01333",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30687",
+"caption":"Mackey v. American Multi-Cinema",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30687.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-06-08",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01350",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:20-cv-01350",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30654",
+"caption":"Team Contractors v. Waypoint NOLA",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30654.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-06-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:16-cv-01131",
+"disposition":"Dismissed",
+"pages":2,
+"case":"2:16-cv-01131",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30138",
+"caption":"Ottemann v. Knights of Columbus",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30138-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-06-02",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-11291",
+"disposition":"Reversed, remanded and affirmed",
+"pages":14,
+"case":"2:19-cv-11291",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30720",
+"caption":"Carlisle v. Lopinto",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/20/20-30720.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-06-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:16-cv-00838",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:16-cv-00838",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30763",
+"caption":"James Tate v. United Steel",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30763.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-05-31",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-00882",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:20-cv-00882",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
 "16-30995":[
 "2026-12-25",
 "none"
+],
+"19-30524":[
+"2026-12-25",
+"other"
+],
+"19-30581":[
+"2026-12-25",
+"other"
 ],
 "19-30689":[
 "2026-12-25",
@@ -4870,6 +4990,10 @@
 "cv"
 ],
 "20-30076":[
+"2026-12-25",
+"other"
+],
+"20-30098":[
 "2026-12-25",
 "other"
 ],
@@ -4905,6 +5029,10 @@
 "2026-12-25",
 "other"
 ],
+"20-30430":[
+"2026-12-25",
+"other"
+],
 "20-30436":[
 "2026-12-25",
 "other"
@@ -4925,6 +5053,10 @@
 "2026-12-25",
 "other"
 ],
+"20-30672":[
+"2026-12-25",
+"cv"
+],
 "20-30682":[
 "2026-12-25",
 "cv"
@@ -4938,6 +5070,14 @@
 "other"
 ],
 "20-30716":[
+"2026-12-25",
+"other"
+],
+"20-30720":[
+"2026-12-25",
+"cv"
+],
+"20-30738":[
 "2026-12-25",
 "other"
 ],
@@ -4964,6 +5104,10 @@
 "21-30029":[
 "2026-12-25",
 "cv"
+],
+"21-30038":[
+"2026-12-25",
+"other"
 ],
 "21-30044":[
 "2026-12-25",
@@ -4997,13 +5141,25 @@
 "2026-12-25",
 "other"
 ],
+"21-30100":[
+"2026-12-25",
+"none"
+],
 "21-30105":[
 "2026-12-25",
 "other"
 ],
+"21-30138":[
+"2026-12-25",
+"cv"
+],
 "21-30140":[
 "2026-12-25",
 "other"
+],
+"21-30141":[
+"2026-12-25",
+"cv"
 ],
 "21-30142":[
 "2026-12-25",
@@ -5045,6 +5201,14 @@
 "2026-12-25",
 "other"
 ],
+"21-30299":[
+"2026-12-25",
+"other"
+],
+"21-30318":[
+"2026-12-25",
+"other"
+],
 "21-30322":[
 "2026-12-25",
 "cv"
@@ -5081,6 +5245,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30358":[
+"2026-12-25",
+"other"
+],
 "21-30359":[
 "2026-12-24",
 "other"
@@ -5101,6 +5269,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30377":[
+"2026-12-25",
+"other"
+],
 "21-30379":[
 "2026-12-25",
 "other"
@@ -5117,6 +5289,10 @@
 "2026-12-25",
 "none"
 ],
+"21-30438":[
+"2026-12-25",
+"other"
+],
 "21-30440":[
 "2026-12-25",
 "other"
@@ -5130,6 +5306,10 @@
 "other"
 ],
 "21-30450":[
+"2026-12-25",
+"other"
+],
+"21-30452":[
 "2026-12-25",
 "other"
 ],
@@ -5169,6 +5349,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30520":[
+"2026-12-25",
+"cv"
+],
 "21-30523":[
 "2026-12-25",
 "other"
@@ -5197,6 +5381,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30569":[
+"2026-12-25",
+"other"
+],
 "21-30573":[
 "2026-12-25",
 "cv"
@@ -5221,6 +5409,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30602":[
+"2026-12-25",
+"other"
+],
 "21-30605":[
 "2026-12-25",
 "other"
@@ -5230,6 +5422,10 @@
 "other"
 ],
 "21-30608":[
+"2026-12-25",
+"other"
+],
+"21-30614":[
 "2026-12-25",
 "other"
 ],
@@ -5250,6 +5446,10 @@
 "other"
 ],
 "21-30631":[
+"2026-12-25",
+"other"
+],
+"21-30632":[
 "2026-12-25",
 "other"
 ],
@@ -5280,6 +5480,10 @@
 "21-30652":[
 "2026-12-25",
 "other"
+],
+"21-30654":[
+"2026-12-25",
+"cv"
 ],
 "21-30658":[
 "2026-12-24",
@@ -5321,6 +5525,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30687":[
+"2026-12-25",
+"cv"
+],
 "21-30690":[
 "2026-12-25",
 "other"
@@ -5347,6 +5555,10 @@
 ],
 "21-30702":[
 "2026-12-24",
+"other"
+],
+"21-30703":[
+"2026-12-25",
 "other"
 ],
 "21-30705":[
@@ -5409,6 +5621,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30734":[
+"2026-12-25",
+"other"
+],
 "21-30735":[
 "2026-12-25",
 "other"
@@ -5442,6 +5658,10 @@
 "other"
 ],
 "21-30761":[
+"2026-12-25",
+"cv"
+],
+"21-30763":[
 "2026-12-25",
 "cv"
 ],
@@ -10034,7 +10254,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1296,
+"tried":1323,
 "since":"2022-01-03"
 }
 }
