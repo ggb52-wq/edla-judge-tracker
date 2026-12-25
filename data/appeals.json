@@ -2672,6 +2672,104 @@
 "case":"2:16-cv-01131",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"23-30565",
+"caption":"Minor Child v. Roman Cath Ch",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30565.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-07-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-04552",
+"disposition":"Reversed",
+"pages":14,
+"case":"2:22-cv-04552",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30305",
+"caption":"Matthews v. Tidewater",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30305-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2024-07-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01530",
+"disposition":"Affirmed",
+"pages":13,
+"case":"2:21-cv-01530",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30223",
+"caption":"Bardell v. Jefferson Prsh Sch Bd",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30223.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-07-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-03245",
+"disposition":"Affirmed",
+"pages":11,
+"case":"2:20-cv-03245",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30831",
+"caption":"Jones v. O'Malley",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30831-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2024-07-12",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00443",
+"disposition":"Affirmed",
+"pages":17,
+"case":"2:22-cv-00443",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30264",
+"caption":"Williamwest v. Richardson",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30264.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-07-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00800",
+"disposition":"Vacated, remanded and affirmed",
+"pages":6,
+"case":"2:21-cv-00800",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30142",
+"caption":"Falkins v. Goings",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30142.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-07-03",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01749",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:21-cv-01749",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30672",
+"caption":"Huisman N Amer v. Pharma Safe Indust",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30672.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-06-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01348",
+"disposition":"Reversed and remanded",
+"pages":13,
+"case":"2:21-cv-01348",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -2747,6 +2845,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30142":[
+"2026-12-24",
+"cv"
+],
 "23-30151":[
 "2026-12-24",
 "other"
@@ -2767,6 +2869,10 @@
 "2026-12-24",
 "none"
 ],
+"23-30223":[
+"2026-12-24",
+"cv"
+],
 "23-30244":[
 "2026-12-24",
 "other"
@@ -2774,6 +2880,10 @@
 "23-30252":[
 "2026-12-24",
 "other"
+],
+"23-30264":[
+"2026-12-24",
+"cv"
 ],
 "23-30272":[
 "2026-12-24",
@@ -2794,6 +2904,14 @@
 "23-30298":[
 "2026-12-24",
 "cv"
+],
+"23-30305":[
+"2026-12-24",
+"cv"
+],
+"23-30315":[
+"2026-12-24",
+"none"
 ],
 "23-30336":[
 "2026-12-24",
@@ -2818,6 +2936,14 @@
 "23-30397":[
 "2026-12-24",
 "other"
+],
+"23-30398":[
+"2026-12-24",
+"other"
+],
+"23-30405":[
+"2026-12-24",
+"none"
 ],
 "23-30424":[
 "2026-12-24",
@@ -2851,6 +2977,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30487":[
+"2026-12-24",
+"other"
+],
 "23-30488":[
 "2026-12-24",
 "other"
@@ -2864,6 +2994,10 @@
 "other"
 ],
 "23-30499":[
+"2026-12-24",
+"other"
+],
+"23-30514":[
 "2026-12-24",
 "other"
 ],
@@ -2891,6 +3025,14 @@
 "2026-12-24",
 "other"
 ],
+"23-30565":[
+"2026-12-24",
+"cv"
+],
+"23-30583":[
+"2026-12-24",
+"other"
+],
 "23-30589":[
 "2026-12-24",
 "other"
@@ -2899,7 +3041,19 @@
 "2026-12-24",
 "other"
 ],
+"23-30596":[
+"2026-12-24",
+"other"
+],
 "23-30608":[
+"2026-12-24",
+"other"
+],
+"23-30611":[
+"2026-12-24",
+"other"
+],
+"23-30612":[
 "2026-12-24",
 "other"
 ],
@@ -2910,6 +3064,10 @@
 "23-30619":[
 "2026-12-24",
 "cv"
+],
+"23-30629":[
+"2026-12-24",
+"other"
 ],
 "23-30632":[
 "2026-12-24",
@@ -2931,11 +3089,19 @@
 "2026-12-24",
 "other"
 ],
+"23-30652":[
+"2026-12-24",
+"other"
+],
 "23-30658":[
 "2026-12-24",
 "other"
 ],
 "23-30661":[
+"2026-12-24",
+"cv"
+],
+"23-30672":[
 "2026-12-24",
 "cv"
 ],
@@ -2988,6 +3154,10 @@
 "other"
 ],
 "23-30741":[
+"2026-12-24",
+"other"
+],
+"23-30743":[
 "2026-12-24",
 "other"
 ],
@@ -3059,6 +3229,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30831":[
+"2026-12-24",
+"cv"
+],
 "23-30841":[
 "2026-12-24",
 "other"
@@ -3083,6 +3257,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30856":[
+"2026-12-24",
+"other"
+],
 "23-30859":[
 "2026-12-24",
 "other"
@@ -3103,6 +3281,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30873":[
+"2026-12-24",
+"other"
+],
 "23-30875":[
 "2026-12-24",
 "other"
@@ -3120,6 +3302,10 @@
 "other"
 ],
 "23-30882":[
+"2026-12-24",
+"other"
+],
+"23-30883":[
 "2026-12-24",
 "other"
 ],
@@ -3166,6 +3352,10 @@
 "23-30909":[
 "2026-12-24",
 "cv"
+],
+"23-30913":[
+"2026-12-24",
+"other"
 ],
 "23-30914":[
 "2026-12-24",
@@ -3382,6 +3572,10 @@
 "24-30147":[
 "2026-12-24",
 "cv"
+],
+"24-30150":[
+"2026-12-24",
+"other"
 ],
 "24-30154":[
 "2026-12-24",
@@ -5284,7 +5478,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":651,
+"tried":675,
 "since":"2022-01-03"
 }
 }
