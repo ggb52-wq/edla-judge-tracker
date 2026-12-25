@@ -2490,6 +2490,132 @@
 "case":"2:21-cv-02304",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"24-30007",
+"caption":"Piliego v. Montgomery",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30007.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-09-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-05075",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:23-cv-05075",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30045",
+"caption":"Julien v. St. John the Baptist Prsh Sch",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30045.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-09-09",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01081",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:21-cv-01081",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30424",
+"caption":"Holmes v. Reddoch",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30424-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2024-09-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-12749",
+"disposition":"Affirmed",
+"pages":17,
+"case":"2:19-cv-12749",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30009",
+"caption":"Tijerino v. Admin of the Tulane Educ",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30009.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-09-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00907",
+"disposition":"Affirmed",
+"pages":2,
+"case":"2:21-cv-00907",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30320",
+"caption":"Chisom v. State of Louisiana",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30320-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2024-08-29",
+"district":"Eastern District of Louisiana",
+"usdc":"2:86-cv-04075",
+"disposition":"Affirmed",
+"pages":53,
+"case":"2:86-cv-04075",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30024",
+"caption":"Patriot Disaster v. Standard Fire",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30024.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-08-27",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-01687",
+"disposition":"Dismissed",
+"pages":5,
+"case":"2:23-cv-01687",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30298",
+"caption":"MGMTL v. Strategic Technology",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30298.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-08-27",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02138",
+"disposition":"Reversed, vacated and remanded",
+"pages":9,
+"case":"2:20-cv-02138",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30632",
+"caption":"Hardy v. Scandinavian Airline Sys",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30632-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2024-08-26",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01591",
+"disposition":"Reversed and remanded",
+"pages":23,
+"case":"2:21-cv-01591",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30619",
+"caption":"Smith v. BP Expl & Prod",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/23/23-30619.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2024-08-16",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-00842",
+"disposition":"Affirmed",
+"pages":9,
+"case":"2:22-cv-00842",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -2513,6 +2639,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30320":[
+"2026-12-24",
+"cv"
+],
 "22-30327":[
 "2026-12-24",
 "cv"
@@ -2534,6 +2664,10 @@
 "other"
 ],
 "22-30656":[
+"2026-12-24",
+"other"
+],
+"22-30660":[
 "2026-12-24",
 "other"
 ],
@@ -2577,9 +2711,17 @@
 "2026-12-24",
 "other"
 ],
+"23-30288":[
+"2026-12-24",
+"other"
+],
 "23-30294":[
 "2026-12-24",
 "other"
+],
+"23-30298":[
+"2026-12-24",
+"cv"
 ],
 "23-30336":[
 "2026-12-24",
@@ -2589,9 +2731,17 @@
 "2026-12-24",
 "other"
 ],
+"23-30347":[
+"2026-12-24",
+"other"
+],
 "23-30370":[
 "2026-12-24",
 "other"
+],
+"23-30424":[
+"2026-12-24",
+"cv"
 ],
 "23-30444":[
 "2026-12-24",
@@ -2606,6 +2756,14 @@
 "none"
 ],
 "23-30466":[
+"2026-12-24",
+"other"
+],
+"23-30480":[
+"2026-12-24",
+"other"
+],
+"23-30488":[
 "2026-12-24",
 "other"
 ],
@@ -2645,6 +2803,22 @@
 "2026-12-24",
 "other"
 ],
+"23-30592":[
+"2026-12-24",
+"other"
+],
+"23-30614":[
+"2026-12-24",
+"other"
+],
+"23-30619":[
+"2026-12-24",
+"cv"
+],
+"23-30632":[
+"2026-12-24",
+"cv"
+],
 "23-30633":[
 "2026-12-24",
 "cv"
@@ -2681,6 +2855,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30703":[
+"2026-12-24",
+"other"
+],
 "23-30718":[
 "2026-12-24",
 "other"
@@ -2689,7 +2867,19 @@
 "2026-12-24",
 "none"
 ],
+"23-30726":[
+"2026-12-24",
+"other"
+],
 "23-30729":[
+"2026-12-24",
+"other"
+],
+"23-30730":[
+"2026-12-24",
+"other"
+],
+"23-30732":[
 "2026-12-24",
 "other"
 ],
@@ -2777,7 +2967,15 @@
 "2026-12-24",
 "other"
 ],
+"23-30859":[
+"2026-12-24",
+"other"
+],
 "23-30860":[
+"2026-12-24",
+"other"
+],
+"23-30867":[
 "2026-12-24",
 "other"
 ],
@@ -2821,6 +3019,10 @@
 "2026-12-24",
 "cv"
 ],
+"23-30893":[
+"2026-12-24",
+"other"
+],
 "23-30898":[
 "2026-12-24",
 "other"
@@ -2834,6 +3036,10 @@
 "cv"
 ],
 "23-30914":[
+"2026-12-24",
+"other"
+],
+"23-30915":[
 "2026-12-24",
 "other"
 ],
@@ -2853,6 +3059,18 @@
 "2026-12-24",
 "other"
 ],
+"24-30007":[
+"2026-12-24",
+"cv"
+],
+"24-30009":[
+"2026-12-24",
+"cv"
+],
+"24-30024":[
+"2026-12-24",
+"cv"
+],
 "24-30036":[
 "2026-12-24",
 "other"
@@ -2868,6 +3086,10 @@
 "24-30043":[
 "2026-12-24",
 "none"
+],
+"24-30045":[
+"2026-12-24",
+"cv"
 ],
 "24-30046":[
 "2026-12-24",
@@ -2885,11 +3107,19 @@
 "2026-12-24",
 "other"
 ],
+"24-30058":[
+"2026-12-24",
+"other"
+],
 "24-30068":[
 "2026-12-24",
 "other"
 ],
 "24-30071":[
+"2026-12-24",
+"other"
+],
+"24-30072":[
 "2026-12-24",
 "other"
 ],
@@ -2904,6 +3134,14 @@
 "24-30079":[
 "2026-12-24",
 "cv"
+],
+"24-30085":[
+"2026-12-24",
+"other"
+],
+"24-30091":[
+"2026-12-24",
+"other"
 ],
 "24-30093":[
 "2026-12-24",
@@ -2933,6 +3171,10 @@
 "2026-12-24",
 "cv"
 ],
+"24-30113":[
+"2026-12-24",
+"other"
+],
 "24-30119":[
 "2026-12-24",
 "other"
@@ -2942,6 +3184,10 @@
 "other"
 ],
 "24-30124":[
+"2026-12-24",
+"other"
+],
+"24-30129":[
 "2026-12-24",
 "other"
 ],
@@ -4862,7 +5108,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":591,
+"tried":621,
 "since":"2022-01-03"
 }
 }
