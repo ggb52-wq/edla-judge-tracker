@@ -4632,6 +4632,76 @@
 "case":"2:16-cv-05952",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"21-30046",
+"caption":"Henderson v. Atmos Energy",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30046.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-08-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-13072",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:19-cv-13072",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30796",
+"caption":"Lee v. Anthony Lawrence Collection",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30796-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-08-24",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-00839",
+"disposition":"Affirmed",
+"pages":13,
+"case":"2:20-cv-00839",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30815",
+"caption":"Taylor v. HD and Associates",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30815-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-08-16",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-10635",
+"disposition":"Affirmed",
+"pages":10,
+"case":"2:19-cv-10635",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30589",
+"caption":"Mills v. LeBlanc",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30589.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-08-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00418",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:21-cv-00418",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30584",
+"caption":"Nygren v. Dollar Tree Stores",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30584.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-08-10",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02714",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:20-cv-02714",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -4683,6 +4753,10 @@
 "2026-12-25",
 "none"
 ],
+"20-30382":[
+"2026-12-25",
+"other"
+],
 "20-30406":[
 "2026-12-25",
 "other"
@@ -4707,6 +4781,14 @@
 "2026-12-25",
 "other"
 ],
+"20-30796":[
+"2026-12-25",
+"cv"
+],
+"20-30815":[
+"2026-12-25",
+"cv"
+],
 "21-30001":[
 "2026-12-25",
 "other"
@@ -4715,9 +4797,17 @@
 "2026-12-25",
 "other"
 ],
+"21-30046":[
+"2026-12-25",
+"cv"
+],
 "21-30082":[
 "2026-12-24",
 "other"
+],
+"21-30085":[
+"2026-12-25",
+"none"
 ],
 "21-30090":[
 "2026-12-25",
@@ -4732,6 +4822,14 @@
 "cv"
 ],
 "21-30179":[
+"2026-12-25",
+"other"
+],
+"21-30194":[
+"2026-12-25",
+"none"
+],
+"21-30203":[
 "2026-12-25",
 "other"
 ],
@@ -4751,12 +4849,24 @@
 "2026-12-25",
 "other"
 ],
+"21-30338":[
+"2026-12-25",
+"other"
+],
 "21-30339":[
 "2026-12-25",
 "other"
 ],
 "21-30359":[
 "2026-12-24",
+"other"
+],
+"21-30360":[
+"2026-12-25",
+"other"
+],
+"21-30368":[
+"2026-12-25",
 "other"
 ],
 "21-30376":[
@@ -4766,6 +4876,10 @@
 "21-30419":[
 "2026-12-25",
 "none"
+],
+"21-30456":[
+"2026-12-25",
+"other"
 ],
 "21-30459":[
 "2026-12-25",
@@ -4790,6 +4904,14 @@
 "21-30501":[
 "2026-12-25",
 "none"
+],
+"21-30505":[
+"2026-12-25",
+"other"
+],
+"21-30514":[
+"2026-12-25",
+"other"
 ],
 "21-30523":[
 "2026-12-25",
@@ -4818,6 +4940,14 @@
 "21-30580":[
 "2026-12-25",
 "other"
+],
+"21-30584":[
+"2026-12-25",
+"cv"
+],
+"21-30589":[
+"2026-12-25",
+"cv"
 ],
 "21-30605":[
 "2026-12-25",
@@ -4859,6 +4989,14 @@
 "2026-12-24",
 "other"
 ],
+"21-30639":[
+"2026-12-25",
+"other"
+],
+"21-30643":[
+"2026-12-25",
+"other"
+],
 "21-30649":[
 "2026-12-25",
 "other"
@@ -4874,6 +5012,10 @@
 "21-30666":[
 "2026-12-25",
 "none"
+],
+"21-30668":[
+"2026-12-25",
+"other"
 ],
 "21-30672":[
 "2026-12-25",
@@ -4896,6 +5038,10 @@
 "other"
 ],
 "21-30690":[
+"2026-12-25",
+"other"
+],
+"21-30691":[
 "2026-12-25",
 "other"
 ],
@@ -4936,6 +5082,14 @@
 "none"
 ],
 "21-30742":[
+"2026-12-25",
+"other"
+],
+"21-30744":[
+"2026-12-25",
+"other"
+],
+"21-30747":[
 "2026-12-25",
 "other"
 ],
@@ -5042,6 +5196,10 @@
 "22-30055":[
 "2026-12-25",
 "cv"
+],
+"22-30064":[
+"2026-12-25",
+"other"
 ],
 "22-30065":[
 "2026-12-25",
@@ -5728,6 +5886,10 @@
 "other"
 ],
 "22-30495":[
+"2026-12-25",
+"other"
+],
+"22-30498":[
 "2026-12-25",
 "other"
 ],
@@ -9512,7 +9674,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1218,
+"tried":1241,
 "since":"2022-01-03"
 }
 }
