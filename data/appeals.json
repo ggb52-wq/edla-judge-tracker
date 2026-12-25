@@ -1874,9 +1874,143 @@
 "case":"2:20-cv-03031",
 "seen":"2026-12-24",
 "src":"cl_bulk"
+},
+{
+"ca5":"21-30620",
+"caption":"Meade v. Bonin",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30620.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-05-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01455",
+"disposition":"Affirmed",
+"pages":9,
+"case":"2:20-cv-01455",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"19-30715",
+"caption":"Cambre v. Gottardi",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/19/19-30715.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-05-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-06509",
+"disposition":"Reversed and rendered",
+"pages":21,
+"case":"2:18-cv-06509",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30722",
+"caption":"Woodland Villas v. Wright Natl Flood",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30722.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-05-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-01586",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:23-cv-01586",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30583",
+"caption":"LeBoeuf v. Entergy",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30583.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-05-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-06257",
+"disposition":"Affirmed",
+"pages":14,
+"case":"2:23-cv-06257",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30375",
+"caption":"Clear Blue Spclt v. Landrieu Concrete",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30375.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-05-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02120",
+"disposition":"Affirmed",
+"pages":16,
+"case":"2:20-cv-02120",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30555",
+"caption":"Tatum v. United States",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30555.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-04-25",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-06184",
+"disposition":"Dismissed",
+"pages":3,
+"case":"2:23-cv-06184",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30103",
+"caption":"Nevarez v. Dorris",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30103-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-04-18",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01855",
+"disposition":"Remanded and reversed",
+"pages":28,
+"case":"2:21-cv-01855",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30624",
+"caption":"Profit v. Coleman",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30624.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-04-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:23-cv-07103",
+"disposition":"Dismissed",
+"pages":6,
+"case":"2:23-cv-07103",
+"seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"24-30207",
+"caption":"Gomez v. Galman",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/24/24-30207.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2025-04-14",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-11803",
+"disposition":"Reversed, remanded and vacated",
+"pages":18,
+"case":"2:19-cv-11803",
+"seen":"2026-12-24",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
+"19-30715":[
+"2026-12-24",
+"cv"
+],
+"21-30620":[
+"2026-12-24",
+"cv"
+],
 "21-30716":[
 "2026-12-24",
 "cv"
@@ -1889,7 +2023,19 @@
 "2026-12-24",
 "cv"
 ],
+"22-30375":[
+"2026-12-24",
+"cv"
+],
 "22-30382":[
+"2026-12-24",
+"cv"
+],
+"22-30656":[
+"2026-12-24",
+"other"
+],
+"23-30103":[
 "2026-12-24",
 "cv"
 ],
@@ -1932,6 +2078,10 @@
 "23-30494":[
 "2026-12-24",
 "cv"
+],
+"23-30528":[
+"2026-12-24",
+"other"
 ],
 "23-30553":[
 "2026-12-24",
@@ -1981,6 +2131,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30899":[
+"2026-12-24",
+"other"
+],
 "24-30036":[
 "2026-12-24",
 "other"
@@ -2017,9 +2171,17 @@
 "2026-12-24",
 "cv"
 ],
+"24-30207":[
+"2026-12-24",
+"cv"
+],
 "24-30233":[
 "2026-12-24",
 "other"
+],
+"24-30236":[
+"2026-12-24",
+"none"
 ],
 "24-30255":[
 "2026-12-24",
@@ -2089,6 +2251,10 @@
 "2026-12-24",
 "other"
 ],
+"24-30392":[
+"2026-12-24",
+"other"
+],
 "24-30393":[
 "2026-12-24",
 "cv"
@@ -2105,6 +2271,10 @@
 "2026-12-24",
 "none"
 ],
+"24-30436":[
+"2026-12-24",
+"other"
+],
 "24-30442":[
 "2026-12-24",
 "other"
@@ -2117,9 +2287,17 @@
 "2026-12-24",
 "other"
 ],
+"24-30457":[
+"2026-12-24",
+"none"
+],
 "24-30464":[
 "2026-12-24",
 "cv"
+],
+"24-30469":[
+"2026-12-24",
+"other"
 ],
 "24-30470":[
 "2026-12-24",
@@ -2169,7 +2347,23 @@
 "2026-12-24",
 "other"
 ],
+"24-30530":[
+"2026-12-24",
+"other"
+],
+"24-30537":[
+"2026-12-24",
+"other"
+],
+"24-30538":[
+"2026-12-24",
+"other"
+],
 "24-30540":[
+"2026-12-24",
+"other"
+],
+"24-30542":[
 "2026-12-24",
 "other"
 ],
@@ -2186,6 +2380,10 @@
 "cv"
 ],
 "24-30554":[
+"2026-12-24",
+"cv"
+],
+"24-30555":[
 "2026-12-24",
 "cv"
 ],
@@ -2216,6 +2414,14 @@
 "24-30570":[
 "2026-12-24",
 "other"
+],
+"24-30574":[
+"2026-12-24",
+"other"
+],
+"24-30583":[
+"2026-12-24",
+"cv"
 ],
 "24-30586":[
 "2026-12-24",
@@ -2257,9 +2463,17 @@
 "2026-12-24",
 "other"
 ],
+"24-30621":[
+"2026-12-24",
+"other"
+],
 "24-30622":[
 "2026-12-24",
 "other"
+],
+"24-30624":[
+"2026-12-24",
+"cv"
 ],
 "24-30627":[
 "2026-12-24",
@@ -2278,6 +2492,10 @@
 "other"
 ],
 "24-30646":[
+"2026-12-24",
+"other"
+],
+"24-30647":[
 "2026-12-24",
 "other"
 ],
@@ -2368,6 +2586,10 @@
 "24-30720":[
 "2026-12-24",
 "other"
+],
+"24-30722":[
+"2026-12-24",
+"cv"
 ],
 "24-30723":[
 "2026-12-24",
@@ -3398,7 +3620,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":379,
+"tried":403,
 "since":"2022-01-03"
 }
 }

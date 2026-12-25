@@ -2277,11 +2277,5 @@
 {"at":"2026-12-11T09:20-06:00","case":"2:26-cv-01200","doc":"17","event":"Order on Motion for Extension of Deadlines","title":"Henry v. Johnson Building of Metairie LLC","judge":"","src":"cl"},
 {"at":"2026-12-11T00:00-06:00","case":"2:26-cv-02784","doc":"12","event":"Motion for Temporary Restraining Order","title":"C.P. v. Orleans Parish School Board","judge":"SM","src":"cl","notime":1},
 {"at":"2026-12-10T22:16-06:00","case":"2:26-cv-02482","doc":"114","event":"Substitute Attorney","title":"QCX LLC v. Murrill","judge":"LMA","src":"cl"},
-{"at":"2026-12-10T19:13-06:00","case":"2:25-cv-01042","doc":"74","event":"Reply to Response to Motion","title":"Young v. Bogalusa City School District","judge":"WBV","src":"cl"},
-{"at":"2026-12-10T18:14-06:00","case":"2:26-cv-01929","doc":"80","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6) AND Dismiss/Lack of Jurisdiction","title":"Bunch v. IDscan.net, Inc.","judge":"WBV","src":"cl"},
-{"at":"2026-12-10T18:14-06:00","case":"2:26-cv-00695","doc":"125","event":"Answer to Amended Complaint","title":"Coleman v. Taylor-Seidenbach, Inc.","judge":"SSV","src":"cl"},
-{"at":"2026-12-10T18:14-06:00","case":"2:26-cv-00647","doc":"35","event":"Amended Complaint","title":"Cockerham v. City of New Orleans","judge":"CJB","src":"cl"},
-{"at":"2026-12-10T18:14-06:00","case":"2:26-cv-00647","doc":"34","event":"Order on Motion for Leave to File","title":"Cockerham v. City of New Orleans","judge":"CJB","src":"cl"},
-{"at":"2026-12-10T18:14-06:00","case":"2:25-cv-02185","doc":"69","event":"Leave to File Document","title":"Howard v. Universal Protection Service, LLC","judge":"BWA","src":"cl"},
-{"at":"2026-12-10T18:14-06:00","case":"2:25-cv-02185","doc":"68","event":"Extension of Time to File Document","title":"Howard v. Universal Protection Service, LLC","judge":"BWA","src":"cl"}
+{"at":"2026-12-10T19:13-06:00","case":"2:25-cv-01042","doc":"74","event":"Reply to Response to Motion","title":"Young v. Bogalusa City School District","judge":"WBV","src":"cl"}
 ]
