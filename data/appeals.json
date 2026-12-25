@@ -4198,6 +4198,118 @@
 "case":"2:22-cv-00003",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30367",
+"caption":"De La Rosa v. King",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30367.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-07",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00164",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:21-cv-00164",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30753",
+"caption":"Grace v. Hooper",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30753.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:02-cv-03818",
+"disposition":"Vacated and remanded",
+"pages":6,
+"case":"2:02-cv-03818",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30570",
+"caption":"Acosta v. Denka Performance Elastomer",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30570.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-04-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02323",
+"disposition":"Vacated, remanded and affirmed",
+"pages":7,
+"case":"2:20-cv-02323",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30340",
+"caption":"S Orthopaedic Spclt v. State Farm Fire",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30340-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-04-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00861",
+"disposition":"Affirmed",
+"pages":7,
+"case":"2:21-cv-00861",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30378",
+"caption":"Ton v. Ton",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30378.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-03-29",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01029",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:21-cv-01029",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30297",
+"caption":"Allen v. USPS",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/22/22-30297-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-03-21",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-00304",
+"disposition":"Affirmed in part, reversed in part and remanded",
+"pages":22,
+"case":"2:20-cv-00304",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30033",
+"caption":"Dynamic Indust v. Walaa Coop Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30033.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-03-13",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00748",
+"disposition":"Affirmed, reversed and remanded",
+"pages":4,
+"case":"2:21-cv-00748",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30312",
+"caption":"Cooper v. Cornerstone Chemical",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30312.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-03-10",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01454",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:20-cv-01454",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -4212,6 +4324,10 @@
 "20-30507":[
 "2026-12-25",
 "cv"
+],
+"20-30522":[
+"2026-12-25",
+"other"
 ],
 "20-30715":[
 "2026-12-24",
@@ -4239,6 +4355,10 @@
 ],
 "21-30359":[
 "2026-12-24",
+"other"
+],
+"21-30459":[
+"2026-12-25",
 "other"
 ],
 "21-30501":[
@@ -4281,6 +4401,10 @@
 "2026-12-24",
 "other"
 ],
+"21-30709":[
+"2026-12-25",
+"other"
+],
 "21-30716":[
 "2026-12-24",
 "cv"
@@ -4293,15 +4417,31 @@
 "2026-12-24",
 "none"
 ],
+"21-30753":[
+"2026-12-25",
+"cv"
+],
 "21-30761":[
 "2026-12-25",
 "cv"
+],
+"21-30767":[
+"2026-12-25",
+"other"
 ],
 "21-30769":[
 "2026-12-25",
 "other"
 ],
+"21-30781":[
+"2026-12-25",
+"other"
+],
 "22-30031":[
+"2026-12-25",
+"cv"
+],
+"22-30033":[
 "2026-12-25",
 "cv"
 ],
@@ -4321,6 +4461,10 @@
 "2026-12-25",
 "cv"
 ],
+"22-30086":[
+"2026-12-25",
+"other"
+],
 "22-30089":[
 "2026-12-25",
 "other"
@@ -4329,12 +4473,20 @@
 "2026-12-25",
 "cv"
 ],
+"22-30112":[
+"2026-12-25",
+"other"
+],
 "22-30114":[
 "2026-12-25",
 "none"
 ],
 "22-30125":[
 "2026-12-24",
+"other"
+],
+"22-30135":[
+"2026-12-25",
 "other"
 ],
 "22-30139":[
@@ -4346,6 +4498,10 @@
 "other"
 ],
 "22-30147":[
+"2026-12-25",
+"other"
+],
+"22-30152":[
 "2026-12-25",
 "other"
 ],
@@ -4385,6 +4541,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30220":[
+"2026-12-25",
+"other"
+],
 "22-30221":[
 "2026-12-25",
 "cv"
@@ -4413,6 +4573,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30254":[
+"2026-12-25",
+"other"
+],
 "22-30260":[
 "2026-12-24",
 "cv"
@@ -4437,6 +4601,10 @@
 "2026-12-24",
 "none"
 ],
+"22-30279":[
+"2026-12-25",
+"other"
+],
 "22-30280":[
 "2026-12-24",
 "other"
@@ -4457,6 +4625,10 @@
 "2026-12-25",
 "none"
 ],
+"22-30297":[
+"2026-12-25",
+"cv"
+],
 "22-30302":[
 "2026-12-24",
 "other"
@@ -4471,6 +4643,10 @@
 ],
 "22-30311":[
 "2026-12-24",
+"cv"
+],
+"22-30312":[
+"2026-12-25",
 "cv"
 ],
 "22-30318":[
@@ -4492,6 +4668,10 @@
 "22-30329":[
 "2026-12-24",
 "other"
+],
+"22-30340":[
+"2026-12-25",
+"cv"
 ],
 "22-30352":[
 "2026-12-24",
@@ -4517,6 +4697,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30367":[
+"2026-12-25",
+"cv"
+],
 "22-30369":[
 "2026-12-24",
 "none"
@@ -4529,6 +4713,10 @@
 "2026-12-25",
 "cv"
 ],
+"22-30374":[
+"2026-12-25",
+"other"
+],
 "22-30375":[
 "2026-12-24",
 "cv"
@@ -4537,6 +4725,10 @@
 "2026-12-25",
 "other"
 ],
+"22-30378":[
+"2026-12-25",
+"cv"
+],
 "22-30382":[
 "2026-12-24",
 "cv"
@@ -4544,6 +4736,10 @@
 "22-30383":[
 "2026-12-24",
 "none"
+],
+"22-30384":[
+"2026-12-25",
+"other"
 ],
 "22-30388":[
 "2026-12-25",
@@ -4597,6 +4793,14 @@
 "2026-12-25",
 "other"
 ],
+"22-30415":[
+"2026-12-25",
+"other"
+],
+"22-30416":[
+"2026-12-25",
+"other"
+],
 "22-30418":[
 "2026-12-25",
 "cv"
@@ -4608,6 +4812,10 @@
 "22-30422":[
 "2026-12-24",
 "cv"
+],
+"22-30426":[
+"2026-12-25",
+"other"
 ],
 "22-30435":[
 "2026-12-25",
@@ -4633,6 +4841,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30460":[
+"2026-12-25",
+"other"
+],
 "22-30461":[
 "2026-12-24",
 "other"
@@ -4647,6 +4859,10 @@
 ],
 "22-30480":[
 "2026-12-24",
+"other"
+],
+"22-30481":[
+"2026-12-25",
 "other"
 ],
 "22-30483":[
@@ -4671,6 +4887,10 @@
 ],
 "22-30491":[
 "2026-12-24",
+"other"
+],
+"22-30495":[
+"2026-12-25",
 "other"
 ],
 "22-30526":[
@@ -4721,6 +4941,10 @@
 "2026-12-25",
 "other"
 ],
+"22-30558":[
+"2026-12-25",
+"other"
+],
 "22-30561":[
 "2026-12-24",
 "other"
@@ -4736,6 +4960,10 @@
 "22-30569":[
 "2026-12-25",
 "other"
+],
+"22-30570":[
+"2026-12-25",
+"cv"
 ],
 "22-30572":[
 "2026-12-24",
@@ -4919,6 +5147,10 @@
 ],
 "22-30710":[
 "2026-12-24",
+"other"
+],
+"22-30713":[
+"2026-12-25",
 "other"
 ],
 "22-30720":[
@@ -8430,7 +8662,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1056,
+"tried":1086,
 "since":"2022-01-03"
 }
 }
