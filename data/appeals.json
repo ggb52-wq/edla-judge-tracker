@@ -3988,11 +3988,131 @@
 "case":"2:20-cv-02042",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"22-30139",
+"caption":"B. v. Jefferson Parish School Board",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30139.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-30",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00217",
+"disposition":"Affirmed",
+"pages":14,
+"case":"2:21-cv-00217",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30507",
+"caption":"Scott v. City of Mandeville",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30507-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-05-23",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-08175",
+"disposition":"Affirmed",
+"pages":14,
+"case":"2:18-cv-08175",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30683",
+"caption":"Moore v. Tangipahoa Parish School Bd",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30683.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-11",
+"district":"Eastern District of Louisiana",
+"usdc":"2:65-cv-15556",
+"disposition":"Dismissed",
+"pages":3,
+"case":"2:65-cv-15556",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30031",
+"caption":"Carlisle v. McNair",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30031.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-10",
+"district":"Eastern District of Louisiana",
+"usdc":"2:16-cv-03767",
+"disposition":"Affirmed",
+"pages":5,
+"case":"2:16-cv-03767",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30552",
+"caption":"Nucor Steel LA v. HDI Global Insurance",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30552.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-01904",
+"disposition":"Affirmed",
+"pages":1,
+"case":"2:21-cv-01904",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30354",
+"caption":"Hotel Mgmt v. General Star Indem",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30354.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00876",
+"disposition":"Affirmed and dismissed",
+"pages":13,
+"case":"2:21-cv-00876",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30614",
+"caption":"O'Dwyer v. Carter",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30614.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-03",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-02813",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:22-cv-02813",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"22-30110",
+"caption":"Plustache v. Harrison",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30110.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2023-05-02",
+"district":"Eastern District of Louisiana",
+"usdc":"2:18-cv-04844",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:18-cv-04844",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
 "19-30715":[
 "2026-12-24",
+"cv"
+],
+"20-30323":[
+"2026-12-25",
+"none"
+],
+"20-30507":[
+"2026-12-25",
 "cv"
 ],
 "20-30715":[
@@ -4001,6 +4121,10 @@
 ],
 "21-30082":[
 "2026-12-24",
+"other"
+],
+"21-30090":[
+"2026-12-25",
 "other"
 ],
 "21-30105":[
@@ -4055,17 +4179,41 @@
 "2026-12-25",
 "cv"
 ],
+"21-30769":[
+"2026-12-25",
+"other"
+],
+"22-30031":[
+"2026-12-25",
+"cv"
+],
 "22-30041":[
 "2026-12-24",
 "cv"
 ],
+"22-30043":[
+"2026-12-25",
+"other"
+],
 "22-30080":[
+"2026-12-25",
+"cv"
+],
+"22-30089":[
+"2026-12-25",
+"other"
+],
+"22-30110":[
 "2026-12-25",
 "cv"
 ],
 "22-30125":[
 "2026-12-24",
 "other"
+],
+"22-30139":[
+"2026-12-25",
+"cv"
 ],
 "22-30143":[
 "2026-12-24",
@@ -4143,6 +4291,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30275":[
+"2026-12-25",
+"other"
+],
 "22-30277":[
 "2026-12-24",
 "none"
@@ -4191,6 +4343,10 @@
 "2026-12-24",
 "cv"
 ],
+"22-30322":[
+"2026-12-25",
+"other"
+],
 "22-30327":[
 "2026-12-24",
 "cv"
@@ -4201,6 +4357,10 @@
 ],
 "22-30352":[
 "2026-12-24",
+"cv"
+],
+"22-30354":[
+"2026-12-25",
 "cv"
 ],
 "22-30357":[
@@ -4247,6 +4407,10 @@
 "2026-12-25",
 "cv"
 ],
+"22-30390":[
+"2026-12-25",
+"other"
+],
 "22-30391":[
 "2026-12-25",
 "other"
@@ -4258,6 +4422,10 @@
 "22-30399":[
 "2026-12-24",
 "cv"
+],
+"22-30401":[
+"2026-12-25",
+"other"
 ],
 "22-30405":[
 "2026-12-25",
@@ -4331,6 +4499,10 @@
 "2026-12-25",
 "other"
 ],
+"22-30485":[
+"2026-12-25",
+"other"
+],
 "22-30487":[
 "2026-12-24",
 "cv"
@@ -4347,6 +4519,14 @@
 "2026-12-24",
 "cv"
 ],
+"22-30527":[
+"2026-12-25",
+"other"
+],
+"22-30537":[
+"2026-12-25",
+"other"
+],
 "22-30539":[
 "2026-12-24",
 "cv"
@@ -4355,9 +4535,17 @@
 "2026-12-24",
 "other"
 ],
+"22-30546":[
+"2026-12-25",
+"other"
+],
 "22-30547":[
 "2026-12-24",
 "other"
+],
+"22-30552":[
+"2026-12-25",
+"cv"
 ],
 "22-30553":[
 "2026-12-24",
@@ -4391,6 +4579,10 @@
 "2026-12-24",
 "other"
 ],
+"22-30575":[
+"2026-12-25",
+"other"
+],
 "22-30577":[
 "2026-12-24",
 "other"
@@ -4409,6 +4601,10 @@
 ],
 "22-30588":[
 "2026-12-24",
+"other"
+],
+"22-30591":[
+"2026-12-25",
 "other"
 ],
 "22-30599":[
@@ -4431,12 +4627,20 @@
 "2026-12-24",
 "cv"
 ],
+"22-30614":[
+"2026-12-25",
+"cv"
+],
 "22-30615":[
 "2026-12-24",
 "cv"
 ],
 "22-30620":[
 "2026-12-24",
+"other"
+],
+"22-30621":[
+"2026-12-25",
 "other"
 ],
 "22-30630":[
@@ -4486,6 +4690,10 @@
 "22-30663":[
 "2026-12-25",
 "other"
+],
+"22-30683":[
+"2026-12-25",
+"cv"
 ],
 "22-30690":[
 "2026-12-24",
@@ -4567,6 +4775,10 @@
 "2026-12-25",
 "cv"
 ],
+"22-30755":[
+"2026-12-25",
+"other"
+],
 "22-30756":[
 "2026-12-24",
 "other"
@@ -4638,6 +4850,10 @@
 "22-30809":[
 "2026-12-24",
 "cv"
+],
+"22-30812":[
+"2026-12-25",
+"other"
 ],
 "22-30821":[
 "2026-12-24",
@@ -4781,6 +4997,10 @@
 ],
 "23-30108":[
 "2026-12-24",
+"other"
+],
+"23-30109":[
+"2026-12-25",
 "other"
 ],
 "23-30112":[
@@ -8020,7 +8240,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1006,
+"tried":1033,
 "since":"2022-01-03"
 }
 }
