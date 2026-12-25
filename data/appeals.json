@@ -5248,6 +5248,104 @@
 "case":"2:19-cv-09651",
 "seen":"2026-12-25",
 "src":"cl_bulk"
+},
+{
+"ca5":"20-30362",
+"caption":"Shiell v. Jones",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/20/20-30362.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-02-17",
+"district":"Eastern District of Louisiana",
+"usdc":"2:19-cv-00848",
+"disposition":"Affirmed",
+"pages":3,
+"case":"2:19-cv-00848",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30005",
+"caption":"Liberty Mutual v. Housing Auth",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30005-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-02-15",
+"district":"Eastern District of Louisiana",
+"usdc":"2:15-cv-01533",
+"disposition":"Reversed and rendered",
+"pages":12,
+"case":"2:15-cv-01533",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"20-30184",
+"caption":"Earnest v. Sanofi US Services",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/20/20-30184-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-02-10",
+"district":"Eastern District of Louisiana",
+"usdc":"2:16-cv-17144",
+"disposition":"Reversed and remanded",
+"pages":21,
+"case":"2:16-cv-17144",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30295",
+"caption":"Doe v. Tonti Management",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30295-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-02-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02466",
+"disposition":"Dismissed",
+"pages":9,
+"case":"2:20-cv-02466",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30294",
+"caption":"Residents of Gordon Plaza v. Cantrell",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30294-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-02-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-01461",
+"disposition":"Affirmed",
+"pages":20,
+"case":"2:20-cv-01461",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30230",
+"caption":"Grant v. LeBlanc",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/21/21-30230.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2022-02-01",
+"district":"Eastern District of Louisiana",
+"usdc":"2:17-cv-02797",
+"disposition":"Remanded, reversed and rendered",
+"pages":15,
+"case":"2:17-cv-02797",
+"seen":"2026-12-25",
+"src":"cl_bulk"
+},
+{
+"ca5":"21-30314",
+"caption":"Dotson v. Atlantic Specialty Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/21/21-30314-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2022-01-31",
+"district":"Eastern District of Louisiana",
+"usdc":"2:20-cv-02274",
+"disposition":"Affirmed",
+"pages":8,
+"case":"2:20-cv-02274",
+"seen":"2026-12-25",
+"src":"cl_bulk"
 }
 ],
 "backfill":{
@@ -5262,6 +5360,10 @@
 "17-30611":[
 "2026-12-25",
 "none"
+],
+"19-30199":[
+"2026-12-25",
+"other"
 ],
 "19-30523":[
 "2026-12-25",
@@ -5303,6 +5405,10 @@
 "2026-12-25",
 "other"
 ],
+"20-30090":[
+"2026-12-25",
+"other"
+],
 "20-30098":[
 "2026-12-25",
 "other"
@@ -5310,6 +5416,10 @@
 "20-30154":[
 "2026-12-25",
 "other"
+],
+"20-30184":[
+"2026-12-25",
+"cv"
 ],
 "20-30191":[
 "2026-12-25",
@@ -5347,6 +5457,10 @@
 "2026-12-25",
 "other"
 ],
+"20-30362":[
+"2026-12-25",
+"cv"
+],
 "20-30382":[
 "2026-12-25",
 "other"
@@ -5356,6 +5470,10 @@
 "other"
 ],
 "20-30420":[
+"2026-12-25",
+"other"
+],
+"20-30422":[
 "2026-12-25",
 "other"
 ],
@@ -5443,6 +5561,10 @@
 "2026-12-25",
 "other"
 ],
+"20-30742":[
+"2026-12-25",
+"other"
+],
 "20-30744":[
 "2026-12-25",
 "none"
@@ -5470,6 +5592,10 @@
 "21-30001":[
 "2026-12-25",
 "other"
+],
+"21-30005":[
+"2026-12-25",
+"cv"
 ],
 "21-30028":[
 "2026-12-25",
@@ -5507,6 +5633,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30068":[
+"2026-12-25",
+"none"
+],
 "21-30072":[
 "2026-12-25",
 "cv"
@@ -5530,6 +5660,10 @@
 "21-30100":[
 "2026-12-25",
 "none"
+],
+"21-30102":[
+"2026-12-25",
+"other"
 ],
 "21-30105":[
 "2026-12-25",
@@ -5619,6 +5753,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30205":[
+"2026-12-25",
+"other"
+],
 "21-30210":[
 "2026-12-25",
 "other"
@@ -5639,6 +5777,10 @@
 "2026-12-25",
 "other"
 ],
+"21-30222":[
+"2026-12-25",
+"other"
+],
 "21-30225":[
 "2026-12-25",
 "other"
@@ -5646,6 +5788,10 @@
 "21-30228":[
 "2026-12-25",
 "other"
+],
+"21-30230":[
+"2026-12-25",
+"cv"
 ],
 "21-30237":[
 "2026-12-25",
@@ -5656,6 +5802,10 @@
 "other"
 ],
 "21-30246":[
+"2026-12-25",
+"other"
+],
+"21-30250":[
 "2026-12-25",
 "other"
 ],
@@ -5675,9 +5825,17 @@
 "2026-12-25",
 "other"
 ],
+"21-30273":[
+"2026-12-25",
+"other"
+],
 "21-30278":[
 "2026-12-25",
 "cv"
+],
+"21-30279":[
+"2026-12-25",
+"other"
 ],
 "21-30284":[
 "2026-12-25",
@@ -5688,6 +5846,14 @@
 "other"
 ],
 "21-30293":[
+"2026-12-25",
+"cv"
+],
+"21-30294":[
+"2026-12-25",
+"cv"
+],
+"21-30295":[
 "2026-12-25",
 "cv"
 ],
@@ -5706,6 +5872,10 @@
 "21-30309":[
 "2026-12-25",
 "other"
+],
+"21-30314":[
+"2026-12-25",
+"cv"
 ],
 "21-30316":[
 "2026-12-25",
@@ -5811,6 +5981,14 @@
 "2026-12-25",
 "other"
 ],
+"21-30403":[
+"2026-12-25",
+"other"
+],
+"21-30411":[
+"2026-12-25",
+"other"
+],
 "21-30413":[
 "2026-12-25",
 "other"
@@ -5823,6 +6001,10 @@
 "2026-12-25",
 "none"
 ],
+"21-30423":[
+"2026-12-25",
+"other"
+],
 "21-30431":[
 "2026-12-25",
 "other"
@@ -5830,6 +6012,10 @@
 "21-30432":[
 "2026-12-25",
 "other"
+],
+"21-30433":[
+"2026-12-25",
+"none"
 ],
 "21-30434":[
 "2026-12-25",
@@ -5876,6 +6062,10 @@
 "other"
 ],
 "21-30459":[
+"2026-12-25",
+"other"
+],
+"21-30460":[
 "2026-12-25",
 "other"
 ],
@@ -6046,6 +6236,10 @@
 "21-30584":[
 "2026-12-25",
 "cv"
+],
+"21-30585":[
+"2026-12-25",
+"other"
 ],
 "21-30589":[
 "2026-12-25",
@@ -10964,7 +11158,7 @@
 "snapshot":"2026-09-30",
 "read":"2026-12-24",
 "appeals":1473,
-"tried":1427,
+"tried":1451,
 "since":"2022-01-03"
 }
 }
