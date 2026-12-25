@@ -1,19 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-24T15:14-06:00",
+ "updated": "2026-12-24T19:57-06:00",
  "tracked": {
-  "total": 7788,
-  "with_attorney": 5706,
-  "with_plaintiff_counsel": 5120,
-  "with_defense_counsel": 4454,
-  "with_both": 3884,
-  "with_firm": 1437,
+  "total": 7802,
+  "with_attorney": 5726,
+  "with_plaintiff_counsel": 5135,
+  "with_defense_counsel": 4472,
+  "with_both": 3897,
+  "with_firm": 1442,
   "pro_se_cases": 93,
   "by_method": {
-   "docket_text": 410,
-   "courtlistener_parties": 23,
+   "docket_text": 447,
+   "courtlistener_parties": 25,
    "ia_docket_json": 0,
-   "document_signature": 690,
+   "document_signature": 694,
    "civil_cover_sheet": 8,
    "opinion_text": 0,
    "contribution": 0,
@@ -23,11 +23,11 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 1701,
-    "cases": 180
+    "relationships": 1751,
+    "cases": 195
    },
    "courtlistener_parties": {
-    "relationships": 487,
+    "relationships": 521,
     "cases": 2
    },
    "ia_docket_json": {
@@ -35,8 +35,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2029,
-    "cases": 276
+    "relationships": 2038,
+    "cases": 274
    },
    "civil_cover_sheet": {
     "relationships": 1,
@@ -59,33 +59,33 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 29269,
-    "cases": 3937
+    "relationships": 29250,
+    "cases": 3930
    }
   },
-  "structured_cases": 5151,
-  "docket_text_cases": 410,
-  "signature_cases": 690,
+  "structured_cases": 5152,
+  "docket_text_cases": 447,
+  "signature_cases": 694,
   "supplemental_cases": 903,
   "pro_se_only": 35,
   "no_information": 0,
-  "awaiting": 2047,
-  "relationships": 36932,
-  "relationships_low": 337
+  "awaiting": 2041,
+  "relationships": 37072,
+  "relationships_low": 340
  },
  "all": {
-  "total": 9193,
-  "with_attorney": 5976,
-  "with_plaintiff_counsel": 5346,
-  "with_defense_counsel": 4610,
-  "with_both": 3997,
-  "with_firm": 1683,
+  "total": 9207,
+  "with_attorney": 5996,
+  "with_plaintiff_counsel": 5361,
+  "with_defense_counsel": 4628,
+  "with_both": 4010,
+  "with_firm": 1688,
   "pro_se_cases": 107,
   "by_method": {
-   "docket_text": 519,
-   "courtlistener_parties": 23,
+   "docket_text": 556,
+   "courtlistener_parties": 25,
    "ia_docket_json": 107,
-   "document_signature": 912,
+   "document_signature": 916,
    "civil_cover_sheet": 9,
    "opinion_text": 1,
    "contribution": 0,
@@ -95,11 +95,11 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 1910,
-    "cases": 182
+    "relationships": 1960,
+    "cases": 197
    },
    "courtlistener_parties": {
-    "relationships": 487,
+    "relationships": 521,
     "cases": 2
    },
    "ia_docket_json": {
@@ -107,8 +107,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3263,
-    "cases": 436
+    "relationships": 3272,
+    "cases": 434
    },
    "civil_cover_sheet": {
     "relationships": 1,
@@ -131,19 +131,19 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 29269,
-    "cases": 3937
+    "relationships": 29250,
+    "cases": 3930
    }
   },
-  "structured_cases": 5258,
-  "docket_text_cases": 519,
-  "signature_cases": 912,
+  "structured_cases": 5259,
+  "docket_text_cases": 556,
+  "signature_cases": 916,
   "supplemental_cases": 905,
   "pro_se_only": 41,
   "no_information": 1117,
-  "awaiting": 2059,
-  "relationships": 41805,
-  "relationships_low": 826
+  "awaiting": 2053,
+  "relationships": 41945,
+  "relationships_low": 829
  },
  "sweeps": {
   "recent": {
@@ -154,7 +154,7 @@
    "last_recent": "2026-12-24"
   },
   "added": {
-   "pages": 21,
+   "pages": 23,
    "started": "2026-12-19",
    "finished": null,
    "in_progress": true
@@ -179,14 +179,14 @@
   }
  },
  "ia": {
-  "mapped": 4483,
-  "verified": 4483,
+  "mapped": 4485,
+  "verified": 4485,
   "rejected": 0,
-  "listed": 4483,
+  "listed": 4485,
   "docket_json": 562,
-  "pdfs_read": 2641,
-  "storage_pdfs": 34,
-  "ocr_pages": 828,
+  "pdfs_read": 2644,
+  "storage_pdfs": 38,
+  "ocr_pages": 830,
   "full_list": "2026-12-24",
   "new_items": "2026-12-24"
  },
