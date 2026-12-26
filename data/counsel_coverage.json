@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-26T00:01-06:00",
+ "updated": "2026-12-26T08:11-06:00",
  "tracked": {
   "total": 7858,
   "with_attorney": 5801,
@@ -83,7 +83,7 @@
   "pro_se_cases": 108,
   "by_method": {
    "docket_text": 673,
-   "courtlistener_parties": 32,
+   "courtlistener_parties": 33,
    "ia_docket_json": 107,
    "document_signature": 917,
    "civil_cover_sheet": 10,
@@ -99,11 +99,11 @@
     "cases": 270
    },
    "courtlistener_parties": {
-    "relationships": 590,
+    "relationships": 599,
     "cases": 2
    },
    "ia_docket_json": {
-    "relationships": 1571,
+    "relationships": 1567,
     "cases": 0
    },
    "document_signature": {
@@ -142,16 +142,16 @@
   "pro_se_only": 41,
   "no_information": 1117,
   "awaiting": 2034,
-  "relationships": 42377,
+  "relationships": 42388,
   "relationships_low": 836
  },
  "sweeps": {
   "recent": {
-   "pages": 7,
+   "pages": 8,
    "started": "2026-12-19",
    "finished": null,
    "in_progress": false,
-   "last_recent": "2026-12-25"
+   "last_recent": "2026-12-26"
   },
   "added": {
    "pages": 29,
@@ -191,5 +191,5 @@
   "new_items": "2026-12-26"
  },
  "opinion_texts_read": 8740,
- "cl_calls_24h": 30
+ "cl_calls_24h": 25
 }
