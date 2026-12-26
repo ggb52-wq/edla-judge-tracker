@@ -727,6 +727,13 @@ class CiteKindTest(unittest.TestCase):
             self.assertEqual(st.cite_kind(c), "auth", c)
         self.assertEqual(st.cite_kind("Wright and Miller explain that the rule is flexible."), "")
 
+    def test_history_as_amended_on_rehearing_stays_with_the_cite(self):
+        c = ("Frank v. Bear Stearns & Co., 128 F.3d 919, 924 (5th Cir. 1997), as amended on denial of reh’g (Dec. 19, "
+             "1997).")
+        self.assertEqual(len(st.sentences(c)), 1)
+        self.assertEqual(st.cite_kind(c), "auth")
+        self.assertEqual(st.cite_kind("The court, as amended in 2009, held the rule applies."), "")
+
     def test_abbreviations_in_names_and_codes_end_no_sentence(self):
         s = st.sentences("See Courville v. Allied Pros. Ins. Co., 123 So. 3d 456, 460 (La. App. 3 Cir. 2013). The "
                          "rule applies.")
@@ -751,6 +758,17 @@ class NoteCiteTest(unittest.TestCase):
                          "Iqbal, 556 U.S. at 678; Twombly, 550 U.S. at 557.")
         self.assertEqual(st._join_note_cites(["Iqbal, 556 U.S. at 678.", "Twombly, 550 U.S. at 557", "Id. at 570."]),
                          "Iqbal, 556 U.S. at 678; Twombly, 550 U.S. at 557; id. at 570.")
+
+    def test_an_unsignaled_note_comes_before_a_signaled_one(self):
+        # rule 1.3: a citation without a signal comes first; Id. keeps its place after the cite it refers to
+        self.assertEqual(st._join_note_cites(["See Gen. Elec. Co. v. Joiner, 522 U.S. 136, 146 (1997); Seatrax, Inc. v. "
+                                              "Sonbeck Int’l, Inc., 200 F.3d 358, 371 (5th Cir. 2000).",
+                                              "Moore v. Ashland Chem. Inc., 151 F.3d 269, 276 (5th Cir. 1998) (en banc)."]),
+                         "Moore v. Ashland Chem. Inc., 151 F.3d 269, 276 (5th Cir. 1998) (en banc); see Gen. Elec. Co. v. "
+                         "Joiner, 522 U.S. 136, 146 (1997); Seatrax, Inc. v. Sonbeck Int’l, Inc., 200 F.3d 358, 371 (5th "
+                         "Cir. 2000).")
+        self.assertEqual(st._join_note_cites(["See Iqbal, 556 U.S. at 678.", "Id. at 679."]),
+                         "See Iqbal, 556 U.S. at 678; id. at 679.")
 
     def test_a_note_that_completes_a_case_name(self):
         self.assertTrue(st._bare_note("509 U.S. 579 (1993)."))
@@ -1279,6 +1297,261 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("r12b6", out.stdout)
         self.assertIn("To survive a Rule 12(b)(6) motion", out.stdout)
+
+
+STAY_LAW = ("“Under the collateral order doctrine, a small class of interlocutory orders that conclusively determine "
+            "important issues separate from the merits of the action are deemed final for purposes of appeal.” Cantu v. "
+            "Rocha, 77 F.3d 795, 802 (5th Cir. 1996). “Interlocutory appeal is the exception, not the rule.” Id. "
+            "“Appeals from district court orders denying summary judgment on the basis of qualified immunity are "
+            "immediately appealable under the collateral order doctrine, when based on an issue of law.” Id. (citing "
+            "Mitchell v. Forsyth, 472 U.S. 511, 526 (1985)).")
+STAY_NKEN = ("In deciding whether to issue a stay of proceedings, the court must consider: “(1) whether the stay "
+             "applicant has made a strong showing that he is likely to succeed on the merits; (2) whether the applicant "
+             "will be irreparably injured absent a stay; (3) whether issuance of the stay will substantially injure the "
+             "other parties interested in the proceeding; and (4) where the public interest lies.” Nken v. Holder, 556 "
+             "U.S. 418, 434 (2009). “The first two factors of the traditional standard are the most critical.” Id. The "
+             "third and fourth factors do not defeat the stay request in light of the Court's weighing of the first two "
+             "factors. Id. at 435.")
+
+
+class ThirdReviewTest(unittest.TestCase):
+    """The round-3 review's findings on the section reader."""
+
+    def test_a_role_in_a_relative_clause_is_the_rules(self):
+        rule = ("The movant must show that the movant’s threatened injury outweighs the threatened harm to the party "
+                "whom the movant seeks to enjoin. PCI Transp., Inc. v. Fort Worth & W. R.R. Co., 418 F.3d 535, 545 "
+                "(5th Cir. 2005).")
+        self.assertFalse(st.is_specific(rule, set()))
+        self.assertTrue(st.is_specific("In its motion, the movant seeks to enjoin the sale of the vessel.", set()))
+
+    def test_the_law_after_a_turn_to_the_case_stays(self):
+        d = section_doc(
+            ("h", "I. BACKGROUND"), ("p", "Smith sued Acme in 2024. Acme moved for Rule 11 sanctions."),
+            ("h", "II. LAW AND ANALYSIS"),
+            ("p", "Rule 11 of the Federal Rules of Civil Procedure governs the imposition of sanctions for improper "
+                  "pleadings. Fed. R. Civ. P. 11(b). A party seeking sanctions must file a motion for sanctions "
+                  "separately from any other motion. Fed. R. Civ. P. 11(c)(2)."),
+            ("p", "Any motion for sanctions “must be served under Rule 5, but it must not be filed or be presented to "
+                  "the court if the challenged paper is withdrawn or appropriately corrected within 21 days after "
+                  "service.” Fed. R. Civ. P. 11(c)(2). This safe harbor provision gives the party at whom the motion "
+                  "is directed an opportunity to withdraw the paper. Elliott v. Tilton, 64 F.3d 213, 216 (5th Cir. "
+                  "1995). Here, nothing in the record shows that Acme served its sanctions motion on Smith before "
+                  "filing it. The Fifth Circuit has made clear that “the plain language of the rule indicates that "
+                  "this notice and opportunity prior to filing is mandatory.” Id. Acme has not offered evidence that "
+                  "it served the motion. Acme’s motion for Rule 11 sanctions therefore fails."))
+        blocks = st.standard_blocks(d)
+        self.assertEqual([b.topic for b in blocks], ["sanctions"])
+        txt = text_of(blocks[0])
+        self.assertIn("this notice and opportunity prior to filing is mandatory", txt)
+        self.assertNotIn("Here, nothing in the record", txt)
+        self.assertNotIn("Acme has not offered", txt)
+
+    def test_the_law_after_a_turn_needs_its_own_authority(self):
+        terms = {"Acme"}
+        u = lambda t: st.Unit(t, 2)
+        units = [u("Rule 11 governs sanctions for improper pleadings. Fed. R. Civ. P. 11(b)."),
+                 u("A motion for sanctions must be served before it is filed. Fed. R. Civ. P. 11(c)(2)."),
+                 u("Here, Acme did not serve its motion before filing it. R. Doc. 12 at 3."),
+                 u("The Fifth Circuit has held that the notice and opportunity prior to filing is mandatory. Id."),
+                 u("Acme has not offered evidence that it served the motion."),
+                 u("Acme’s motion therefore fails.")]
+        # the sentence on the case cites the record, so the "Id." after it is the record: nothing after the turn stays
+        self.assertEqual(st._cut_at_turn(units, terms), units[:2])
+
+    def test_a_lead_block_carries_on_after_a_paragraph_about_the_case(self):
+        d = section_doc(
+            ("h", "I. BACKGROUND"), ("p", "Smith sued Acme in 2024, and the Court denied Acme summary judgment."),
+            ("h", "II. MOTION TO STAY PENDING APPEAL"), ("p", STAY_LAW),
+            ("p", "Here, Acme argues that it is entitled to qualified immunity because its captain was not present. "
+                  "In denying the motion for summary judgment, this Court found that a reasonable juror could find "
+                  "otherwise. Acme seeks review of that ruling. Nevertheless, the Court weighs whether Acme has met "
+                  "the four factors."),
+            ("p", STAY_NKEN),
+            ("h", "A. Acme presents a substantial case on the merits"),
+            ("p", "As to the first factor, Acme need only present a substantial case on the merits. Acme does so."))
+        blocks = st.standard_blocks(d)
+        self.assertEqual(len(blocks), 1)
+        txt = text_of(blocks[0])
+        self.assertIn("Interlocutory appeal is the exception", txt)
+        self.assertIn("whether the stay applicant has made a strong showing", txt)
+        self.assertIn("are the most critical", txt)
+        self.assertNotIn("do not defeat the stay request", txt)     # the paragraph turns to the case there
+        self.assertNotIn("Acme argues", txt)
+        self.assertNotIn("As to the first factor", txt)
+
+    def test_an_aside_naming_the_party_leaves_the_rule_general(self):
+        rule = ("The proponent of federal court jurisdiction—in this case, the Plaintiff—bears the burden of "
+                "establishing subject matter jurisdiction. See Physicians Hosps. of Am. v. Sebelius, 691 F.3d 649, 652 "
+                "(5th Cir. 2012).")
+        self.assertFalse(st.is_specific(rule, {"Smith"}))
+        unit = st.Unit(rule, 3)
+        self.assertEqual(len(unit.aside), 1)
+        a, b = unit.aside[0]
+        self.assertEqual(rule[a:b], "—in this case, the Plaintiff—")
+        self.assertTrue(st.strip_asides(rule).startswith(
+            "The proponent of federal court jurisdiction bears the burden of establishing"))
+        self.assertEqual(st.strip_asides("The removing party (here, Acme) bears the burden."),
+                         "The removing party bears the burden.")
+        self.assertEqual(st.strip_asides("The party seeking remand—here, Plaintiff Smith—must show it."),
+                         "The party seeking remand must show it.")
+        # a date, a number, or a thing is no party; a sentence that opens on the case stays the case's
+        for t in ("A short delay—here, two seconds—is not unreasonable.",
+                  "The operative pleading—here, the original petition—controls."):
+            self.assertEqual(st.aside_spans(t), ())
+        self.assertTrue(st.is_specific("In this case, the Plaintiff bears the burden of establishing jurisdiction.",
+                                       set()))
+        d = section_doc(("h", "I. BACKGROUND"), ("p", "Smith worked on Acme's vessel and was hurt in 2024."),
+                        ("h", "II. LEGAL STANDARD"),
+                        ("p", R12B1 + " " + rule), ("h", "III. DISCUSSION"),
+                        ("p", "Smith's complaint pleads no facts about the vessel's owner."))
+        units = [u for b in st.standard_blocks(d) for para in b.paras for u in para]
+        held = [u for u in units if u.text.startswith("The proponent")]
+        self.assertEqual(len(held), 1)
+        self.assertEqual(len(held[0].aside), 1)
+
+    def test_a_capital_heading_word_split_across_lines(self):
+        d = st.read_doc(ruling(CAPTION + [
+            " Before the Court is Acme's motion to exclude Smith's expert, which Smith opposes.",
+            "",
+            "LEGAL STANDA",
+            "RD",
+            "The admissibility of expert testimony is governed by Federal Rule of Evidence 702. Daubert v.",
+            "Merrell Dow Pharms., Inc., 509 U.S. 579, 589 (1993).",
+            ""] + SIGNATURE))
+        self.assertIn(("", "LEGAL STANDARD"), heads(d))
+        self.assertTrue(any(p.text.startswith("The admissibility of expert testimony") for p in d.paras))
+
+    def test_a_heading_that_states_a_finding_is_an_issue(self):
+        self.assertEqual(st._heading_kind("No Clearly Established Right"), "issue")
+        self.assertEqual(st._heading_kind("NO GENUINE DISPUTE OF MATERIAL FACT"), "issue")
+        self.assertEqual(st._heading_kind("Qualified Immunity"), "topic")
+        qi = ("Qualified immunity shields officers from civil liability so long as their conduct does not violate "
+              "clearly established statutory or constitutional rights of which a reasonable person would have known. "
+              "Pearson v. Callahan, 555 U.S. 223, 231 (2009). A right is clearly established when every reasonable "
+              "official would understand that what he is doing violates that right. Ashcroft v. al-Kidd, 563 U.S. 731, "
+              "741 (2011).")
+        d = section_doc(("h", "I. LEGAL STANDARDS"), ("h", "A. Qualified Immunity"), ("p", qi),
+                        ("h", "II. LAW AND ANALYSIS"), ("h", "A. No Constitutional Violation"),
+                        ("p", "Smith has not shown that Acme's deputy used excessive force on June 3, 2024."),
+                        ("h", "B. No Clearly Established Right"),
+                        ("p", "Because the Court finds that the deputy did not violate Smith's rights, the Court need "
+                              "not reach the second prong. The Court nonetheless addresses it."),
+                        ("p", qi))
+        blocks = st.standard_blocks(d)
+        self.assertEqual([(b.topic, b.heading) for b in blocks], [("qi", "Qualified Immunity")])
+
+    def test_a_footnote_number_after_a_rule_number(self):
+        d = st.read_doc(ruling((CAPTION + [
+            " Before the Court is the plaintiffs' motion to certify a class, which Acme opposes.",
+            "",
+            "I. LEGAL STANDARD"] + [f"A class action is an exception to the usual rule of litigation.{n}"
+                                    for n in range(1, 12)] + [
+            "The district court must conduct a rigorous analysis under Rule 23 before certifying a class",
+            "and must make specific findings regarding how the case satisfies or fails to satisfy the",
+            "requirements of Rule 23.12",
+            "A. Rule 23(a)",
+            "To certify a class, the court must first consider whether the prerequisites of Rule",
+            "23(a) have been met.",
+            ""] + SIGNATURE, [f"{n} Id. at {700 + n}." for n in range(1, 13)])))
+        self.assertIn(("A.", "Rule 23(a)"), heads(d))
+        p = next(p for p in d.paras if "The district court must" in p.text)
+        self.assertTrue(p.text.endswith("requirements of Rule 23."), p.text)
+        self.assertIn(12, [n for _, n in p.notes])
+
+    def test_an_enumeration_after_a_parenthetical_keeps_its_space(self):
+        self.assertEqual(st.clean_text("the facts (taken as true) (3) state a claim"),
+                         "the facts (taken as true) (3) state a claim")
+        self.assertEqual(st.clean_text("Rule 12 (b) (6) and Rule 23(b) (3)"), "Rule 12(b)(6) and Rule 23(b)(3)")
+
+    def test_a_block_quotation_after_a_bare_colon(self):
+        units = [st.Unit("To determine convenience, the court must examine the private and public interest factors, "
+                         "none of which are given dispositive weight: The private interest factors are: (1) the "
+                         "relative ease of access to sources of proof; (2) the availability of compulsory process to "
+                         "secure the attendance of witnesses; (3) the cost of attendance for willing witnesses; and (4) "
+                         "all other practical problems that make trial of a case easy, expeditious and inexpensive.", 3),
+                 st.Unit("The public interest factors are: (1) the administrative difficulties flowing from court "
+                         "congestion; and (2) the local interest in having localized interests decided at home. In re "
+                         "Volkswagen of Am., Inc., 545 F.3d 304, 315 (5th Cir. 2008).", 3)]
+        out = st._mark_quotes(units)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].block)
+        self.assertIn("dispositive weight: “The private interest factors are:", out[0].text)
+        self.assertIn("decided at home.” In re Volkswagen", out[0].text)
+        # the court's own enumeration, or a passage that quotes in its own marks, is no block quotation
+        own = [st.Unit("The Court weighs the factors as the Fifth Circuit directs: The first factor looks to whether "
+                       "the plaintiff “will suffer irreparable harm” absent relief, and the court then asks whether the "
+                       "balance of hardships and the public interest favor the relief sought.", 3),
+               st.Unit("The court then weighs the remaining factors together and in light of the record as a whole. "
+                       "Smith v. Jones, 545 F.3d 304, 315 (5th Cir. 2008).", 3)]
+        self.assertEqual([u.block for u in st._mark_quotes(own)], [False, False])
+
+    def test_a_spaced_hyphen_at_a_line_end_before_a_clause_is_a_dash(self):
+        w = st._Words({})
+        para = st._make_para([("by setting forth the facts in controversy -", 1),
+                              ("preferably in the removal petition, but sometimes by affidavit-that support", 1),
+                              ("a finding of the requisite amount. Simon v. Wal -", 1), ("Mart Stores, Inc.", 1)], w)
+        self.assertEqual(para.text, "by setting forth the facts in controversy—preferably in the removal petition, but "
+                                    "sometimes by affidavit—that support a finding of the requisite amount. Simon v. "
+                                    "Wal-Mart Stores, Inc.")
+
+    def test_the_law_after_a_turn_is_not_its_application(self):
+        u = lambda t: st.Unit(t, 3)
+        units = [u("Rule 16(b)(4) allows a scheduling order to be modified only for good cause. Fed. R. Civ. P. "
+                   "16(b)(4)."),
+                 u("Acme's explanation for its failure to comply with the scheduling order is unsatisfactory."),
+                 u("There is no dispute that Acme had the expert report when it filed its first motion."),
+                 u("The first factor of the Rule 16(b)(4) analysis therefore weighs against granting leave. Squyres v. "
+                   "Heico Cos., L.L.C., 782 F.3d 224, 237 (5th Cir. 2015).")]
+        self.assertEqual(st._cut_at_turn(units, {"Acme"}), units[:1])
+
+    def test_a_lead_block_does_not_carry_on_past_its_own_turn_to_the_case(self):
+        d = section_doc(
+            ("h", "I. BACKGROUND"), ("p", "Smith sued Acme in 2024, and the Court denied Acme summary judgment."),
+            ("h", "II. MOTION TO STAY PENDING APPEAL"),
+            ("p", STAY_LAW + " Here, Acme's appeal raises a question of law. Acme's captain was not present. Acme "
+                  "asks for a stay until the appeal is decided."),
+            ("p", "Here, Acme argues that it is entitled to qualified immunity because its captain was not present. "
+                  "Acme seeks review of that ruling."),
+            ("p", STAY_NKEN))
+        txt = " ".join(text_of(b) for b in st.standard_blocks(d))
+        self.assertNotIn("whether the stay applicant has made a strong showing", txt)
+
+    def test_a_colon_in_a_citation_opens_no_quotation(self):
+        units = [st.Unit("The Supreme Court in Daubert set forth the following non-exclusive list of factors to "
+                         "consider in determining the reliability of expert testimony: (1) whether the theory has been "
+                         "tested; (2) whether the theory has been subject to peer review and publication; (3) the known "
+                         "or potential rate of error; and (4) the general acceptance of the methodology in the "
+                         "scientific community. In re: Vioxx Prods. Liab. Litig., 401 F. Supp. 2d 565, 573 (E.D. La. "
+                         "2005).", 3),
+                 st.Unit("Whether some or all of these factors apply in a particular case depends on the facts, the "
+                         "expert’s particular expertise, and the subject of his testimony. In re: Vioxx, 401 F. Supp. "
+                         "2d at 573 (citing Kumho Tire Co. v. Carmichael, 526 U.S. 137, 150 (1999)).", 3)]
+        self.assertEqual([u.block for u in st._mark_quotes(units)], [False, False])
+        treatise = [st.Unit("As on a motion to dismiss, the Court accepts as true the plausible factual allegations in "
+                            "the non-moving party’s pleadings. Doe v. MySpace, Inc., 528 F.3d 413, 418 (5th Cir. "
+                            "2008); see generally 5C Charles Alan Wright & Arthur R. Miller, Federal Practice & "
+                            "Procedure: Civil \u00a7 1368 (3d ed.).", 3),
+                    st.Unit("In deciding this motion, the Court must look only to the pleadings, but the pleadings "
+                            "include exhibits attached to the pleadings and documents the complaint refers to and "
+                            "relies on. Great Plains Trust Co. v. Morgan Stanley Dean Witter & Co., 313 F.3d 305, 313 "
+                            "(5th Cir. 2002).", 3)]
+        self.assertEqual([u.block for u in st._mark_quotes(treatise)], [False, False])
+
+    def test_a_resumed_paragraph_does_not_apply_the_rule(self):
+        d = section_doc(
+            ("h", "I. BACKGROUND"), ("p", "Smith sued Acme in 2024, and the Court dismissed the suit in 2025."),
+            ("h", "A. Rule 60(b)(3)"),
+            ("p", "A party complaining of misconduct under Rule 60(b)(3) \u201cmust establish, by clear and convincing "
+                  "evidence, (1) that the adverse party engaged in fraud or other misconduct, and (2) that this "
+                  "misconduct prevented the moving party from fully and fairly presenting his case.\u201d Hernandez v. "
+                  "Results Staffing, Inc., 907 F.3d 354, 364 (5th Cir. 2018)."),
+            ("p", "Second, Smith has not satisfied the \u201cclear and convincing evidence\u201d standard. See "
+                  "Hernandez, 907 F.3d at 364. Smith provides minimal specificity regarding the threats he alleges he "
+                  "received. His barebones allegations do not amount to clear and convincing evidence."),
+            ("p", "Rule 60(b)(3) relief is therefore unavailable to plaintiff."))
+        txt = " ".join(text_of(b) for b in st.standard_blocks(d))
+        self.assertIn("must establish, by clear and convincing evidence", txt)
+        self.assertNotIn("therefore unavailable", txt)
 
 
 if __name__ == "__main__":

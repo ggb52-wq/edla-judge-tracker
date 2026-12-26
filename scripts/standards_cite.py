@@ -38,6 +38,7 @@ import bisect
 import collections
 import datetime as dt
 import json
+import difflib
 import re
 import sys
 from pathlib import Path
@@ -157,7 +158,8 @@ BARE_AT_RE = re.compile(r"\sat\s(" + _PIN1 + r")(?=\s?[(,;.)\]]|\s[A-Z(]|$)")
 ID_PIN_RE = re.compile(r"\s?,?\s?a\s?t\s(" + _PIN1 + r"(?:\s?,\s?" + _PIN1 + r")*)")
 DB_PIN_RE = re.compile(r"(?:\s?(?:,\s?)?(?:a\s?t\s?(?=\*?\s?\d)|,\s?(?=\*))|\s{1,2}(?=\*\s?\d))(\*?\s?\d{1,5}(?!\d)(?:\s?[-–—]\s?\*?\s?\d{1,5}(?!\d))?(?:\s?(?:&\s?)?nn?\.\s?\d{1,3})?"
                        r"(?:\s?,\s?\*\s?\d{1,5}(?!\d)(?:\s?[-–—]\s?\*?\s?\d{1,5}(?!\d))?)*)")
-REP_AHEAD_RE = re.compile(r"\s{0,2}(?:" + REP + r")\s{0,3}\d")
+# a parallel citation after a pin: "477 U.S. at 248, 106 S. Ct. 2505" and "248, 106 S.Ct. at 2510" (the page after "at")
+REP_AHEAD_RE = re.compile(r"\s{0,2}(?:" + REP + r")\s{0,3}(?:at\s{1,2})?\d")
 DB_AHEAD_RE = re.compile(r"\s(?:WL|LEXIS|U\.S\.\sDist\.)\s")
 PARALLEL_RE = re.compile(r"\s?,\s?(\d{1,4})\s{0,2}(" + REP + r")\s{0,3}(\d{1,5})(?![\d\w])")
 PARALLEL_DB_RE = re.compile(r"\s?,\s?(?:19|20)\d\d\s(?:WL|U\.S\.\s(?:Dist|App)\.\sLEXIS)\s\d{1,9}(?!\d)")
@@ -214,8 +216,25 @@ TREAT_TAIL_RE = re.compile(r"(?:\s(?:Civ\.|Civil|CIV\.|Juris\.|Jurisdiction)(?:\
 TOKEN_RE = re.compile(r"\S+")
 STAMP_RE = re.compile(r"Case \d:\d\d-[a-z]{2}-\d{3,5}[\w\-]{0,40}\s{1,9}Document \d{1,5}[\w\-]{0,10}\s{1,9}Filed \d\d/\d\d/\d\d\s{1,9}Page \d{1,4} of \d{1,4}(?:\s{0,9}\n\s{0,9}\d{1,3}[ \t]{0,9}(?=\n))?")
 WS_RE = re.compile(r"\s+")
-SP_BEFORE_RE = re.compile(r"(?<! ) +(?=[,;)\]])")
-SP_AFTER_RE = re.compile(r"(?<=[(\[]) +")
+SP_BEFORE_RE = re.compile(r"(?<![ \[]) +(?=[,;)\]])")      # "Iqbal , 556" -> "Iqbal, 556"; not "revise[ ]"
+SP_AFTER_RE = re.compile(r"(?<=[(\[]) +(?!\])")
+EMPTY_BRACKETS_RE = re.compile(r"\[\]")                    # rule 5.2(b): letters omitted from a word, "judgment[ ]"
+# a stray comma between a volume and its reporter after a case name ("Twombly, 550, U.S. 544, 555")
+VOL_COMMA_RE = re.compile(r"(?<=[A-Za-z.’'\)], )(\d{1,4}), (?=(?:U\.S\.|S\. ?Ct\.|L\. ?Ed\.|F\.(?: ?(?:2d|3d|4th)| ?Supp\.| ?App[’']x)|So\. ?(?:2d|3d))\s{0,2}\d)")
+# the rules' names in the form court documents use (Bluepages B12.1.3): "Fed. R. Civ. P.", whatever the judge's typeface
+# or abbreviation ("FED. R. CIV. P.", "Fed. R. Civ. Pro.", "Fed. R. Civ. Proc.", "Fed.R.Civ.P.")
+RULE_FORMS = (
+    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?C(?:IV|iv)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Civ. P. "),
+    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?E(?:VID|vid)\.?(?= ?\d)"), "Fed. R. Evid. "),
+    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?A(?:PP|pp)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. App. P. "),
+    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?C(?:RIM|rim)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Crim. P. "),
+    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?B(?:ANKR|ankr)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Bankr. P. "),
+)
+RULE_NUM_SPACE_RE = re.compile(r"(?:(?<=\. P\. )|(?<=Evid\. )) +")
+# an ellipsis (rule 5.3: three periods with spaces between, and a fourth for a sentence's end)
+ELLIPSIS_RE = re.compile(r"( ?)\.(?: ?\.){2,3}( ?)")
+ELLIPSIS_OPEN = set("“‘\"'([")
+ELLIPSIS_CLOSE = set("”’\"'),;:]?!")
 SP_PERIOD_RE = re.compile(r"(?<=[A-Za-z]) +\.(?=[,;)]|\s(?!\.)|$)")
 SPLIT_HYPHEN_RE = re.compile(r"(?<=\b[A-Z]) -(?=[A-Z])")
 CASE_NO_RE = re.compile(r"(?<![\w:])(?:(\d)\s?:\s?)?(\d{2})\s?-\s?(?:(cv|CV|civ|Civ|md|MD|cr|CR)\s?-?\s?)?(\d{1,6})(?![\d])")
@@ -233,6 +252,10 @@ These Those Each Every Any All No Neither Either Both Some Many Most Other Other
 Contra Cf Accord, Compare, To For From By On At Of Applying, Quoting, Citing,""".split())
 # Lead-in words that also begin party names ("First Nat'l Bank of Ariz. v. Cities Serv. Co.").
 NAME_LEADS = {"First", "Second", "Third", "Our", "All", "Every", "Union"}
+# Lower-case words that sit inside a party's name between capitalized words ("Springboards to Educ., Inc.", "Freedom from
+# Religion Found.", "Zea v. Avis Rent a Car Sys.", "Getty Oil Corp., a Div. of Texaco", "Matherne v. La. through Dep’t").
+NAME_INNER = {"to", "from", "through", "a", "an"}
+_ABBR_END_RE = re.compile(r"[A-Z][a-z]{1,6}\.")
 # Lead-in words that sit inside a party's name between capitalized words (the middle pass of name_start).
 MID_LEADS = {"And", "Through", "For", "Of", "On", "At", "To", "By", "From", "With", "Under", "Upon", "In"}
 CONNECT = set("of the and & for de del la le du des von van der da di dos das y et al. al ex rel. rel on at v. vs. v re re: parte d/b/a a/k/a f/k/a n/k/a o/b/o l' d' in by as".split())
@@ -274,13 +297,34 @@ CONVENTIONAL = {"556 U.S. 662": "Iqbal", "550 U.S. 544": "Twombly", "477 U.S. 31
 
 
 def clean(text):
-    """Whitespace collapsed and PDF spacing leftovers repaired: "Iqbal , 556" -> "Iqbal, 556", "(en banc )"."""
-    t = WS_RE.sub(" ", (text or "").replace("\u00ad", "")).strip()
+    """Whitespace collapsed and PDF spacing leftovers repaired: "Iqbal , 556" -> "Iqbal, 556", "(en banc )"; empty
+    brackets as "[ ]", an ellipsis as ". . .", and the federal rules' names in their court-document form."""
+    t = WS_RE.sub(" ", (text or "").replace("\u00ad", "").replace("\u2026", "...")).strip()
     t = SP_BEFORE_RE.sub("", t)
     t = SP_AFTER_RE.sub("", t)
     t = SP_PERIOD_RE.sub(".", t)
     t = SPLIT_HYPHEN_RE.sub("-", t)
+    t = EMPTY_BRACKETS_RE.sub("[ ]", t)
+    t = VOL_COMMA_RE.sub(r"\1 ", t)
+    if "R." in t:
+        for rx, form in RULE_FORMS:
+            t = rx.sub(form, t)
+        t = RULE_NUM_SPACE_RE.sub("", t)
+    if ".." in t or ". ." in t:
+        t = ELLIPSIS_RE.sub(lambda m: _ellipsis(m, t), t)
     return t
+
+
+def _ellipsis(m, t):
+    """An ellipsis in rule 5.3's form: " . . . " inside a sentence, ". . . ." (or " . . . .") at a sentence's end, without
+    a space beside an opening or closing quotation mark, bracket, or punctuation."""
+    run = m.group(0)
+    four = run.count(".") == 4
+    before = t[m.start() - 1] if m.start() else ""
+    after = t[m.end()] if m.end() < len(t) else ""
+    lead = "" if (not m.start() or before in ELLIPSIS_OPEN or (four and not m.group(1))) else " "
+    trail = "" if (m.end() >= len(t) or after in ELLIPSIS_CLOSE) else " "
+    return lead + (". . . ." if four else ". . .") + trail
 
 
 def page_text(text):
@@ -524,6 +568,9 @@ def _tok_kind(w, right, left="", loose=False, mid=False):
     if w0[0].islower():
         if w0 in ("a", "an") and left in ("for", "of") and right[:1].isupper():
             return "conn"             # "Steel Co. v. Citizens for a Better Env’t"
+        if (w0 in NAME_INNER and left[:1].isupper() and right[:1].isupper() and left.rstrip(",") not in LEAD
+                and right.rstrip(",") not in LEAD and not left.endswith((";", ":"))):
+            return "conn"             # "Springboards to Educ., Inc.", "Freedom from Religion Found.", "Avis Rent a Car"
         if w0 in CONNECT:
             if w0 == "in" and not loose:
                 if mid and left[:1].isupper() and (right[:1].isupper() or right == "the"):
@@ -545,6 +592,8 @@ def _tok_kind(w, right, left="", loose=False, mid=False):
                 return "conn"         # "Matherne v. Louisiana Through Dep’t of Child. & Fam. Servs."
             if w0 == "Of" and left[:1].isupper() and right[:1].isupper():
                 return "conn"         # "City & Cnty. Of San Francisco v. Sheehan"
+            if w0 == "For" and right.rstrip(",") in ("Use", "use", "the") and left.rstrip(",") in ("U.S.", "States", "America", "U.S.A."):
+                return "conn"         # "U.S. For Use of M-CO Constr., Inc. v. Shipco Gen., Inc."
             if right in ("v.", "vs."):
                 return "ok"           # the last word of a party: "Den Norske Stats Oljeselskap As v. HeereMac Vof"
             # "First Nat'l Bank", "Our Lady of the Lake Hosp.": a lead-in word that begins a party's name.
@@ -558,6 +607,11 @@ def _tok_kind(w, right, left="", loose=False, mid=False):
                 return "ok"           # "Voelkel McWilliams Const., LLC v. 84 Lumber Co."
             if left.rstrip(",") in ("No.", "Nos.", "Loc.", "Local", "Lodge", "Dist.", "Number"):
                 return "ok"           # "Chauffeurs, Teamsters & Helpers, Local No. 391 v. Terry"
+            if (len(w0) <= 2 and left[:1].isupper() and left.isalpha() and left not in LEAD
+                    and (right.rstrip(",") in _ENTITY_WORDS or right in ("v.", "vs.") or not right)):
+                return "ok"           # "Pelican Renewables 2, LLC v. ...", "Sealed Appellant 1 v. Sealed Appellee 1"
+            if len(w0) == 3 and right[:1].isupper() and right.rstrip(",") not in LEAD:
+                return "num"          # "721 Bourbon, Inc. v. House of Auth, LLC" (kept only where a name may begin)
             return "num" if len(w0) >= 4 else "stop"
         return "ok"
     if w0[0] == "$":
@@ -624,6 +678,9 @@ def name_start(t, lo, j, loose=False, mid=False):
                 k = k2 - 1
                 continue
         kind = _tok_kind(w, right, left, loose, mid)
+        if (kind == "stop" and k == len(toks) - 1 and t[j:j + 1] == "," and _ABBR_END_RE.fullmatch(w)
+                and left[:1].islower() and left in CONNECT):
+            kind = "ok"               # "Chhim v. Univ. of Tex. at Aus., 836 F.3d 467": a period before the comma ends no sentence
         if kind == "stop":
             break
         kinds.append((s, w, kind))
@@ -863,6 +920,21 @@ def _fix_pins(segs, text):
                 s["pin"] = good
 
 
+# pages of an authority that are a separate opinion (rule 10.6.1): the corpus cites Justice Brennan's dissent in Celotex
+# (477 U.S. at 329-37) for the nonmovant's burden, most often without the parenthetical
+SEPARATE_OPINIONS = {"477 U.S. 317": ((330, 336, "(Brennan, J., dissenting)"),)}
+
+
+def _separate_opinion(s, tails):
+    """The parenthetical naming the separate opinion a citation's pin falls in, unless one is written."""
+    spans = SEPARATE_OPINIONS.get(canon_key(s["c"]))
+    m = PIN_NUM_RE.search(s.get("pin") or "")
+    if not spans or not m or any(isinstance(x, str) and re.search(r"dissent|concurr", x, re.I) for x in tails):
+        return ""
+    page = int(m.group(0))
+    return next((label for lo, hi, label in spans if lo <= page <= hi), "")
+
+
 def _weigh(segs):
     """Each case citation's parentheticals in the order of rule 1.5(b): its weight parentheticals first (those the
     judge wrote and those weight_of() gives it), then alterations and omissions before "quoting" and "citing"; the
@@ -882,6 +954,9 @@ def _weigh(segs):
         tails = [WEIGHT_SPELL.get(x.lower(), x) if isinstance(x, str) else x for x in (tails or [])]
         have = {x.lower() for x in tails if isinstance(x, str) and x.lower() in WEIGHT_TAILS}
         want = [x for x in WEIGHT_TAILS if x in have or x in weight_of(s["c"])]
+        sep = _separate_opinion(s, tails)
+        if sep:
+            want.append(sep)
         rest = [x for x in tails if not (isinstance(x, str) and x.lower() in WEIGHT_TAILS)]
         first_rel = next((i for i, x in enumerate(rest) if isinstance(x, dict) and "rel" in x and not x.get("h")
                           or isinstance(x, str) and REL_TAIL_RE.match(x)), None)
@@ -1544,6 +1619,7 @@ class _St:
         self.under = None       # the case cited before a statute named in a textual sentence of this unit
         self.lit_end = None     # where that statute's name ends
         self.qp = []            # where the unit's double quotation marks are
+        self.last_tx = False    # the last citation named its case as part of a textual sentence
 
 
 def _after(st):
@@ -1601,13 +1677,38 @@ def _tails(t, pos, end, st):
         if not content:
             pos = close
             continue
-        tails.append(_tail_item(t, a, b, content, st))
+        item = _tail_item(t, a, b, content, st)
+        if isinstance(item, str):
+            item = _plain_tail(item)
+        if item:
+            tails.append(item)
         pos = close if not virtual else close - 1
         if virtual:
             break
     if sd and not tails:
         pos = sd.start()
     return tails, pos
+
+
+# a court's parenthetical without its date, cut off by a page or line break ("(E.D.La" + "Nov. 4, 2022)"): the
+# citation's court and date come from its authority record, so the stray part is dropped
+COURT_ONLY_RE = re.compile(r"\((?:[NSEWMC]\.\s?D\.|D\.)\s?,?\s?[A-Z][a-z]{1,5}\.?\)|\(\d{1,2}(?:st|nd|rd|th)\s?Cir\.?\)")
+# emphasis the plain text of a draft cannot carry (rule 5.2(d)): emphasis the judge added is not in the draft, and
+# emphasis the quoted source had is omitted from it
+EMPH_ADDED_RE = re.compile(r"\((?:emphas[ie]s|italics)\s(?:added|supplied)\)", re.I)
+EMPH_ORIG_RE = re.compile(r"\((?:emphas[ie]s|italics)\sin\s(?:the\s)?(?:original|opinion)\)", re.I)
+_TREAT_ANY_RE = re.compile(_TREATC)
+
+
+def _plain_tail(item):
+    """A parenthetical kept as text, in the draft's form: '' to drop it."""
+    if COURT_ONLY_RE.fullmatch(item) or EMPH_ADDED_RE.fullmatch(item):
+        return ""
+    if EMPH_ORIG_RE.fullmatch(item):
+        return "(emphasis omitted)"
+    if _TREAT_ANY_RE.search(item):
+        return _treatise_type(item)
+    return item
 
 
 def _has_anchor(t, a, b):
@@ -1658,6 +1759,9 @@ def _history(t, pos, end, st):
             seg, cs, ce, _w = _case_at(t, a, q, end, st)
             if cs != q:
                 seg = None
+            elif not any(ch.isalpha() for ch in t[q:a.start()]):
+                # "aff’d, 182 F.3d 353": the judge gives no name, the case's own (rule 10.7.2); the draft gives none
+                seg["nn"] = 1
         elif a and a.group("vol") and a.group("at"):
             # "abrogated on other grounds by Little, 37 F.3d at 1076": a short form in the history.
             made = _segment(t, a, q, end, st)
@@ -1820,6 +1924,63 @@ def _quoted(qm, qp, cs, ce):
     return False
 
 
+# Rule 10.2.1(c) gives a case name its textual form only where the name is part of a textual sentence: after a word
+# that governs it ("In Twombly, ...", "the factors from Gulf Oil Corp. v. Gilbert, 330 U.S. 501, ...", "as required by
+# Twombly"), or as the subject at a sentence's start ("Smith v. Jones, 1 F.3d 2, held that ..."). A citation clause
+# that follows the proposition it supports (", Winter v. Nat. Res. Def. Council, Inc., 555 U.S. 7, 22 (2008), and ..."),
+# a citation after a signal, in a parenthetical, or in a citation's history ("superseded by statute on other grounds,
+# ...", "abrogated on other grounds by ...") is a citation: rule 10.2.2 abbreviates it by T6 and T10.
+_TX_GOVERN = {"in", "under", "of", "from", "with", "to", "through", "for", "on", "upon", "by", "as", "than", "like",
+              "unlike", "within", "into", "about", "after", "before", "following", "applying", "distinguishing",
+              "construing", "interpreting", "addressing", "and", "or", "nor", "the", "that", "whether"}
+_TX_HIST_RE = re.compile(r"(?i)\b(?:superseded|abrogated|overruled|modified|vacated|reversed|rev['’]d|aff['’]d|affirmed"
+                         r"|adopted|denied|dismissed|withdrawn|amended|recognized|indicated|sub\snom)\b")
+_TX_HIST_AFTER_RE = re.compile(r"(?i)^,?\s?(?:superseded|abrogated|overruled|modified|vacated|reversed|rev['’]d|aff['’]d"
+                               r"|affirmed|cert\.|certiorari|reh['’]g|rehearing|report\sand\srecommendation|R\.\s?&\s?R\.|"
+                               r"adopted|as\s(?:amended|modified|recognized|noted|stated)|appeal|writ|mandamus|on\s(?:other|reh|remand)"
+                               r"|withdrawn|amended|quoted|cited|and\s(?:appeal|aff|rev|vacated|cert|remanded))")
+_TX_BOUND_RE = re.compile(r"[.?!][”’\"')\]]{0,3}\s|;\s?|\(|:\s|—|–\s")
+_TX_LEADIN = {"similarly", "indeed", "moreover", "however", "likewise", "thus", "accordingly", "further", "furthermore",
+              "additionally", "notably", "importantly", "conversely", "instead", "still", "nevertheless", "nonetheless"}
+
+
+def _textual_use(t, a, cs, ce, b, seg, before, after, st):
+    """True when the citation at t[cs:ce] names its case as part of a textual sentence (see _TX_GOVERN)."""
+    if not isinstance(seg, dict) or "c" not in seg or seg.get("sig") or seg.get("f") == "I":
+        return False
+    head = t[max(a, cs - 160):cs]
+    bm = None
+    for bm in _TX_BOUND_RE.finditer(head):
+        pass
+    frag = head[bm.end():] if bm else head
+    if bm and bm.group().startswith("(") and ")" not in frag:
+        return False                          # "(quoting ...)", "(discussing ...)": a parenthetical's citation
+    words = frag.split()
+    last = words[-1].lower() if words else ""
+    lead_in = len(words) == 1 and last.rstrip(",") in _TX_LEADIN and last.endswith(",")
+    if not words or lead_in or _sent_end(before):
+        # At a sentence's start: the subject of the sentence when a predicate follows ("Smith, 1 F.3d 2, held that").
+        if not after or after[0] in ".;)":
+            return False
+        rest = after[1:].lstrip() if after.startswith(",") else after
+        # "Smith v. Jones held": a word of prose after the name; not a pin or note ("n.1", "at 5") or history.
+        if not re.match(r"[a-z]{2,}\b(?![.’'])", rest) or rest.startswith(("at ", "n.")) or _TX_HIST_AFTER_RE.match(after):
+            return False
+        return True
+    if before.endswith((",", "”", "’", '"', ")", ":", "(")) or last not in _TX_GOVERN:
+        return False
+    if last in ("and", "or", "nor"):
+        return bool(getattr(st, "last_tx", False))   # "the decisions in Daubert ... and Kumho Tire ..."
+    if _TX_HIST_RE.search(frag):
+        return False                          # "superseded in part by statute as indicated in ...": history
+    if len(words) == 1:
+        return True                           # "In Twombly, ...", "Under Rule 8 and Iqbal"
+    # A name the name reader cut short leaves capitalized words and a connector before the citation ("Freedom from",
+    # "Rooms to"): a textual sentence has a lower-case word of its own before the governing word.
+    prose = [w for w in words[:-1] if w[:1].islower() and w.rstrip(",.") not in CONNECT]
+    return bool(prose) or words[0].rstrip(",").lower() in _TX_LEADIN or words[0] in LEAD
+
+
 def _scan(t, a, b, st, top=True):
     """Segments of t[a:b]."""
     segs = []
@@ -1883,11 +2044,16 @@ def _scan(t, a, b, st, top=True):
                 ba = True
             if not (bb and ba) and isinstance(seg, dict) and ("c" in seg or "lit" in seg):
                 seg["in"] = 1
+                if _textual_use(t, a, cs, ce, b, seg, before, after, st):
+                    seg["tx"] = 1         # the name is part of the textual sentence (rule 10.2.1(c))
+                st.last_tx = bool(seg.get("tx"))
                 if "lit" in seg and len(st.group) == 1:
                     # "removal under 28 U.S.C. § 1441(a) is proper. Id.": the Id. may mean the case cited before.
                     st.lit_end = ce
                     if st.prev and not st.prev.startswith("#"):
                         st.under = st.prev
+            else:
+                st.last_tx = False
             last_cite_end = ce
             st.last_end = ce
             if isinstance(seg, dict) and seg.get("c"):
@@ -2209,7 +2375,7 @@ def _segment(t, m, lo, end, st):
 
 # Small capitals, as law reviews set codes, rules, and treatises ("FED. R. CIV. P. 56(a)", "LA. CIV. CODE ANN. art. 1927",
 # "18B CHARLES A. WRIGHT & ARTHUR R. MILLER, FED. PRACTICE AND PROCEDURE"): a court document sets them in ordinary type.
-_CAPS_RE = re.compile(r"(?<![A-Za-z])[A-Z]{2,12}(?![A-Za-z])")
+_CAPS_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z]{2,12}(?![A-Za-z])")      # not a volume's letters ("7AA")
 _CODE_CAPS = {"FED": "Fed", "CIV": "Civ", "CIVIL": "Civil", "EVID": "Evid", "APP": "App", "CRIM": "Crim", "BANKR": "Bankr",
               "PROC": "Proc", "PRO": "Pro", "LA": "La", "CODE": "Code", "ANN": "Ann", "STAT": "Stat", "REV": "Rev",
               "ART": "art", "ARTS": "arts"}
@@ -2228,6 +2394,7 @@ def _treatise_type(text):
     '18B CHARLES A. WRIGHT & ARTHUR R. MILLER, FED. PRACTICE AND PROCEDURE § 4478.1' -> '18B Charles Alan Wright &
     Arthur R. Miller, Federal Practice and Procedure § 4478.1'."""
     if re.search(r"[A-Z]{4}", text):
+        text = re.sub(r"(?<![\w.])([A-Z]) (?=[A-Z]{2,}\b)", r"\1", text)    # "C HARLES": small capitals spaced apart
         text = re.sub(r"(?<=[A-Z])([’'])S(?=[A-Z]{2})", r"\1S ", text)       # "MILLER’SFEDERAL": a space the PDF lost
         text = re.sub(r"(?<=[A-Z][’'])S(?![A-Za-z])", "s", text)
         text = _CAPS_RE.sub(lambda m: m.group(0).lower() if m.group(0) in _TREAT_LOWER and m.start() > 0
@@ -2410,11 +2577,32 @@ def authority(key, names=None):
         s2 = _short_form(_strip_business(default_short(n)), n)
         if s2 and _short_words_in(s2, n):
             s = s2
+    s = _short_tail(s, n)
     out = {"k": asked, "n": n, "s": s, "p": _bb_court(p), "d": _bb_docket(d) if is_db(key) else d}
     t = _textual(r, names, n)
     if t and t != n:
         out["t"] = t              # the name in a textual sentence (rule 10.2.1(c)), where it differs
     return out
+
+
+_INSURER_END_RE = re.compile(r"(?:\bIns\.|\bIndem\.|\bCas\.|\bMut\.|\bAssurance|\bSur\.|\bGuar\.|\bFid\.)$")
+
+
+def _short_tail(s, n):
+    """Rule 10.9's short name, whole: 'TIG Ins. Co.', not 'TIG Ins.' (an insurer's name does not end in its kind of
+    business); 'Guillot', not 'Guillot ex rel. T.A.G.' (the party, not the one who sues for it, unless the party is a
+    government: 'United States ex rel. Grubbs' is 'Grubbs')."""
+    if not s or not n:
+        return s
+    m = re.match(r"^(.{2,60}?)\sex\srel\.?\s", s)
+    if m and not _is_gov(m.group(1)):
+        s = m.group(1)
+    if _INSURER_END_RE.search(s):
+        for party in n.split(" v. ", 1):
+            m = re.match(re.escape(s) + r"\s(Co\.|Corp\.)(?=$|[\s,])", party)
+            if m:
+                return s + " " + m.group(1)
+    return s
 
 
 def _own_state(n, p):
@@ -2580,11 +2768,30 @@ def _pick_name(counter, shorts, key, nc=None, sc=None):
         # A spelling that drops words of another ('Basinkeeper v. Bostick', 'Collins v. Witter') is a reading the
         # reader cut, unless it is the court's own form: more chambers write it, and at least NAME_CHAMBERS ('Perez
         # v. Barnhart' over "Commissioner's. Perez v. Barnhart", 'Vantage Drilling Co. v. Su' over '... v. Hsin-Chi Su').
-        keep = [x for x in same if not any(y != x and _word_superset(y, x) and not (nch[x] >= NAME_CHAMBERS and nch[x] > nch[y])
-                                           for y in same)] or same
+        keep = [x for x in same if not any(y != x and _word_superset(y, x) and _cut_of(y, x)
+                                           and not (nch[x] >= NAME_CHAMBERS and nch[x] > nch[y]) for y in same)] or same
         vote = _party_votes(same, ch, sc)
         best = max(keep, key=lambda nm: (vote.get(nm, 0), nch[nm], weight[nm], merged[nm], len(nm)))
     return best, clean
+
+
+def _cut_of(full, base):
+    """base is full with words lost at the start or the end of a party, the way the reader cuts a name ('Basinkeeper v.
+    Bostick', 'Collins v. Witter'); not with a word inside a party ('State Farm Fire & Cas. Co.' beside '... Cas. Ins.
+    Co.', 'Sup. Ct. of State of La.' beside '... of the State of La.'), which is a spelling of the name."""
+    pf, pb = _parties(full), _parties(base)
+    if len(pf) != len(pb):
+        return True
+    inner = 0
+    for x, y in zip(pf, pb):
+        fx, by = _norm_words(x), _norm_words(y)
+        if fx == by:
+            continue
+        if not by or not (fx[:len(by)] == by or fx[-len(by):] == by):
+            inner += len(fx) - len(by)
+    # One word inside a party is a spelling; more ('Gen. Motors Corp.' beside 'Gen. Motors Acceptance Corp. of Ind.',
+    # 'Hous. Auth. of Slidell' beside '... of City of Slidell') is a name cut short.
+    return inner != 1
 
 
 def _spellings_of(best, names):
@@ -2651,7 +2858,9 @@ def _word_superset(full, base):
         return False
     extra = set(fw - bw)
     # Not words of a name: 'et al.'; nor 'State of' (rule 10.2.1(f): 'Hulsey v. Texas' is not a cut 'Hulsey v. State of Texas').
-    return not extra & {"et", "al", "dba", "aka", "fka", "nka"} and not extra <= {"state", "of", "the", "commonwealth", "people"}
+    # An inner "the" alone is a word of the name ('Sup. Ct. of the State of La.').
+    return (not extra & {"et", "al", "dba", "aka", "fka", "nka"}
+            and not (extra <= {"state", "of", "the", "commonwealth", "people"} and extra & {"state", "commonwealth", "people"}))
 
 
 def _parties(nm):
@@ -2728,6 +2937,37 @@ def _adds_words(full, base):
     return _word_superset(full, base) and not _adds_given(full, base)
 
 
+def _spelling_of(a, b):
+    """Names a and b have the same words, one or two spelled otherwise: 'p' when only stops, commas, and spacing differ
+    ('US' and 'U.S.', 'Inc.' and ', Inc.'), 'l' when letters do ('Saint' and 'Sant'); '' for a word more or less
+    ('Cas. Co.' and 'Cas. Ins. Co.') or a different word."""
+    wa, wb = a.split(), b.split()
+    if len(wa) != len(wb) or a == b:
+        return ""
+    diff = [(x, y) for x, y in zip(wa, wb) if x != y]
+    if len(diff) > 2:
+        return ""
+    kind = "p"
+    for x, y in diff:
+        if re.sub(r"[^A-Za-z0-9]", "", x) == re.sub(r"[^A-Za-z0-9]", "", y):
+            continue
+        lx, ly = _letters(x), _letters(y)
+        if not lx or not ly or lx[0] != ly[0] or difflib.SequenceMatcher(None, lx, ly).ratio() < 0.75:
+            return ""
+        kind = "l"
+    return kind
+
+
+def _chambers_of(r, form):
+    """How many chambers write an authority's name in this Bluebook form (nc: name -> chambers, from short_names())."""
+    got = set()
+    for raw, ch in ((r or {}).get("nc") or {}).items():
+        f = _repair_name(fix_name(raw))
+        if _well_formed(f) and bluebook_cited(f) == form:
+            got |= set(ch)
+    return len(got)
+
+
 def _lead_party(n):
     """The party a short form names (rule 10.9): the first, unless it is a government or a common litigant (then the
     second, or the relator of 'United States ex rel. Grubbs'); an In re name whole."""
@@ -2754,7 +2994,8 @@ def _judge_names(names, r, n):
     if not names:
         return "", ""
     full = short = ""
-    for raw, c in sorted(names.items(), key=lambda x: (-x[1], -len(x[0]))):
+    total = sum(names.values())
+    for i, (raw, c) in enumerate(sorted(names.items(), key=lambda x: (-x[1], -len(x[0])))):
         nm = _repair_name(fix_name(raw))
         if not _well_formed(nm) or len(nm) > 160:
             continue
@@ -2768,6 +3009,17 @@ def _judge_names(names, r, n):
             continue
         if _adds_words(form, n) and _texts_of(r, form) >= 3:
             full = nm
+            break
+        # The judge's own spelling of the same words ('Saint Annes Dev. Co.' where the corpus has 'Sant Annes', 'US
+        # Unwired'), written in nearly every citation the judge gives it, and a spelling the court writes too: in as
+        # many texts as the corpus's, or by NAME_CHAMBERS chambers ('Cites Serv.', one judge's slip, gives way).
+        kind = _spelling_of(form, n) if i == 0 and c >= 2 and c >= 0.8 * total else ""
+        tf = _texts_of(r, form) if kind else 0
+        if kind == "p" and tf >= 3 and (tf >= _texts_of(r, n) or _chambers_of(r, form) >= NAME_CHAMBERS):
+            full = nm                 # only stops and commas differ ('US Unwired', 'Brown & Root Inc.')
+            break
+        if kind == "l" and tf >= 3 and tf >= 2 * _texts_of(r, n):
+            full = nm                 # a letter differs: the corpus's texts spell it the judge's way twice as often
             break
     base = bluebook_cited(full) if full else n
     lead = _lead_party(base)
@@ -2836,14 +3088,21 @@ T6_MORE = {"rights": "Rts.", "research": "Rsch.", "companies": "Cos.", "solution
            "west": "W.", "north": "N.", "south": "S.", "exports": "Exps.", "regulatory": "Regul.", "regulation": "Regul.",
            "magazine": "Mag."}
 T6_FIX = {"cty.": "Cnty.", "insur.": "Ins.", "admins.": "Adm'rs", "refin.": "Ref.", "intern.": "Int'l", "invest.": "Inv.", "atty.": "Att'y",
-          "assn.": "Ass'n", "assoc.": "Ass'n", "okl.": "Okla.", "mgt.": "Mgmt.", "explor.": "Expl.", "reins.": "Reinsurance"}
+          "assn.": "Ass'n", "assoc.": "Ass'n", "okl.": "Okla.", "mgt.": "Mgmt.", "explor.": "Expl.", "reins.": "Reinsurance",
+          "aus.": "Austin"}      # T10 does not abbreviate Austin ("Univ. of Tex. at Austin")
+# Table T10.1 cities, abbreviated in a citation inside a longer name ("Coleman v. Hous. Indep. Sch. Dist."), not when the
+# city is the party ("City of Houston") or the name's last word.
+T10_CITY = {"baltimore": "Balt.", "boston": "Bos.", "chicago": "Chi.", "dallas": "Dall.", "houston": "Hous.",
+            "los angeles": "L.A.", "new york city": "N.Y.C.", "philadelphia": "Phila.", "phoenix": "Phx.", "san francisco": "S.F."}
 # "Nat." is T6's "Natural" ("Pioneer Nat. Res."); before these words it is Westlaw's "National" ("Whitney Nat. Bank").
 _NAT_RE = re.compile(r"\bNat\.(?=\s(?:Bank|Bancorp|Ass[’']n|Union|Life|Fire|Indem\.|Ins\.|Football|Collegiate|Guard|Westminster|Sec\.|"
                      r"Cas\.|Gen\.|Bd\.|Lab\.|Ret\.|R\.R\.|Ry\.|Fed[’']n|Council|Org\.|Ctr\.|Oilwell|Westminster)(?![a-z]))")
 _DESIGNATION_RE = re.compile(r",?\s(?:Inc\.|LLC|L\.L\.C\.|Ltd\.|L\.P\.|LP|LLP|L\.L\.P\.|N\.A\.|S\.A\.|P\.C\.|PLC)$")
 _BUSINESS_MARK_RE = re.compile(r"(?<![\w.’'])(?:Co\.|Corp\.|Ins\.|Ass['’]n|Bros\.|R\.R\.|Ry\.)(?=[\s,]|$)")
-_DESCRIPTIVE_RE = re.compile(r"(?i),?\s(?:individually\s)?as\s(?:the\s)?(?:(?:indenture|successor|owner)\s)?(?:trustee|administrat\w{1,4}|executor|executrix|"
-                             r"next\sfriend|(?:legal|personal)\srepresentative|receiver|(?:natural\s)?tutor|tutrix|curator)\b.*$")
+_DESCRIPTIVE_RE = re.compile(r"(?i),?\s(?:individually\s)?as\s(?:the\s)?(?:(?:indenture|successor|owner|sole)\s)?(?:(?:trustee|administrat\w{1,4}|executor|executrix|"
+                             r"next\sfriend|(?:legal|personal)\srepresentative|receiver|(?:natural\s)?tutor|tutrix|curator)\b"
+                             # the abbreviated forms (T6): "Deutsche Bank Nat'l Tr. Co. as Tr. of Holders of ..."
+                             r"|(?:Tr|Trs|Adm['’]r|Adm['’]x|Ex['’]r|Ex['’]x)\.(?=[\s,]|$)).*$")
 _CITY_STATE_RE = re.compile(r"^((?:City|Town|Village|County|Cnty\.|Parish|Par\.|City\s(?:&|and)\s(?:Cnty\.|County))\sof\s[^,]{2,40}|[A-Z][^,]{1,40}\s(?:Cnty\.|County|Par\.|Parish))"
                             r",\s(?:State\sof\s)?([A-Z][A-Za-z.]{1,12}(?:\s[A-Z][a-z]+)?)$")
 _ROLE_TAIL_RE = re.compile(r",\s(?:Plaintiffs?|Defendants?|Appellants?|Appellees?|Petitioners?|Respondents?|Intervenors?)"
@@ -2887,6 +3146,18 @@ def _abbrev_cited(p):
             if two in T10 and core[:1].isupper() and len(ws) > 2 and not _city_next(ws, i + 2):
                 out.append(T10[two] + ws[i + 1][len(nxt):])
                 i += 2
+                continue
+        city = next((c for c in sorted(T10_CITY, key=len, reverse=True)
+                     if " ".join(x.rstrip(",;)") for x in ws[i:i + len(c.split())]).lower() == c), None)
+        if city and core[:1].isupper() and core[1:2].islower():
+            k = i + len(city.split())
+            prev = ws[i - 1].rstrip(",;)") if i else ""
+            if (k < len(ws) and ws[k - 1] == ws[k - 1].rstrip(",;)") and ws[k][:1].isupper()
+                    and not (prev[:1].isupper() and prev not in ("v.",) and not prev.endswith("."))
+                    and ws[k].rstrip(",;)") not in ("City", "Cnty.", "Cty.", "County", "Par.", "Parish", "Twp.", "Township")
+                    and prev not in ("of", "at", "in")):
+                out.append(T10_CITY[city])
+                i = k
                 continue
         if lw == "and" and i > 0:
             out.append("&" + tail)
@@ -3171,10 +3442,13 @@ def typo(s):
     return (s or "").replace("'", "\u2019")
 
 
-def _full_runs(a, pin, textual=False):
+def _full_runs(a, pin, textual=False, noname=False):
     """A full citation. textual: the citation stands inside a textual sentence, where the name is the authority's
-    textual form ("t": rule 10.2.1(c) abbreviates only eight words there) when the record has one."""
+    textual form ("t": rule 10.2.1(c) abbreviates only eight words there) when the record has one. noname: subsequent
+    history under the cited case's own name, which the citation leaves out (rule 10.7.2: "aff’d, 182 F.3d 353")."""
     k, n, d, p = a["k"], (a.get("t") if textual else "") or a.get("n") or "", a.get("d") or "", a.get("p") or ""
+    if noname:
+        n = ""
     body = (d + ", " if d else "") + k
     if pin:
         body += (", at " + pin) if is_db(k) else (", " + pin)
@@ -3300,7 +3574,7 @@ def _seg_runs(seg, auth, st, *, allow_id, cap):
     elif c in st["full"]:
         runs += _short_runs(a, pin)
     else:
-        runs += _full_runs(a, pin, textual=bool(seg.get("in")))
+        runs += _full_runs(a, pin, textual=bool(seg.get("tx")), noname=bool(seg.get("nn")))
         st["full"].add(c)
         full = True
     runs += _tail_runs(seg.get("tail"), auth, st, full)
@@ -3514,12 +3788,25 @@ def own_cite(row, page, *, judge, style="rdoc", wl="", short=False):
 
 
 PREF = {"move": [("granted", "granted_leave"), ("partial",)], "oppose": [("denied", "denied_wop"), ("partial",)]}
+RECENT_YEARS = 3
+
+
+def recent_from(rulings):
+    """The first day of the last RECENT_YEARS years before the newest ruling in the file ("2023-11-20" when the newest
+    is Nov. 20, 2026), or "" when no ruling has a date. choose_own() cites a ruling of those years before an older one
+    (SSV recon had cited only 2022 rulings though 2024 and 2025 rulings hold the same sentences)."""
+    days = [r.get("date") or "" for r in rulings or [] if isinstance(r, dict)]
+    top = max(days, default="")
+    if not re.match(r"\d{4}-", top):
+        return ""
+    return "%04d%s" % (int(top[:4]) - RECENT_YEARS, top[4:])
 
 
 def choose_own(src, rulings, side, used, key=""):
     """The [ruling, page] of a unit's source list that a brief for `side` ("move" or "oppose") cites: the moving
     party's the newest grant, then a partial grant; the opposing party's the newest denial, then a partial grant; then
-    the newest. A ruling already cited (`used`) gives way to one not yet cited. A ruling's outcome on the standard
+    the newest. A ruling of the last RECENT_YEARS years (recent_from()) comes before any older ruling, whatever its
+    outcome, unless it decided no motion of the standard's kind. A ruling already cited (`used`) gives way to one not yet cited. A ruling's outcome on the standard
     `key` is its "ocs"[key] where the file has one (the motions of that standard's kind the ruling decided; "" when it
     decided none), else its "oc" (assets/js/standard.js stdChooseOwn())."""
     lst = [x for x in src or [] if isinstance(x, (list, tuple)) and 0 <= x[0] < len(rulings)]
@@ -3529,7 +3816,15 @@ def choose_own(src, rulings, side, used, key=""):
     def oc(r):
         o = r.get("ocs") or {}
         return o[key] if key and key in o else r.get("oc") or ""
-    tiers = [[x for x in lst if oc(rulings[x[0]]) in t] for t in PREF.get(side, PREF["move"])] + [lst]
+    pref = PREF.get(side, PREF["move"])
+    cut = recent_from(rulings)
+    new = [x for x in lst if not cut or (rulings[x[0]].get("date") or "") >= cut]
+    old = [x for x in lst if x not in new]
+    def kind(x):                 # False when the ruling decided no motion of the standard's kind (ocs[key] "")
+        o = rulings[x[0]].get("ocs") or {}
+        return not (key and key in o and not o[key])
+    tiers = ([[x for x in new if oc(rulings[x[0]]) in t] for t in pref] + [[x for x in new if kind(x)]]
+             + [[x for x in old if oc(rulings[x[0]]) in t] for t in pref] + [[x for x in old if kind(x)], lst])
     for t in tiers:
         for x in t:
             if x[0] not in used:

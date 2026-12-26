@@ -69,6 +69,8 @@
 .ls-bq i { font-style: italic; }
 .ls-p.ls-cont { text-indent: 0; }
 /* a "see also" the drafter added from the judge's other sentences on the rule */
+.ls-stale { text-decoration: underline wavy var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ls-cstale { margin: 0 0 8px; color: var(--ink-2); font: 13px/1.45 var(--font); }
 .ls-add { text-decoration: underline dotted var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help; }
 /* a draft that is one ruling's section */
 .ls-one { display: inline-block; margin-left: 2px; padding: 1px 7px; border: 1px solid var(--line-2); border-radius: 3px; color: var(--ink-2); font: 600 11px/1.6 var(--font); letter-spacing: .05em; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
@@ -175,5 +177,5 @@
   #page-standard .ls-u { background: none !important; }
   #page-standard .ls-p.ls-cont { text-indent: 0; }
   #page-standard .ls-bq { margin: 0 .5in 12pt; font: 12pt/1.15 "Times New Roman", Times, serif; }
-  #page-standard .ls-add { text-decoration: none; }
+  #page-standard .ls-add, #page-standard .ls-stale { text-decoration: none; }
 }

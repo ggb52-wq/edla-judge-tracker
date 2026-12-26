@@ -56,12 +56,14 @@ function stdSigRuns(sig, cap, put) {
 // 10.2.1(c) abbreviates only eight words there) when the file has one.
 // A citation's straight apostrophes print as typographic ones (typo() in the reference): keys keep the canonical
 // "F. App'x", and the draft prints "F. App’x", as its names print "Ass’n".
-function stdFullRuns(a, pin, put, textual = false) {
+// noname: subsequent history under the cited case's own name, which the citation leaves out (rule 10.7.2: "aff’d, 182
+// F.3d 353"; a segment's nn).
+function stdFullRuns(a, pin, put, textual = false, noname = false) {
   const ty = (t) => String(t || '').replace(/'/g, '\u2019');
   const k = String(a.k || ''); let body = (a.d ? a.d + ', ' : '') + k;
   if (pin) body += stdIsDb(k) ? ', at ' + pin : ', ' + pin;
   if (a.p) body += ' (' + a.p + ')';
-  const n = (textual && a.t) || a.n;
+  const n = noname ? '' : (textual && a.t) || a.n;
   if (!n) { put(ty(body), false); return; }
   put(ty(n), true); put(', ' + ty(body), false);
 }
@@ -110,7 +112,7 @@ function stdSegRuns(seg, ctx, put, allowId, cap) {
   let full = false;
   if (allowId && ctx.last === 'c:' + c) { put(cap ? 'Id.' : 'id.', true); if (pin && pin !== ctx.lastpin) put(' at ' + pin, false); }
   else if (ctx.full.has(c)) stdShortRuns(a, pin, put);
-  else { stdFullRuns(a, pin, put, !!seg.in); ctx.full.add(c); full = true; }
+  else { stdFullRuns(a, pin, put, !!seg.tx, !!seg.nn); ctx.full.add(c); full = true; }
   stdTailRuns(seg.tail, ctx, put, full);
   ctx.cited.add(c);
 }
@@ -219,13 +221,23 @@ function stdUnitRuns(U, ctx, own) {
 // that granted it in part; for the opposing party the newest that denied it, then in part; then the newest. A ruling
 // already cited in the draft gives way to one that is not, where the unit's list has one.
 const STD_PREF = { move: [['granted', 'granted_leave'], ['partial']], oppose: [['denied', 'denied_wop'], ['partial']] };
+// The first day of the last three years before the newest ruling in the file ("2023-11-20" for Nov. 20, 2026), or ""
+// (standards_cite.recent_from()): stdChooseOwn() cites a ruling of those years before an older one.
+function stdRecentFrom(rulings) {
+  const top = (rulings || []).reduce((m, r) => ((r && r.date) > m ? r.date : m), '');
+  return /^\d{4}-/.test(top) ? String(Number(top.slice(0, 4)) - 3).padStart(4, '0') + top.slice(4) : '';
+}
 // A ruling's outcome on the standard `key`: ocs[key] where the file has one (the motions of that standard's kind the
 // ruling decided; "" when it decided none), else the ruling's own oc.
 function stdChooseOwn(src, rulings, side, used, key) {
   const list = (src || []).filter((x) => Array.isArray(x) && rulings[x[0]]);
   if (!list.length) return null;
   const oc = (r) => (key && r.ocs && Object.prototype.hasOwnProperty.call(r.ocs, key) ? r.ocs[key] : r.oc);
-  const tiers = (STD_PREF[side] || STD_PREF.move).map((t) => list.filter((x) => t.includes(oc(rulings[x[0]])))).concat([list]);
+  const pref = STD_PREF[side] || STD_PREF.move; const cut = stdRecentFrom(rulings);
+  const fresh = list.filter((x) => !cut || (rulings[x[0]].date || '') >= cut); const old = list.filter((x) => !fresh.includes(x));
+  const kind = (x) => { const o = rulings[x[0]].ocs; return !(key && o && Object.prototype.hasOwnProperty.call(o, key) && !o[key]); };
+  const tiers = pref.map((t) => fresh.filter((x) => t.includes(oc(rulings[x[0]])))).concat([fresh.filter(kind)],
+    pref.map((t) => old.filter((x) => t.includes(oc(rulings[x[0]])))), [old.filter(kind), list]);
   for (const t of tiers) { const f = t.find((x) => !used.has(x[0])); if (f) return f; }
   for (const t of tiers) if (t.length) return t[0];
   return null;
@@ -639,6 +651,16 @@ function stdDrawDraft(page, F) {
       `Judge ${name}'s sections on ${stdPhrase(key)} do not repeat sentences from one ruling to the next. The draft is the judge's newest section on the standard${r ? ', from ' + (r.short || r.name) + ' (' + fmtDate(r.date) + ')' : ''}, with the sentences specific to that case left out.`,
       el('a', { href: 'methodology.html#legal-standard', textContent: 'How the draft is built' })], { label: 'About a draft from one ruling' }));
   }
+  // Rule 702: the draft quotes the rule as amended where the judge quotes the earlier text (cur); a sentence of the
+  // judge's that follows the earlier text stays and is marked (stale).
+  const units = (T.paras || []).flatMap((P) => P.u || []);
+  if (units.some((u) => u.cur || u.stale)) {
+    const cur = units.some((u) => u.cur); const stale = units.filter((u) => u.stale && !u.cur).length;
+    finding.push(' ', el('span', { className: 'ls-one', textContent: 'Rule 702' }), infoPop([
+      cur ? `Judge ${name}'s rulings on file quote Rule 702 as it read before its amendment of Dec. 1, 2023. The draft quotes the rule as amended.` : '',
+      stale ? `${stale === 1 ? 'One sentence' : fmt.int(stale) + ' sentences'} of the draft ${stale === 1 ? 'follows' : 'follow'} the rule as it read before the amendment. The draft underlines ${stale === 1 ? 'that sentence' : 'those sentences'}.` : '',
+      el('a', { href: 'methodology.html#legal-standard', textContent: 'How the draft is built' })].filter(Boolean), { label: 'About Rule 702 in this draft' }));
+  }
   page.replaceChildren(findingHead({ eyebrow: 'Legal standard · ' + stdLabel(key), level: 1, id: 'ls-title', finding, info: STD_INFO(name) }), ctl,
     el('div', { className: 'ls-body' }, el('div', { className: 'ls-main' }, xBox, sheet), side));
   paint();
@@ -672,7 +694,7 @@ function stdPaperEl(D, F, key, name, N, toggleX) {
     return out; };
   const piece = (box, runs, data, head) => {
     if (box.childNodes.length) box.append(' ');
-    const span = el('span', { className: head ? 'ls-u' : 'ls-u ls-u2' });
+    const span = el('span', { className: (head ? 'ls-u' : 'ls-u ls-u2') + (data.u && data.u.cur ? ' ls-cur' : data.u && data.u.stale ? ' ls-stale' : '') });
     if (head) { span.tabIndex = 0; span.setAttribute('aria-describedby', 'ls-card-t'); }
     span.append(...runEls(runs)); STD_UNIT.set(span, data); box.append(span); return span;
   };
@@ -749,7 +771,10 @@ function lsCardShow(span) {
   const T = (d.F.topics || {})[d.key] || {}; const A = d.F.auth || [];
   const adds = (d.u.s || []).filter((x) => x && typeof x === 'object' && x.add && A[x.c]).map((x) => [A[x.c], ((T.auth || []).find((r) => Array.isArray(r) && r[0] === x.c) || [])[1] || 0]);
   c.replaceChildren(...[
-    el('p', { className: 'ls-ct', id: 'ls-card-t', textContent: `In ${fmt.int(n)} of Judge ${d.name}'s ${fmt.int(d.N)} rulings on ${stdNoun(d.key)}${latest ? '; latest ' + fmtDate(latest) : ''}.` }),
+    el('p', { className: 'ls-ct', id: 'ls-card-t', textContent: d.u.cur
+      ? `Rule 702 as amended Dec. 1, 2023. Judge ${d.name} quotes the rule as it read before the amendment in ${fmt.int(n)} of ${fmt.int(d.N)} rulings on ${stdNoun(d.key)}${latest ? '; latest ' + fmtDate(latest) : ''}.`
+      : `In ${fmt.int(n)} of Judge ${d.name}'s ${fmt.int(d.N)} rulings on ${stdNoun(d.key)}${latest ? '; latest ' + fmtDate(latest) : ''}.` }),
+    d.u.stale && !d.u.cur ? el('p', { className: 'ls-cstale', textContent: 'The sentence follows Rule 702 as it read before the amendment of Dec. 1, 2023.' }) : null,
     el('div', { className: 'ls-cbar' }, bar),
     lean ? el('span', { className: 'ls-lean ' + d.u.lean, textContent: lean }) : null,
     adds.length ? el('p', { className: 'ls-cadd' }, el('b', { textContent: 'Added “see also”' }),

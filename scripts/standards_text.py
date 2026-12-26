@@ -128,6 +128,12 @@ class Unit:
     notes: tuple = ()         # footnotes whose citations were read back into the unit
     block: bool = False       # holds a block quotation, set in quotation marks (see _mark_quotes)
 
+    @property
+    def aside(self) -> tuple:
+        """(start, end) in text of each aside naming this case's party inside a rule ("The proponent of federal court
+        jurisdiction—in this case, the Plaintiff—bears the burden ..."); strip_asides() takes them out."""
+        return aside_spans(self.text)
+
 
 @dataclass
 class Block:
@@ -385,12 +391,14 @@ _REPAIRS = [
     (re.compile(r"\b(U\.\s?S\.|F\.\s?(?:[234]d|4th)|S\.\s?Ct\.|So\.\s?[23]d|F\.\s?Supp\.(?:\s?[23]d)?|F\.\s?App['’]x)"
                 r"at(?=\s\*?\d)"), r"\1 at", (".at", "dat ", "4that ", "xat ")),          # "F.3dat 240" -> "F.3d at 240"
     (re.compile(r"\bF\. ?(2d|3d|4th)\b"), r"F.\1", ('F. ',)),                              # "F. 4th" -> "F.4th"
-    (re.compile(r"([\d)]) \((?=(?:[a-zA-Z]|\d{1,2}|[ivx]{1,4})\))"), r"\1(", (" (",)),           # "12 (b)(6)", "(b) (6)" -> "12(b)(6)"
+    (re.compile(r"(?:(?<=\d)|(?<=\(\w\))|(?<=\(\w\w\))|(?<=\([ivx]{3}\))|(?<=\([ivx]{4}\))) \((?=(?:[a-zA-Z]|\d{1,2}|[ivx]{1,4})\))"),
+     "(", (" (",)),             # "12 (b)(6)", "(b) (6)" -> "12(b)(6)"; not "(taken as true) (3)", the next element
     (re.compile(r"(?<!\d)(\d{1,3}) (\d{1,2})(?= (?:U\.S\.|F\.|S\. ?Ct\.|So\. ?[23]d|L\. ?Ed\.))"), _volume,
      (" U.S.", " F.", " S.", " So.", " L.")),                                                           # "55 0 U.S." -> "550 U.S."
     (re.compile(r" —(?=[A-Za-z])(?<=[A-Za-z] —)"), "—", (' —',)),                                       # "below —suffering" -> "below—suffering"
     (re.compile(r"— (?=[A-Za-z])(?<=[A-Za-z]— )"), "—", ('— ',)),
     (re.compile(r" ?(?:––|--) ?"), lambda m: _em_dash(m), ('––', '--')),                             # "evidence ––that" -> "evidence—that"
+    (re.compile(r"(?<=[a-z])-(?=(?:that|which|whom|whose)\b)"), "—", ("-that", "-which", "-whom", "-whose")),  # "affidavit-that"
     (re.compile(r" {2,}"), " ", ('  ',)),
     (re.compile(r"(?<![A-Za-z.])([FCRSEPABW]) (ED\.|IV\.|EV\.|TAT\.|VID\.|ROC\.|NN\.|ANKR\.|PP\.|RIM\.|ONST\.|RIGHT\b|ODE\b)"),
      _small_caps, (" ED.", " IV.", " EV.", " TAT.", " VID.", " ROC.", " NN.", " ANKR.", " PP.", " RIM.", " ONST.", " RIGHT",
@@ -522,7 +530,8 @@ _CITE_CUT_RE = re.compile(r"(?:U\.S\.C|R\.\s?S|\bv|\bvs|\bCiv|\bFed|\bNos?|\bAnn
 
 
 # a sentence closed by a footnote number left in the text ("... substantive law.”29")
-_NOTE_END_RE = re.compile(r"(?:[A-Za-z)\]][.?!][”’\"]?|[A-Za-z.][”’\"]|\bat\s+\*?\d{1,5}\.|U\.\s?S\.\s?C\.?\s?§§?\s?\d{1,5}[a-z]?(?:\([a-zA-Z0-9]{1,4}\))*\.)\d{1,3}\s*$")
+_NOTE_END_RE = re.compile(r"(?:[A-Za-z)\]][.?!][”’\"]?|[A-Za-z.][”’\"]|\bat\s+\*?\d{1,5}\.|U\.\s?S\.\s?C\.?\s?§§?\s?\d{1,5}[a-z]?(?:\([a-zA-Z0-9]{1,4}\))*\.|"
+                           r"\bRules?\s+\d{1,3}\.(?=\d{2,3}\s*$))\d{1,3}\s*$")
 # the record cite a labeled heading may close with ("b. Defendant's Initial Motion to Dismiss (R. Doc. 7)")
 _HEAD_RECORD_RE = re.compile(r"(?<!\s)\s*\((?:R\.|Rec\.|Record)\s?Docs?\.?\s*(?:Nos?\.\s*)?[\d][\d\-–, &and]*\)\s*$")
 
@@ -647,6 +656,9 @@ _PREV_WORD_RE = re.compile(r"(?<![A-Za-z])([A-Za-z]++)\.?\s*$")
 _RANGE_NEXT_RE = re.compile(r"^[-–—]\s?\d")
 _MARK_CACHE: dict = {}
 _NUM_DOT_END = re.compile(r"(\d+)\.$")
+# a rule's number at a sentence's end ("the requirements of Rule 23.50"): a marker of two or more digits after it is a
+# footnote's (no rule is numbered 23.50)
+_RULE_DOT_END = re.compile(r"\bRules?\s+\d{1,3}\.$")
 # a pin cite or a section of the U.S. Code before the period ("at *2.8", "at 480.12", "28 U.S.C. § 1333.12"): the
 # number after the period is a marker
 _PIN_DOT_END = re.compile(r"(?:\bat\s+\*?\d{1,5}(?:[-–]\*?\d{1,5})?|U\.\s?S\.\s?C\.?\s?§§?\s?\d{1,5}[a-z]?(?:\([a-zA-Z0-9]{1,4}\))*)\.$")
@@ -710,7 +722,7 @@ def _find_marker_from(text: str, n: int, start: int, tight: bool = False):
                 if m2:
                     num = m2.group(1)
                     if not (len(num) == 4 and num[:2] in ("19", "20") and not _SEC_TAIL.search(before[: -len(num) - 1])) and \
-                            not _PIN_DOT_END.search(before):
+                            not _PIN_DOT_END.search(before) and not (n >= 10 and _RULE_DOT_END.search(before)):
                         continue
             if before.endswith(("-", "–", "—")) and before[-2:-1].isdigit():
                 continue
@@ -837,6 +849,30 @@ def _join_split_initials(lines: list, words: "_Words") -> list:
             fj, fb = words.get(letter + rest), words.get(rest)
             if (fj > fb) if letter in "AI" else (fj >= 20 and 20 * fj >= fb):
                 out.append(m.group(1) + letter + lines[i + 1].lstrip())
+                i += 2
+                continue
+        out.append(l)
+        i += 1
+    return out
+
+
+_CAPS_HEAD_LINE_RE = re.compile(r"^\s*(?:[IVX]{1,5}\.\s+|[A-Z]\.\s+)?[A-Z][A-Z ,&'’-]{0,60}?([A-Z]{2,})\s*$")
+_CAPS_TAIL_RE = re.compile(r"^\s*([A-Z]{1,5})\s*$")
+
+
+def _join_split_caps(lines: list, words: "_Words") -> list:
+    """A heading in capitals whose last word runs onto a line of its own ("LEGAL STANDA" / "RD"), joined back when the
+    joined word is the likelier reading ("LEGAL STANDARD")."""
+    out: list = []
+    i = 0
+    while i < len(lines):
+        l = lines[i]
+        m = _CAPS_HEAD_LINE_RE.match(l) if i + 1 < len(lines) else None
+        t = _CAPS_TAIL_RE.match(lines[i + 1]) if m else None
+        if t:
+            fj, fb = words.get(m.group(1) + t.group(1)), words.get(m.group(1))
+            if fj >= 20 and fj >= 20 * fb:
+                out.append(l.rstrip() + t.group(1))
                 i += 2
                 continue
         out.append(l)
@@ -1016,7 +1052,7 @@ def read_doc(raw: str) -> Doc:
     prev_pg = None                   # (first, end) in body_lines of the page before
     initials = _Words(lambda: _counts(raw))
     for idx, (pno, lines) in enumerate(pages):
-        lines = _join_split_initials(_strip_header(lines, pno), initials)
+        lines = _join_split_caps(_join_split_initials(_strip_header(lines, pno), initials), initials)
         if idx == 0:
             lines = _join_drop_caps(lines)
             cap, title_i, title = _caption(lines)
@@ -1402,6 +1438,12 @@ def _drop_hyphen(left: str, right: str, words: _Words) -> bool:
     return words.get(a) * 4 < fj or words.get(b) * 4 < fj
 
 
+# a word that is never the second part of a hyphenated compound: after a spaced hyphen at a line's end, the hyphen
+# is a dash ("controversy -" / "preferably in the removal petition", "by affidavit -" / "that support")
+_DASH_NEXT_RE = re.compile(r"\A(?:that|which|who|whom|whose|but|if|when|where|while|although|because|unless|including|"
+                           r"namely|not|[a-z]{3,20}(?:ably|ibly|ally|edly|ingly|ously|ively|ently|antly|arly))\b")
+
+
 def _make_para(lines: list, words: _Words) -> Para:
     first_page = lines[0][1]
     text = ""
@@ -1415,7 +1457,9 @@ def _make_para(lines: list, words: _Words) -> Para:
             text = s
             continue
         if text.endswith(" -"):
-            text = text[:-2] + "-" + s.lstrip()
+            # "Wal -" / "Mart Stores": a hyphen the extraction spaced; "in controversy -" / "preferably in the
+            # removal petition": a dash, since no compound ends in that word
+            text = text[:-2] + ("—" if _DASH_NEXT_RE.match(SENTINEL_RE.sub("", s).lstrip()) else "-") + s.lstrip()
         elif text.endswith("-") and not text.endswith("--"):
             nxt = SENTINEL_RE.sub("", s)
             if _drop_hyphen(text[:-1], nxt, words):
@@ -1759,7 +1803,7 @@ def _split_clauses(s: str) -> list:
 
 
 _DIGIT_RX = re.compile(r"\d")
-_HISTORY_RX = re.compile(r",\s*(?:cert\.|aff['’]d|rev['’]d|vacated|abrogated|overruled|modified|opinion|reh['’]g|amended|on\s+reh|"
+_HISTORY_RX = re.compile(r",\s*(?:cert\.|aff['’]d|rev['’]d|vacated|abrogated|overruled|modified|opinion|reh['’]g|(?:as\s+)?amended|on\s+reh|"
                          r"R\.\s?&\s?R\.|(?:report\s+and\s+recommendation|recommendation)\s+adopted|adopted\b|"
                          r"appeal\s+dismissed|dismissed\b|superseded|withdrawn|writ\s+(?:denied|granted|not\s+considered))")
 # "McGill v. BP, 830 Fed. App’x. 430, 433 (2020), citing Curtis v. M&S Petroleum, Inc., 174 F.3d 661": read only when the
@@ -2316,6 +2360,9 @@ _MET_HERE_RX = re.compile(r"(?:\A|(?<=[.!?]\s))\s*(?:[\w§'’.,-]+\s+){0,8}?(?:
 # "law,   the movant presents" once the numbers are out
 _ENUM_BEFORE_RX = re.compile(r"(?:[,;:]|\b(?:and|or))\s{2,}$")
 _PREP_BEFORE_RX = re.compile(r"\b(?:over|against|to|from|with|by|for|on|upon|of|toward|between|into|about)\s+$")
+# a relative clause naming a role inside a rule ("the threatened harm to the party whom the movant seeks to enjoin"):
+# the role is the rule's, not this case's party
+_REL_BEFORE_RX = re.compile(r"\bwhom\s+$")
 # a named party (or its counsel) arguing ("Jones does not assert a claim ...", "ACBL contends ...")
 _NAME_ACT_RX = re.compile(
     r"(?-i:(?<![\w.])(?!(?:The|This|That|These|Those|It|He|She|They|We|Court|Courts|Circuit|Congress|Legislature|Rule|"
@@ -2374,7 +2421,8 @@ _MJ_ACT_RX = re.compile(r"\b(?:Magistrate\s+Judge\s+[A-Z][a-z]+(?:\s+[A-Z]\.)?(?
 _COURT_HERE_RX = re.compile(
     r"(?i:\b(?:has|have)\s+not\s+been\s+raised\s+by\s+(?:any|either|the)\s+part|\bneither\s+party\s+(?:has\s+)?raised\b|"
     r"\bno\s+party\s+(?:has\s+)?raised\b|\b(?:will|shall)\s+(?:treat|construe|convert|consider)\s+(?:this|the\s+(?:instant|"
-    r"present|pending))\s+(?:matter|motion|case)\b)|"
+    r"present|pending))\s+(?:matter|motion|case)\b|"
+    r"\bin\s+light\s+of\s+the\s+Court['’]s\s+(?:weighing|analysis|findings?|conclusion|determination|ruling)\b)|"
     r"\A\s*(?:True,\s|(?:The|This|That|Such\s+an?)\s+(?:analogy|argument|contention|comparison|reasoning|position|reading|"
     r"interpretation)\s+(?:falls?|fails?|misses|lacks|is\s+(?:unpersuasive|misplaced|without\s+merit|meritless|flawed)))")
 # a day of this case's calendar ("the District Director’s December 3, 2024 supplemental compensation order"); the
@@ -2448,8 +2496,40 @@ def is_specific(unit_text: str, terms: set) -> bool:
     return _is_specific(unit_text, terms)
 
 
+# an aside that names this case's party inside a statement of a rule: "—in this case, the Plaintiff—", "—here,
+# Defendant Meunier—", "(here, Bufkin)". The rule around it is general; is_specific reads the unit without it, and
+# Unit.aside gives its place so a draft can take it out (strip_asides). A date, a number, or a thing ("—here, two
+# seconds—", "—here, the original petition—") is no party and stays.
+_ASIDE_HEAD = r"(?i:in\s+this\s+case|here|in\s+the\s+(?:instant|present)\s+(?:case|matter|action|motion))"
+_ASIDE_WHO = (r"(?:(?:the\s+)?(?:[Pp]laintiffs?|[Dd]efendants?|[Mm]ovants?|[Pp]etitioners?|[Rr]espondents?|[Cc]laimants?|"
+              r"[Ii]ntervenors?|(?:removing|moving|non-?moving|opposing)\s+part(?:y|ies)|[Gg]overnment)"
+              r"(?:\s+[A-Z][\w.&'’-]*(?:\s+[A-Z][\w.&'’-]*){0,3})?|"
+              r"[A-Z][\w.&'’-]*(?:\s+(?:of\s+|and\s+|&\s+)?[A-Z][\w.&'’-]*){0,3})")
+_ASIDE_RX = re.compile(r"(?:—|–|--)\s?" + _ASIDE_HEAD + r",?\s+" + _ASIDE_WHO + r"\s?(?:—|–|--)|"
+                       r"\(" + _ASIDE_HEAD + r",?\s+" + _ASIDE_WHO + r"\)")
+
+
+def aside_spans(text: str) -> tuple:
+    """(start, end) of each aside in text that names this case's party (see _ASIDE_RX)."""
+    if "here" not in text and "case" not in text and "Here" not in text:
+        return ()
+    return tuple(m.span() for m in _ASIDE_RX.finditer(text))
+
+
+def strip_asides(text: str, spans: tuple | None = None) -> str:
+    """text without its asides naming this case's party ("The proponent of federal court jurisdiction—in this case,
+    the Plaintiff—bears the burden" reads "The proponent of federal court jurisdiction bears the burden"). spans
+    defaults to aside_spans(text)."""
+    spans = aside_spans(text) if spans is None else spans
+    for a, b in sorted(spans, reverse=True):
+        left, right = text[:a].rstrip(), text[b:].lstrip()
+        text = left + ("" if not right or right[0] in ",.;:)]”’" else " ") + right
+    return text
+
+
 def _is_specific(unit_text: str, terms: set) -> bool:
     # (each test alone makes the unit specific; the cheap ones go first)
+    unit_text = strip_asides(unit_text)
     if RECORD_RX.search(unit_text) or _RECORD_ID_RX.search(unit_text):
         return True
     prose = _prose(unit_text)
@@ -2476,9 +2556,11 @@ def _is_specific(unit_text: str, terms: set) -> bool:
         if _COND_BEFORE_RX.search(before) and not (m.group(0)[:1].isupper() and not m.group(0).startswith("The") and
                                                     not _DET_BEFORE_RX.search(before)):
             continue        # "where a plaintiff alleges", not "where Plaintiff argues"
-        if m.group(0)[:1].islower() and (_ENUM_BEFORE_RX.search(before) or _PREP_BEFORE_RX.search(before)):
+        if m.group(0)[:1].islower() and (_ENUM_BEFORE_RX.search(before) or _PREP_BEFORE_RX.search(before) or
+                                         _REL_BEFORE_RX.search(before)):
             continue        # "(2) the movant presents newly discovered evidence": an element of the test; "exercising
-                            # personal jurisdiction over the defendant does not offend ...": the party is an object
+                            # personal jurisdiction over the defendant does not offend ...": the party is an object;
+                            # "the party whom the movant seeks to enjoin": a role in the rule
         return True
     for m in _ROLE_POSS_NOUN_RX.finditer(prose):
         if not _COND_BEFORE_RX.search(prose[max(0, m.start() - 40): m.start()]):
@@ -3598,6 +3680,11 @@ def _generic_head(text: str) -> bool:
     return not _GENERIC_HEAD_WORDS.sub("", text).strip("_ ")
 
 
+# a heading that states the Court's finding by its negation ("No Clearly Established Right", "No Constitutional
+# Violation", "NO GENUINE DISPUTE OF MATERIAL FACT")
+_FINDING_HEAD_RX = re.compile(r"(?i)(?:no|not)\s+(?![-–])\S")
+
+
 def _heading_kind(text: str) -> str:
     """'std' (names a standard), 'turn' (analysis), 'bg' (facts, arguments, conclusion), 'topic' (names a motion
     or rule), or 'issue'."""
@@ -3612,6 +3699,8 @@ def _heading_kind(text: str) -> str:
         return "turn"
     if BG_HEAD_RX.search(t) and len(t) < 70:
         return "bg"
+    if _FINDING_HEAD_RX.match(t):
+        return "issue"          # the Court's finding on an issue ("No Clearly Established Right")
     sc = _parent_scores("", t)
     top, s1, _ = _best(sc)
     if top and s1 >= 9:
@@ -3687,6 +3776,14 @@ def _join_note_cites(cites: list) -> str:
     semicolons, an "Id." that only repeats the citation before it left out ("Iqbal, 556 U.S. at 678; Twombly, 550 U.S.
     at 557.")."""
     parts: list = []
+    if len(cites) > 1:
+        # A note that cites without a signal goes before notes that open with one (rule 1.3), so that a joined string
+        # does not put its authority under the other note's signal (Judge Vitter's notes 24, "See Joiner ...", and 25,
+        # "Moore ...", on one sentence).
+        def opens_with_signal(c):
+            first = c.strip()
+            return bool(SIGNAL_RX.match(first)) or bool(_BARE_ID_RX.match(first)) or first[:3] in ("Id.", "id.")
+        cites = [c for c in cites if not opens_with_signal(c)] + [c for c in cites if opens_with_signal(c)]
     for c in cites:
         for s in sentences(c):
             s = s.strip()
@@ -3843,12 +3940,13 @@ def _units_of(p: Para, doc: Doc, nkinds: dict, words: _Words, inline: bool) -> l
 
 def _cut_at_turn(units: list, terms: set) -> list:
     """A block's last paragraph without the units from a turn to the case ("Here, it is facially apparent ...") on,
-    when most of what follows the turn is about the case."""
+    when most of what follows the turn is about the case; the law stated just after the turn stays
+    (_law_after_turn)."""
     for k in range(1, len(units)):
         if _HERE_RX.match(_prose(units[k].text)):
             rest = [is_specific(u.text, terms) for u in units[k:]]
             if sum(rest) * 3 >= 2 * len(rest):
-                return units[:k]
+                return units[:k] + _law_after_turn(units, k, terms)
             break
     # or from the first unit about the case after which most units are about the case, when the law comes before it
     # (a sentence on a precedent's facts, "Before trial, the defendant filed a motion in limine ...", is no turn)
@@ -3859,8 +3957,41 @@ def _cut_at_turn(units: list, terms: set) -> list:
             if sum(spec[:k]) * 3 > k:
                 break
             if sum(rest) * 3 >= 2 * len(rest):
-                return units[:k]
+                return units[:k] + _law_after_turn(units, k, terms)
     return units
+
+
+# the most units about the case a run of law may follow, and the most units of law kept after them
+_TURN_SKIP, _TURN_KEEP = 2, 3
+
+
+def _law_after_turn(units: list, k: int, terms: set) -> list:
+    """The units of law that follow one or two sentences about the case at units[k] ("Here, nothing in the record
+    demonstrates that Defendant Bourgeois served his sanctions motion .... The Fifth Circuit has made clear that
+    “[t]he plain language of the rule indicates that this notice and opportunity prior to filing is mandatory.” Id."):
+    at most _TURN_KEEP units, each stating a rule with its citation, none about the case. The skipped units cite
+    nothing, so an "Id." after them keeps its authority. The next unit about the case ends them."""
+    j = k
+    while j < len(units) and j - k < _TURN_SKIP and is_specific(units[j].text, terms):
+        u = units[j]
+        if _CITED_RX.search(u.text) or RECORD_RX.search(u.text) or u.notes:
+            return []
+        j += 1
+    out: list = []
+    while j < len(units) and len(out) < _TURN_KEEP and not is_specific(units[j].text, terms):
+        u = units[j]
+        if not _CITED_RX.search(u.text) or len(_prose(u.text).split()) < 8 or not _RULE_OPEN_RX.match(u.text) or \
+                _APPLIES_RX.search(_prose(u.text)):
+            break
+        out.append(u)
+        j += 1
+    return out
+
+
+# words of a sentence that applies the law ("The first factor of the Rule 16(b)(4) analysis therefore weighs against
+# granting leave.")
+_APPLIES_RX = re.compile(r"(?i)\b(?:therefore|thus|accordingly|hence|consequently|weighs?|weighed|weighing|"
+                         r"satisfied|met|fails?|failed|warrants?|warranted)\b")
 
 
 def _law_run(units: list, terms: set, need: float):
@@ -4300,11 +4431,57 @@ def standard_blocks(doc: Doc, title: str = "", inline_notes: bool = True) -> lis
                     if is_specific(units(k)[0].text, terms) and k not in tails:
                         seg = seg[:n]
                         break
+            if lead and seg:
+                seg = seg + resume(seg, b, heading, hkind)
             found += _segment(seg, heading, hkind, method, parent_topic)
             if lead or (stop and seg and seg[-1] + 1 < j):
                 return found
             i = j
         return found
+
+    def resume(seg, b, heading, hkind):
+        """The paragraphs of law that carry a lead block's standard on after one or two paragraphs about the case
+        (the collateral-order rule, the movant's argument and the Court's reading of it, then "In deciding whether to
+        issue a stay of proceedings, the court must consider: “(1) whether the stay applicant ...”"): at most two,
+        each opening on the block's standard with its citation and holding no sentence about the case; the next
+        paragraph about the case or the next heading stops them."""
+        if hkind != "topic":
+            return []           # under the analysis's own headings ("DISCUSSION", an issue) the next law is the analysis
+        last = seg[-1]
+        if last in cut or len(_cut_at_turn(units(last), terms)) < len(units(last)):
+            return []           # the block's last paragraph has itself turned to the case
+        k, skipped = last + 1, 0
+        while k < b and skipped < 2 and paras[k].kind == "p" and k not in cut and \
+                _para_specific(units(k), terms) and not opens_law(k):
+            k += 1
+            skipped += 1
+        if not skipped:
+            return []
+        tops = {_best(tscore(x))[0] for x in seg}
+        if hkind == "topic" and heading:
+            tops.add(_best(_parent_scores("", heading))[0])
+        tops.discard(None)
+        out: list = []
+        while k < b and len(out) < 2 and paras[k].kind == "p" and k not in cut and opens(k) and \
+                not _para_specific(units(k), terms) and any(_CITED_RX.search(u.text) for u in units(k)[:2]):
+            t, s1, _ = _best(tscore(k))
+            if t not in tops or s1 < PARA_MIN:
+                break
+            us = units(k)
+            if _best(_parent_scores(us[0].text))[1] < LEAD_MIN or not _RULE_OPEN_RX.match(us[0].text):
+                break           # its first sentence states the rule and names the standard
+            m = 0               # each sentence taken states law with its citation and does not apply it
+            while m < len(us) and not is_specific(us[m].text, terms) and _CITED_RX.search(us[m].text) and \
+                    not _APPLIES_RX.search(_prose(us[m].text)):
+                m += 1
+            if m < 2 and m < len(us):
+                break
+            out.append(k)
+            if m < len(us):
+                cut[k] = (0, m)     # the paragraph turns to the case ("The third and fourth Nken factors do not
+                break               # defeat the stay request in light of the Court's weighing ..."), or a sentence
+            k += 1                  # without authority follows: the analysis
+        return out
 
     def _segment(seg, heading, hkind, method, parent_topic):
         """Cut a run of general paragraphs where a second standard begins; one block per standard."""
@@ -4577,6 +4754,7 @@ def standard_blocks(doc: Doc, title: str = "", inline_notes: bool = True) -> lis
     blocks = [b for b in blocks if not (b.method == "lead" and b.topic in headed and b.heading and
                                         _heading_kind(b.heading) in ("turn", "issue") and
                                         (not _parent_scores("", b.heading).get(b.topic) or
+                                         _FINDING_HEAD_RX.match(b.heading.strip()) or
                                          _restates(_cite_keys(b), headed[b.topic])))]
     # one block per paragraph range
     seen: set = set()
@@ -4632,6 +4810,8 @@ def _mark_quotes(units: list) -> list:
         m = next((mm for mm in _BLOCK_INTRO_RX.finditer(u.text)
                   if u.text.count("“", 0, mm.start()) <= u.text.count("”", 0, mm.start())), None)
         got = _quote_span(units, i, m.end()) if m else None
+        if got is None and ":" in u.text:
+            got = _colon_quote(units, i)
         if got is None:
             out.append(u)
             i += 1
@@ -4640,6 +4820,42 @@ def _mark_quotes(units: list) -> list:
         out.append(Unit(text=text, page=u.page, notes=tuple(nn for x in units[i:k + 1] for nn in x.notes), block=True))
         i = k + 1
     return out
+
+
+# a colon that ends the court's sentence before a quotation set off by indentation alone, its first sentence opening
+# on a capital ("... none of which are given dispositive weight: The private interest factors are: (1) ...")
+_COLON_BLOCK_RX = re.compile(r"(?<=[a-z]):\s+(?=[A-Z][a-z]+\s)")
+_CASE_CITE_RX = re.compile(r"\sv\.\s|\bIn\s+re\s|\d\s(?:U\.\s?S\.|S\.\s?Ct\.|F\.\s?(?:2d|3d|4th|Supp)|So\.\s?[23]d|WL)\s")
+_IN_RE_END_RX = re.compile(r"\bIn\s+re$")
+
+
+def _colon_quote(units: list, i: int):
+    """_quote_span for a block quotation after a colon that no verb of saying introduces: taken only when the passage
+    holds no quotation marks of its own, runs to at least 30 words, and ends at a citation of a case
+    ("... (4) the application of foreign law. In re Volkswagen, 545 F.3d 304, 315 (5th Cir. 2008)."); else None."""
+    t = units[i].text
+    lead = sentences(t)[0] if t.strip() else ""
+    at = t.find(lead) if lead else -1
+    lead_end = at + len(lead) if at >= 0 else len(t)
+    for m in _COLON_BLOCK_RX.finditer(t):
+        if m.start() >= lead_end or _CASE_CITE_RX.search(t[:m.start() + 1]) or _IN_RE_END_RX.search(t, 0, m.start()):
+            continue            # a colon in a citation ("In re: Vioxx", "Federal Practice & Procedure: Civil § 1368")
+        if t.count("“", 0, m.start()) > t.count("”", 0, m.start()):
+            continue
+        got = _quote_span(units, i, m.end())
+        if got is None:
+            return None
+        k, text = got
+        close = text.rfind("”")
+        tail = text[close + 1:].strip()
+        merged = " ".join(x.text for x in units[i:k + 1])
+        passage = merged[m.end(): m.end() + close - m.end() - 1]
+        first_tail = sentences(tail)[0] if tail else ""
+        if "“" in passage or "”" in passage or len(passage.split()) < 30 or not first_tail or \
+                cite_kind(first_tail) != "auth" or "“" in first_tail or not _CASE_CITE_RX.search(first_tail):
+            return None
+        return got
+    return None
 
 
 def _quote_span(units: list, i: int, q0: int):

@@ -36,7 +36,7 @@ function lift(name) {
 
 const NAMES = ['STD_CITES', 'stdEmpty', 'stdFromParams', 'stdToParams', 'STD_T12', 'stdCiteDate', 'STD_HEAD', 'STD_DB_RE', 'stdIsDb', 'stdKeyParts', 'STD_SENT_RE', 'STD_SEP_RE', 'STD_JOIN', 'STD_SUPPORT',
   'stdCiteLike', 'stdPush', 'stdSigRuns', 'stdFullRuns', 'stdShortRuns', 'STD_WEIGHT', 'stdTailRuns', 'stdItems', 'stdSegRuns', 'stdDocketNo', 'stdOwnCiteRuns', 'stdOwnRuns', 'stdGroups', 'stdTextBefore',
-  'stdOwnPlace', 'stdUnitRuns', 'STD_PREF', 'stdChooseOwn', 'stdParas', 'stdRender', 'stdParaRuns', 'stdPlain', 'STD_ESC', 'stdEsc', 'stdHtml', 'stdXml', 'stdDocxXml', 'STD_CRC', 'stdCrc32', 'stdZip',
+  'stdOwnPlace', 'stdUnitRuns', 'STD_PREF', 'stdRecentFrom', 'stdChooseOwn', 'stdParas', 'stdRender', 'stdParaRuns', 'stdPlain', 'STD_ESC', 'stdEsc', 'stdHtml', 'stdXml', 'stdDocxXml', 'STD_CRC', 'stdCrc32', 'stdZip',
   'STD_TYPES', 'STD_RELS', 'stdDocx', 'stdSlug', 'stdFileName', 'STD_WORDS', 'STD_SKIP', 'stdWordKey', 'stdForMotion', 'stdKeyForMo', 'STD_ASK_RE', 'STD_ASK_ALL', 'stdQuery', 'stdAuthHref',
   'stdTrimRuns', 'stdBlockParts', 'stdParaParts', 'STD_NOUN', 'STD_PHRASE', 'STD_LABELS'];
 const CL = 'https://www.courtlistener.com/';
@@ -114,6 +114,9 @@ D = draft([{ u: [U(['R. ', c(4, '255 n.3'), '; ', { rec: 'R. Doc. 12 at 4' }, '.
 assert.equal(text(D), 'R. Lormand v. US Unwired, Inc., 565 F.3d 228, 255 n.3 (5th Cir. 2009); R. Doc. 12 at 4. X. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009) (holding that Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007) applies). '
   + "H. Celotex Corp. v. Catrett, 477 U.S. 317, 322 (1986), aff’d, Hi-Tech Elec., Inc. v. T&B Constr. & Elec. Servs., Inc., No. 15-3034, 2017 WL 615414 (E.D. La. Feb. 15, 2017).");
 assert.deepEqual(D.paras[0].units[2].runs.slice(0, 4), [['H. ', false], ['Celotex Corp. v. Catrett', true], [', 477 U.S. 317, 322 (1986), ', false], ["aff\u2019d", true]]);
+// Subsequent history under the cited case's own name gives no name (a segment's nn; rule 10.7.2).
+D = draft([{ u: [U(['H. ', c(3, '322', '', { tail: [{ rel: "aff'd", h: 1, c: [{ ...c(2), nn: 1 }] }] }), '.'])] }]);
+assert.equal(text(D), "H. Celotex Corp. v. Catrett, 477 U.S. 317, 322 (1986), aff\u2019d, No. 15-3034, 2017 WL 615414 (E.D. La. Feb. 15, 2017).");
 // A citation that did not resolve is kept as written and breaks Id.
 D = draft([{ u: [U(['A. ', c(0, '678'), '.']), U(['B. ', { c: null, amb: true, raw: 'Id. at 9', pin: '9', sig: '' }, '.']), U(['C. ', c(0, '679'), '.'])] }]);
 assert.equal(text(D), 'A. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009). B. Id. at 9. C. Iqbal, 556 U.S. at 679.');
@@ -224,6 +227,19 @@ used.add(3); assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'move', used), [0, 2]
 used.add(0); assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'move', used), [2, 4]);
 used.add(2); assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'move', used), [1, 3]);   // every ruling cited: the first preferred again
 assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'oppose', new Set()), [2, 4]);
+// A ruling of the last three years before the newest comes before an older one, whatever its outcome (SSV recon).
+{
+  const R = [{ date: '2026-11-20', oc: 'denied' }, { date: '2022-05-02', oc: 'granted' }, { date: '2023-11-20', oc: 'partial' }, { date: '2023-11-19', oc: 'granted' }];
+  assert.equal(H.stdRecentFrom(R), '2023-11-20');
+  assert.equal(H.stdRecentFrom([{ oc: 'granted' }]), '');
+  assert.deepEqual(H.stdChooseOwn([[1, 2], [3, 1], [0, 4]], R, 'move', new Set()), [0, 4]);
+  assert.deepEqual(H.stdChooseOwn([[1, 2], [2, 3], [0, 4]], R, 'move', new Set()), [2, 3]);   // partial, recent, before an old grant
+  assert.deepEqual(H.stdChooseOwn([[1, 2], [3, 1]], R, 'move', new Set()), [1, 2]);           // no recent ruling: the old grant
+  assert.deepEqual(H.stdChooseOwn([[1, 2], [0, 4]], R, 'move', new Set([0])), [1, 2]);       // the recent ruling cited already
+  const R2 = [{ ...R[0], ocs: { daubert: '' } }, R[1]];                                       // decided no Daubert motion
+  assert.deepEqual(H.stdChooseOwn([[0, 4], [1, 2]], R2, 'move', new Set(), 'daubert'), [1, 2]);
+  assert.deepEqual(H.stdChooseOwn([[0, 4]], R2, 'move', new Set(), 'daubert'), [0, 4]);
+}
 assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'oppose', new Set([2])), [0, 2]);
 assert.deepEqual(H.stdChooseOwn([[9, 1]], RULINGS, 'move', new Set()), null);
 // A ruling's outcome on the standard (ocs[key]) comes before its own: Olmstead denied the motion to remand and granted
@@ -359,7 +375,7 @@ assert.equal(H.stdQuery('how long does judge long take to rule on a motion for s
 // the short form follow as usual.
 {
   const T = { k: '509 U.S. 579', n: 'Daubert v. Merrell Dow Pharms., Inc.', s: 'Daubert', p: '1993', d: '', t: 'Daubert v. Merrell Dow Pharmaceuticals, Inc.' };
-  const F2 = { ...file([{ u: [U(['In ', c(5, '589', '', { in: 1 }), ', the Court held so.']), U(['Again. ', c(5, '590'), '.']), U(['A rule. ', c(0, '678'), '.']),
+  const F2 = { ...file([{ u: [U(['In ', c(5, '589', '', { in: 1, tx: 1 }), ', the Court held so.']), U(['Again. ', c(5, '590'), '.']), U(['A rule. ', c(0, '678'), '.']),
     U(['Later. ', c(5, '591'), '.']), U(['Cited. ', c(5, '592'), '.'])] }]), auth: [...AUTH, T] };
   const D2 = H.stdRender(F2, 't', {});
   assert.equal(text(D2), 'In Daubert v. Merrell Dow Pharmaceuticals, Inc., 509 U.S. 579, 589 (1993), the Court held so. Again. Id. at 590. '

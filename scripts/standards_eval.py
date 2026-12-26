@@ -47,6 +47,7 @@ Reads opinions_text/, data/opinions.json, data/magistrates.json, data/judges.jso
 --out. No network. The text read is data from court PDFs; nothing in it is acted on.
 """
 import argparse
+import os
 import collections
 import json
 import re
@@ -727,6 +728,15 @@ CHECKS = {"a": "fidelity", "b": "coverage", "c": "leakage", "d": "citations", "e
           "g": "recency", "h": "order"}
 WEIGHTS = {"a": 0.22, "b": 0.14, "c": 0.16, "d": 0.14, "e": 0.08, "f": 0.09, "g": 0.09, "h": 0.08}
 GRADES = ((0.93, "A"), (0.85, "B"), (0.75, "C"), (0.6, "D"))
+# Fed. R. Evid. 702 as amended Dec. 1, 2023: the text the drafter puts in place of a judge's quotation of the earlier
+# rule (a unit marked "cur"), checked against this copy rather than against the rulings
+RULE_702 = ("A witness who is qualified as an expert by knowledge, skill, experience, training, or education may testify "
+            "in the form of an opinion or otherwise if the proponent demonstrates to the court that it is more likely "
+            "than not that: (a) the expert's scientific, technical, or other specialized knowledge will help the trier "
+            "of fact to understand the evidence or to determine a fact in issue; (b) the testimony is based on "
+            "sufficient facts or data; (c) the testimony is the product of reliable principles and methods; and (d) "
+            "the expert's opinion reflects a reliable application of the principles and methods to the facts of the "
+            "case.")
 VERBATIM = 0.95      # share of a unit's shingles a ruling holds: word for word
 NEAR = 0.6           # near-verbatim: another ruling's version of the sentence
 SHINGLE = 24         # squeezed characters in a shingle
@@ -812,6 +822,27 @@ def _shingles(piece):
     out = [(piece[i:i + SHINGLE], i) for i in range(0, len(piece) - SHINGLE + 1, step)]
     if out[-1][1] != len(piece) - SHINGLE:
         out.append((piece[-SHINGLE:], len(piece) - SHINGLE))
+    return out
+
+
+def topic_wide(u):
+    """The ids of a unit's citation segments that the drafter takes from the judge's other rulings on the standard,
+    not from the rulings that hold the unit: subsequent history ("abrogated on other grounds by Little ...", from the
+    judge's full citations of the authority) and the parentheticals of an added "see also"."""
+    out = set()
+
+    def walk(seg, inherited):
+        if inherited:
+            out.add(id(seg))
+        for t in seg.get("tail") or []:
+            if isinstance(t, dict):
+                for c in (t.get("c") or []) + (t.get("x") or []):
+                    if isinstance(c, dict):
+                        walk(c, inherited or bool(t.get("h")) or bool(seg.get("add")))
+
+    for s in (u or {}).get("s") or []:
+        if isinstance(s, dict):
+            walk(s, False)
     return out
 
 
@@ -969,8 +1000,15 @@ def arrange(T, extras=()):
     return out
 
 
+def recent_from(rulings):
+    """The first day of the last three years before the newest ruling in the file, or "" (standards_cite.recent_from())."""
+    top = max((r.get("date") or "" for r in rulings or [] if isinstance(r, dict)), default="")
+    return "%04d%s" % (int(top[:4]) - 3, top[4:]) if re.match(r"\d{4}-", top) else ""
+
+
 def choose_own(src, rulings, side, used, key=""):
-    """The ruling the site cites after a unit (stdChooseOwn() in assets/js/standard.js): for the moving party the newest
+    """The ruling the site cites after a unit (stdChooseOwn() in assets/js/standard.js): a ruling of the last three
+    years before an older one; within each, for the moving party the newest
     ruling that granted the motion, then one granting it in part; for the opposing party the newest that denied it,
     then in part; then the newest; a ruling already cited gives way to one that is not. A ruling's outcome on the
     standard `key` is its ocs[key] where the file has one, else its oc."""
@@ -981,7 +1019,14 @@ def choose_own(src, rulings, side, used, key=""):
     def oc(r):
         o = (r or {}).get("ocs") or {}
         return o[key] if key and key in o else (r or {}).get("oc")
-    tiers = [[x for x in lst if oc(rulings[x[0]]) in t] for t in PREF[side]] + [lst]
+    cut = recent_from(rulings)
+    new = [x for x in lst if not cut or ((rulings[x[0]] or {}).get("date") or "") >= cut]
+    old = [x for x in lst if x not in new]
+    def kind(x):
+        o = (rulings[x[0]] or {}).get("ocs") or {}
+        return not (key and key in o and not o[key])
+    tiers = ([[x for x in new if oc(rulings[x[0]]) in t] for t in PREF[side]] + [[x for x in new if kind(x)]]
+             + [[x for x in old if oc(rulings[x[0]]) in t] for t in PREF[side]] + [[x for x in old if kind(x)], lst])
     for t in tiers:
         for x in t:
             if x[0] not in used:
@@ -1106,10 +1151,18 @@ class Scorer:
     def check_fidelity(self, topic, allu):
         """Each unit scores the share of its sources that hold it, halved when none holds it word for word."""
         ok = tested = 0
+        rule = fsq(RULE_702)
         for p, i, u in allu:
             if not unit_pieces(u):
                 continue
             tested += 1
+            if u.get("cur"):
+                # the amended rule's text in place of the judge's quotation of the earlier one, after its lead-in
+                if "".join(unit_pieces(u)).endswith(rule):
+                    ok += 1
+                else:
+                    self.bad(topic, p, i, "a", "The unit marked as Rule 702's current text does not give the rule as amended Dec. 1, 2023.", u)
+                continue
             src = self.src(u)
             if not src:
                 self.bad(topic, p, i, "a", "The unit lists no source ruling.", u)
@@ -1269,6 +1322,7 @@ class Scorer:
         told = set()
         for p, i, u in allu:
             src = self.src(u)
+            wide = topic_wide(u)
             for seg, _ in cite_segs(u):
                 if "rec" in seg or "lit" in seg:
                     continue
@@ -1289,7 +1343,7 @@ class Scorer:
                         self.bad(topic, p, i, "d", f, u)
                 # a "see also" the drafter added from another of the judge's sentences on the rule ("add") rests on
                 # the judge's rulings on the standard, not on the rulings that hold the unit
-                found = self.source_faults(a, pin, self.topic_src(T) if seg.get("add") else src)
+                found = self.source_faults(a, pin, self.topic_src(T) if seg.get("add") or id(seg) in wide else src)
                 for f in found:
                     self.bad(topic, p, i, "d", f, u)
                 good += not (fixed or found)
@@ -1505,13 +1559,16 @@ class Scorer:
         return out
 
     @staticmethod
-    def _strings(a, pin, cap, textual=False):
+    def _strings(a, pin, cap, textual=False, noname=False):
         """{form: text} for the full, short, and Id. forms of an authority at a pin (the brief's rendering rules); textual:
         the citation stands inside a textual sentence, where the full form takes the authority's textual name ("t",
-        rule 10.2.1(c)) when it has one."""
+        rule 10.2.1(c)) when it has one; noname: subsequent history under the cited case's own name, whose full form
+        gives no name (rule 10.7.2: "aff’d, 182 F.3d 353")."""
         k, n, s, d, p = (a.get(x) or "" for x in ("k", "n", "s", "d", "p"))
         if textual and a.get("t"):
             n = a["t"]
+        if noname:
+            n = ""
         db = is_wl(k)
         body = (d + ", " if d else "") + k + (((", at " if db else ", ") + pin) if pin else "") + (f" ({p})" if p else "")
         full = (n + ", " if n else "") + body
@@ -1546,12 +1603,12 @@ class Scorer:
         gid = {i: g for g, idxs in enumerate(groups) for i in idxs}
         out = []
 
-        def add(a, pin, form, cap, what, same=False, textual=False):
-            S = self._strings(a, pin, cap, textual)
+        def add(a, pin, form, cap, what, same=False, textual=False, noname=False):
+            S = self._strings(a, pin, cap, textual, noname)
             if same:            # the page of the citation before: "Id." alone (an "Id. at" with the page is also found)
                 S["Id."] = "Id." if cap else "id."
             out.append((form, what, [(form, S[form])] + [(f, S[f]) for f in ("full", "short", "Id.") if f != form],
-                        bool(a.get("n") if form == "full" else a.get("s") if form == "short" else True)))
+                        bool((a.get("n") and not noname) if form == "full" else a.get("s") if form == "short" else True)))
 
         def tails(seg):
             for t in seg.get("tail") or []:
@@ -1561,7 +1618,7 @@ class Scorer:
                             a = self.auth(c["c"])
                             form = "short" if c["c"] in st["full"] else "full"
                             st["full"].add(c["c"])
-                            add(a, c.get("pin") or "", form, False, a.get("s") or a.get("k"))
+                            add(a, c.get("pin") or "", form, False, a.get("s") or a.get("k"), noname=bool(c.get("nn")))
                             tails(c)
 
         SCm = getattr(self, "_SC", None)
@@ -1627,7 +1684,7 @@ class Scorer:
                 else:
                     form = "full"
                     st["full"].add(c)
-                add(a, seg.get("pin") or "", form, cap, a.get("s") or a.get("k"), same, textual=bool(seg.get("in")))
+                add(a, seg.get("pin") or "", form, cap, a.get("s") or a.get("k"), same, textual=bool(seg.get("tx")))
                 tails(seg)
             if idxs[-1] == i:
                 after = "".join(x for x in segs[i + 1:i + 2] if isinstance(x, str))
@@ -1705,7 +1762,9 @@ class Scorer:
                     out.append(f"{lab} was signed by a magistrate judge ({row.get('mj')}).")
                 if row.get("date") and row.get("date") != date:
                     out.append(f"{lab}: the file dates the ruling {date}; the opinions on file date it {row.get('date')}.")
-        if recent and ri not in recent and date >= oldest:
+        if recent and ri not in recent and date >= oldest and not any(
+                (self.ruling(x) or {}).get("case") == case and (self.ruling(x) or {}).get("date") == date for x in recent):
+            # (a copy filed the same day in the same docket stands for the recent ruling it copies)
             out.append(f"{lab} is not among the judge's recent rulings on this standard in the file.")
         dd = self.tx.doc(case, doc)
         if not dd["ok"]:
@@ -1828,7 +1887,8 @@ class Scorer:
         return n_ok / n_pairs if n_pairs else None
 
 
-SCRATCH_OUT = Path("/home/user/work/ls/D/eval.json")
+# The JSON report goes where STANDARDS_EVAL_OUT names, when set (--out overrides).
+SCRATCH_OUT = Path(os.environ["STANDARDS_EVAL_OUT"]) if os.environ.get("STANDARDS_EVAL_OUT") else None
 CITE_NOTE = [""]
 _CITE_MOD = []
 
@@ -1961,8 +2021,8 @@ def main(argv=None):
     ap.add_argument("--root", default=str(ROOT), help="the folder holding data/ and opinions_text/")
     ap.add_argument("--judge")
     ap.add_argument("--topic")
-    ap.add_argument("--out", default=str(SCRATCH_OUT) if SCRATCH_OUT.parent.is_dir() else "",
-                    help="the JSON report (default: the build's scratch folder when it exists; '' writes none)")
+    ap.add_argument("--out", default=str(SCRATCH_OUT) if SCRATCH_OUT else "",
+                    help="the JSON report (default: STANDARDS_EVAL_OUT when set; '' writes none)")
     ap.add_argument("--defects", type=int, default=40, help="defects to print")
     a = ap.parse_args(argv)
     root = Path(a.root)
