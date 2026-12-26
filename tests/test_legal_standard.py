@@ -276,3 +276,206 @@ class Rule702LeadTest(unittest.TestCase):
         self.assertEqual(ls.lead_702("Rule 702 provides that an expert witness \u201cqualified . . . by knowledge, skill, experience, "
                                      "training, or education may testify\u201d if: (a)"), ls.LEAD_702_DEFAULT)
         self.assertEqual(ls.lead_702(""), "Federal Rule of Evidence 702 provides:")
+
+
+# ------------------------------------------------------------------------------------------------ round-4 citations
+
+class HistoryCarriedTest(unittest.TestCase):
+    def test_the_drafts_first_citation_carries_the_judges_history(self):
+        # Judge Papillion's Crane: "abrogated on other grounds by Tuttle v. Gallegos" in her newest qualified-immunity
+        # ruling; the wording chosen cites Crane without it.
+        tuttle = {"rel": "abrogated on other grounds by", "c": [{"c": "180 F.4th 209", "pin": "", "sig": ""}], "h": 1}
+        crane = cite("50 F.4th 453", "461")
+        segs = ["X. ", crane, "."]
+        out = ls.with_seealso(segs, [{"hist": "50 F.4th 453", "tail": tuttle}])
+        self.assertEqual(out[1]["tail"], [tuttle])
+        self.assertNotIn("tail", crane)                       # the reader's unit is left as it was
+        # With a see-also citation too: the history goes to the judge's citation, the see-also after it.
+        out = ls.with_seealso(segs, [{"hist": "50 F.4th 453", "tail": tuttle}, {"c": "555 U.S. 223", "pin": "232"}])
+        self.assertEqual([x.get("c") for x in out if isinstance(x, dict)], ["50 F.4th 453", "555 U.S. 223"])
+        self.assertEqual(out[1]["tail"], [tuttle])
+        self.assertEqual((out[-3], out[-2]["sig"], out[-2]["add"]), ("; ", "See also", 1))
+
+
+class RuleCiteTest(unittest.TestCase):
+    def fake(self, chosen, others):
+        units = [chosen] + others
+        blocks = [{"rid": i, "units": [{"segs": u}]} for i, u in enumerate(units)]
+        return SimpleNamespace(blocks=blocks, groups=[{"members": [(i, 0) for i in range(len(units))]}],
+                               unit=lambda m: blocks[m[0]]["units"][m[1]])
+
+    def test_a_quotation_the_wording_chosen_leaves_uncited(self):
+        # Judge Milazzo's Rule 702 quotation: Jacobson's wording gives no citation, JRK's gives "Fed. R. Evid. 702."
+        q = "Rule 702 provides: \u201cA witness may testify.\u201d"
+        st = self.fake([q], [[q + " ", {"lit": "Fed. R. Evid. 702", "sig": ""}, "."]])
+        self.assertEqual(ls.rule_cite(st, 0, [q]), [q + " ", {"lit": "Fed. R. Evid. 702", "sig": ""}, "."])
+        # A unit with a citation of its own, or not a quotation, keeps its segments.
+        self.assertEqual(ls.rule_cite(st, 0, ["Plain sentence."]), ["Plain sentence."])
+        segs = [q + " ", cite("509 U.S. 579", "589"), "."]
+        self.assertEqual(ls.rule_cite(st, 0, segs), segs)
+        # Other copies that cite a case, or nothing: no citation added.
+        st = self.fake([q], [[q + " ", cite("509 U.S. 579", "589"), "."], [q]])
+        self.assertEqual(ls.rule_cite(st, 0, [q]), [q])
+
+
+class PlainAddTest(unittest.TestCase):
+    def test_an_authority_the_judge_cites_with_no_signal_joins_the_citations(self):
+        # Judge Morgan cites Little for the sentence with no signal ("Hathaway ...; Little ..."): no "see also".
+        segs = ["X. ", cite("37 F.3d 1069", "1075"), "."]
+        out = ls.with_seealso(segs, [{"c": "476 F.3d 593", "pin": "598", "plain": 1}])
+        self.assertEqual((out[2], out[3]["sig"], "plain" in out[3]), ("; ", "", False))
+        # After a plain one, the others still go under "see also"; after a signal, a plain one does too.
+        out = ls.with_seealso(segs, [{"c": "476 F.3d 593", "pin": "598", "plain": 1}, {"c": "477 U.S. 317", "pin": "322"}])
+        self.assertEqual([x["sig"] for x in out if isinstance(x, dict)], ["", "", "See also"])
+        out = ls.with_seealso(["X. ", cite("37 F.3d 1069", "1075", sig="See"), "."], [{"c": "476 F.3d 593", "pin": "598", "plain": 1}])
+        self.assertEqual([x["sig"] for x in out if isinstance(x, dict)], ["See", "See also"])
+
+
+class FormsRound4Test(unittest.TestCase):
+    def test_history_by_a_statute_is_the_cases_history(self):
+        # Judge Brown's Douglass: "..., superseded by statute on other grounds, 28 U.S.C. § 636(b)(1)." in italics.
+        out = ls.history_tails(["A rule. ", {"c": 3, "pin": "1428–29", "sig": "", "in": 1}, ", superseded by statute on other grounds, ",
+                                {"lit": "28 U.S.C. § 636(b)(1)", "sig": ""}, "."])
+        self.assertEqual(out, ["A rule. ", {"c": 3, "pin": "1428–29", "sig": "", "tail": [
+            {"rel": "superseded by statute on other grounds", "c": [{"lit": "28 U.S.C. § 636(b)(1)", "sig": ""}], "h": 1}]}, "."])
+        # Inside a textual sentence it stays marked as such.
+        out = ls.history_tails(["As held in ", {"c": 3, "pin": "", "sig": "", "in": 1}, ", superseded by statute on other grounds, ",
+                                {"lit": "28 U.S.C. § 636(b)(1)", "sig": ""}, ", the rule holds."])
+        self.assertEqual(out[1].get("in"), 1)
+
+    def test_emphasis_inside_a_parenthetical_of_other_changes(self):
+        self.assertEqual(ls.drop_emphasis("(emphasis added; alterations omitted)"), "(alterations omitted)")
+        self.assertEqual(ls.drop_emphasis("(internal quotation marks omitted; emphasis added)"), "(internal quotation marks omitted)")
+        self.assertEqual(ls.drop_emphasis("(emphasis in original; citations omitted)"), "(emphasis omitted; citations omitted)")
+        self.assertEqual(ls.drop_emphasis("(citation omitted)"), "(citation omitted)")
+
+    def test_a_per_curiam_decision(self):
+        real = ls.sc.authority
+        ls.sc.authority = lambda key, names=None, judge=None: {"k": key, "n": {"572 U.S. 650": "Tolan v. Cotton"}.get(key, "Doe v. Roe")}
+        try:
+            self.assertEqual(ls.per_curiam("572 U.S. 650", []), ["(per curiam)"])
+            self.assertEqual(ls.per_curiam("572 U.S. 650", ["(per curiam)", "(quoting X)"]), ["(per curiam)", "(quoting X)"])
+            self.assertEqual(ls.per_curiam("572 U.S. 650", ["(citation omitted)"]), ["(per curiam)", "(citation omitted)"])
+            self.assertEqual(ls.per_curiam("551 U.S. 89", []), [])          # the name does not match: nothing added
+            self.assertEqual(ls.per_curiam("550 U.S. 544", []), [])
+        finally:
+            ls.sc.authority = real
+
+
+# ------------------------------------------------------------------------------------------------ round-4 asides (K4)
+
+import tempfile  # noqa: E402
+from unittest import mock  # noqa: E402
+
+FLORES = ("In considering the record, the Court \u201cview[s] the evidence in the light most favorable to the nonmovant\u201d"
+          "\u2014here, Pittman\u2014\u201cand draw[s] all reasonable inferences in that party\u2019s favor.\u201d ")
+FLORES_CUT = ("In considering the record, the Court \u201cview[s] the evidence in the light most favorable to the nonmovant and "
+              "draw[s] all reasonable inferences in that party\u2019s favor.\u201d ")
+
+
+def aside_unit(text, segs=None):
+    segs = segs or [text]
+    t = ls.prop_text(segs)
+    return {"text": text, "page": 4, "para": 0, "segs": segs, "keys": [], "rec": False, "amb": False, "specific": True,
+            "sh": ls.shingles(t), "words": len(ls.WORD_RE.findall(t.lower())), "block": False}
+
+
+class CutAsides(unittest.TestCase):
+    """The fourth exception to the extractive rule: an aside on the judge's own case is cut from a general sentence."""
+
+    def run_cut(self, units, title="Pittman v. United States Postal Service"):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "op.txt"
+            p.write_text("PITTMAN\nVERSUS\nUNITED STATES POSTAL SERVICE\nORDER AND REASONS\n" + " ".join(u["text"] for u in units),
+                         encoding="utf-8")
+            per = {("BSL", "r56"): [{"rid": "2:25-cv-00787|36", "date": "2026-12-01", "units": units}]}
+            with mock.patch.object(ls, "text_path", return_value=p):
+                ls.cut_asides(per, {"2:25-cv-00787|36": {"case": "2:25-cv-00787", "doc": "36", "title": title}})
+        return units
+
+    def test_the_aside_is_cut_and_the_sentence_read_again(self):
+        cite = {"c": "855 F. App\u2019x 203", "pin": "204", "sig": ""}
+        u = aside_unit(FLORES + "Flores v. Wal-Mart Stores Texas, L.L.C., 855 F. App\u2019x 203, 204 (5th Cir. 2021).",
+                       [FLORES, cite, "."])
+        self.run_cut([u])
+        self.assertTrue(u["cut"])
+        self.assertEqual(u["segs"], [FLORES_CUT, cite, "."])
+        self.assertFalse(u["specific"])               # read again without the aside: a general statement
+        self.assertTrue(ls.usable(u))
+        self.assertEqual(u["sh"], ls.shingles(ls.prop_text([FLORES_CUT])))
+
+    def test_a_sentence_that_still_names_the_case_stays_out(self):
+        t = "When, as here, Pittman has alleged an indeterminate amount of damages, the removing defendant must prove the amount."
+        u = self.run_cut([aside_unit(t)])[0]
+        self.assertTrue(u["cut"])
+        self.assertTrue(u["specific"])                # "Pittman" is a word of the case
+        self.assertFalse(ls.usable(u))
+
+    def test_an_aside_inside_a_citation_is_not_cut(self):
+        t = "The rule is settled. Smith v. Jones, 1 F.4th 1 (5th Cir. 2021) (where, as here, the plaintiff sued)."
+        u = aside_unit(t, ["The rule is settled. ", {"c": "1 F.4th 1", "pin": "", "sig": "", "tail": ["(where, as here, the plaintiff sued)"]}, "."])
+        self.run_cut([u])
+        self.assertNotIn("cut", u)
+
+    def test_the_unit_json_marks_the_rulings_that_add_the_aside(self):
+        rows = ["2:25-cv-00787|36", "2:25-cv-00243|76", "2:24-cv-00001|9"]
+        blocks = []
+        for i, rid in enumerate(rows):
+            plain = i == 2
+            u = aside_unit(FLORES_CUT if plain else FLORES)
+            if not plain:
+                u.update({"text": FLORES_CUT, "segs": [FLORES_CUT], "cut": True, "specific": False,
+                          "sh": ls.shingles(FLORES_CUT), "words": len(ls.WORD_RE.findall(FLORES_CUT.lower()))})
+            else:
+                u["specific"] = False
+            blocks.append({"rid": rid, "date": "2026-12-0%d" % (3 - i), "topic": "r56", "units": [u]})
+        st = ls.Standard("r56", blocks)
+
+        class W:
+            def segs(self, s):
+                return s
+
+            def r(self, rid):
+                return rows.index(rid)
+        d = ls.unit_json(W(), st, 0)
+        self.assertEqual(d["cut"], 2)
+        self.assertEqual(len(d["src"]), 3)
+        self.assertIn("aside on the case left out", ls.support_tag(d))
+
+
+class SingleQuotes(unittest.TestCase):
+    """A single quotation mark that a double quotation opens and does not close, or closes without opening, is a
+    slip (flawed); a single closing mark that may be an apostrophe is not read as one."""
+
+    def test_slips(self):
+        for t in ("Rule 54(b) “authorizes the district court to ‘revise[ ] at any time’ ‘any order or other decision . . . "
+                  "[that] does not end the action.” Id.",
+                  "“‘[T]he power to reconsider is not cabined by the heightened standards for reconsideration’ governing "
+                  "final orders.’”",
+                  "Instead the removing defendant must show the connection “is not ‘tenuous, remote, or peripheral.’’”"):
+            self.assertTrue(ls.single_slip(t), t)
+            self.assertTrue(ls.flawed({"segs": [t]}), t)
+
+    def test_apostrophes_and_closed_quotations(self):
+        for t in ("“authorizes the district court to ‘revise[ ] at any time’ ‘any order or other decision . . . [that] "
+                  "does not end the action.’”",
+                  "“‘the parties’ rights are fixed.’”",
+                  "“the court views the evidence in the light most favorable to the plaintiffs’ claims.”",
+                  "“at the request of the defendants’”",
+                  "“A party’s ‘conclusory allegations’ and the parties’ ‘unsubstantiated assertions’ do not suffice.”",
+                  "The court’s ‘inherent power’ is broad.",
+                  "“" + "the parties’ " * 20000 + "”"):
+            self.assertFalse(ls.single_slip(t), t[:80])
+
+    def test_a_clean_copy_of_the_sentence_prints(self):
+        bad = ("“Rule 54(b) authorizes the district court to ‘revise[ ] at any time’ ‘any order or other decision . . . "
+               "[that] does not end the action.”")
+        good = bad[:-1] + "’”"
+        def unit(t):
+            return {"text": t, "page": 1, "para": 0, "segs": [t], "keys": [], "rec": False, "amb": False,
+                    "specific": False, "sh": ls.shingles(t), "words": len(ls.WORD_RE.findall(t.lower())), "block": False}
+        blocks = [{"rid": "2:26-cv-0000%d|1" % i, "date": "2026-0%d-01" % (9 - i), "topic": "recon",
+                   "units": [unit(good if i == 1 else bad)]} for i in (1, 2, 3)]
+        st = ls.Standard("recon", blocks)
+        g = blocks[0]["units"][0]["g"]
+        self.assertEqual(st.unit(st.version[g])["text"], good)

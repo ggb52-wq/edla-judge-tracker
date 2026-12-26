@@ -127,7 +127,7 @@ _IDC = (r"(?<![\w.])(?P<id>[Ii]d\.|[Ii]bid\.?"
 _SUPRAC = r"(?<![\w])(?P<supra>supra|infra)(?![\w])"
 _RECC = (r"(?P<rec>(?<![\w.])(?:R\.\s?Docs?\.|Rec\.\s?Docs?\.|Record\s(?:Docs?\.|Documents?)|ECF\s(?:Nos?\.|Docs?\.|#)|Docs?\.(?=\s?(?:Nos?\.\s?)?#?\s?\d)"
          r"|Dkt\.?(?=\s?(?:Nos?\.\s?)?#?\s?\d)|Docket\s(?:Entry|Nos?\.)(?=\s?#?\s?\d))\s?(?:Nos?\.?\s?)?#?\s?\d{1,5})")
-_STATC = (r"(?P<stat>(?<![\w])F\s?(?:ED|ed)\.\s?R\.\s?(?:C\s?(?:IV|iv)\.\s?P(?:ROC|roc|RO|ro)?\.?|E\s?(?:VID|vid)\.|A(?:PP|pp)\.\s?P\.|C(?:RIM|rim)\.\s?P\.|B(?:ANKR|ankr)\.\s?P\.)"
+_STATC = (r"(?P<stat>(?<![\w])F\s?(?:ED|ed)\.?\s?R\.\s?(?:C\s?(?:IV|iv)\.\s?P(?:ROC|roc|RO|ro)?\.?|E\s?(?:VID|vid)\.|A(?:PP|pp)\.\s?P\.|C(?:RIM|rim)\.\s?P\.|B(?:ANKR|ankr)\.\s?P\.)"
           r"\s?\d{1,4}(?:\.\d{1,2})?(?:\([a-zA-Z0-9]{1,6}\))*(?:\s?[-–]\s?\([a-zA-Z0-9]{1,6}\))?(?:,\s?\([a-z0-9]{1,4}\)(?:\([a-zA-Z0-9]{1,6}\))*)*"
           r"|(?<![\w])\d{1,2}\s?U\.\s?S\.\s?C\.(?:\s?A\.)?\s?(?:§§?|[Ss]ec(?:tion)?s?\.?)\s?\d{1,5}(?:\s\d{1,4}(?=\())?[a-zA-Z]{0,3}(?:[-–]\d{1,4}[a-zA-Z]?)?(?:\([a-zA-Z0-9]{1,6}\))*"
           r"(?:\s?(?:,(?:\sand)?|and|&|–)\s?\d{1,5}(?!\d)(?!\s{0,2}(?:U\.\s?S\.\s?C|C\.\s?F\.\s?R|" + REP + r"))[a-zA-Z]{0,3}(?:[-–]\d{1,4}[a-zA-Z]?)?(?:\([a-zA-Z0-9]{1,6}\))*)*"
@@ -199,8 +199,12 @@ APPOSITIVE_RE = re.compile(r"[^,]{0,80}?\b(?:Court|Courts|Circuit)\b[^,]{0,60},\
                            r"(?!(?:Limited|Ltd\.|Inc\.|LLC|L\.L\.C\.|Co\.|Corp\.|L\.P\.|LLP|L\.L\.P\.|N\.A\.)[\s,])")
 QUOTE_RE = re.compile("[“”]")
 DOCKET_KW_RE = re.compile(r",\s?(?:(?:Civil\sAction|CIVIL\sACTION|Civ\.?\s?A(?:ction)?\.?|C\.\s?A\.|Case|Docket|Misc\.|Adv\.(?:\sProc\.)?|Bankr\.|Cr(?:im)?\.|MDL)\s)?(?:Nos?\.|NOS?\.)\s?(?=\S)")
-DOCKET_BARE_RE = re.compile(r",\s?((?:\d{1,2}\s?:\s?)?\d{2}\s?-\s?(?:[A-Za-z]{2,3}\s?-?\s?)?\d{1,6}(?:\s?-\s?[A-Za-z]{1,4})*"
+DOCKET_BARE_RE = re.compile(r",\s?((?:\d{1,2}\s?:\s?)?\d{2}\s?[-\u2013]\s?(?:[A-Za-z]{2,3}\s?-?\s?)?\d{1,6}(?:\s?-\s?[A-Za-z]{1,4})*"
                             r"|\d\s?-\s?\d{2}\s?-\s?[A-Za-z]{2,3}\s?-\s?\d{1,6}(?:\s?-\s?[A-Za-z]{1,4})*)$")
+# A bare docket number with the cases consolidated with it ("McCallon v. BP Am. Prod. Co., 05\u20130597, c/w 05\u20130700,
+# 2006 WL 3246886"): the lead case's number.
+CW_BARE_RE = re.compile(r",\s?((?:\d{1,2}\s?:\s?)?\d{2}\s?[-\u2013]\s?\d{1,6}),?\s(?:[cC]/[wW]\.?|consolidated\swith)\s(?:Nos?\.\s?)?"
+                        r"(?:\d{1,2}\s?:\s?)?\d{2}\s?[-\u2013]\s?\d{1,6}(?:\s?(?:,|and|&)\s?(?:\d{1,2}\s?:\s?)?\d{2}\s?[-\u2013]\s?\d{1,6})*$")
 DOCKET_NO_COMMA_RE = re.compile(r",\s?(Nos?\.\s?(?:\d:)?\d{2}\s?-\s?(?:cv\s?-?\s?)?\d{1,6}(?:\s?-\s?[A-Z]{1,4})?)$")
 PD_NUM_RE = re.compile(r",\s?(\d{2,4}\s?-\s?[A-Z]{0,3}\s?-?\s?\d{1,6})(?:,\s?pp?\.\s?\d{1,4}(?:\s?[-–]\s?\d{1,4})?)?\s?$")
 PD_COURT_RE = re.compile(r"La\.[^()]{0,40}?\d{1,2}\s?/\s?\d{1,2}\s?/\s?\d{2,4}")
@@ -224,13 +228,19 @@ VOL_COMMA_RE = re.compile(r"(?<=[A-Za-z.’'\)], )(\d{1,4}), (?=(?:U\.S\.|S\. ?C
 # the rules' names in the form court documents use (Bluepages B12.1.3): "Fed. R. Civ. P.", whatever the judge's typeface
 # or abbreviation ("FED. R. CIV. P.", "Fed. R. Civ. Pro.", "Fed. R. Civ. Proc.", "Fed.R.Civ.P.")
 RULE_FORMS = (
-    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?C(?:IV|iv)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Civ. P. "),
-    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?E(?:VID|vid)\.?(?= ?\d)"), "Fed. R. Evid. "),
-    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?A(?:PP|pp)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. App. P. "),
-    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?C(?:RIM|rim)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Crim. P. "),
-    (re.compile(r"\bF(?:ED|ed)\. ?R\. ?B(?:ANKR|ankr)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Bankr. P. "),
+    (re.compile(r"\bF(?:ED|ed)\.? ?R\. ?C(?:IV|iv)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Civ. P. "),
+    (re.compile(r"\bF(?:ED|ed)\.? ?R\. ?E(?:VID|vid)\.?(?= ?\d)"), "Fed. R. Evid. "),
+    (re.compile(r"\bF(?:ED|ed)\.? ?R\. ?A(?:PP|pp)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. App. P. "),
+    (re.compile(r"\bF(?:ED|ed)\.? ?R\. ?C(?:RIM|rim)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Crim. P. "),
+    (re.compile(r"\bF(?:ED|ed)\.? ?R\. ?B(?:ANKR|ankr)\. ?P(?:ROC|roc|RO|ro)?\.?(?= ?\d)"), "Fed. R. Bankr. P. "),
 )
 RULE_NUM_SPACE_RE = re.compile(r"(?:(?<=\. P\. )|(?<=Evid\. )) +")
+# A citation sentence that names a federal rule in words ("... as a matter of law.” Federal Rule of Civil Procedure 56."
+# in Judge Crain's Rule 56 rulings): the rule in the court-document form a citation takes (Bluepages B12.1.3).
+RULE_WORDS_SENT_RE = re.compile(r"(?<=[.?!])([”’\"']?\s)Federal\sRules?\sof\s(Civil\sProcedure|Evidence|Appellate\sProcedure|Criminal\sProcedure|Bankruptcy\sProcedure)\s"
+                                r"(\d{1,4}(?:\([a-zA-Z0-9]{1,6}\))*)(?=\.(?:\s|$))")
+RULE_WORDS = {"Civil Procedure": "Fed. R. Civ. P.", "Evidence": "Fed. R. Evid.", "Appellate Procedure": "Fed. R. App. P.",
+              "Criminal Procedure": "Fed. R. Crim. P.", "Bankruptcy Procedure": "Fed. R. Bankr. P."}
 # an ellipsis (rule 5.3: three periods with spaces between, and a fourth for a sentence's end)
 ELLIPSIS_RE = re.compile(r"( ?)\.(?: ?\.){2,3}( ?)")
 ELLIPSIS_OPEN = set("“‘\"'([")
@@ -306,6 +316,8 @@ def clean(text):
     t = SPLIT_HYPHEN_RE.sub("-", t)
     t = EMPTY_BRACKETS_RE.sub("[ ]", t)
     t = VOL_COMMA_RE.sub(r"\1 ", t)
+    if "Federal Rule" in t:
+        t = RULE_WORDS_SENT_RE.sub(lambda m: m.group(1) + RULE_WORDS[WS_RE.sub(" ", m.group(2))] + " " + m.group(3), t)
     if "R." in t:
         for rx, form in RULE_FORMS:
             t = rx.sub(form, t)
@@ -1036,6 +1048,8 @@ def _parallel(written, pin):
     main = canon_key(written)
     if main == written or not pin:
         return main, pin
+    if split_key(written)[:2] == split_key(main)[:2]:
+        return main, pin     # a first page the judge mistyped (_typo_aliases()): the pin is in the same reporter's pages
     conv = _convert_pin(written, pin)
     return (main, conv) if conv else (written, pin)
 
@@ -1349,6 +1363,9 @@ def _docket_before(t, lo, i):
         # 898750, at *5 (E.D. La. Mar. 28, 2022) (quoting Bilyeu v. Johanson Berenson LLP").
         if re.search(r"\d", d) and len(d) <= 60 and not _DOCKET_JUNK_RE.search(d):
             return _norm_docket(d), last.start()
+    m = CW_BARE_RE.search(t, a, j)
+    if m:
+        return _norm_docket(m.group(1)), m.start()
     m = DOCKET_BARE_RE.search(t, a, j)
     if m and not _DOCKET_JUNK_RE.search(t, m.end(), j):
         return _norm_docket(m.group(1)), m.start()
@@ -1357,8 +1374,8 @@ def _docket_before(t, lo, i):
 
 def _norm_docket(d):
     d = WS_RE.sub(" ", d).strip(" ,")
-    d = re.sub(r"(?<=\d)\s?-\s?(?=\w)", "-", d)
-    d = re.sub(r"(?<=[A-Za-z])\s?-\s?(?=\d)", "-", d)
+    d = re.sub(r"(?<=\d)\s?[-\u2013]\s?(?=\w)", "-", d)        # a docket number takes a hyphen (rule 10.8.1)
+    d = re.sub(r"(?<=[A-Za-z])\s?[-\u2013]\s?(?=\d)", "-", d)
     d = re.sub(r"^NOS?\.", lambda m: m.group(0).title(), d)
     return d
 
@@ -2124,17 +2141,36 @@ def _ante(st, t=None, at=None):
     return st.prev
 
 
+def _short_no_at(t, m, lo, end, st):
+    """A short form the judge wrote without "at" ("Delta, 530 F.3d 399" in McNeill v. Otto Candies; "(quoting Bell Atl.
+    Corp., 550 U.S. 547)" in Duhon): a short name (no "v."), an authority of the opinion's table of that volume and
+    reporter under that name (else of data/citations.json, its name matching) whose first page comes before the page,
+    within the reporter's span, and no court parenthetical after it."""
+    name, _ns = _name_before(t, lo, m.start())
+    if not name or " v. " in name:
+        return False
+    vol, rep, page = m.group("vol"), canon_reporter(m.group("rep")), m.group("page")
+    key, _w = st.table.lookup_short_w(name, vol, rep, page, fallback=True)
+    if not key:
+        return False
+    first = split_key(key)[2]
+    if not first.isdigit() or int(first) >= int(page):
+        return False
+    return not re.match(r"[\d\s,–-]{0,20}\((?:[^()]{0,60}?)(?:19|20)\d\d\)", t[m.end():min(end, m.end() + 90)])
+
+
 def _segment(t, m, lo, end, st):
     """(segment, start, end, authority) for the anchor m, or None when it is not a citation."""
     if m.group("vol"):
-        if m.group("page"):
+        no_at = bool(m.group("page")) and _short_no_at(t, m, lo, end, st)
+        if m.group("page") and not no_at:
             seg, cs, ce, written = _case_at(t, m, lo, end, st)
             sig, ss = _signal_before(t, lo, cs)
             seg["sig"] = sig
             return seg, ss, ce, written
-        # Short form: "Iqbal, 556 U.S. at 678".
+        # Short form: "Iqbal, 556 U.S. at 678" (or "Iqbal, 556 U.S. 678", the judge's slip).
         vol, rep = m.group("vol"), canon_reporter(m.group("rep"))
-        pin, pos = _pins_short(t, m.end(), end)
+        pin, pos = _pins_short(t, m.start("page") if no_at else m.end(), end)
         name, ns = _name_before(t, lo, m.start())
         if not name:
             ns = m.start()
@@ -2516,7 +2552,33 @@ def _strip_business(p):
     return s or p
 
 
-def authority(key, names=None):
+def _judge_short(key, r, n, s, judge):
+    """The short name the judge's own short forms give an authority when they name the other party, the judge's
+    chambers writing no short form of the party rule 10.9 names (rule 10.9(a)(i) allows either party's name): Judge
+    Barbier writes "SnoWizard" for S. Snow Mfg. Co. v. SnoWizard Holdings, Inc. in every ruling. The form is spelled as
+    the full name spells it, and the court's short forms give it at least three times; "" otherwise."""
+    if not judge or not r or not n or " v. " not in n or CONVENTIONAL.get(key):
+        return ""
+    chambers = r.get("sc") or {}
+    mine = [x for x, ch in chambers.items() if judge in ch and x]
+    lead = _lead_party(n)
+    if not mine or not lead or any(_short_fits(x, lead) for x in mine):
+        return ""
+    first, second = n.split(" v. ", 1)
+    other = second if _short_fits(s, first) or not _short_fits(s, second) else first
+    counts = r.get("short") or collections.Counter()
+    best, top = "", 0
+    for x in mine:
+        m = re.search(r"(?<![\w’'])" + re.escape(x) + r"(?![\w’'])", other, re.I)
+        if not m or _is_gov(x):
+            continue
+        c = sum(v for k, v in counts.items() if k.lower() == x.lower())
+        if c >= 3 and c > top:
+            best, top = m.group(0), c
+    return best
+
+
+def authority(key, names=None, judge=None):
     """{"k", "n", "s", "p", "d"} for an authority, as best known: the name most of the corpus's full citations give it
     (spacing repaired), the short name judges use (short_names(); else Bluebook rule 10.9), the parenthetical (court
     and year, or court and exact date for Westlaw), and the docket number of a Westlaw citation (or a Louisiana
@@ -2578,6 +2640,7 @@ def authority(key, names=None):
         if s2 and _short_words_in(s2, n):
             s = s2
     s = _short_tail(s, n)
+    s = _judge_short(key, r, n, s, judge) or s
     out = {"k": asked, "n": n, "s": s, "p": _bb_court(p), "d": _bb_docket(d) if is_db(key) else d}
     t = _textual(r, names, n)
     if t and t != n:
@@ -3098,7 +3161,10 @@ T10_CITY = {"baltimore": "Balt.", "boston": "Bos.", "chicago": "Chi.", "dallas":
 _NAT_RE = re.compile(r"\bNat\.(?=\s(?:Bank|Bancorp|Ass[’']n|Union|Life|Fire|Indem\.|Ins\.|Football|Collegiate|Guard|Westminster|Sec\.|"
                      r"Cas\.|Gen\.|Bd\.|Lab\.|Ret\.|R\.R\.|Ry\.|Fed[’']n|Council|Org\.|Ctr\.|Oilwell|Westminster)(?![a-z]))")
 _DESIGNATION_RE = re.compile(r",?\s(?:Inc\.|LLC|L\.L\.C\.|Ltd\.|L\.P\.|LP|LLP|L\.L\.P\.|N\.A\.|S\.A\.|P\.C\.|PLC)$")
-_BUSINESS_MARK_RE = re.compile(r"(?<![\w.’'])(?:Co\.|Corp\.|Ins\.|Ass['’]n|Bros\.|R\.R\.|Ry\.)(?=[\s,]|$)")
+# Rule 10.2.1(h): "Inc.", "Ltd.", and the like go only when the name also holds a word the rule names as marking a
+# business firm ("Ass'n", "Bros.", "Co.", "Corp.", "R.R."; "Cos." and "Ry." are their kin). "Ins." is not one:
+# "Monkton Ins. Servs., Ltd. v. Ritter" keeps "Ltd." (Judge St. John's Rule 12(b)(2) rulings).
+_BUSINESS_MARK_RE = re.compile(r"(?<![\w.’'])(?:Co\.|Cos\.|Corp\.|Ass['’]n|Bros\.|R\.R\.|Ry\.)(?=[\s,]|$)")
 _DESCRIPTIVE_RE = re.compile(r"(?i),?\s(?:individually\s)?as\s(?:the\s)?(?:(?:indenture|successor|owner|sole)\s)?(?:(?:trustee|administrat\w{1,4}|executor|executrix|"
                              r"next\sfriend|(?:legal|personal)\srepresentative|receiver|(?:natural\s)?tutor|tutrix|curator)\b"
                              # the abbreviated forms (T6): "Deutsche Bank Nat'l Tr. Co. as Tr. of Holders of ..."
@@ -3350,7 +3416,7 @@ def _textual(r, names, n):
 
 
 _DOCKET_PREFIX_RE = re.compile(r"(?i)^(?:(?:civ(?:il)?\.?\s?(?:a(?:ction)?\.?\s?)?|c\.\s?a\.\s?)?(?:nos?\.?|numbers?)\s?(?:(?:cv|civ\.?\s?a\.?|civ\.?|civil(?:\saction)?|c\.a\.)\s?)?"
-                               r"|civ(?:il)?\.?\s?a(?:ction)?\.?\s?|cv\s?)(?=\d|[A-Z]{1,3}-\d)")
+                               r"|civ(?:il)?\.?\s?a(?:ction)?\.?\s?|cv\s?)(?=\d|[A-Z]{1,3}-?\d)")
 
 
 def _bb_docket(d):
@@ -3359,6 +3425,7 @@ def _bb_docket(d):
     t = WS_RE.sub(" ", d or "").strip(" ,")
     if not t or not re.search(r"\d", t):
         return t
+    t = re.sub(r"(?i)\bciv\s?\.\s?a\s?\.\s?", "Civ. A. ", t).strip()      # Westlaw's "CIV .A. 13-5310", "CIV.A.07-4833"
     plural = bool(re.match(r"(?i)^(?:civ\S*\s)?(?:a\S*\s)?nos\.", t)) or bool(re.search(r"\d\s?(?:,|&|and)\s?\d", t))
     m = _DOCKET_PREFIX_RE.match(t)
     if m:
@@ -3371,8 +3438,11 @@ def _bb_docket(d):
 
 
 def _bb_court(p):
-    """'E.D.La. Nov. 4, 2022' -> 'E.D. La. Nov. 4, 2022' (the space T7 gives)."""
-    return re.sub(r"(?<![\w.])([NSEWMC]\.D\.)(?=[A-Z][a-z])", r"\1 ", p or "")
+    """'E.D.La. Nov. 4, 2022' -> 'E.D. La. Nov. 4, 2022' (the space T7 gives); 'E. D. La.' -> 'E.D. La.' (Bardell, in
+    Judge Papillion's rulings); '5th Cir, 2026' and '5th Cir 2026' -> '5th Cir. 2026' (Archer's '(5th Cir, 2026)')."""
+    p = re.sub(r"(?<![\w.])([NSEWMC])\.\s(D\.)(?=\s?[A-Z])", r"\1.\2", p or "")
+    p = re.sub(r"\bCir(?:\s?,)?\s(?=(?:19|20)\d\d\b)", "Cir. ", p)
+    return re.sub(r"(?<![\w.])([NSEWMC]\.D\.)(?=[A-Z][a-z])", r"\1 ", p)
 
 
 CJ_NO_TAIL_RE = re.compile(r",\s?(?:Nos?|NOS?)\.?$")
@@ -3540,7 +3610,7 @@ def _tail_runs(tails, auth, st, full=True):
     return runs
 
 
-def _seg_runs(seg, auth, st, *, allow_id, cap):
+def _seg_runs(seg, auth, st, *, allow_id, cap, sole=False):
     if isinstance(seg, str):
         return [(seg, False)]
     if "rec" in seg:
@@ -3551,8 +3621,10 @@ def _seg_runs(seg, auth, st, *, allow_id, cap):
         if sig:
             runs += _sig_runs(sig, cap)
             cap = False
-        if seg.get("f") == "I" and allow_id and st["last"] == ("lit", seg["lit"]):
-            # The judge's Id. to a statute or rule, where the citation just before it in the draft is that one.
+        if allow_id and st["last"] == ("lit", seg["lit"]) and (seg.get("f") == "I" or sole):
+            # Id. to a statute or rule, where the citation just before it in the draft is that one: the judge's Id., or a
+            # full citation of it standing alone in its citation sentence (Judge Long's "28 U.S.C. § 1332(a)(1)." again
+            # in the sentence after it, where the ruling has "Id.").
             return runs + [("Id." if cap else "id.", True)] + _tail_runs(seg.get("tail"), auth, st)
         return runs + [(seg["lit"], False)] + _tail_runs(seg.get("tail"), auth, st)
     c = seg.get("c")
@@ -3590,6 +3662,27 @@ def _own_runs(ent, st, cap):
     return list(ent["full"])
 
 
+# Subsequent history the judge writes as words between two citations ("..., superseded in part by statutory amendment as
+# indicated in Chevron USA Inc. v. Plaquemines Par., 608 U.S. 1, 11 n.3 (2026)."): the citations form one citation sentence.
+HIST_CLAUSE_RE = re.compile(r"^,\s(?:superseded|abrogated|overruled|modified|vacated|reversed|rev[’']d|aff[’']d)(?:\sin\spart)?"
+                            r"(?:\son\sother\sgrounds)?(?:\sby\s(?:statute|statutory\samendment|rule))?,?\s(?:as\s(?:stated|recognized|indicated|noted)\sin|by|in)\s$")
+
+
+def _history_sentence(segs, g):
+    """The last citation sentence g opens a citation sentence in which history the judge writes as words joins two
+    citations (Judge Long's federal-officer remand rulings: "Jefferson Cnty. v. Acker, 527 U.S. 423, 431 (1999),
+    superseded in part by statutory amendment as indicated in Chevron ..."), though the reader marked both as cited in
+    a textual sentence."""
+    i = g[0]
+    if i < 2 or not isinstance(segs[i - 1], str) or not HIST_CLAUSE_RE.match(segs[i - 1]):
+        return False
+    j = i - 2
+    if not (_cite_like(segs[j]) and segs[j].get("c") is not None and "c" in segs[j]) or segs[j].get("sig"):
+        return False
+    before, at_start = _text_before(segs, j)
+    return bool(at_start and not before.strip() or _sent_end(before.rstrip()))
+
+
 def own_place(segs, groups=None):
     """Where a ruling of the judge's own goes in a unit, as (place, i). "end": joined to the unit's last citation
     sentence with "; " before the final period, when no citation in that sentence carries a signal (JOIN_SIGNALS).
@@ -3605,7 +3698,7 @@ def own_place(segs, groups=None):
         return "after", None
     g = groups[-1]
     last = segs[n - 2]
-    if not ("c" in last and last.get("c") is not None or "lit" in last) or last.get("in") or segs[g[0]].get("in"):
+    if not ("c" in last and last.get("c") is not None or "lit" in last) or (last.get("in") or segs[g[0]].get("in")) and not _history_sentence(segs, g):
         return "after", None
     k = next((i for i in g if "rec" not in segs[i] and (segs[i].get("sig") or "") not in JOIN_SIGNALS), None)
     if k is None:
@@ -3660,7 +3753,9 @@ def render_unit(segs, auth, st, ent=None):
             st["last"] = None
             runs += _own_runs(ent, st, cap=False)
             runs.append(("; ", False))
-        runs += _seg_runs(seg, auth, st, allow_id=first and not embedded, cap=cap)
+        nxt = "".join(x for x in segs[i + 1: i + 2] if isinstance(x, str))
+        sole = len(idxs) == 1 and not before.rstrip().endswith(";") and not nxt.lstrip().startswith(";")
+        runs += _seg_runs(seg, auth, st, allow_id=first and not embedded, cap=cap, sole=sole)
         if idxs[-1] == i:
             after = "".join(x for x in segs[i + 1: i + 2] if isinstance(x, str))
             pre = before.rstrip()
@@ -3802,15 +3897,19 @@ def recent_from(rulings):
     return "%04d%s" % (int(top[:4]) - RECENT_YEARS, top[4:])
 
 
-def choose_own(src, rulings, side, used, key=""):
+def choose_own(src, rulings, side, used, key="", last=None):
     """The [ruling, page] of a unit's source list that a brief for `side` ("move" or "oppose") cites: the moving
     party's the newest grant, then a partial grant; the opposing party's the newest denial, then a partial grant; then
     the newest. A ruling of the last RECENT_YEARS years (recent_from()) comes before any older ruling, whatever its
-    outcome, unless it decided no motion of the standard's kind. A ruling already cited (`used`) gives way to one not yet cited. A ruling's outcome on the standard
-    `key` is its "ocs"[key] where the file has one (the motions of that standard's kind the ruling decided; "" when it
-    decided none), else its "oc" (assets/js/standard.js stdChooseOwn())."""
+    outcome, unless it decided no motion of the standard's kind. The outcome order comes first: a ruling already cited
+    (`used`) gives way only to one of the same tier not yet cited (Judge Fallon's Daubert draft had cited a denial for
+    the moving party because the two grants holding the sentence were cited above it). None when the unit's sources
+    hold only `last`, the ruling the draft's previous own cite named (Judge Papillion's leave-to-amend section of three
+    sentences cited Kennedy twice, two sentences apart). A ruling's outcome on the standard `key` is its "ocs"[key]
+    where the file has one (the motions of that standard's kind the ruling decided; "" when it decided none), else its
+    "oc" (assets/js/standard.js stdChooseOwn())."""
     lst = [x for x in src or [] if isinstance(x, (list, tuple)) and 0 <= x[0] < len(rulings)]
-    if not lst:
+    if not lst or (last is not None and all(x[0] == last for x in lst)):
         return None
 
     def oc(r):
@@ -3826,10 +3925,9 @@ def choose_own(src, rulings, side, used, key=""):
     tiers = ([[x for x in new if oc(rulings[x[0]]) in t] for t in pref] + [[x for x in new if kind(x)]]
              + [[x for x in old if oc(rulings[x[0]]) in t] for t in pref] + [[x for x in old if kind(x)], lst])
     for t in tiers:
-        for x in t:
-            if x[0] not in used:
-                return x
-    return next((t[0] for t in tiers if t), None)
+        if t:
+            return next((x for x in t if x[0] not in used), t[0])
+    return None
 
 
 def own_entry(row, page, *, judge, style="rdoc", wl=""):
@@ -3921,7 +4019,7 @@ state government office sheriff police commission authority agency district chur
 solutions technologies global health healthcare pharmacy stores motors airlines lines railroad railway shipyard offshore drilling
 towing steel products manufacturing american national international united america usa us bp m/v vessel litigation liability
 injury mdl union community house club ymca restaurant hotel apartments condominium homeowners owners underwriters lloyd's
-lloyds certain unknown unidentified minor children estate succession heirs""".split())
+lloyds certain unknown unidentified minor children estate succession heirs apc aplc p.c. pllc p.l.l.c.""".split())
 GIVEN = set("""james john robert michael william david richard joseph thomas charles christopher daniel matthew anthony mark donald
 steven paul andrew joshua kenneth kevin brian george timothy ronald edward jason jeffrey ryan jacob gary nicholas eric jonathan
 stephen larry justin scott brandon benjamin samuel gregory alexander frank patrick raymond jack dennis jerry tyler aaron jose adam
@@ -4037,7 +4135,7 @@ def _party(p, in_re=False, first=True):
     s = _abbrev_party(s, whole_party_state=s in STATES)
     s = re.sub(r"\b(St)(?=\s)", "St.", s)
     # Bluebook rule 10.2.1(h): "Inc." and the like go when another word already marks a business.
-    if re.search(r"\b(?:Co\.|Corp\.|Ins\.|Ass'n|Bros\.|R\.R\.|Ry\.)(?=[\s,]|$)", s):
+    if _BUSINESS_MARK_RE.search(s.replace("’", "'")):
         s = re.sub(r",?\s(?:Inc\.|LLC|L\.L\.C\.|Ltd\.|L\.P\.|LP|LLP|N\.A\.|S\.A\.|P\.C\.)$", "", s)
     return s.strip(" ,")
 
@@ -4150,6 +4248,32 @@ def _texts(texts_dir):
             continue
 
 
+def _typo_aliases():
+    """A first page within two of a far more cited authority's of the same volume, reporter, and name is a slip for it:
+    Judge Papillion's "Ashcroft v. Iqbal, 556 U.S. 663" is 556 U.S. 662. An alias, so the blocks read after it cite
+    the authority (one row in the authority table, not two)."""
+    by_vr = collections.defaultdict(list)
+    for key, r in list(_REG.items()):
+        parts = split_key(key)
+        if not parts or len(parts) < 3 or not str(parts[2]).isdigit() or is_db(key):
+            continue
+        by_vr[(parts[0], parts[1])].append((int(parts[2]), key, sum((r.get("n") or {}).values())))
+    for lst in by_vr.values():
+        if len(lst) < 2:
+            continue
+        for page, key, c in sorted(lst, key=lambda x: x[1]):
+            if key in _ALIAS:
+                continue
+            near = sorted(((c2, k2) for p2, k2, c2 in lst if k2 != key and abs(p2 - page) <= 2 and c2 >= 10 * max(c, 1)),
+                          key=lambda x: (-x[0], x[1]))
+            if not near:
+                continue
+            n1 = (_REG[key].get("n") or collections.Counter()).most_common(1)
+            n2 = (_REG[near[0][1]].get("n") or collections.Counter()).most_common(1)
+            if n1 and n2 and name_match(n1[0][0], n2[0][0]):
+                _ALIAS[key] = near[0][1]
+
+
 def short_names(texts_dir=TEXTS):
     """{key: short name} read from the corpus: the name most opinions use in their short forms of an authority
     ('Iqbal, 556 U.S. at 678' -> '556 U.S. 662': 'Iqbal'), checked against the authority's full name. Also fills the
@@ -4181,6 +4305,7 @@ def short_names(texts_dir=TEXTS):
         r = _reg(key)
         r["sv"] = c
         r["sc"] = dict(chambers.get(key) or {})
+    _typo_aliases()
     out = {}
     for key, c in votes.items():
         full = authority(key)["n"] if key in _REG or key in load_citations()["auth"] else ""

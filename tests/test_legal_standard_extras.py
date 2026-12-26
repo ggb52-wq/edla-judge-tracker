@@ -211,6 +211,13 @@ class RunStandard(ls.Standard):
         self.props = [set() for _ in texts]
         self.words = [ls.content_words(ls.prop_text(self.unit(v)["segs"])) if v else frozenset() for v in self.version]
         self.alternative = lambda a, b: False
+        # the rulings, newest first, each its own set of copies, none current: what order() and run_more() read
+        self.reps = [b["rid"] for b in self.blocks]
+        self.copy = {r: r for r in self.reps}
+        self.place = {r: i for i, r in enumerate(self.reps)}
+        self.current, self.cur_rids = set(), []
+        self.csup = [0 for _ in texts]
+        self.joined = {}        # assemble()'s wordings counted together, which order() reads
 
 
 OUTSIDE = {k: r for k, _l, r in ls.subjects_for("r12b6")}
@@ -395,5 +402,305 @@ class Fragments(unittest.TestCase):
         self.assertEqual(groups, [0, 1])
 
 
+class Placement(unittest.TestCase):
+    """Where an optional paragraph goes (round 4, Dec. 26, 2026)."""
+    TEXTS = ["A district court may dismiss a complaint that fails to state a claim.",
+             "The complaint must state a claim to relief that is plausible on its face.",
+             "Federal courts are courts of limited jurisdiction.",
+             "The federal officer removal statute reaches suits against persons acting under a federal officer.",
+             "A defendant removing under the federal officer statute must show a colorable federal defense.",
+             "Otherwise, if matters outside the pleading are presented, the motion is one for summary judgment.",
+             "Leave to amend is freely given when justice so requires.",
+             "Courts resolve factual disputes in favor of federal jurisdiction under the federal officer removal statute."]
+
+    def st(self, blocks, topic="remand"):
+        st = RunStandard(self.TEXTS, blocks, topic=topic)
+        st.order = lambda gs: list(dict.fromkeys(gs))
+        st.holders = lambda g: []
+        return st
+
+    def test_an_option_from_another_form_of_the_section_goes_after_the_draft(self):
+        # rulings 0 and 1 hold the draft; rulings 2 and 3 hold the officer paragraph and nothing of the draft
+        st = self.st([[(0, 0), (1, 1)], [(0, 0), (1, 1)], [(2, 0), (3, 1), (4, 1)], [(2, 0), (3, 1), (4, 1)]])
+        self.assertEqual(ls.option_after(st, [[0], [1]], [3, 4], general=False), 1)
+
+    def test_a_general_rule_that_opens_its_sections_goes_first(self):
+        st = self.st([[(0, 0), (1, 1)], [(0, 0), (1, 1)], [(2, 0), (3, 1)], [(2, 0), (3, 1)]])
+        self.assertTrue(ls.opens_section(st, 2))
+        self.assertEqual(ls.option_after(st, [[0], [1]], [2]), -1)
+        self.assertEqual(ls.option_after(st, [[0], [1]], [2], general=False), 1)
+
+    def test_an_option_the_judge_states_first_goes_before_paragraph_one(self):
+        st = RunStandard(self.TEXTS, [[(2, 0), (0, 1), (1, 1)], [(2, 0), (0, 1), (1, 1)]])
+        st.order = lambda gs: [g for g in (2, 0, 1) if g in gs]
+        self.assertEqual(ls.option_after(st, [[0, 1]], [2]), -1)
+
+    def test_a_paragraph_leaning_on_the_draft_comes_first_after_it(self):
+        st = self.st([[(0, 0), (6, 1), (5, 2)], [(0, 0), (6, 1), (5, 2)]], topic="r12b6")
+        extras = [{"key": "amend", "after": 0, "groups": [6]}, {"key": "outside", "after": 0, "groups": [5]}]
+        ls.order_options(st, [[0]], extras)
+        self.assertEqual([e["key"] for e in extras], ["outside", "amend"])
+
+    def test_a_cited_sentence_on_a_subject_joins_its_paragraph(self):
+        st = self.st([[(0, 0), (1, 1)], [(0, 0), (1, 1)], [(7, 0), (3, 1), (4, 1)], [(7, 0), (3, 1), (4, 1)]])
+        extras = [{"key": "officer", "label": "Federal officer removal", "after": 1, "n": 2, "groups": [3, 4]},
+                  {"key": "cited", "label": "Authorities the judge cites most", "after": 1, "n": 2, "groups": [7]}]
+        st.order = lambda gs: [g for g in (7, 3, 4, 0, 1) if g in gs]
+        ls.settle_options(st, [[0], [1]], extras)
+        self.assertEqual([(e["key"], e["groups"]) for e in extras], [("officer", [7, 3, 4])])
+
+
+class RunsRound4(unittest.TestCase):
+    """How far an optional paragraph runs (round 4, Dec. 26, 2026)."""
+
+    def test_the_run_takes_a_sentence_the_other_rulings_state(self):
+        texts = ["Courts liberally construe the briefs of pro se litigants.",
+                 "This does not mean that a court will invent arguments on behalf of a pro se plaintiff.",
+                 "Even a liberally construed pro se complaint must set forth facts giving rise to a claim."]
+        # the newest ruling (the wording's source) stops after the second sentence; three others go on to the third
+        st = RunStandard(texts, [[(0, 0), (1, 0)], [(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 0), (2, 0)]])
+        rx = {k: r for k, _l, r in ls.subjects_for("r12b6")}["prose"]
+        groups, _lead = ls.extra_run(st, 0, rx, [], set(), set(), [], set())
+        self.assertEqual(groups, [0, 1, 2])
+
+    def test_the_run_goes_on_into_later_paragraphs_on_the_subject(self):
+        texts = ["The federal officer removal statute reaches suits against persons acting under a federal officer.",
+                 "A defendant removing under section 1442 must show a colorable federal defense.",
+                 "The statute reaches a civil action relating to an act under color of federal office.",
+                 "To be colorable, a defense under section 1442 need not be clearly sustainable.",
+                 "Certainly, if a defense is plausible, it is colorable."]
+        blocks = [[(0, 0), (1, 1), (2, 2), (3, 3), (4, 3)], [(0, 0), (1, 1), (2, 2), (3, 3), (4, 3)]]
+        st = RunStandard(texts, blocks, topic="remand")
+        rx = {k: r for k, _l, r in ls.subjects_for("remand")}["officer"]
+        groups, _lead = ls.extra_run(st, 0, rx, [], set(), set(), [], set())
+        self.assertEqual(groups, [0, 1, 2, 3, 4])
+        self.assertEqual(ls.option_breaks(st, groups), {1, 2, 3})
+
+    def test_a_sentence_of_one_ruling_on_the_subject_stands_in_the_run(self):
+        texts = ["The federal officer removal statute reaches suits against persons acting under a federal officer.",
+                 "The federal officer removal statute is broadly construed in favor of a federal forum.",
+                 "The court must remand a case in which the notice of removal was filed late."]
+        st = RunStandard(texts, [[(0, 0), (1, 0), (2, 0)], [(0, 0)]], topic="remand")
+        rx = {k: r for k, _l, r in ls.subjects_for("remand")}["officer"]
+        groups, _lead = ls.extra_run(st, 0, rx, [], set(), set(), [], set())
+        self.assertEqual(groups, [0, 1])
+
+
+class SubjectsRound4(unittest.TestCase):
+    """Subject patterns (round 4, Dec. 26, 2026)."""
+
+    def test_movant_who_carries_the_burden_at_trial(self):
+        self.assertEqual(subject_of("If the movant carries the burden of proof at trial, it must come forward with evidence on every element.", "r56"), "trialburden")
+
+    def test_confining_review_to_the_pleadings(self):
+        self.assertEqual(subject_of("In resolving a Rule 12(b)(6) motion, the Court must limit itself to the contents of the pleadings, including attachments thereto."), "outside")
+        self.assertEqual(subject_of("In evaluating a complaint under Rule 12(b)(6), the district court should confine itself to the pleadings."), "outside")
+        self.assertEqual(subject_of("The court may also consider documents attached to either a motion to dismiss or an opposition to that motion."), "outside")
+        self.assertIsNone(subject_of("The complaint must contain enough facts to state a claim to relief that is plausible on its face."))
+
+    def test_the_new_york_convention(self):
+        self.assertEqual(subject_of("The Convention is an international treaty that provides citizens of signatory countries the right to enforce arbitration agreements.", "arbitration"), "convention")
+        self.assertNotIn("convention", {k for k, _l, _r in ls.subjects_for("r12b6")})
+        self.assertIsNone(subject_of("There is a strong federal policy favoring arbitration.", "arbitration"))
+
+class OptionWording(unittest.TestCase):
+    """The wording an optional paragraph takes: the sentence the judge's current rulings repeat, a sentence on the
+    subject alone, a wording two rulings state (round-4 fix 6, Dec. 26, 2026)."""
+
+    def standard(self, texts, blocks, last, current=()):
+        st = RunStandard(texts, blocks, topic="remand")
+        st.last = list(last)
+        st.rsup = list(st.sup)
+        st.current = set(current)
+        st.recent = set(st.reps)
+        return st
+
+    def test_the_sentence_the_current_rulings_repeat_goes_first(self):
+        texts = ["In resolving a motion to dismiss, the Court must limit itself to the contents of the pleadings.",
+                 "In resolving a motion to dismiss, the Court is generally limited to the contents of the pleadings."]
+        blocks = [[(0, 0)], [(1, 0)], [(1, 0)], [(1, 0)]]
+        st = self.standard(texts, blocks, ["2026-12-01", "2025-03-01"], current={"r1", "r2", "r3"})
+        self.assertEqual(ls.option_classes(st, [0, 1], 1), [[1], [0]])
+        st.current = set()
+        st.recent = set()
+        self.assertEqual(ls.option_classes(st, [0, 1], 1), [[0], [1]])     # no pool to count: the newest first
+
+    def test_a_sentence_on_another_subject_offered_gives_way(self):
+        texts = ["For diversity jurisdiction to exist, the amount in controversy must exceed $75,000, and there must be complete diversity between plaintiffs and defendants.",
+                 "Having a plaintiff and a defendant who are citizens of the same state ordinarily destroys complete diversity."]
+        blocks = [[(0, 0)], [(0, 0)], [(0, 0)], [(1, 0)], [(1, 0)]]
+        st = self.standard(texts, blocks, ["2026-12-01", "2026-06-01"], current={"r0", "r1", "r2", "r3", "r4"})
+        amount = dict((k, r) for k, _l, r in ls.subjects_for("remand"))["amount"]
+        self.assertTrue(amount.search(texts[0]))
+        self.assertEqual(ls.option_classes(st, [0, 1], 1, [amount]), [[1], [0]])
+        self.assertEqual(ls.option_classes(st, [0, 1], 1), [[0], [1]])
+
+    def test_a_wording_two_rulings_state_before_a_newer_one(self):
+        texts = ["Courts apply less stringent standards to parties proceeding pro se than to parties represented by counsel.",
+                 "The Court applies less stringent standards to pro se litigants than to parties represented by counsel."]
+        blocks = [[(0, 0)], [(1, 0)], [(1, 0)]]
+        st = self.standard(texts, blocks, ["2026-12-01", "2025-03-01"])
+        st.alternative = lambda a, b: True
+        self.assertEqual(ls.option_classes(st, [0, 1], 1), [[1, 0]])
+
+class OptionConnective(unittest.TestCase):
+    """An optional paragraph's first sentence keeps its connective when the draft paragraph it follows ends on the
+    sentence before it in its source (round-4 fix 7, Dec. 26, 2026: Judge Brown's "However, 'where the movant bears
+    the burden of proof at trial ...'")."""
+
+    def test_kept_after_the_sentence_it_follows(self):
+        texts = ["Moreover, the nonmoving party may not rest upon mere allegations or denials in its pleadings.",
+                 "However, where the movant bears the burden of proof at trial, the movant must establish every essential element.",
+                 "Hearsay evidence that cannot be presented in an admissible form may not be considered."]
+        blocks = [[(0, 0), (1, 0)], [(2, 0), (1, 0)], [(2, 0), (1, 0)]]
+        st = RunStandard(texts, blocks, topic="r56")
+        self.assertEqual(st.before_in_source(1), 0)
+        self.assertEqual(ls.strips(st, [1], 0), [False])
+        self.assertEqual(ls.strips(st, [1]), [True])           # before the first paragraph, or after another
+        self.assertEqual(ls.strips(st, [1], 2), [True])
+
+    def test_closing_word(self):
+        self.assertTrue(ls.CLOSING_WORD_RE.match("Finally, \u201c[a] document filed pro se is to be liberally construed.\u201d"))
+        self.assertFalse(ls.CLOSING_WORD_RE.match("However, where the movant bears the burden of proof at trial"))
+
+class PartySubjects(unittest.TestCase):
+    """A draft sentence on pro se filings that a current ruling for a party with counsel leaves out goes to the
+    optional paragraph on pro se pleadings (round-4 fix 8, Dec. 26, 2026: Judge Morgan's rulings on reports and
+    recommendations)."""
+
+    def standard(self, blocks):
+        texts = ["A district court may adopt those portions of the recommendation to which no specific objection is made.",
+                 "However, a document filed pro se, including an objection to a report and recommendation, is to be liberally construed.",
+                 "The Court may then accept, reject, or modify the recommended disposition."]
+        st = RunStandard(texts, blocks, topic="rrreview")
+        st.cur_rids = list(st.reps)
+        st.current = set(st.cur_rids)
+        return st
+
+    def test_left_out_by_a_ruling_with_nothing_on_pro_se(self):
+        st = self.standard([[(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 0), (2, 0)], [(0, 0), (2, 0)]])
+        self.assertEqual(ls.party_subject_sentences(st, [0, 1, 2]), {1})
+
+    def test_stays_when_every_current_ruling_speaks_to_pro_se(self):
+        st = self.standard([[(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 0), (2, 0)]])
+        self.assertEqual(ls.party_subject_sentences(st, [0, 1, 2]), set())
+
+    def test_a_subject_of_the_law_is_not_a_party_subject(self):
+        self.assertNotIn("outside", ls.PARTY_SUBJECTS)
+        self.assertIn("prose", ls.PARTY_SUBJECTS)
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+def cited_unit(text, key, para=0):
+    segs = [text + " ", {"c": key, "pin": "1"}, "."]
+    t = ls.prop_text(segs)
+    return {"text": text, "page": 1, "para": para, "segs": segs, "keys": [key], "rec": False, "amb": False,
+            "specific": False, "sh": ls.shingles(t), "words": len(ls.WORD_RE.findall(t.lower())), "block": False}
+
+
+BURDEN = "The party seeking to invoke the power of the court bears the burden of proving that personal jurisdiction exists."
+PRIMA = "When the court rules without an evidentiary hearing, the plaintiff need only make a prima facie showing of jurisdiction."
+TRUE = ("Uncontroverted allegations in the complaint must be taken as true, and conflicts between the facts in the parties\u2019 "
+        "affidavits are resolved in the plaintiff\u2019s favor.")
+TWO_A = ("A federal court may exercise personal jurisdiction over a nonresident defendant if the forum state\u2019s long-arm "
+         "statute confers personal jurisdiction over that defendant and the exercise of personal jurisdiction comports with "
+         "the Due Process Clause.")
+TWO_B = "Louisiana\u2019s long-arm statute reaches to the extent the Fourteenth Amendment allows."
+
+
+def r12b2_blocks(newest, older):
+    """Three rulings sharing the draft's three sentences; the newest adds a rule in its own words at the end, the
+    second in other words at the start (another place of the section, so the two wordings do not join the draft)."""
+    def blk(rid, date, extra, first=False):
+        units = [cited_unit(BURDEN, "1 F.3d 1"), cited_unit(PRIMA, "2 F.3d 2"), cited_unit(TRUE, "3 F.3d 3")]
+        more = [cited_unit(t, k) for t, k in extra]
+        units = more + units if first else units + more
+        return {"rid": rid, "date": date, "topic": "r12b2", "units": units}
+    return [blk("2:26-cv-00001|10", "2026-09-01", newest), blk("2:26-cv-00002|10", "2026-06-01", older, first=True),
+            blk("2:25-cv-00003|10", "2025-06-01", [])]
+
+
+class CoreRules(unittest.TestCase):
+    def test_a_rule_stated_in_other_words_in_each_ruling_is_offered(self):
+        blocks = r12b2_blocks([(TWO_A, "587 F.3d 753")], [(TWO_B, "248 F.3d 1205")])
+        st = ls.Standard("r12b2", blocks)
+        paras, extras, *_ = ls.assemble(st)
+        core = [e for e in extras if e["key"] == "core"]
+        self.assertEqual(len(core), 1)
+        g = core[0]["groups"][0]
+        self.assertEqual(st.props[g], {"twostep"})
+        self.assertEqual(st.sup[g], 1)
+        # the wordings stand in one ruling each: the version's newest, the first ruling's
+        self.assertEqual(g, blocks[0]["units"][3]["g"])
+
+    def test_a_rule_of_one_ruling_is_not_offered(self):
+        blocks = r12b2_blocks([(TWO_A, "587 F.3d 753")], [])
+        st = ls.Standard("r12b2", blocks)
+        _paras, extras, *_ = ls.assemble(st)
+        self.assertFalse([e for e in extras if e["key"] == "core"])
+
+    def test_a_sentence_of_one_ruling_needs_its_authority_and_no_list(self):
+        self.assertTrue(ls.CORE_LIST_RE.search("The fourth requirement is that the party must have been diligent."))
+        self.assertTrue(ls.CORE_LIST_RE.search("A valid clause requires the court to adjust its analysis in three ways."))
+        self.assertFalse(ls.CORE_LIST_RE.search("A court may consider three factors in deciding the motion."))
+
+
+LITTLE = "The nonmovant cannot defeat summary judgment with conclusory allegations, unsubstantiated assertions, or only a scintilla of evidence."
+DOUBT = "This burden is not met by some metaphysical doubt as to the material facts or by conclusory allegations."
+
+
+class RepeatsByAuthority(unittest.TestCase):
+    def standard(self, key):
+        blocks = [{"rid": "2:26-cv-0000%d|10" % i, "date": "2026-0%d-01" % (9 - i), "topic": "r56",
+                   "units": [cited_unit(LITTLE, "37 F.3d 1069")] + ([cited_unit(DOUBT, key)] if i == 2 else [])}
+                  for i in range(1, 4)]
+        st = ls.Standard("r56", blocks)
+        return st, blocks[0]["units"][0]["g"], blocks[1]["units"][1]["g"]
+
+    def test_rules_the_draft_states_with_its_authority_repeat(self):
+        st, a, b = self.standard("37 F.3d 1069")
+        self.assertLess(ls.jaccard(st.words[a], st.words[b]), ls.SAME_RULE_WORDS)
+        self.assertTrue(st.props[a] & st.props[b])
+        self.assertTrue(ls.repeats_draft(st, b, [a], st.props[a] | st.props[b]))
+        # a rule the draft does not state keeps the sentence
+        self.assertFalse(ls.repeats_draft(st, b, [a], set(st.props[a])))
+
+    def test_another_authority_does_not_repeat(self):
+        st, a, b = self.standard("288 F.3d 721")
+        self.assertFalse(ls.repeats_draft(st, b, [a], st.props[a] | st.props[b]))
+
+
+KUMHO_A = ("The Supreme Court extended Daubert to experts who testify from technical knowledge, noting that the gatekeeping "
+           "requirement \u201cis to make certain that an expert, whether basing testimony upon professional studies or "
+           "personal experience, employs in the courtroom the same level of intellectual rigor that characterizes the "
+           "practice of an expert in the relevant field.\u201d")
+KUMHO_B = ("In sum, the district court must ensure \u201cthat an expert, whether basing testimony upon professional studies or "
+           "personal experiences, employs in the courtroom the same level of intellectual rigor that characterizes the "
+           "practice of an expert in the relevant field.\u201d")
+OTHER_Q = ("The court must ensure \u201cthat any and all scientific testimony or evidence admitted is not only relevant, but "
+           "reliable, and that the expert has applied the method to the facts.\u201d")
+
+
+class SameQuote(unittest.TestCase):
+    def standard(self, second, key="526 U.S. 137"):
+        blocks = [{"rid": "2:26-cv-0000%d|10" % i, "date": "2026-0%d-01" % (9 - i), "topic": "daubert",
+                   "units": [cited_unit(KUMHO_A, "526 U.S. 137"), cited_unit(BURDEN, "1 F.3d 1"), cited_unit(second, key)]}
+                  for i in range(1, 4)]
+        st = ls.Standard("daubert", blocks)
+        return st, [u["g"] for u in blocks[0]["units"]]
+
+    def test_the_same_passage_quoted_twice_is_drafted_once(self):
+        st, (a, _m, b) = self.standard(KUMHO_B)
+        self.assertTrue(ls.same_quote(st, a, b))
+        out = [g for p in ls.assemble(st)[0] for g in p]
+        self.assertIn(a, out)                 # the first in the judge's order stays
+        self.assertNotIn(b, out)
+
+    def test_another_passage_or_authority_is_not_the_same_quotation(self):
+        st, (a, _m, b) = self.standard(OTHER_Q)
+        self.assertFalse(ls.same_quote(st, a, b))
+        st, (a, _m, b) = self.standard(KUMHO_B, key="509 U.S. 579")
+        self.assertFalse(ls.same_quote(st, a, b))

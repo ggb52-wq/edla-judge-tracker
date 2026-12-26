@@ -93,15 +93,16 @@ function stdItems(items, ctx, put, sep) { (items || []).forEach((it, k) => { if 
 // One segment. Full form at an authority's first mention in the draft (a tail's citations count), short form after,
 // Id. when allowed (the first citation of a citation sentence, not inside a textual sentence) and the citation sentence
 // just before cited this authority alone.
-function stdSegRuns(seg, ctx, put, allowId, cap) {
+function stdSegRuns(seg, ctx, put, allowId, cap, sole = false) {
   if (typeof seg === 'string') { put(seg, false); return; }
   if (!seg || typeof seg !== 'object') return;
   if ('rec' in seg) { put(String(seg.rec || ''), false); return; }
   const sig = seg.sig || '';
   if ('lit' in seg) {
     if (sig) { stdSigRuns(sig, cap, put); cap = false; }
-    // The judge's Id. to a statute or rule, where the citation just before it in the draft is that one.
-    if (seg.f === 'I' && allowId && ctx.last === 'lit:' + seg.lit) put(cap ? 'Id.' : 'id.', true); else put(String(seg.lit || ''), false);
+    // Id. to a statute or rule, where the citation just before it in the draft is that one: the judge's Id., or a full
+    // citation of it standing alone in its citation sentence.
+    if (allowId && ctx.last === 'lit:' + seg.lit && (seg.f === 'I' || sole)) put(cap ? 'Id.' : 'id.', true); else put(String(seg.lit || ''), false);
     stdTailRuns(seg.tail, ctx, put); return;
   }
   const c = seg.c; const a = c == null ? null : ctx.auth[c];
@@ -167,7 +168,17 @@ function stdOwnPlace(segs, groups) {
   const L = segs.length;
   if (!(groups.length && L >= 2 && typeof segs[L - 1] === 'string' && segs[L - 1].trim() === '.' && groups[groups.length - 1].slice(-1)[0] === L - 2)) return ['after', -1];
   const g = groups[groups.length - 1]; const last = segs[L - 2];
-  if (!(('c' in last && last.c != null) || 'lit' in last) || last.in || segs[g[0]].in) return ['after', -1];
+  // History the judge writes as words between two citations ("..., superseded in part by statutory amendment as
+  // indicated in Chevron ..."): one citation sentence, though both citations are marked as inside a textual sentence
+  // (standards_cite._history_sentence()).
+  const hist = () => {
+    const i = g[0]; const p = segs[i - 2];
+    if (i < 2 || typeof segs[i - 1] !== 'string' || !/^,\s(?:superseded|abrogated|overruled|modified|vacated|reversed|rev[’']d|aff[’']d)(?:\sin\spart)?(?:\son\sother\sgrounds)?(?:\sby\s(?:statute|statutory\samendment|rule))?,?\s(?:as\s(?:stated|recognized|indicated|noted)\sin|by|in)\s$/.test(segs[i - 1])) return false;
+    if (!(stdCiteLike(p) && 'c' in p && p.c != null) || p.sig) return false;
+    const [b, atS] = stdTextBefore(segs, i - 2);
+    return (atS && !b.trim()) || STD_SENT_RE.test(b.trimEnd());
+  };
+  if (!(('c' in last && last.c != null) || 'lit' in last) || ((last.in || segs[g[0]].in) && !hist())) return ['after', -1];
   const k = g.find((i) => !('rec' in segs[i]) && !STD_JOIN.includes(segs[i].sig || ''));
   if (k === undefined) return ['end', -1];
   if (k !== g[0]) return ['in', k];
@@ -199,7 +210,9 @@ function stdUnitRuns(U, ctx, own) {
       // The citations before it in the sentence come between it and any earlier citation of it.
       ctx.last = null; stdOwnRuns(own, ctx, put, false); put('; ', false);
     }
-    ctx.add = seg.add && seg.c != null ? seg.c : undefined; stdSegRuns(seg, ctx, put, first && !seg.in, cap); ctx.add = undefined;
+    const nxt = typeof segs[i + 1] === 'string' ? segs[i + 1] : '';
+    const sole = idxs.length === 1 && !before.trimEnd().endsWith(';') && !nxt.trimStart().startsWith(';');
+    ctx.add = seg.add && seg.c != null ? seg.c : undefined; stdSegRuns(seg, ctx, put, first && !seg.in, cap, sole); ctx.add = undefined;
     if (idxs[idxs.length - 1] === i) {
       const after = typeof segs[i + 1] === 'string' ? segs[i + 1] : '';
       const multi = idxs.length > 1 || before.trimEnd().endsWith(';') || after.trimStart().startsWith(';');
@@ -218,8 +231,9 @@ function stdUnitRuns(U, ctx, own) {
   return runs;
 }
 // Which of the judge's rulings a unit cites: for the moving party the newest ruling that granted the motion, then one
-// that granted it in part; for the opposing party the newest that denied it, then in part; then the newest. A ruling
-// already cited in the draft gives way to one that is not, where the unit's list has one.
+// that granted it in part; for the opposing party the newest that denied it, then in part; then the newest. The outcome
+// order comes first: a ruling already cited in the draft gives way only to one of the same tier that is not. None when
+// the unit's sources hold only `last`, the ruling of the draft's previous own cite (standards_cite.choose_own()).
 const STD_PREF = { move: [['granted', 'granted_leave'], ['partial']], oppose: [['denied', 'denied_wop'], ['partial']] };
 // The first day of the last three years before the newest ruling in the file ("2023-11-20" for Nov. 20, 2026), or ""
 // (standards_cite.recent_from()): stdChooseOwn() cites a ruling of those years before an older one.
@@ -229,29 +243,34 @@ function stdRecentFrom(rulings) {
 }
 // A ruling's outcome on the standard `key`: ocs[key] where the file has one (the motions of that standard's kind the
 // ruling decided; "" when it decided none), else the ruling's own oc.
-function stdChooseOwn(src, rulings, side, used, key) {
+function stdChooseOwn(src, rulings, side, used, key, last) {
   const list = (src || []).filter((x) => Array.isArray(x) && rulings[x[0]]);
-  if (!list.length) return null;
+  if (!list.length || (last != null && list.every((x) => x[0] === last))) return null;
   const oc = (r) => (key && r.ocs && Object.prototype.hasOwnProperty.call(r.ocs, key) ? r.ocs[key] : r.oc);
   const pref = STD_PREF[side] || STD_PREF.move; const cut = stdRecentFrom(rulings);
   const fresh = list.filter((x) => !cut || (rulings[x[0]].date || '') >= cut); const old = list.filter((x) => !fresh.includes(x));
   const kind = (x) => { const o = rulings[x[0]].ocs; return !(key && o && Object.prototype.hasOwnProperty.call(o, key) && !o[key]); };
   const tiers = pref.map((t) => fresh.filter((x) => t.includes(oc(rulings[x[0]])))).concat([fresh.filter(kind)],
     pref.map((t) => old.filter((x) => t.includes(oc(rulings[x[0]])))), [old.filter(kind), list]);
-  for (const t of tiers) { const f = t.find((x) => !used.has(x[0])); if (f) return f; }
-  for (const t of tiers) if (t.length) return t[0];
+  for (const t of tiers) if (t.length) return t.find((x) => !used.has(x[0])) || t[0];
   return null;
 }
 // Paragraphs in draft order: each optional paragraph that is on goes after the paragraph it follows ("after", an index
-// into the standard's paragraphs; below 0 at the top, past the end at the bottom), in the file's order.
+// into the standard's paragraphs; below 0 at the top, past the end at the bottom), in the file's order. An optional
+// paragraph keeps the judge's paragraph breaks: a unit with "p" starts a later paragraph of it (cont).
 function stdParas(T, x) {
   const base = (T.paras || []).map((p) => ({ extra: '', label: '', n: 0, u: (p && p.u) || [] }));
   const on = new Set(x || []); const head = []; const after = base.map(() => []);
   (T.extra || []).forEach((e) => {
     if (!e || !on.has(e.key)) return;
-    const P = { extra: e.key, label: e.label || e.key, n: e.n || 0, u: e.u || [] };
+    const Ps = [];
+    (e.u || []).forEach((u, i) => {
+      if (!Ps.length || (i && u && u.p)) Ps.push({ extra: e.key, label: e.label || e.key, n: e.n || 0, u: [], cont: Ps.length > 0 });
+      Ps[Ps.length - 1].u.push(u);
+    });
+    if (!Ps.length) Ps.push({ extra: e.key, label: e.label || e.key, n: e.n || 0, u: [], cont: false });
     const a = Number.isInteger(e.after) ? e.after : base.length - 1;
-    if (a < 0 || !base.length) head.push(P); else after[Math.min(a, base.length - 1)].push(P);
+    (a < 0 || !base.length ? head : after[Math.min(a, base.length - 1)]).push(...Ps);
   });
   return head.concat(...base.map((p, i) => [p, ...after[i]]));
 }
@@ -262,10 +281,10 @@ function stdRender(F, key, o = {}) {
   const T = F && F.topics ? F.topics[key] : null; if (!T) return null;
   const ctx = { auth: F.auth || [], rulings: F.rulings || [], cite: STD_CITES.includes(o.cite) ? o.cite : 'rdoc', surname: F.name || '',
     full: new Set(), own: new Set(), last: null, lastpin: '', cited: new Set(), ownCited: new Set() };
-  const used = new Set(); const side = o.side === 'oppose' ? 'oppose' : 'move';
-  const paras = stdParas(T, o.x).map((P) => ({ extra: P.extra, label: P.label, n: P.n, units: P.u.map((U) => {
+  const used = new Set(); const side = o.side === 'oppose' ? 'oppose' : 'move'; let last = null;
+  const paras = stdParas(T, o.x).map((P) => ({ extra: P.extra, label: P.label, n: P.n, cont: !!P.cont, units: P.u.map((U) => {
     let own = null;
-    if (o.own !== false && U && U.own) { const pick = stdChooseOwn(U.src, ctx.rulings, side, used, key); if (pick) { own = { own: pick[0], page: pick[1] }; used.add(pick[0]); } }
+    if (o.own !== false && U && U.own) { const pick = stdChooseOwn(U.src, ctx.rulings, side, used, key, last); if (pick) { own = { own: pick[0], page: pick[1] }; used.add(pick[0]); last = pick[0]; } }
     return { runs: stdUnitRuns(U || {}, ctx, own), u: U || {}, own };
   }) }));
   return { key, topic: T, paras, cited: ctx.cited, ownCited: ctx.ownCited };
@@ -643,12 +662,13 @@ function stdDrawDraft(page, F) {
     requestAnimationFrame(() => stdPlaceRails(sheet, rails, N));
   };
   const finding = [`Judge ${name} has recited ${stdPhrase(key)} in ${fmt.int(T.n || 0)} written ${T.n === 1 ? 'ruling' : 'rulings'}${T.since ? ' since ' + fmtDate(T.since) : ''}.`];
-  // One ruling's section: the judge's sections on the standard do not repeat sentences, so the draft is the newest one.
+  // One ruling's section: the judge's sections on the standard do not repeat sentences, so the draft is one section,
+  // the one of the three newest whose sentences the judge states most in other rulings (fallback() in the drafter).
   if (T.one) {
     const R = F.rulings || []; const u0 = ((T.paras || [])[0] || {}).u || []; const src = ((u0[0] || {}).src || [])[0];
     const r = R[Array.isArray(src) ? src[0] : (T.recent || [])[0]];
     finding.push(' ', el('span', { className: 'ls-one', textContent: 'One ruling' }), infoPop([
-      `Judge ${name}'s sections on ${stdPhrase(key)} do not repeat sentences from one ruling to the next. The draft is the judge's newest section on the standard${r ? ', from ' + (r.short || r.name) + ' (' + fmtDate(r.date) + ')' : ''}, with the sentences specific to that case left out.`,
+      `Judge ${name}'s sections on ${stdPhrase(key)} do not repeat sentences from one ruling to the next. The draft is one of the judge's three newest sections on the standard${r ? ', from ' + (r.short || r.name) + ' (' + fmtDate(r.date) + ')' : ''}: the one whose sentences the judge states most often in other rulings. The sentences specific to that case are left out.`,
       el('a', { href: 'methodology.html#legal-standard', textContent: 'How the draft is built' })], { label: 'About a draft from one ruling' }));
   }
   // Rule 702: the draft quotes the rule as amended where the judge quotes the earlier text (cur); a sentence of the
@@ -700,7 +720,7 @@ function stdPaperEl(D, F, key, name, N, toggleX) {
   };
   D.paras.forEach((P) => {
     const units = P.units.filter((u) => u.runs.length); if (!units.length) return;
-    if (P.extra) {
+    if (P.extra && !P.cont) {
       const rm = el('button', { type: 'button', className: 'ls-xrm', textContent: 'Remove', title: 'Leave this paragraph out' });
       rm.addEventListener('click', () => toggleX(P.extra));
       paper.append(el('div', { className: 'ls-xl' }, el('span', { textContent: 'Optional · ' + P.label + ' · ' + fmt.int(P.n) + ' of ' + fmt.int(N) }), rm));
@@ -757,6 +777,12 @@ function lsCardEl() {
   document.addEventListener('pointerdown', (e) => { if (lsCard.hidden || lsCard.contains(e.target) || (e.target.closest && e.target.closest('.ls-u'))) return; lsCardHide(); });
   return lsCard;
 }
+// The sentence card's note for a unit marked "cut": the number of listed rulings that add an aside about their own case
+// ("—here, Pittman—", "When, as here, the plaintiff"), which the draft leaves out.
+function stdCutNote(n) {
+  n = Math.max(1, Number(n) || 1);
+  return `The draft leaves out an aside about the case then before the court that ${n === 1 ? 'one of these rulings adds' : n + ' of these rulings add'} to the sentence.`;
+}
 function lsCardShow(span) {
   const at = span; span = stdHeadOf(span); const d = STD_UNIT.get(span); if (!d) return;
   const c = lsCardEl(); clearTimeout(lsHideT); clearTimeout(lsShowT);
@@ -775,6 +801,8 @@ function lsCardShow(span) {
       ? `Rule 702 as amended Dec. 1, 2023. Judge ${d.name} quotes the rule as it read before the amendment in ${fmt.int(n)} of ${fmt.int(d.N)} rulings on ${stdNoun(d.key)}${latest ? '; latest ' + fmtDate(latest) : ''}.`
       : `In ${fmt.int(n)} of Judge ${d.name}'s ${fmt.int(d.N)} rulings on ${stdNoun(d.key)}${latest ? '; latest ' + fmtDate(latest) : ''}.` }),
     d.u.stale && !d.u.cur ? el('p', { className: 'ls-cstale', textContent: 'The sentence follows Rule 702 as it read before the amendment of Dec. 1, 2023.' }) : null,
+    // an aside about the case then before the court, which the drafter leaves out of the judge's sentence (cut_asides)
+    d.u.cut ? el('p', { className: 'ls-cstale', textContent: stdCutNote(d.u.cut) }) : null,
     el('div', { className: 'ls-cbar' }, bar),
     lean ? el('span', { className: 'ls-lean ' + d.u.lean, textContent: lean }) : null,
     adds.length ? el('p', { className: 'ls-cadd' }, el('b', { textContent: 'Added “see also”' }),

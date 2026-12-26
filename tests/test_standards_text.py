@@ -504,6 +504,17 @@ R12B6 = ("To survive a Rule 12(b)(6) motion to dismiss, a complaint must contain
          "relief that is plausible on its face. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007). The court "
          "accepts all well-pleaded facts as true and views them in the light most favorable to the plaintiff. "
          "Lormand v. US Unwired, Inc., 565 F.3d 228, 239 (5th Cir. 2009).")
+R12B6_MORE = ("The factual allegations in the complaint must be enough to raise a right to relief above the speculative "
+              "level. Twombly, 550 U.S. at 555. The court must accept all well-pleaded facts as true and must draw all "
+              "reasonable inferences in favor of the plaintiff. Lormand v. U.S. Unwired, Inc., 565 F.3d 228, 232 (5th Cir. "
+              "2009). However, conclusory allegations or legal conclusions masquerading as factual conclusions will not "
+              "suffice to prevent a motion to dismiss. Beavers v. Metro. Life Ins. Co., 566 F.3d 436, 439 (5th Cir. 2009).")
+R56_MORE = ("A dispute about a material fact is genuine if the evidence is such that a reasonable jury could return a verdict "
+            "for the nonmoving party. Anderson v. Liberty Lobby, Inc., 477 U.S. 242, 248 (1986). The court views the "
+            "evidence in the light most favorable to the nonmovant and draws all reasonable inferences in its favor. "
+            "Reid v. State Farm Mut. Auto. Ins. Co., 784 F.2d 577, 578 (5th Cir. 1986). Unsubstantiated assertions and "
+            "conclusory allegations do not defeat a motion for summary judgment. Hopper v. Frank, 16 F.3d 92, 97 (5th "
+            "Cir. 1994).")
 R56A = ("Summary judgment is appropriate when there is no genuine dispute as to any material fact and the movant is "
         "entitled to judgment as a matter of law. Fed. R. Civ. P. 56(a). A dispute is genuine if the evidence is such "
         "that a reasonable jury could return a verdict for the nonmoving party. Anderson v. Liberty Lobby, Inc., 477 "
@@ -624,6 +635,27 @@ class BlockTest(unittest.TestCase):
         self.assertEqual([b.topic for b in blocks], ["r56", "other"])
         self.assertEqual(len(blocks[0].paras), 2)
 
+    def test_the_law_of_the_claim_after_the_standard_is_its_own_block(self):
+        # Savoie (2:15-cv-01220 doc 800): one paragraph on the law of an asbestos claim, then a sentence on what
+        # defeats summary judgment in such a case
+        claim = ("In an asbestos exposure case under Louisiana law, the claimant must demonstrate that (1) he had "
+                 "significant exposure to the product complained of, and that (2) this exposure was a substantial "
+                 "factor in bringing about his injury. Rando v. Anco Insulations Inc., 2008-1163 (La. 5/22/09), 16 So. "
+                 "3d 1065, 1091. The plaintiff bears the burden of proof on both elements. Vodanovich v. A.P. Green "
+                 "Indus., Inc., 2003-1079 (La. App. 4 Cir. 3/3/04), 869 So. 2d 930, 932.")
+        defeat = ("To defeat a motion for summary judgment concerning the plaintiff's exposure to asbestos, a plaintiff "
+                  "need only show that a reasonable jury could conclude that it is more likely than not that he inhaled "
+                  "the defendant's asbestos fibers. Held v. Avondale Indus., Inc., 95-1018 (La. App. 5 Cir. 4/30/96), "
+                  "672 So. 2d 1106, 1109.")
+        d = section_doc(("h", "II. LEGAL STANDARD"), ("p", R56A), ("p", R56B), ("p", claim), ("p", defeat),
+                        ("h", "III. DISCUSSION"), ("p", "Smith worked beside the insulators at Acme's shipyard."))
+        blocks = st.standard_blocks(d)
+        self.assertEqual([b.topic for b in blocks], ["r56", "other"])
+        self.assertNotIn("asbestos", text_of(blocks[0]))
+        # a paragraph of other law within the standard that does not open on the claim's law stays
+        self.assertTrue(st._CLAIM_LAW_RX.match("Under Louisiana law, in an asbestos exposure case, the claimant must show"))
+        self.assertFalse(st._CLAIM_LAW_RX.match("Under Louisiana law, attorney's fees are recoverable only where"))
+
     def test_the_decree_ends_a_section(self):
         d = section_doc(("h", "II. LAW AND ANALYSIS"), ("p", R56A), ("p", R56B),
                         ("p", "Accordingly, IT IS ORDERED that the motion for summary judgment is DENIED."),
@@ -651,6 +683,113 @@ class BlockTest(unittest.TestCase):
         blocks = st.standard_blocks(d)
         self.assertEqual([(b.topic, b.method) for b in blocks], [("r12b6", "lead")])
         self.assertIn("Haines", text_of(blocks[0]))
+
+    def test_a_paragraph_that_states_its_standard_in_full_leaves_the_reconsideration_block(self):
+        # Sunland (2:23-cv-01665 doc 82): the reconsideration standard, then the Rule 12(b)(6) standard in full
+        d = section_doc(("h", "II. LEGAL STANDARD"), ("p", R54B_FORM), ("p", R12B6 + " " + R12B6_MORE),
+                        ("h", "III. DISCUSSION"), ("p", "Smith's motion repeats the arguments the Court rejected."))
+        self.assertEqual([b.topic for b in st.standard_blocks(d)], ["recon", "r12b6"])
+        # under a heading on reconsideration, paragraphs that state only the Rule 56 standard make one block
+        # (2:19-cv-02340 doc 223)
+        d = section_doc(("h", "II. LEGAL STANDARD"), ("h", "A. Motion to Reconsider Motions for Partial Summary Judgment"),
+                        ("p", R56A), ("p", R56B + " " + R56_MORE), ("h", "III. DISCUSSION"),
+                        ("p", "Smith's motion repeats the arguments the Court rejected."))
+        self.assertEqual([b.topic for b in st.standard_blocks(d)], ["r56"])
+
+    def test_a_paragraph_on_rule_12b1_turns_to_rule_12b6(self):
+        # Chase Catering (2:25-cv-02359 doc 19): a sentence that compares the standards does not hold the turn back
+        both = ("In deciding a motion to dismiss for lack of subject matter jurisdiction under Federal Rule of Civil "
+                "Procedure 12(b)(1), the district court is free to weigh the evidence and resolve factual disputes in "
+                "order to satisfy itself that it has the power to hear the case. Montez v. Dep't of Navy, 392 F.3d 147, "
+                "149 (5th Cir. 2004). The party asserting jurisdiction must carry the burden of proof for a Rule "
+                "12(b)(1) motion to dismiss. Randall D. Wolcott, M.D., P.A. v. Sebelius, 635 F.3d 757, 762 (5th Cir. "
+                "2011). The standard of review for a motion to dismiss under Rule 12(b)(1) is the same as that for a "
+                "motion to dismiss pursuant to Rule 12(b)(6). United States v. City of New Orleans, No. 02-3618, 2003 WL "
+                "22208578, at *1 (E.D. La. Sept. 19, 2003). If a court lacks subject matter jurisdiction, it should "
+                "dismiss without prejudice. In re Great Lakes Dredge & Dock Co., 624 F.3d 201, 209 (5th Cir. 2010). "
+                "When a Rule 12(b)(1) motion is filed in conjunction with other Rule 12 motions, the court should "
+                "consider the Rule 12(b)(1) jurisdictional attack before addressing any attack on the merits. Id. "
+                + R12B6 + " " + R12B6_MORE)
+        d = section_doc(("h", "II. LEGAL STANDARD"), ("p", both), ("h", "III. DISCUSSION"),
+                        ("p", "Smith's complaint pleads no facts about the vessel's owner."))
+        blocks = st.standard_blocks(d)
+        self.assertEqual([b.topic for b in blocks], ["r12b1", "r12b6"])
+        self.assertTrue(text_of(blocks[1]).startswith("To survive a Rule 12(b)(6) motion"))
+
+    def test_one_sentence_of_the_standard_before_the_case_closes_the_run(self):
+        # Hamm (2:20-cv-01515 doc 357): "Thus, when read together, Rules 23(a) and 23(b)(3) establish six
+        # requirements ...", then the Court's holdings on the case
+        r23 = ("Rule 23(b)(3) permits certification if the questions of law or fact common to "
+               "class members predominate over any questions affecting only individual members, and if a class action "
+               "is superior to other available methods for fairly and efficiently adjudicating the controversy. Fed. R. "
+               "Civ. P. 23(b)(3). The predominance inquiry tests whether proposed classes are sufficiently cohesive to "
+               "warrant adjudication by representation. Amchem Prods., Inc. v. Windsor, 521 U.S. 591, 623 (1997).")
+        six = ("Thus, when read together, Rules 23(a) and 23(b)(3) establish six requirements for claims to be "
+               "certified as a class action: (1) numerosity, (2) commonality, (3) typicality, (4) adequacy, (5) "
+               "predominance, and (6) superiority. Turner v. Murphy Oil USA, Inc., 234 F.R.D. 597, 603 (E.D. La. "
+               "2006). The Court has held that Plaintiffs have established the first four requirements. Smith's "
+               "proposed class meets each of them.")
+        d = section_doc(("h", "II. LEGAL STANDARD"), ("p", r23), ("p", six), ("h", "III. DISCUSSION"),
+                        ("p", "Smith's class members all bought the same policy."))
+        blocks = st.standard_blocks(d)
+        self.assertEqual([b.topic for b in blocks], ["classcert"])
+        self.assertIn("six requirements", text_of(blocks[0]))
+        self.assertNotIn("first four", text_of(blocks[0]))
+        # not after a paragraph that itself turns to the case: a block trims its last paragraph alone
+        turned = r23 + " Here, Smith's class members bought different policies, and the Court so found."
+        d = section_doc(("h", "II. LEGAL STANDARD"), ("p", turned), ("p", six), ("h", "III. DISCUSSION"),
+                        ("p", "Smith's class members all bought the same policy."))
+        blocks = st.standard_blocks(d)
+        self.assertNotIn("six requirements", text_of(blocks[0]))
+        self.assertNotIn("different policies", text_of(blocks[0]))
+
+    def test_an_indented_quotation_after_a_colon_is_set_in_quotation_marks(self):
+        # Kittrell (2:24-cv-02947 doc 50): Rule 702(a)-(d) indented, without quotation marks, after the court's colon
+        lead = ["Rule 702 provides that an expert witness “qualified . . . by knowledge, skill,",
+                "experience, training, or education may testify in the form of an opinion” when all of",
+                "the following requirements are met:"]
+        rule = ["(a) the expert’s scientific, technical, or other specialized",
+                "knowledge will help the trier of fact to understand the",
+                "evidence or to determine a fact in issue;",
+                "(b) the testimony is based on sufficient facts or data;",
+                "(c) the testimony is the product of reliable principles",
+                "and methods; and",
+                "(d) the expert’s opinion reflects a reliable application of",
+                "the principles and methods to the facts of the case.1"]
+        after = wrap("The district court acts as a gatekeeper and must ensure that expert testimony is both reliable "
+                     "and relevant. Daubert v. Merrell Dow Pharms., Inc., 509 U.S. 579, 589 (1993).")
+        background = ("Smith worked as a deckhand on a vessel that Acme Marine owned and operated in the Gulf of Mexico. He "
+                      "alleges that he slipped on a wet deck in 2024 and injured his back, and he retained an engineer who "
+                      "inspected photographs of the deck and opined that its coating was worn. Acme moves to exclude the "
+                      "engineer's opinions, arguing that he never inspected the vessel or tested the coating himself.")
+
+        def first_unit(lines):
+            body = list(CAPTION) + [" Before the Court is the motion of defendant Acme Marine, LLC, which Smith opposes.",
+                                    "", "I. BACKGROUND"] + wrap(background) + ["", "II. LEGAL STANDARD"] + lines + after + \
+                ["", "III. DISCUSSION", "Smith's expert did not inspect the vessel.", "",
+                 "IT IS ORDERED that the motion is GRANTED.", ""] + SIGNATURE
+            return st.standard_blocks(st.read_doc(ruling((body, ["1  Fed. R. Evid. 702."]))))[0].paras[0][0]
+
+        u = first_unit(lead + rule)
+        self.assertTrue(u.block)
+        self.assertIn("requirements are met: “(a) the expert’s scientific", u.text)
+        self.assertTrue(u.text.endswith("to the facts of the case.” Fed. R. Evid. 702."))
+        # the same words at the full width of the page are the court's own list
+        u = first_unit(lead + wrap(" ".join(rule)))
+        self.assertFalse(u.block)
+        self.assertNotIn("“(a)", u.text)
+        # indented sub-items of a list the paragraph already runs ("(B) ... may:") open no quotation
+        r19 = wrap("A party is “required” under Rule 19(a) if: (A) in that person’s absence, the court cannot accord "
+                   "complete relief among existing parties; or (B) that person claims an interest relating to the "
+                   "subject of the action and is so situated that disposing of the action in the person’s absence may:", 88)
+        sub = ["(i) as a practical matter impair or impede the person’s",
+               "ability to protect the interest; or",
+               "(ii) leave an existing party subject to a substantial risk",
+               "of incurring double, multiple, or otherwise inconsistent",
+               "obligations because of the interest.1"]
+        u = first_unit(r19 + sub)
+        self.assertFalse(u.block)
+        self.assertNotIn("“(i)", u.text)
 
     def test_a_ruling_without_a_standard_has_no_block(self):
         d = section_doc(("p", "The Court, having considered the record, the applicable law, and the Report and "
@@ -699,6 +838,55 @@ class RepairTest(unittest.TestCase):
                            ("; s ee also Celotex", "; see also Celotex"),
                            ("Iqbal, 556 U.S.at 678.", "Iqbal, 556 U.S. at 678.")]:
             self.assertEqual(st.clean_text(raw), fixed)
+
+    def test_spaces_before_a_colon_a_slash_and_a_bracketed_mark(self):
+        for raw, fixed in [("the court must consider : \u201c(1) whether", "the court must consider: \u201c(1) whether"),
+                           ("La. R.S. 9 :2800", "La. R.S. 9:2800"),
+                           ("the Daubert /Rule 702 analysis and /or", "the Daubert/Rule 702 analysis and/or"),
+                           ("color of such office [.]\u201d 28 U.S.C.", "color of such office[.]\u201d 28 U.S.C.")]:
+            self.assertEqual(st.clean_text(raw), fixed)
+
+    def test_a_bracketed_letter_split_from_its_word(self):
+        w = FixedWords(REPAIR_WORDS)
+        self.assertEqual(st.repair_words("that \u201c[t] he plain language", w), "that \u201c[t]he plain language")
+        self.assertEqual(st.repair_words("\u201c[T] he party invoking", w), "\u201c[T]he party invoking")
+        for kept in ("\u201c[a] party may", "it require[s] the party", "[A] state court"):
+            self.assertEqual(st.repair_words(kept, w), kept)
+
+    def test_an_abbreviation_with_periods_inside_ends_no_line(self):
+        self.assertFalse(st._line_ends_sentence("Holmes v. Reddoch, 2022 WL 16712872 at *2 (E.D.La."))
+        self.assertFalse(st._line_ends_sentence("FEDERAL PRACTICE AND PROCEDURE \u00a7 3707, at 590 (5th ed."))
+        self.assertTrue(st._line_ends_sentence("The motion is denied."))
+
+    def test_a_date_parenthetical_carried_into_the_next_paragraph(self):
+        self.assertTrue(st._continues("Rule 54(b). Holmes v. Reddoch, 2022 WL 16712872 at *2 (E.D.La.",
+                                      "Nov. 4, 2022). While Rules 59 and 60 apply to final judgments only, ..."))
+        self.assertTrue(st._continues("\u00a7 3707, at 590 (5th ed.", "2023); see also Durbois, 37 F.4th at 1057."))
+        self.assertFalse(st._continues("The motion is denied.", "2023 was the year the rule changed."))
+
+    def test_a_paragraph_that_opens_on_the_interests_just_stated_carries_on(self):
+        # 2:25-cv-00725 doc 33: a short last line, then "In light of these interests, ..."; 2:25-cv-01097 doc 31 has
+        # the same words in one paragraph
+        lines = ["Qualified immunity balances two important interests—the need to hold public officials accountable",
+                 "when they exercise power irresponsibly and the need to shield officials from harassment, distraction,",
+                 "and liability when they perform their duties reasonably. Id.",
+                 "In light of these interests, the Supreme Court established in Saucier v. Katz a two-prong sequence",
+                 "for resolving government officials' qualified immunity claims. Id. at 232.",
+                 "",
+                 "When the defense of qualified immunity is raised in a motion to dismiss, the court looks to the",
+                 "defendant's conduct as alleged in the complaint. Behrens v. Pelletier, 516 U.S. 299, 309 (1996)."]
+        d = st.read_doc(ruling(list(CAPTION) + lines + ["", "IT IS ORDERED that the motion is GRANTED.", ""] + SIGNATURE))
+        ps = [p.text for p in d.paras if p.kind == "p"]
+        self.assertTrue(any("reasonably. Id. In light of these interests" in t for t in ps))
+        self.assertFalse(any("Id. at 232. When the defense" in t for t in ps))
+
+    def test_a_sentence_opened_in_lower_case_after_a_pin_cite(self):
+        got = st.sentences("the transfer is \u201c[f]or the convenience of parties.\u201d Id. at 315. when the transferee "
+                           "venue is not clearly more convenient, the plaintiff\u2019s choice should be respected.")
+        self.assertEqual(got[-1], "when the transferee venue is not clearly more convenient, the plaintiff\u2019s choice "
+                                  "should be respected.")
+        self.assertEqual(len(st.sentences("See Smith, 545 F.3d at 315. the next words are a citation\u2019s.")), 2)
+        self.assertEqual(len(st.sentences("The court looked at 5. and then it stopped.")), 1)
 
     def test_a_bare_id_before_a_heading_keeps_its_period(self):
         self.assertEqual(st.clean_text("The court may treat it as a motion for summary judgment. Id"),
@@ -883,6 +1071,40 @@ class SpecificTest(unittest.TestCase):
             self.assertTrue(st.is_specific(s, set()), s)
         for s in no:
             self.assertFalse(st.is_specific(s, set()), s)
+
+    def test_accordingly_the_court_states_a_rule_or_rules_on_the_motion(self):
+        rule = [
+            "Accordingly, the Court \u201cmust presume that a suit lies outside [its] limited jurisdiction,\u201d Howery v. "
+            "Allstate Ins. Co., 243 F.3d 912, 916 (5th Cir. 2001).",
+            "Accordingly, the Court may consider matters outside the pleadings, such as testimony and affidavits.",
+            "Accordingly, the Court can dismiss a claim under Rule 12(c) when the plaintiff can prove no set of facts.",
+            "Accordingly, the court reviews the bankruptcy court\u2019s conclusions of law de novo and findings of fact "
+            "for clear error.",
+        ]
+        ruling_ = [
+            "Accordingly, the Court finds that it has personal jurisdiction over the defendant.",
+            "Accordingly, the Court will consider all of the evidence in the record in deciding the motion.",
+            "Accordingly, the Court considers the motion under Federal Rule of Civil Procedure 59(e).",
+            "Accordingly, the Court will only address the lodestar calculation.",
+            "Accordingly, the Court reviews the Order for clear error.",
+            "Accordingly, IT IS ORDERED that the motion is GRANTED.",
+        ]
+        for s in rule:
+            self.assertFalse(st.is_specific(s, set()), s)
+        for s in ruling_:
+            self.assertTrue(st.is_specific(s, set()), s)
+
+    def test_a_statutes_name_after_a_title_word_is_no_party(self):
+        d = st.read_doc(ruling(CAPTION + [
+            " Before the Court is the motion of plaintiff John Smith to remand. The Federal Officer Removal Statute",
+            "authorizes removal of a suit by an officer of the United States. 28 U.S.C. \u00a7 1442(a)(1). Officer Jones",
+            "arrested Smith.", ""] + SIGNATURE))
+        terms = st.case_terms(d, "Smith v. Acme Marine, LLC")
+        self.assertNotIn("Removal", terms)
+        self.assertNotIn("Statute", terms)
+        self.assertIn("Jones", terms)
+        self.assertFalse(st.is_specific("The Federal Officer Removal Statute authorizes removal of a suit by an officer "
+                                        "of the United States. 28 U.S.C. \u00a7 1442(a)(1).", terms))
 
 
 def opening_doc(opening, *later):
@@ -1378,6 +1600,43 @@ class ThirdReviewTest(unittest.TestCase):
         self.assertNotIn("do not defeat the stay request", txt)     # the paragraph turns to the case there
         self.assertNotIn("Acme argues", txt)
         self.assertNotIn("As to the first factor", txt)
+
+    def test_the_drafters_cut_takes_every_aside_on_the_case_alone(self):
+        wide = lambda t: st.strip_asides(t, wide=True)
+        # set off by commas, after a conjunction (its comma goes) or a phrase (one comma stays)
+        self.assertEqual(wide("When, as here, the plaintiff has alleged an indeterminate amount of damages, the removing "
+                              "defendant must prove the amount."),
+                         "When the plaintiff has alleged an indeterminate amount of damages, the removing defendant must prove the amount.")
+        self.assertEqual(wide("If the nonmovant will bear the burden of proof at trial, as Harrison will here, the movant "
+                              "meets its initial burden by pointing to an absence of evidence."),
+                         "If the nonmovant will bear the burden of proof at trial, the movant meets its initial burden by "
+                         "pointing to an absence of evidence.")
+        self.assertEqual(wide("Often, as is the case here, a dispute arises over finality."), "Often, a dispute arises over finality.")
+        # a quotation broken off for the aside runs on when it goes on in lower case
+        self.assertEqual(wide("the Court \u201cview[s] the evidence in the light most favorable to the nonmovant\u201d\u2014here, "
+                              "Pittman\u2014\u201cand draw[s] all reasonable inferences in that party\u2019s favor.\u201d"),
+                         "the Court \u201cview[s] the evidence in the light most favorable to the nonmovant and draw[s] all "
+                         "reasonable inferences in that party\u2019s favor.\u201d")
+        self.assertEqual(wide("\u201c[W]here the nonmovant bears the burden of proof at trial,\u201d as Plaintiff does on the "
+                              "asbestos claims here, \u201cthe movant may merely point to an absence of evidence.\u201d"),
+                         "\u201c[W]here the nonmovant bears the burden of proof at trial, the movant may merely point to an "
+                         "absence of evidence.\u201d")
+        # taken up again past words it skips ("a" before "\u00a7 1404(a)" in Atlantic Marine): the aside stays
+        t = ("Third, \u201cwhen a party files suit in a different forum,\u201d as Plaintiff did here, \u201c\u00a7 1404(a) transfer "
+             "of venue will not carry with it the original venue\u2019s choice-of-law rules.\u201d")
+        self.assertEqual(wide(t), t)
+        # the default reading (is_specific) is unchanged, and a sentence that opens on the case is no aside
+        self.assertEqual(st.strip_asides("When, as here, the plaintiff alleges damages, the rule applies."),
+                         "When, as here, the plaintiff alleges damages, the rule applies.")
+        for t in ("Here, Plaintiff alleges that the defendant breached.", "A short delay\u2014here, two seconds\u2014is not unreasonable."):
+            self.assertEqual(wide(t), t)
+        # each pattern runs in linear time
+        import time
+        for big in ("x, as " * 30000, ", as here" * 20000, "\u2014here, " * 20000, "(here, A " * 20000,
+                    "the nonmovant\u201d\u2014here, Pittman\u2014\u201cand " * 5000):
+            t0 = time.time()
+            wide(big)
+            self.assertLess(time.time() - t0, 2.0)
 
     def test_an_aside_naming_the_party_leaves_the_rule_general(self):
         rule = ("The proponent of federal court jurisdiction—in this case, the Plaintiff—bears the burden of "

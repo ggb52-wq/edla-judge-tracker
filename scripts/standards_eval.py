@@ -58,6 +58,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import standards_checklist as CL  # noqa: E402
+import standards_text as STX  # noqa: E402
 
 ROOT = HERE.parent
 TEXTS = ROOT / "opinions_text"
@@ -978,6 +979,21 @@ class DraftTexts(Texts):
         return self._std[k]
 
 
+ROLE_DOCKETS = 5
+
+
+class CutTexts(DraftTexts):
+    """Ruling texts with every aside on the case before the court taken out, as the drafter takes it out of a unit
+    marked "cut" (standards_text.strip_asides(wide=True)): a cut unit's words are the ruling's sentence less the aside."""
+
+    def raw(self, case, doc):
+        k = (case, str(doc))
+        if k not in self._raw:
+            t = super().raw(case, doc)
+            self._raw[k] = STX.strip_asides(t, wide=True) if t else t
+        return self._raw[k]
+
+
 def arrange(T, extras=()):
     """[(para label, units)] in draft order with the optional paragraphs named in `extras` placed as the site places
     them (stdParas() in assets/js/standard.js: after the paragraph `after` names; below 0 at the top; past the end, or
@@ -1006,14 +1022,15 @@ def recent_from(rulings):
     return "%04d%s" % (int(top[:4]) - 3, top[4:]) if re.match(r"\d{4}-", top) else ""
 
 
-def choose_own(src, rulings, side, used, key=""):
+def choose_own(src, rulings, side, used, key="", last=None):
     """The ruling the site cites after a unit (stdChooseOwn() in assets/js/standard.js): a ruling of the last three
     years before an older one; within each, for the moving party the newest
     ruling that granted the motion, then one granting it in part; for the opposing party the newest that denied it,
-    then in part; then the newest; a ruling already cited gives way to one that is not. A ruling's outcome on the
-    standard `key` is its ocs[key] where the file has one, else its oc."""
+    then in part; then the newest; within the first tier that has a ruling, a ruling already cited gives way to one
+    that is not; none when the unit's sources hold only `last`, the ruling of the previous own cite. A ruling's
+    outcome on the standard `key` is its ocs[key] where the file has one, else its oc."""
     lst = [x for x in src or [] if isinstance(x, list) and len(x) >= 2 and isinstance(x[0], int) and 0 <= x[0] < len(rulings)]
-    if not lst:
+    if not lst or (last is not None and all(x[0] == last for x in lst)):
         return None
 
     def oc(r):
@@ -1028,12 +1045,8 @@ def choose_own(src, rulings, side, used, key=""):
     tiers = ([[x for x in new if oc(rulings[x[0]]) in t] for t in PREF[side]] + [[x for x in new if kind(x)]]
              + [[x for x in old if oc(rulings[x[0]]) in t] for t in PREF[side]] + [[x for x in old if kind(x)], lst])
     for t in tiers:
-        for x in t:
-            if x[0] not in used:
-                return x
-    for t in tiers:
         if t:
-            return t[0]
+            return next((x for x in t if x[0] not in used), t[0])
     return None
 
 
@@ -1109,7 +1122,15 @@ class Scorer:
             return 0.0, -1, None
         key = (id(u), ri, page, spread)
         if key not in self._find:
-            self._find[key] = self.tx.find(unit_pieces(u), r.get("case", ""), r.get("doc", ""), page, spread)
+            got = self.tx.find(unit_pieces(u), r.get("case", ""), r.get("doc", ""), page, spread)
+            if u.get("cut") and got[0] < VERBATIM:
+                # an aside on the case before the court left out (the drafter's cut_asides): the ruling's text less it
+                if getattr(self, "tx_cut", None) is None:
+                    self.tx_cut = CutTexts(self.tx.dir)
+                alt = self.tx_cut.find(unit_pieces(u), r.get("case", ""), r.get("doc", ""), page, spread)
+                if alt[0] > got[0]:
+                    got = alt
+            self._find[key] = got
         return self._find[key]
 
     def court_names(self):
@@ -1295,7 +1316,9 @@ class Scorer:
             tested += 1
             text = unit_text(u)
             found = list(leaks(text))
-            if _ROLE_NAME.search(text):
+            # a role name the judge writes in the same words in ROLE_DOCKETS rulings (copies once) or more is the
+            # judge's general statement (legal_standard.general_roles(): "Plaintiffs must \u201cnudge[] their claims ...\u201d")
+            if _ROLE_NAME.search(text) and (u.get("n") or 0) < ROLE_DOCKETS:
                 found.append("a party named by role (\"%s\")" % _ROLE_NAME.search(text).group(0))
             for s, _ in cite_segs(u):
                 if "rec" in s:
@@ -1486,14 +1509,15 @@ class Scorer:
 
     def _forms_once(self, SC, topic, arr, side, extras, literal):
         self._SC = SC
-        used, picks = set(), {}
+        used, picks, last = set(), {}, None
         flat = [(p, i, u) for p, us in arr for i, u in enumerate(us)]
         for n, (p, i, u) in enumerate(flat):
             if u.get("own"):
-                x = choose_own(u.get("src"), self.R, side, used, topic)
+                x = choose_own(u.get("src"), self.R, side, used, topic, last)
                 if x:
                     picks[n] = x
                     used.add(x[0])
+                    last = x[0]
 
         def own(n):
             x = picks.get(n)

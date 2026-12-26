@@ -168,6 +168,14 @@ class Breaks(unittest.TestCase):
         order = [newer[0]["units"][0]["g"], newer[0]["units"][1]["g"]]
         self.assertEqual(st.breaks(order), [False, True])
 
+    def test_a_tie_goes_to_the_newest_ruling(self):
+        for paras, want in (([[0, 1], [0, 0]], True), ([[0, 0], [0, 1]], False)):
+            blocks = [block("2:26-cv-00001|1", "2026-09-01", [S1, S2], paras=paras[0]),
+                      block("2:25-cv-00002|1", "2025-09-01", [S1, S2], paras=paras[1])]
+            st = ls.Standard("r56", blocks)
+            order = [blocks[0]["units"][0]["g"], blocks[0]["units"][1]["g"]]
+            self.assertEqual(st.breaks(order), [False, want])
+
 
 class TextHolders(unittest.TestCase):
     def setUp(self):
@@ -208,6 +216,12 @@ class TextHolders(unittest.TestCase):
 X = "The court does not weigh the evidence or make credibility determinations at this stage of the case."
 W1 = "The court weighs the hardships each party would bear and the public interest before it grants relief."
 W2 = "Before it grants relief, the court weighs the hardships each side would bear against the public interest."
+SHORT = "District courts often give a plaintiff at least one chance to cure pleading defects before dismissing with prejudice."
+LONG = ("Applying the rule, the court of appeals has observed that district courts often give a plaintiff at least one chance "
+        "to cure pleading defects before dismissing with prejudice, unless it is plain that the defects are incurable or that "
+        "the plaintiff is unwilling or unable to amend in a manner which avoids dismissal, because the liberal policy of the "
+        "federal rules favors deciding each controversy on its merits rather than on technical mistakes made in drafting, "
+        "and a careful judge weighs undue delay, bad faith, dilatory motive, repeated failures, and futility.")
 
 
 def drafted(st):
@@ -240,6 +254,48 @@ class Admission(unittest.TestCase):
         self.assertNotIn(W2, out)
         self.assertLess(out.index(S1), out.index(W1))
         self.assertLess(out.index(W1), out.index(S2))
+
+    def contained_blocks(self):
+        """SHORT stands after S1 and before S2 in two rulings, LONG (holding SHORT's words and many more) after S1 at a
+        section's end in two others; the two share one neighbor and few words in all (Jaccard under SLOT_ONE)."""
+        days = ["2026-08-%02d" % d for d in (20, 18, 16, 14, 12, 10, 8, 6)]
+        rows = []
+        for i, d in enumerate(days):
+            texts = [S1, SHORT, S2] if i in (0, 3) else [S2, S1, LONG] if i in (1, 4) else [S1, S2]
+            rows.append(block("2:26-cv-%05d|1" % (i + 1), d, texts))
+        return rows
+
+    def test_a_shorter_wording_held_in_a_longer_one_joins_it_in_one_place(self):
+        blocks = self.contained_blocks()
+        st = ls.Standard("r56", blocks)
+        g, h = blocks[0]["units"][1]["g"], blocks[1]["units"][2]["g"]
+        self.assertLess(ls.jaccard(st.words[g], st.words[h]), ls.SLOT_ONE)
+        self.assertTrue(ls.contained(st, g, h, ls.SLOT_CONTAIN, ls.SLOT_CONTAIN_MIN)[0])
+        out = drafted(st)
+        self.assertIn(SHORT, out)                  # the newest ruling's wording
+        self.assertNotIn(LONG, out)
+        self.assertLess(out.index(S1), out.index(SHORT))
+        share = ls.SLOT_CONTAIN
+        try:
+            ls.SLOT_CONTAIN = 2
+            self.assertNotIn(SHORT, drafted(ls.Standard("r56", self.contained_blocks())))
+        finally:
+            ls.SLOT_CONTAIN = share
+
+    def test_containment_needs_like_checklist_readings(self):
+        blocks = self.contained_blocks()
+        st = ls.Standard("r56", blocks)
+        st.props[blocks[1]["units"][2]["g"]] = {"mixed"}    # the longer states a rule, the shorter only leads in
+        self.assertNotIn(SHORT, drafted(st))
+
+    def test_wordings_sharing_a_proposition_join_by_containment_in_the_draft_only(self):
+        blocks = self.contained_blocks()
+        st = ls.Standard("r56", blocks)
+        g, h = blocks[0]["units"][1]["g"], blocks[1]["units"][2]["g"]
+        st.props[g] = st.props[h] = {"cure"}
+        self.assertFalse(st.alternative(g, h))
+        self.assertEqual(len(ls.alt_classes(st, [g, h])), 2)
+        self.assertEqual(ls.alt_classes(st, [g, h], contain=True), [[g, h]])
 
     def test_one_wording_short_of_the_pool_stays_out(self):
         days = ["2026-08-%02d" % d for d in (20, 18, 16, 14, 12, 10, 8, 6)]
@@ -402,6 +458,29 @@ class SentenceRules(unittest.TestCase):
         self.assertTrue(ls.usable(u))                # a block quotation is the Fifth Circuit's words
         self.assertTrue(ls.usable(unit("The burden is on the party seeking removal under 28 U.S.C. \u00a7 1441.")))
 
+    def test_what_the_court_will_do_in_the_case_and_the_cases_parties(self):
+        # Judge Morgan's spoliation section (Disedare v. Brumfield) and Judge Guidry's Rule 12(c) section: the court's
+        # plan for the case before it, a plural role capitalized after "the", and a party's argument.
+        for t in ("The Court will defer a determination of whether Rule 37(e)(2) sanctions are appropriate and, if so, "
+                  "what instructions will be given to the jury.",
+                  "The Court will first consider whether the parties agreed to arbitrate the dispute before the Court.",
+                  "Rule 37(e)(2) permits the Court to presume the lost ESI was unfavorable to the Defendants.",
+                  "A court reviews the movants\u2019 argument that the claims are prescribed under the same standard."):
+            self.assertFalse(ls.usable(unit(t)), t)
+        for t in ("If the movant makes this prima facie showing, the Court will then assess six factors to determine "
+                  "the necessity of the default judgment.",
+                  "The Court can dismiss a claim under Rule 12(c) when the Plaintiff can prove no set of facts in support "
+                  "of his claim that would entitle him to relief.",
+                  "The court will not accept as true conclusory allegations or unwarranted deductions of fact.",
+                  "When proceeding under the first option, if the nonmoving party cannot muster sufficient evidence to "
+                  "dispute the movant\u2019s contention that there are no disputed facts, a trial would be useless."):
+            self.assertTrue(ls.usable(unit(t)), t)
+
+    def test_a_rule_named_in_its_own_sentence_does_not_lean_back(self):
+        self.assertFalse(ls.dangles("The rule against claim splitting prohibits a party from prosecuting multiple suits."))
+        self.assertFalse(ls.dangles("The Rule 56(d) movant must set forth a plausible basis for believing that facts exist."))
+        self.assertTrue(ls.dangles("The Rule states: any order may be revised before the entry of judgment."))
+
     def test_an_opening_the_rule_refers_back(self):
         self.assertTrue(ls.dangles("The rule allows a defendant to seek dismissal of a complaint."))
         self.assertTrue(ls.ANAPHOR_RE.match("The rule allows a defendant to seek dismissal of a complaint."))
@@ -493,3 +572,173 @@ class CutSection(unittest.TestCase):
     def test_a_sentence_without_authority_does_not_count(self):
         self.holds_on(3)
         self.assertNotIn(Z, drafted(self.standard(keys=())))
+
+
+# Fix of round 4 (version choice): two versions of a section, each of three shared sentences.
+X1 = "Removal statutes are construed against removal and doubts are resolved toward remand to state court."
+X2 = "A federal district court must remand whenever it appears that subject matter jurisdiction is lacking."
+X3 = "Jurisdiction is measured by the pleadings on file when the notice of removal was filed in that court."
+Y1 = "Federal courts possess only the power that Congress has conferred by statute and the Constitution."
+Y2 = "Any civil action within the original jurisdiction of district courts may be taken to federal court."
+Y3 = "The party invoking removal jurisdiction carries the burden of establishing that jurisdiction exists."
+P1 = "A stay pending appeal is an exercise of judicial discretion and is not a matter of right in any case."
+P2 = "The court considers whether the applicant has made a strong showing of likely success on the merits."
+Q1 = "A district court retains jurisdiction to rule on a motion for a stay pending an interlocutory appeal."
+Q2 = "The party who seeks a stay bears the burden of establishing each of the four familiar prerequisites."
+
+
+def ver(rid, date, texts):
+    b = block(rid, date, texts)
+    b["topic"] = "remand"
+    return b
+
+
+class VersionChoice(unittest.TestCase):
+    def test_the_newest_docket_alone_gives_way_to_four_after_it(self):
+        X, Y = [X1, X2, X3], [Y1, Y2, Y3]
+        blocks = [ver("2:26-cv-00001|1", "2026-10-01", X)]
+        blocks += [ver(f"2:26-cv-0000{i}|1", f"2026-0{10 - i}-01", Y) for i in (2, 3, 4, 5)]
+        blocks += [ver("2:24-cv-00009|1", "2024-01-01", X)]
+        st = ls.Standard("remand", blocks)
+        self.assertEqual({st.case[r] for r in st.template}, {"2:26-cv-00002", "2:26-cv-00003", "2:26-cv-00004", "2:26-cv-00005"})
+        self.assertEqual(set(st.alt_template), {"2:26-cv-00001|1", "2:24-cv-00009|1"})
+        paras, extras, *_ = ls.assemble(st)
+        self.assertEqual({st.unit(st.version[g])["text"] for p in paras for g in p}, set(Y))
+        alt = [e for e in extras if e["key"] == "alt"]
+        self.assertEqual(len(alt), 1)
+        self.assertEqual(alt[0]["label"], ls.ALT_LABEL)
+        # X1 states the removal statute's strict construction, a rule repeats_draft() reads in the draft's Y3
+        self.assertLessEqual({X2, X3}, {alt[0]["view"].unit(alt[0]["view"].version[g])["text"] for g in alt[0]["groups"]})
+        self.assertEqual(alt[0]["n"], 2)
+
+    def test_two_of_the_three_newest_dockets_keep_the_new_version(self):
+        X, Y = [X1, X2, X3], [Y1, Y2, Y3]
+        blocks = [ver("2:26-cv-00001|1", "2026-10-01", X), ver("2:26-cv-00002|1", "2026-09-01", Y),
+                  ver("2:26-cv-00003|1", "2026-08-01", X)]
+        blocks += [ver(f"2:25-cv-0000{i}|1", f"2025-0{10 - i}-01", Y) for i in (4, 5, 6, 7)]
+        st = ls.Standard("remand", blocks)
+        self.assertEqual({st.case[r] for r in st.template}, {"2:26-cv-00001", "2:26-cv-00003"})
+        self.assertIsNotNone(st.alt_template)
+
+
+class OneRuling(unittest.TestCase):
+    def test_one_rulings_section_and_the_other_ruling_offered(self):
+        blocks = [ver("2:26-cv-00001|1", "2026-10-01", [P1, P2]), ver("2:25-cv-00002|1", "2025-10-01", [Q1, Q2])]
+        for b in blocks:
+            b["topic"] = "stayappeal"
+        st = ls.Standard("stayappeal", blocks)
+        paras, extras, *_ = ls.assemble(st)
+        self.assertEqual([st.unit(st.version[g])["text"] for p in paras for g in p], [P1, P2])
+        alt = [e for e in extras if e["key"] == "alt"]
+        self.assertEqual(len(alt), 1)
+        self.assertEqual(alt[0]["label"], ls.ONE_ALT_LABEL)
+        self.assertEqual([st.unit(st.version[g])["text"] for g in alt[0]["groups"]], [Q1, Q2])
+
+
+HIS = ("A district court may dismiss a complaint if the plaintiff has not set forth factual allegations in support of "
+       "his claim that would entitle him to relief.")
+HER = ("A district court may dismiss a complaint if the plaintiff has not set forth factual allegations in support of "
+       "her claim that would entitle her to relief.")
+HER_ALTERED = ("“A motion to dismiss should be granted only if the plaintiff cannot prove any set of facts in support of "
+               "[her] claim that would entitle plaintiff to relief.”")
+HIS_SOURCE = ("“A motion to dismiss should be granted only if the plaintiff cannot prove any set of facts in support of "
+              "his claim that would entitle plaintiff to relief.”")
+COMMA = "Section 1442(a)(1), “is a pure jurisdictional statute in which the raising of a federal question controls.”"
+NO_COMMA = "Section 1442(a)(1) “is a pure jurisdictional statute in which the raising of a federal question controls.”"
+LONE = "The movant must still show that there is no genuine issue of material fact and that it is entitled to judgment."
+MANY = ("Even in the context of unopposed motions for summary judgment, the movant must still show that there is no "
+        "genuine issue of material fact and that it is entitled to judgment.")
+
+
+class WordingClasses(unittest.TestCase):
+    def test_pronoun_variants_are_one_wording_and_print_the_form_most_rulings_use(self):
+        self.assertEqual(ls.wording_class(unit(HIS)), ls.wording_class(unit(HER)))
+        self.assertNotEqual(ls.letters_of(unit(HIS)), ls.letters_of(unit(HER)))
+        # the two newest rulings write "her ... her"; three older ones "his ... him"
+        blocks = [block("2:26-cv-00001|1", "2026-11-25", [S1, HER]), block("2:26-cv-00002|1", "2026-10-01", [S1, HER]),
+                  block("2:25-cv-00003|1", "2025-06-01", [S1, HIS]), block("2:25-cv-00004|1", "2025-05-01", [S1, HIS]),
+                  block("2:25-cv-00005|1", "2025-04-01", [S1, HIS])]
+        st = ls.Standard("r12b6", blocks)
+        g = blocks[0]["units"][1]["g"]
+        self.assertEqual(blocks[2]["units"][1]["g"], g)
+        self.assertEqual(st.unit(st.version[g])["text"], HIS)
+
+    def test_a_bracketed_pronoun_gives_way_to_the_quoted_sources_words(self):
+        blocks = [block("2:26-cv-00001|1", "2026-11-25", [S1, HER_ALTERED]),
+                  block("2:26-cv-00002|1", "2026-10-01", [S1, HER_ALTERED]),
+                  block("2:25-cv-00003|1", "2025-06-01", [S1, HIS_SOURCE])]
+        st = ls.Standard("r12b1", blocks)
+        g = blocks[0]["units"][1]["g"]
+        self.assertEqual(st.unit(st.version[g])["text"], HIS_SOURCE)
+
+    def test_punctuation_variants_count_together(self):
+        self.assertEqual(ls.wording_class(unit(COMMA)), ls.wording_class(unit(NO_COMMA)))
+        self.assertEqual(ls.letters_of(unit("[T]he court")), ls.letters_of(unit("The court")))
+
+    def test_one_current_ruling_alone_does_not_decide_the_wording(self):
+        old = [block("2:2%d-cv-%05d|1" % (2 + i % 3, i + 3), "202%d-0%d-01" % (2 + i % 3, 1 + i % 8), [S1, MANY])
+               for i in range(6)]
+        blocks = [block("2:26-cv-00001|1", "2026-01-14", [S1, LONE])] + sorted(old, key=lambda b: b["date"], reverse=True)
+        st = ls.Standard("r56", blocks)
+        g = blocks[0]["units"][1]["g"]
+        self.assertTrue(all(b["units"][1]["g"] == g for b in blocks))
+        st.current = {"2:26-cv-00001|1"}            # the current version: the one ruling with its own wording
+        self.assertEqual(st.unit(st._version(g))["text"], MANY)
+        st.current = {"2:26-cv-00001|1", blocks[1]["rid"]}
+        self.assertEqual(st._vote([m for m in st.groups[g]["members"]], lambda m: st.unit(m)["text"])[LONE], 1.0)
+
+    def test_alternative_wordings_go_to_the_one_the_newest_rulings_state(self):
+        days = ["2026-%02d-01" % m for m in (12, 9, 6, 5, 4, 3, 2, 1)]
+        middle = [W1, W1, W2, W2, W2, None, None, None]
+        blocks = [block("2:26-cv-%05d|1" % (i + 1), d, [S1] + ([w] if w else []) + [S2]) for i, (d, w) in enumerate(zip(days, middle))]
+        st = ls.Standard("r56", blocks)
+        g1, g2 = blocks[0]["units"][1]["g"], blocks[2]["units"][1]["g"]
+        vote = ls.recency_vote(st, [g1, g2])
+        self.assertGreater(vote[g1], vote[g2])      # 1 + 0.7 against 0.49 + 0.343 + 0.24
+        self.assertAlmostEqual(vote[g1], 1.7)
+
+
+INTURN = ("28 U.S.C. \u00a7 1404(a), in turn, instructs that \u201c[f]or the convenience of parties and witnesses, in the interest "
+          "of justice, a district court may transfer any civil action to any other district or division where it might "
+          "have been brought.\u201d")
+PROVIDES = ("28 U.S.C. \u00a7 1404(a) provides: \u201cFor the convenience of parties and witnesses, in the interest of justice, a "
+            "district court may transfer any civil action to any other district or division where it might have been "
+            "brought.\u201d")
+NUDGE = "Plaintiffs must \u201cnudge[] their claims across the line from conceivable to plausible.\u201d"
+
+
+class Leakage(unittest.TestCase):
+    def test_a_back_reference_dangles_in_any_case(self):
+        for t in ("Under that rule, a case otherwise removable may not be removed.",
+                  "under that rule, a case otherwise removable may not be removed.", INTURN,
+                  "The court, in turn, weighs the factors."):
+            self.assertTrue(ls.dangles(t), t)
+        for t in ("Under the forum-defendant rule, a case otherwise removable may not be removed.", PROVIDES,
+                  "Summary judgment is appropriate if the movant shows that there is no genuine dispute.",
+                  "A party, such as a plaintiff, must plead facts."):
+            self.assertFalse(ls.dangles(t), t)
+
+    def test_the_basis_the_case_asserts_is_not_the_standard(self):
+        for t in ("The asserted basis for original jurisdiction is diversity jurisdiction.",
+                  "The basis for original jurisdiction is diversity jurisdiction."):
+            self.assertFalse(ls.usable(unit(t)), t)
+        self.assertTrue(ls.usable(unit("The basis for federal jurisdiction is determined at the time of removal.")))
+
+    def test_a_role_name_the_judge_writes_in_five_dockets_is_general(self):
+        for n, want in ((5, True), (4, False)):
+            per = {("ILRL", "r12b6"): [block("2:2%d-cv-%05d|1" % (i % 5, i + 1), "2026-0%d-01" % (1 + i), [S1, NUDGE])
+                                       for i in range(n)]}
+            self.assertFalse(ls.usable(per[("ILRL", "r12b6")][0]["units"][1]))
+            ls.general_roles(per)
+            self.assertEqual(ls.usable(per[("ILRL", "r12b6")][0]["units"][1]), want)
+
+    def test_the_drafts_first_sentence_stands_alone(self):
+        blocks = [block("2:26-cv-00753|35", "2026-12-23", [INTURN, S2, S3]),
+                  block("2:24-cv-02608|18", "2025-03-25", [PROVIDES, S2, S3]),
+                  block("2:22-cv-03664|11", "2022-12-14", [S2, S3])]
+        st = ls.Standard("transfer", blocks)
+        g = blocks[0]["units"][0]["g"]
+        self.assertEqual(blocks[1]["units"][0]["g"], g)
+        self.assertEqual(st.unit(st.version[g])["text"], INTURN)      # the newest ruling's wording wins the vote
+        out = drafted(st)
+        self.assertEqual(out[0], PROVIDES)

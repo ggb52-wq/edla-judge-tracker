@@ -49,6 +49,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import collections
+import copy
 import datetime as dt
 import json
 import math
@@ -99,6 +100,27 @@ ALT_TOGETHER = 0.25
 TEMPLATE_DICE = 0.6
 TEMPLATE_MIN = 3
 TEMPLATE_SHARE = 0.5
+# A version's vote: the newest ruling of each of the judge's CURRENT_POOL newest dockets votes for its version, each
+# vote weighing VERSION_DECAY times the vote of the docket just newer; the draft follows the version (of those whose
+# rulings share three usable sentences or more) with the most weight. The newest docket's version leads unless another
+# version holds most of the dockets just after it: a version of the two newest dockets outweighs one of the six after
+# them, and a version of the newest docket alone gives way to one of the four after it (Judge Guidry's fuller Rule
+# 12(b)(6) section, four rulings of July and Aug. 2026, after the shorter section of Sept. 8, 2026).
+VERSION_DECAY = 0.6
+# A version most of whose shared sentences speak to one of SPECIAL_SUBJECTS (a ground the standard's general section
+# does not need: removal by a federal officer under 28 U.S.C. § 1442) is the section for that ground: it leads only when
+# no other version counts, and is offered as the judge's other current version (Judge Long's federal officer section of
+# Oct. 29, 2026, beside the judge's general remand section of four rulings of 2026).
+SPECIAL_SUBJECTS = {"officer"}
+# The judge's other current version: the version (three shared sentences or more) next after the draft's, when it holds
+# two of the CURRENT_POOL newest dockets or one of the NEWEST_HOLD newest. Its sentences the draft does not state form
+# the optional paragraph ALT_LABEL, in that version's order and words.
+ALT_LABEL = "Section of the judge's other recent rulings"
+# In one ruling's section (the judge's sections do not repeat), the section that fallback() ranks next among the
+# FALLBACK_POOL newest; with a version and no other current version, the judge's newest section when it is of no
+# version the draft follows (Judge Barbier's pleading-stage qualified immunity section of Sept. 2, 2026 beside the
+# summary-judgment version): its sentences the draft does not state form the optional paragraph ONE_ALT_LABEL.
+ONE_ALT_LABEL = "Section of another recent ruling"
 # Copies: rulings of one day whose sections share COPY_DICE of their sentences (Dice's coefficient) count once; so do
 # rulings of one family of related cases (FAMILY_MIN dockets or more on the standard against the same party, such as
 # the Deepwater Horizon B3 cases against BP Exploration & Production), whatever the day.
@@ -127,11 +149,24 @@ SMALL_POOL = 3
 SLOT_SHARED = 3
 SLOT_BOTH = 0.15
 SLOT_ONE = 0.3
+# ... or, after or before the same sentence, the shorter wording's content words (SLOT_CONTAIN_MIN at least) stand in
+# the longer by SLOT_CONTAIN: the Great Plains rule in Judge Lemelle's words ("District courts commonly afford a
+# plaintiff at least one opportunity to cure pleading deficiencies before dismissing a claim with prejudice ...") and
+# in the Fifth Circuit's, quoted at greater length, each after the ruling's Rule 15(a)(2) sentence. Both wordings
+# must have checklist readings or neither: Judge Morgan's "Review of ... a mixed question of law and fact is more
+# complicated" leads into a rule; "Mixed questions of law and fact are reviewed de novo" states one.
+SLOT_CONTAIN = 0.6
+SLOT_CONTAIN_MIN = 6
 # The wording vote: each ruling's vote weighs WORDING_DECAY times the vote of the ruling just newer than it, so the
 # judge's newest rulings outvote older ones (two newest agreeing outweigh any number of older rulings); wordings within
 # WORDING_TIE of the most votes tie.
 WORDING_DECAY = 0.7
 WORDING_TIE = 0.1
+# A pool of rulings (the current version's, then the recent rulings, then all) decides the vote only when
+# WORDING_VOTERS of its rulings or more state the sentence: one ruling's wording alone gives way to the wording of the
+# judge's other sections (Judge Vance's Williams v. C&G Boats against 32 sections' "Even in the context of unopposed
+# motions for summary judgment").
+WORDING_VOTERS = 2
 # Paragraph breaks: when the NEWEST_BREAKS newest current rulings holding two sentences one after the other agree on a
 # break between them (or on none), they decide.
 NEWEST_BREAKS = 3
@@ -160,7 +195,7 @@ EXTRA_SHARE = 0.04
 # A rule of the checklist (standards_checklist.py) that the judge's sentences state in CORE_SHARE of the judge's recent
 # rulings on the standard, two at least, and that neither the draft nor an optional paragraph states, is offered in the
 # optional paragraph "Other rules the judge states": the judge's recurring sentence for it, CORE_MAX at most.
-CORE_SHARE = 1 / 3
+CORE_SHARE = 0.3
 CORE_MAX = 6
 # Authorities: the judge's TOP_AUTH most cited on the standard, each cited in at least TOP_AUTH_SHARE of the
 # judge's sections, are in the draft: a "see also" citation on the draft sentence that states the rule the judge cites
@@ -456,7 +491,28 @@ ROLE_NAME_RE = re.compile(r"(?<![\w\u2019'-])(?<!the )(?<!The )(?<!a )(?<!A )(?<
                           r"(?<!such )(?<!no )(?<!non)(?:Plaintiffs?|Defendants?|Movants?|Petitioners?|Respondents?|Claimants?"
                           r"|Intervenors?|Debtors?|Appellants?|Appellees?)(?:[\u2019']s?)?(?![\w-])")
 FINDING_RE = re.compile(r"\b[Tt]he Court (?:finds|found|concludes|agrees|disagrees|is (?:not )?persuaded|holds|grants|denies"
-                        r"|will grant|will deny|now turns)\b")
+                        r"|will grant|will deny|now turns"
+                        # what the court will do in the case before it: "The Court will defer a determination of whether
+                        # Rule 37(e)(2) sanctions are appropriate", "The Court will first consider the movants' argument"
+                        r"|will (?:defer|reserve|address|turn|proceed|take up)|will (?:first|next|now) [a-z]+|defers|reserves)\b"
+                        # what a party asserted in the case ("The asserted basis for original jurisdiction is diversity
+                        # jurisdiction.")
+                        r"|^The (?:asserted|alleged|claimed|purported|stated) basis (?:for|of) [\w\s\u2019'-]{0,40}?"
+                        r"jurisdiction (?:is|was)\b"
+                        r"|^The basis (?:for|of) [\w\s\u2019'-]{0,40}?jurisdiction (?:here |in this case )?(?:is|was) "
+                        r"(?:diversity|federal[- ]question|admiralty|maritime|federal officer|supplemental)\b")
+# A party of the case named by a plural role after "the", capitalized ("unfavorable to the Defendants"), and a party's
+# argument ("the movants\u2019 argument"). The singular ("when the Plaintiff can prove no set of facts") is how some
+# judges write a general rule, so ROLE_NAME_RE leaves it.
+THE_ROLES_RE = re.compile(r"\b[Tt]he (?:Plaintiffs|Defendants|Movants|Petitioners|Respondents|Claimants|Intervenors)"
+                          r"(?:[\u2019']s?)?(?![\w-])")
+ARGUMENT_RE = re.compile(r"\b(?:[Mm]ovants?|[Pp]laintiffs?|[Dd]efendants?|[Pp]etitioners?|[Rr]espondents?)[\u2019']s?\s+"
+                         r"arguments?\b")      # not "the movant\u2019s contention that there are no disputed facts" (Celotex)
+# A sentence that names a party only by its role ("Plaintiffs must \u201cnudge[] their claims across the line from
+# conceivable to plausible.\u201d") in the same words in ROLE_DOCKETS of the judge's dockets or more is the judge's general
+# statement (general_roles()), whatever the case: Judge Lemelle writes it in 24 rulings in 21 dockets, one-plaintiff
+# cases among them.
+ROLE_DOCKETS = 5
 # A decree ("IT IS HEREBY ORDERED that Defendant's Motion is MOOT IN PART and DENIED IN PART", "The motion is DENIED in
 # all other respects"): the ruling's order, not the standard.
 DECREE_RE = re.compile(r"\bI\s?T\s+I\s?S\s+(?:(?:HEREBY|FURTHER)\s+)*ORDERED\b|\b(?:is|are)\s+(?:hereby\s+)?(?:GRANTED|DENIED|DISMISSED|MOOT)\b")
@@ -491,6 +547,51 @@ def family_root(title):
         return None
     words = [w for w in re.findall(r"[a-z0-9]+", parts[1].lower()) if w not in FAMILY_DROP]
     return " ".join(words) or None
+
+
+def _cut_text(text):
+    """(text with its asides on the case before the court cut, stx.strip_asides(wide=True); the number cut)."""
+    new = stx.strip_asides(text, wide=True)
+    return new, (len(stx.case_asides(text)) - len(stx.case_asides(new))) if new != text else 0
+
+
+def cut_asides(per, by_rid):
+    """The draft's fourth exception to its extractive rule: an aside that speaks of the judge's own case alone ("When,
+    as here, the plaintiff has alleged an indeterminate amount of damages", "the nonmovant\u201d\u2014here, Pittman\u2014\u201cand
+    draw[s]", "(here, Bufkin)") is cut from a sentence the judge otherwise states in general terms, where the sentence
+    left reads as a sentence (stx.strip_asides(wide=True)). The unit is the sentence without the aside, marked "cut",
+    and is read again for the words of its case (stx.is_specific() with the ruling's case terms), so a sentence that
+    still names the case stays out. The aside must lie in the unit's own words, not in a citation."""
+    terms = {}
+    for blocks in per.values():
+        for b in blocks:
+            for u in b["units"]:
+                if u.get("cut") or not stx.case_asides(u["text"]):
+                    continue
+                text, n = _cut_text(u["text"])
+                if not n:
+                    continue
+                segs, m = [], 0
+                for s in u["segs"]:
+                    if isinstance(s, str):
+                        s, k = _cut_text(s)
+                        m += k
+                    segs.append(s)
+                if m != n:
+                    continue
+                rid = b["rid"]
+                if rid not in terms:
+                    row = by_rid.get(rid) or {}
+                    try:
+                        doc = stx.read_doc(text_path(row).read_text(encoding="utf-8", errors="replace"))
+                        terms[rid] = stx.case_terms(doc, row.get("title") or "")
+                    except (OSError, KeyError):
+                        terms[rid] = None
+                if terms[rid] is None:
+                    continue
+                own = prop_text(segs)
+                u.update({"uncut": u["text"], "text": text, "segs": segs, "cut": True, "sh": shingles(own),
+                          "words": len(WORD_RE.findall(own.lower())), "specific": stx.is_specific(text, terms[rid])})
 
 
 def mark_parties(blocks, by_rid):
@@ -576,11 +677,42 @@ CAPTION_RUN_RE = re.compile(
     r"(?!(?:and|or|which|who|whose|the|a|an)\b)[a-z]")
 
 
+DOUBLE_SPAN_RE = re.compile(r"\u201c([^\u201c\u201d]*)\u201d")
+# a single mark that can close: not between two letters ("party\u2019s" is an apostrophe)
+SINGLE_MARK_RE = re.compile(r"\u2018|(?<=(.))\u2019(?![A-Za-z])")
+
+
+def single_slip(t):
+    """Whether a double quotation in t holds a single quotation that it does not close ("\u2018any order or other
+    decision . . . [that] does not end the action.\u201d") or a single closing mark that closes nothing ("... for
+    reconsideration\u2019 governing final orders.\u2019\u201d"). A single closing mark is also an apostrophe ("the parties\u2019
+    rights"), so a quotation is read as a slip only where it opens more single quotations than any reading of its
+    marks closes, or where a mark right before the closing double mark, after a letter other than s or after
+    punctuation, follows no open single quotation (marks after an s count as apostrophes there)."""
+    for m in DOUBLE_SPAN_RE.finditer(t):
+        inner = m.group(1)
+        marks = list(SINGLE_MARK_RE.finditer(inner))
+        opens = sum(1 for x in marks if x.group(0) == "\u2018")
+        if opens > len(marks) - opens:
+            return True
+        depth = 0
+        for x in marks:
+            if x.group(0) == "\u2018":
+                depth += 1
+            elif x.group(1) in ("s", "S"):
+                continue
+            elif depth:
+                depth -= 1
+            elif x.end() == len(inner):
+                return True
+    return False
+
+
 def flawed(u):
-    """A unit whose text carries a slip: curly quotation marks that do not pair, a word split in two, or a citation's
-    case name run into the next sentence."""
+    """A unit whose text carries a slip: curly quotation marks that do not pair (single_slip for single marks), a
+    word split in two, or a citation's case name run into the next sentence."""
     t = prop_text(u["segs"])
-    return (t.count("\u201c") != t.count("\u201d") or bool(split_words(t))
+    return (t.count("\u201c") != t.count("\u201d") or single_slip(t) or bool(split_words(t))
             or bool(u["segs"] and isinstance(u["segs"][0], str) and CAPTION_RUN_RE.match(u["segs"][0])))
 
 
@@ -592,7 +724,31 @@ def usable(u):
         return False
     bare = outside_quotes(prop_text(u["segs"]))
     return not (BACKREF_RE.search(bare) or (not u.get("block") and FIRST_PERSON_RE.search(bare)) or HERE_RE.search(bare)
-                or ROLE_NAME_RE.search(bare) or FINDING_RE.search(bare) or DECREE_RE.search(bare))
+                or ((ROLE_NAME_RE.search(bare) or THE_ROLES_RE.search(bare)) and not u.get("general"))
+                or FINDING_RE.search(bare) or ARGUMENT_RE.search(bare)
+                or DECREE_RE.search(bare))
+
+
+def general_roles(per):
+    """Mark ("general") each unit that names a party only by its role and that its judge writes in the same words in
+    ROLE_DOCKETS dockets or more, across the judge's standards: usable() lets the role name stand there."""
+    for judge in sorted({c for c, _t in per}):
+        dockets, units = collections.defaultdict(set), []
+        for (c, _t), blocks in sorted(per.items()):
+            if c != judge:
+                continue
+            for b in blocks:
+                for u in b["units"]:
+                    if u["specific"] or u["rec"] or u["amb"] or u["words"] < 4:
+                        continue
+                    bare = outside_quotes(prop_text(u["segs"]))
+                    if ROLE_NAME_RE.search(bare) or THE_ROLES_RE.search(bare):
+                        w = wording(u)
+                        dockets[w].add(b["rid"].split("|")[0])
+                        units.append((u, w))
+        for u, w in units:
+            if len(dockets[w]) >= ROLE_DOCKETS:
+                u["general"] = True
 
 
 HOLD_WORD_RE = re.compile(r"[a-z0-9]+")
@@ -719,6 +875,26 @@ def wording(u):
     return (t, tuple(u["keys"]))
 
 
+PRONOUN_WORD_RE = re.compile(r"\b(?:he or she|his or her|him or her|her or his|he|she|him|her|his|hers|himself|herself"
+                             r"|they|them|their|theirs|themselves|it|its|itself)\b")
+BRACKETED_PRONOUN_RE = re.compile(r"\[(?:he or she|his or her|him or her|he|she|him|her|his|hers|himself|herself|they"
+                                  r"|them|their|theirs|themselves|it|its|itself)\]", re.I)
+
+
+def letters_of(u):
+    """A unit's words alone, letters and digits in lower case: two wordings that differ only in punctuation
+    ("Section 1442(a)(1), “is" and "Section 1442(a)(1) “is") read the same."""
+    t = re.sub(r"[\[\]'’‘]", "", wording(u)[0].lower())
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
+
+
+def wording_class(u):
+    """The wordings counted as one in the vote: the same words but for punctuation or a pronoun ("in support of his
+    claim that would entitle him to relief" and "... her claim that would entitle her to relief"), with the same
+    authorities."""
+    return (PRONOUN_WORD_RE.sub("P", letters_of(u)), tuple(u["keys"]))
+
+
 def lean_of(topic, text):
     props = ck.match(topic, text)
     leans = {p.lean for p in ck.CHECKLIST.get(topic, []) if p.key in props and p.lean}
@@ -793,6 +969,7 @@ class Standard:
         self.version = [self._version(gi) for gi in range(len(self.groups))]
         self.props = [set(ck.match(topic, prop_text(self.unit(v)["segs"]))) if v else set() for v in self.version]
         self.words = [content_words(prop_text(self.unit(v)["segs"])) if v else frozenset() for v in self.version]
+        self.joined = {}        # assemble(): a draft group -> the wordings of its sentence counted with it
 
     def unit(self, nu):
         return self.blocks[nu[0]]["units"][nu[1]]
@@ -883,19 +1060,24 @@ class Standard:
 
     def _current_template(self):
         """The rulings of the version the judge uses now. A version counts when two of its rulings or more share three
-        usable sentences or more in half of its newest rulings (its core): the version of the newest ruling among
-        those; else the version with the largest core of two or more; else None (the newest rulings, whatever their
-        version). Each docket's newest ruling votes once."""
+        usable sentences or more in half of its newest rulings (its core): of those, the version with the most weight
+        among the CURRENT_POOL newest dockets (VERSION_DECAY), then the newest; else the version with the largest core
+        of two or more; else None (the newest rulings, whatever their version). Each docket's newest ruling votes once.
+        A version for a special ground (SPECIAL_SUBJECTS), then a version none of whose shared sentences states a core
+        rule of the standard, comes after the others. Sets alt_template: the rulings of the judge's other current
+        version (the next version that holds two of the newest dockets or one of the NEWEST_HOLD newest), else None."""
         of = {}
         for ti, t in enumerate(self.templates):
             for r in t["rids"]:
                 of[r] = ti
-        votes, first = collections.Counter(), {}
-        for r in self._newest_by_case(self.reps, CURRENT_POOL):
+        votes, first, weight, at = collections.Counter(), {}, collections.Counter(), collections.defaultdict(list)
+        for i, r in enumerate(self._newest_by_case(self.reps, CURRENT_POOL)):
             ti = of.get(r)
             if ti is None:
                 continue
             votes[ti] += 1
+            weight[ti] += VERSION_DECAY ** i
+            at[ti].append(i)
             first.setdefault(ti, self.place[r])
         ok = [any(usable(self.unit(m)) for m in g["members"]) for g in self.groups]
 
@@ -908,14 +1090,49 @@ class Standard:
         cands = [ti for ti in votes if len(self.templates[ti]["rids"]) >= 2]
         cores = {ti: core(ti) for ti in cands}
         strong = [ti for ti in cands if cores[ti] >= 3]
+        self.alt_template = None
         if strong:
-            best = min(strong, key=lambda ti: first[ti])
+            # the most weight (VERSION_DECAY), then the newest; a version for a special ground, then a version that
+            # states no core rule of the standard, after the others
+            rank = sorted(strong, key=lambda ti: (self._special(ti), not self._states_core(ti), -round(weight[ti], 9), first[ti]))
+            best = rank[0]
+            alt = next((ti for ti in rank[1:] if len(at[ti]) >= 2 or at[ti][0] < NEWEST_HOLD), None)
+            if alt is not None:
+                self.alt_template = self.templates[alt]["rids"]
         else:
             good = [ti for ti in cands if cores[ti] >= 2]
             if not good:
                 return None
             best = max(good, key=lambda ti: (cores[ti], votes[ti], -first[ti]))
         return self.templates[best]["rids"]
+
+    def _shared(self, ti):
+        """Version ti's shared sentences: the groups with a usable member that stand in half of its newest rulings."""
+        pool = set(self._pool_of(self.templates[ti]["rids"], version=True))
+        need = max(2, math.ceil(TEMPLATE_SHARE * len(pool)))
+        return [gi for gi, g in enumerate(self.groups) if len(g["reps"] & pool) >= need
+                and any(usable(self.unit(m)) for m in g["members"])]
+
+    def _special(self, ti):
+        """Whether most of version ti's shared sentences speak to one of SPECIAL_SUBJECTS."""
+        rx = [r for k, _l, r in subjects_for(self.topic) if k in SPECIAL_SUBJECTS]
+        if not rx:
+            return False
+        core = self._shared(ti)
+        hits = sum(1 for gi in core if any(r.search(subject_text(self.unit(self.groups[gi]["members"][0])["segs"])) for r in rx))
+        return bool(core) and 2 * hits > len(core)
+
+    def _states_core(self, ti):
+        """Whether one of version ti's shared sentences states a core rule of the standard (the checklist's core
+        propositions); True when the checklist names none."""
+        want = {p.key for p in ck.CHECKLIST.get(self.topic, ()) if p.core}
+        if not want:
+            return True
+        for gi in self._shared(ti):
+            u = next(self.unit(m) for m in self.groups[gi]["members"] if usable(self.unit(m)))
+            if want & set(ck.match(self.topic, prop_text(u["segs"]))):
+                return True
+        return False
 
     def _pool_of(self, rids, version=False):
         pool = self._newest_by_case(rids, CURRENT_POOL)
@@ -942,29 +1159,58 @@ class Standard:
         version stands in fewer than three dockets); without a version, the newest rulings."""
         return self._pool_of(self.template or self.reps, version=self.template is not None)
 
+    def as_version(self, rids):
+        """This standard seen from another version of the section (the rulings rids): the same rulings and groups,
+        with that version's current rulings and the wordings they use."""
+        o = copy.copy(self)
+        o.template, o.alt_template = rids, None
+        o.cur_rids = o._current_pool()
+        o.M = len(o.cur_rids)
+        o.current = set(o.cur_rids)
+        o.csup = [len(g["reps"] & o.current) for g in o.groups]
+        o.version = [o._version(gi) for gi in range(len(o.groups))]
+        o.props = [set(ck.match(o.topic, prop_text(o.unit(v)["segs"]))) if v else set() for v in o.version]
+        o.words = [content_words(prop_text(o.unit(v)["segs"])) if v else frozenset() for v in o.version]
+        o.fb_rank = None
+        return o
+
     # ---- wordings
+
+    def _vote(self, members, key):
+        """{wording: vote} over members (newest first): each ruling (each set of copies) votes once, for the wording
+        key(member) of its newest member, its vote weighing WORDING_DECAY times the vote of the ruling just newer;
+        the current version's rulings decide when WORDING_VOTERS of them or more vote, then the recent rulings, then
+        all."""
+        votes = collections.Counter()
+        for pool in (self.current, self.recent, None):
+            votes, seen = collections.Counter(), set()
+            for m in members:
+                rep = self.copy[self.blocks[m[0]]["rid"]]
+                if (pool is not None and rep not in pool) or rep in seen:
+                    continue
+                votes[key(m)] += WORDING_DECAY ** len(seen)
+                seen.add(rep)
+            if len(seen) >= WORDING_VOTERS or (pool is None and votes):
+                break
+        return votes
 
     def _version(self, gi):
         """The wording the draft uses for a group: of its usable members (those with a citation when any has one),
         the wording most of the current version's rulings use (each ruling votes once), then of the recent rulings,
-        then of all, each ruling's vote weighing WORDING_DECAY times the vote of the ruling just newer; on a tie
-        (within WORDING_TIE), a neutral wording over one that names a party's sex, then the newest."""
+        then of all, each ruling's vote weighing WORDING_DECAY times the vote of the ruling just newer; a pool decides
+        when WORDING_VOTERS of its rulings or more vote (_vote). Wordings that differ only in punctuation or in a
+        pronoun count as one (wording_class). On a tie (within WORDING_TIE), a neutral wording over one that names a
+        party's sex, then the newest. Of the wording chosen: the pronouns of the quoted source where a bracket shows
+        that a ruling altered them, else those most of the judge's rulings use (pronoun_form); then the punctuation
+        the vote favors."""
         members = [(bi, ui) for bi, ui in self.groups[gi]["members"] if usable(self.blocks[bi]["units"][ui])]
         if not members:
             return None
         cited = [m for m in members if cites_any(self.unit(m))]
         if cited:
             members = cited
-        for pool in (self.current, self.recent, None):
-            votes, seen = collections.Counter(), set()
-            for m in members:                                  # newest first
-                rep = self.copy[self.blocks[m[0]]["rid"]]
-                if (pool is not None and rep not in pool) or rep in seen:
-                    continue
-                votes[wording(self.unit(m))] += WORDING_DECAY ** len(seen)
-                seen.add(rep)
-            if votes:
-                break
+        cls = {m: wording_class(self.unit(m)) for m in members}
+        votes = self._vote(members, cls.get)
         if not votes:
             return members[0]
 
@@ -976,13 +1222,37 @@ class Standard:
         clean = [m for m in members if not flawed(self.unit(m))]
         if clean and len(clean) < len(members):
             members = clean
-            votes = collections.Counter({w: c for w, c in votes.items() if any(wording(self.unit(m)) == w for m in clean)})
+            votes = collections.Counter({w: c for w, c in votes.items() if any(cls[m] == w for m in clean)})
             if not votes:
                 return clean[0]
-        # wordings within WORDING_TIE of the most votes tie: a neutral one, then the newest
-        best = max(votes.values())
-        tops = [m for m in members if votes.get(wording(self.unit(m)), 0) >= best * (1 - WORDING_TIE)]
-        return next((m for m in tops if neutral(m)), tops[0])
+
+        def top(ms, votes, key):
+            # wordings within WORDING_TIE of the most votes tie: a neutral one, then the newest
+            best = max(votes.values())
+            tops = [m for m in ms if votes.get(key(m), 0) >= best * (1 - WORDING_TIE)]
+            return next((m for m in tops if neutral(m)), tops[0])
+        pick = top(members, votes, cls.get)
+        same = self.pronoun_form([m for m in members if cls[m] == cls[pick]], neutral)
+        if len(same) == 1:
+            return same[0]
+        exact = {m: wording(self.unit(m)) for m in same}
+        return top(same, self._vote(same, exact.get), exact.get)
+
+    def pronoun_form(self, members, neutral):
+        """Of members that state one wording (wording_class, newest first), those of the form whose pronouns the
+        draft prints: the quoted source's ("his claim" over the "[her] claim" a ruling altered it to), then the form
+        most of the judge's rulings use (each set of copies once), then a neutral one, then the newest."""
+        forms, order = collections.defaultdict(set), {}
+        for k, m in enumerate(members):
+            f = letters_of(self.unit(m))
+            forms[f].add(self.copy[self.blocks[m[0]]["rid"]])
+            order.setdefault(f, k)
+        if len(forms) == 1:
+            return members
+        first = {f: members[order[f]] for f in forms}
+        altered = {f: bool(BRACKETED_PRONOUN_RE.search(prop_text(self.unit(first[f])["segs"]))) for f in forms}
+        f = min(forms, key=lambda f: (altered[f], -len(forms[f]), not neutral(first[f]), order[f]))
+        return [m for m in members if letters_of(self.unit(m)) == f]
 
     def holders(self, g):
         """The rulings whose section states the draft's wording of group g, one for each set of copies, newest first:
@@ -996,6 +1266,7 @@ class Standard:
         vs, vn = vu["sh"], len(vu["sh"])
         vw = hold_keys(vu)
         out, seen = [], set()
+        cut = self.__dict__.setdefault("cut_src", {}).setdefault(g, set())   # rulings that hold it less an aside (cut_asides)
         for bi, b in enumerate(self.blocks):
             rep = self.copy[b["rid"]]
             if rep in seen:
@@ -1009,6 +1280,8 @@ class Standard:
                 if jaccard(sh, vs) >= HOLD_JACCARD and hold_keys(u) & vw:
                     out.append((b["rid"], u["page"]))
                     seen.add(rep)
+                    if u.get("cut"):
+                        cut.add(b["rid"])
                     break
         # a newest ruling whose section does not state it, and whose text does, word for word (newer than the
         # SRC_MAX-th ruling found, which the draft lists last)
@@ -1069,7 +1342,10 @@ class Standard:
     def order(self, gs):
         """The judge's order of the groups gs. The spine is the newest ruling of the current version that holds the
         most of them, in its own order; each other group goes where it agrees with the most pair orders in the
-        judge's rulings that hold both (a current ruling counts CURRENT_WEIGHT times)."""
+        judge's rulings that hold both (a current ruling counts CURRENT_WEIGHT times); on a tie, where it agrees with
+        the most pair orders of the rulings that state a draft sentence in another wording counted with it
+        (self.joined: Judge Lemelle's Rule 15(a)(2) sentence comes before the Foman factors in the rulings that word
+        it otherwise)."""
         gs = list(dict.fromkeys(gs))
         if len(gs) < 2:
             return gs
@@ -1078,15 +1354,31 @@ class Standard:
             for rid, w in self.where[g].items():
                 if self.copy[rid] == rid:
                     pos[rid][g] = w
-        pair = collections.Counter()
-        for rid, d in pos.items():
+        # where a ruling states a draft sentence only in another wording counted with it (assemble(), slot_joins())
+        alias = collections.defaultdict(dict)
+        for g in gs:
+            for h in self.joined.get(g, ()):
+                if h in gs:
+                    continue
+                for rid, w in self.where[h].items():
+                    if self.copy[rid] == rid and g not in pos[rid]:
+                        alias[rid].setdefault(g, w)
+        pair, jpair = collections.Counter(), collections.Counter()
+        for rid in set(pos) | set(alias):
+            d = dict(pos.get(rid, {}))
+            d.update(alias.get(rid, {}))
             if len(d) < 2:
                 continue
             w = CURRENT_WEIGHT if rid in self.current else 1
             items = sorted(d.items(), key=lambda kv: kv[1])
+            mine = pos.get(rid, {})
             for i in range(len(items)):
                 for j in range(i + 1, len(items)):
-                    pair[(items[i][0], items[j][0])] += w
+                    a, b = items[i][0], items[j][0]
+                    if a in mine and b in mine:
+                        pair[(a, b)] += w
+                    else:
+                        jpair[(a, b)] += w
         pool = [r for r in (self.cur_rids or []) if len(pos.get(r, {})) >= 2] or \
                [r for r in self.reps if len(pos.get(r, {})) >= 2]
         if pool:
@@ -1096,7 +1388,7 @@ class Standard:
             seq = [gs[0]]
         rest = sorted((g for g in gs if g not in seq), key=lambda g: (-self.csup[g], -self.sup[g], g))
         for g in rest:
-            if not any(pair[(x, g)] or pair[(g, x)] for x in seq):
+            if not any(pair[(x, g)] or pair[(g, x)] or jpair[(x, g)] or jpair[(g, x)] for x in seq):
                 # never beside the others: by its place in its own section
                 bi, ui = self.version[g]
                 share = ui / max(1, len(self.blocks[bi]["units"]) - 1)
@@ -1104,7 +1396,8 @@ class Standard:
                 continue
             best_i, best_v = 0, None
             for i in range(len(seq) + 1):
-                v = sum(pair[(x, g)] for x in seq[:i]) + sum(pair[(g, y)] for y in seq[i:])
+                v = (sum(pair[(x, g)] for x in seq[:i]) + sum(pair[(g, y)] for y in seq[i:]),
+                     sum(jpair[(x, g)] for x in seq[:i]) + sum(jpair[(g, y)] for y in seq[i:]))
                 if best_v is None or v > best_v:
                     best_i, best_v = i, v
             seq.insert(best_i, g)
@@ -1112,8 +1405,9 @@ class Standard:
 
     def breaks(self, order):
         """Paragraph breaks between consecutive groups of the draft: a break where most of the judge's rulings that
-        hold both, one right after the other, start a new paragraph between them (the current version's first); the
-        NEWEST_BREAKS newest current rulings that hold them so decide when they agree."""
+        hold both, one right after the other, start a new paragraph between them (the current version's first), and
+        on a tie where the newest of them does; the NEWEST_BREAKS newest current rulings that hold them so decide when
+        they agree."""
         out = [False]
         for a, b in zip(order, order[1:]):
             newest = []
@@ -1142,7 +1436,12 @@ class Standard:
                     votes[pa != pb] += 1
                 if votes[0] or votes[1]:
                     break
-            if votes[0] or votes[1]:
+            if votes[0] == votes[1] and votes[0]:
+                # a tie goes to the newest ruling that holds them so (Judge Barbier's newest Daubert ruling breaks
+                # before the reliability paragraph; one older ruling does not)
+                rids = self.cur_rids if pool is not None else self.rids
+                out.append(next((v for v in (self._break_at(a, b, r, order) for r in rids) if v is not None), False))
+            elif votes[0] or votes[1]:
                 out.append(votes[1] > votes[0])
             else:
                 bi, ui = self.version[b]
@@ -1239,8 +1538,32 @@ def strip_connective(segs):
     return [rest] + list(segs[1:])
 
 
-def alt_classes(st, gs):
-    """The groups gs joined into classes of alternative wordings of one sentence (union of st.alternative pairs)."""
+# Two wordings that seldom stand in one ruling together (ALT_TOGETHER) and state a proposition of the checklist in
+# common are one sentence, too, when the shorter one's content words (ALT_CONTAIN_MIN at least, a leading connective
+# aside, plural and singular as one) stand in the longer one (ALT_CONTAIN): "However, leave to amend is not automatic."
+# beside "Leave to amend 'is in no way automatic, but the district court must possess a substantial reason to deny
+# a party's request for leave to amend.'"
+ALT_CONTAIN = 0.75
+ALT_CONTAIN_MIN = 3
+CONNECTIVE_WORDS = frozenset("""however moreover further furthermore additionally also thus therefore accordingly indeed
+nonetheless nevertheless still similarly likewise instead rather notably importantly consequently hence""".split())
+
+
+def contained(st, g, h, share, least):
+    """The shorter of groups g's and h's wordings holds `least` content words at least, and `share` of them stand in the
+    longer (a leading connective aside, plural and singular as one): (bool, words in common)."""
+    a, b = (_stems(st.words[x] - CONNECTIVE_WORDS) for x in (g, h))
+    if not a or not b:
+        return False, 0
+    lo = min(len(a), len(b))
+    shared = len(a & b)
+    return lo >= least and shared >= share * lo, shared
+
+
+def alt_classes(st, gs, contain=False):
+    """The groups gs joined into classes of alternative wordings of one sentence: union of st.alternative pairs, and,
+    with `contain` (the draft and "Other rules the judge states"), of pairs that seldom stand in one ruling together,
+    share a proposition of the checklist, and whose shorter wording stands in the longer (contained(), ALT_CONTAIN)."""
     parent = {g: g for g in gs}
 
     def find(x):
@@ -1251,7 +1574,9 @@ def alt_classes(st, gs):
     gs = list(gs)
     for i in range(len(gs)):
         for j in range(i):
-            if st.alternative(gs[i], gs[j]):
+            g, h = gs[i], gs[j]
+            if st.alternative(g, h) or (contain and st.props[g] & st.props[h] and st.together(g, h) < ALT_TOGETHER
+                                        and contained(st, g, h, ALT_CONTAIN, ALT_CONTAIN_MIN)[0]):
                 a, b = find(gs[i]), find(gs[j])
                 if a != b:
                     parent[max(a, b)] = min(a, b)
@@ -1347,7 +1672,7 @@ def case_bound(st, g, others):
 
 def slot_joins(st, classes, short):
     """The classes of `short` (indexes into `classes`, each short of the draft alone) joined where their wordings
-    stand in one place of the judge's sections (SLOT_BOTH, SLOT_ONE) and never in one ruling together; the checklist
+    stand in one place of the judge's sections (SLOT_BOTH, SLOT_ONE, SLOT_CONTAIN) and never in one ruling together; the checklist
     never reads them as different rules. Returns lists of class indexes, each two or more."""
     of = {g: i for i, c in enumerate(classes) for g in c}
     parent = {i: i for i in short}
@@ -1376,10 +1701,11 @@ def slot_joins(st, classes, short):
                     if docket_bound(st, g) or docket_bound(st, h):
                         continue
                     wj, shared = jaccard(st.words[g], st.words[h]), len(st.words[g] & st.words[h])
+                    held = bool(st.props[g]) == bool(st.props[h]) and contained(st, g, h, SLOT_CONTAIN, SLOT_CONTAIN_MIN)[0]
                     for pa, na in nb[g]:
                         for pb, nb_ in nb[h]:
                             sp, sn = same(pa, pb), same(na, nb_)
-                            if (sp and sn and shared >= SLOT_SHARED and wj >= SLOT_BOTH) or ((sp or sn) and wj >= SLOT_ONE):
+                            if (sp and sn and shared >= SLOT_SHARED and wj >= SLOT_BOTH) or ((sp or sn) and (wj >= SLOT_ONE or held)):
                                 hit = True
                                 break
                         if hit:
@@ -1414,6 +1740,66 @@ def same_rule(st, a, b):
             and st.together(a, b) < SAME_RULE_TOGETHER)
 
 
+# Two draft sentences quote one passage of one authority when the shorter quotation (QUOTE_SAME_MIN words at least)
+# has QUOTE_SAME of its words in the longer: Judge Fallon's Kumho Tire quotation ("employs in the courtroom the same
+# level of intellectual rigor ...", at 152) in the Daubert paragraph and again after "In sum,".
+QUOTE_SAME = 0.85
+QUOTE_SAME_MIN = 12
+
+
+def quote_words(st, g):
+    """The words of group g's wording inside quotation marks, in lower case: [set of words of each quotation]."""
+    text = prop_text(st.unit(st.version[g])["segs"])
+    return [set(re.findall(r"[a-z]+", q.lower())) for q in QUOTED_RE.findall(text)]
+
+
+def same_quote(st, a, b):
+    """Draft groups a and b quote one passage (QUOTE_SAME) of an authority both cite."""
+    if not (authorities(st, a) & authorities(st, b)):
+        return False
+    for qa in quote_words(st, a):
+        for qb in quote_words(st, b):
+            lo = min(len(qa), len(qb))
+            if lo >= QUOTE_SAME_MIN and len(qa & qb) >= QUOTE_SAME * lo:
+                return True
+    return False
+
+
+# Optional subjects that turn on the party or the motion before the court, not on the law: a draft sentence on one
+# of them goes to its optional paragraph when a current ruling of the version has no sentence on the subject
+# (party_subject_sentences()).
+PARTY_SUBJECTS = ("prose", "unopposed")
+
+
+def party_subject_sentences(st, chosen):
+    """The draft sentences (chosen) on a subject of PARTY_SUBJECTS that some current ruling states nothing on: the
+    sentence belongs in the subject's optional paragraph. Judge Morgan's "However, a document filed pro se, including
+    an objection to a magistrate judge's report and recommendation, is to be liberally construed" stands in two of
+    her five current rulings on reports and recommendations; the other three, for parties with counsel, say nothing
+    of pro se filings."""
+    subjects = {k: rx for k, _l, rx in subjects_for(st.topic) if k in PARTY_SUBJECTS}
+    if not subjects or not st.cur_rids:
+        return set()
+    said = collections.defaultdict(set)       # subject -> current rulings with a sentence on it
+    for b in st.blocks:
+        if b["rid"] not in st.current:
+            continue
+        for u in b["units"]:
+            text = subject_text(u["segs"])
+            for k, rx in subjects.items():
+                if rx.search(text):
+                    said[k].add(b["rid"])
+    cur = set(st.current)
+    out = set()
+    for g in chosen:
+        text = subject_text(st.unit(st.version[g])["segs"])
+        for k, rx in subjects.items():
+            if rx.search(text) and not cur <= said[k]:
+                out.add(g)
+                break
+    return out
+
+
 def orphaned(st, g, chosen):
     """Group g's wording continues the sentence before it in its paragraph, on an optional subject (subjects_for()),
     that the draft does not state: g leans on it (dangles(): "However, liberal construction cannot be used to expand
@@ -1439,39 +1825,95 @@ def orphaned(st, g, chosen):
     return False
 
 
-def fallback(st):
-    """With no version the judge repeats: the usable sentences of the newest of the judge's three newest sections
-    whose usable sentences the judge states most elsewhere (two usable sentences at least)."""
-    def kept(rid):
-        out, prev = [], False
-        for b in st.blocks:
-            if b["rid"] != rid:
-                continue
-            for k, u in enumerate(b["units"]):
-                ok = usable(u) and bool(st.version[u["g"]])
-                # a sentence that leans on the one before it ("The rule allows a defendant to seek dismissal")
-                # stays out with it
-                if (ok and k and not prev and b["units"][k - 1]["para"] == u["para"]
-                        and dangles(prop_text(strip_connective(u["segs"])))):
-                    ok = False
-                if ok:
-                    out.append(u["g"])
-                prev = ok
-        return list(dict.fromkeys(out))
-    best, bk = None, None
-    for rid in st.reps[:FALLBACK_POOL]:
-        gs = kept(rid)
-        if len(gs) < 2:
+def section_groups(st, rid):
+    """The usable sentences of ruling rid's sections on the standard, in its order (each group once); a sentence that
+    leans on the one before it ("The rule allows a defendant to seek dismissal") stays out with it."""
+    out, prev = [], False
+    for b in st.blocks:
+        if b["rid"] != rid:
             continue
-        k = (sum(st.sup[g] for g in gs), len(gs), -st.place[rid])
-        if bk is None or k > bk:
-            best, bk = gs, k
-    if best is None:
-        best = kept(st.reps[0])
-    return best
+        for k, u in enumerate(b["units"]):
+            ok = usable(u) and bool(st.version[u["g"]])
+            if (ok and k and not prev and b["units"][k - 1]["para"] == u["para"]
+                    and dangles(prop_text(strip_connective(u["segs"])))):
+                ok = False
+            if ok:
+                out.append(u["g"])
+            prev = ok
+    return list(dict.fromkeys(out))
 
 
-def assemble(st):
+def fallback_rank(st):
+    """The judge's FALLBACK_POOL newest sections with two usable sentences or more, best first: the one whose usable
+    sentences the judge states most elsewhere (the sum of their support), then the one with more of them, then the
+    newest. [(ruling, groups)]."""
+    out = []
+    for rid in st.reps[:FALLBACK_POOL]:
+        gs = section_groups(st, rid)
+        if len(gs) >= 2:
+            out.append(((sum(st.sup[g] for g in gs), len(gs), -st.place[rid]), rid, gs))
+    out.sort(key=lambda x: x[0], reverse=True)
+    return [(rid, gs) for _k, rid, gs in out]
+
+
+def fallback(st):
+    """With no version the judge repeats: the usable sentences of the section fallback_rank() ranks first (the newest
+    section's when none of the FALLBACK_POOL newest has two)."""
+    rank = fallback_rank(st)
+    st.fb_rank = rank
+    return rank[0][1] if rank else section_groups(st, st.reps[0])
+
+
+def alt_paragraph(st, paras, extras):
+    """The optional paragraph "alt": the judge's other current version of the section (st.alt_template: the sentences
+    that version's draft would hold, assemble() on st.as_version(), in its order and words); in one ruling's section,
+    the section fallback_rank() ranks next; with a version and no other current version, the judge's newest section
+    when it is of no version the draft follows. Left out: the draft's sentences, those another optional paragraph
+    holds, and those that restate the draft (repeats_draft()). Returns the extra (with "view", the Standard whose
+    wordings it uses) or None."""
+    flat = [g for p in paras for g in p]
+    covered = set()
+    for g in flat:
+        covered |= st.props[g]
+    held = set(flat) | {g for e in extras for g in e["groups"]}
+    view, gs, label, n = st, [], ONE_ALT_LABEL, 0
+    if st.fb_rank:
+        if len(st.fb_rank) > 1:
+            rid, gs = st.fb_rank[1]
+            n = 1
+    elif st.alt_template:
+        view = st.as_version(st.alt_template)
+        vparas = assemble(view, alt=False)[0]
+        gs = [g for p in vparas for g in p if st.groups[g]["reps"] & view.current]
+        label, n = ALT_LABEL, len({st.copy[r] for r in st.alt_template})
+    elif st.template and st.reps and st.reps[0] not in st.template:
+        gs, n = section_groups(st, st.reps[0]), 1
+    gs = [g for g in gs if g not in held and view.version[g] and usable(view.unit(view.version[g]))
+          and not repeats_draft(st, g, flat, covered)]
+    if len(gs) < 2 and not (gs and n == 1 and st.fb_rank):
+        return None
+    r = st.order(flat + gs)
+    x = r.index(gs[0])
+    after = -1
+    for i, p in enumerate(paras):
+        if r.index(p[0]) < x:
+            after = i
+    after = place_after(st, paras, after)
+    return {"key": "alt", "label": label, "after": max(after, 0) if paras else -1,
+            "n": max([n] + [shown_n(view, g) for g in gs]), "groups": gs, "view": view}
+
+
+def recency_vote(st, cls):
+    """{group: vote} for alternative wordings of one sentence: each ruling that states one of them votes for the
+    wordings it states, newest first, each vote weighing WORDING_DECAY times the vote of the ruling just newer, so the
+    judge's newest rulings decide (Judge Lemelle's two newest rulings state Little v. Liquid Air in the place where
+    three of April to June 2026 state Stauffer v. Gearhart: Little)."""
+    voters = sorted({r for g in cls for r in st.groups[g]["reps"]}, key=st.place.get)
+    w = {r: WORDING_DECAY ** i for i, r in enumerate(voters)}
+    return {g: sum(w.get(r, 0) for r in st.groups[g]["reps"]) for g in cls}
+
+
+def assemble(st, alt=True, party_rule=True):
     """The draft for one judge and standard. The sentences of the version of the section the judge uses now that
     stand in TEMPLATE_SHARE of its current rulings (counting alternative wordings of one sentence together and taking
     the wording the judge uses most), and stand in one of its three newest; in the judge's order and paragraphs;
@@ -1496,13 +1938,19 @@ def assemble(st):
         return small or bool(fresh and fresh <= reps) or (len(reps & st.current) >= need and bool(reps & newest))
 
     def best(cls):
-        # the wording most current rulings use, then the newest; a wording with words of its own case (case_bound)
-        # gives way to a general one
+        # of alternative wordings of one sentence, the one the judge's newest rulings use (recency_vote), then the one
+        # more current rulings use, then the newest; a wording with words of its own case (case_bound) gives way to a
+        # general one
         if len(cls) > 1:
             plain = [g for g in cls if not case_bound(st, g, [h for h in cls if h != g])]
             if plain:
                 cls = plain
-        return max(cls, key=lambda g: (st.csup[g], st.last[g], st.sup[g], -g))
+        # a wording the current version's rulings state, when one does
+        cls = [g for g in cls if st.csup[g]] or cls
+        if len(cls) == 1:
+            return cls[0]
+        vote = recency_vote(st, cls)
+        return max(cls, key=lambda g: (round(vote[g], 9), st.csup[g], st.last[g], st.sup[g], -g))
     def stated_elsewhere(cls):
         # with a small current pool, a sentence of the newest current ruling alone in the sections, citing authority,
         # that another current ruling's text states word for word, with the same authority, on the last page of its
@@ -1525,10 +1973,11 @@ def assemble(st):
                     return True
         return False
     chosen, short = [], []
-    classes = alt_classes(st, cands)
+    classes = alt_classes(st, cands, contain=True)
     for i, cls in enumerate(classes):
         if enough(set().union(*(G[g]["reps"] for g in cls))) or stated_elsewhere(cls):
             chosen.append(best(cls))
+            st.joined[chosen[-1]] = cls
         else:
             short.append(i)
     # wordings in one place of the judge's sections, each short of the draft alone
@@ -1536,17 +1985,41 @@ def assemble(st):
         cls = [g for k in ks for g in classes[k]]
         if enough(set().union(*(G[g]["reps"] for g in cls))):
             chosen.append(best(cls))
+            st.joined[chosen[-1]] = cls
+    st.fb_rank = None
     if len(chosen) < 2:
         chosen = fallback(st)
     chosen = [g for g in chosen if not orphaned(st, g, chosen)]
     # two sentences of one rule the judge does not state together ("A motion under Rule 60(b) must be made within a
-    # reasonable time." beside Rule 60(c)'s fuller wording): the one more current rulings state, then the fuller
+    # reasonable time." beside Rule 60(c)'s fuller wording): the one more current rulings state, then the fuller; of
+    # two that quote one passage (same_quote()), the first in the judge's order
     drop = set()
     for i, a in enumerate(chosen):
         for b in chosen[i + 1:]:
             if a not in drop and b not in drop and same_rule(st, a, b):
                 drop.add(min((a, b), key=lambda g: (st.csup[g], st.sup[g], len(st.words[g]), -g)))
+    pos = None
+    for i, a in enumerate(chosen):
+        for b in chosen[i + 1:]:
+            if a not in drop and b not in drop and same_quote(st, a, b):
+                if pos is None:
+                    pos = {g: k for k, g in enumerate(st.order([g for g in chosen if g not in drop]))}
+                drop.add(max((a, b), key=lambda g: pos.get(g, -1)))     # the quotation again, later in the section
     chosen = [g for g in chosen if g not in drop]
+    # one ruling's section: with fewer than MIN_RECUR sentences the judge states in two rulings or more, the draft is
+    # the section fallback() picks, whole, and nothing from the other rulings (they are offered: alt_paragraph())
+    if st.fb_rank is None and sum(1 for g in chosen if st.sup[g] >= 2) < MIN_RECUR:
+        fb = fallback(st)
+        chosen = [g for g in fb if not orphaned(st, g, fb)]
+    moved = set()
+    # (not when the judge's sections do not repeat: the draft is then one ruling's section as the judge wrote it)
+    recur = sum(1 for g in chosen if st.sup[g] >= 2) >= MIN_RECUR
+    off = party_subject_sentences(st, chosen) if party_rule and recur else set()
+    if off:
+        before = set(chosen)
+        chosen = [g for g in chosen if g not in off]
+        chosen = [g for g in chosen if not orphaned(st, g, chosen)]
+        moved = before - set(chosen)
 
     # the authorities the judge cites most on the standard (each set of copies counts once)
     auth_n = collections.Counter()
@@ -1570,9 +2043,12 @@ def assemble(st):
     for key, n in top:
         if key in in_draft or n < max(2, TOP_AUTH_SHARE * st.N):
             continue
-        # another wording of a draft sentence that cites the authority itself (not inside a parenthetical)
+        # another wording of a draft sentence that cites the authority itself (not inside a parenthetical); of several
+        # such sentences, the one the most of the judge's rulings cite it for (Judge Fallon's Manguno: the removal
+        # statute's strict construction, not the one ruling's limited-jurisdiction sentence)
+        cands = []
         for g in chosen:
-            seg = None
+            seg, rids, plain = None, set(), 0
             vu = st.unit(st.version[g])
             names = {sc.authority(k)["s"] for k in vu["keys"]}
             if sc.authority(key)["s"] in names:
@@ -1584,17 +2060,23 @@ def assemble(st):
                 lo, hi = sorted((len(u["sh"]), len(vu["sh"])))
                 if lo < SEE_LENGTH * hi or jaccard(u["sh"], vu["sh"]) < SEE_JACCARD:
                     continue
-                seg = next((s for s in u["segs"] if isinstance(s, dict) and s.get("c") == key and s.get("f") != "I"), None)
-                if seg is not None:
-                    break
+                x = next((s for s in u["segs"] if isinstance(s, dict) and s.get("c") == key and s.get("f") != "I"), None)
+                if x is not None:
+                    seg = seg or x
+                    rids.add(st.copy.get(st.blocks[bi]["rid"], st.blocks[bi]["rid"]))
+                    plain += 0 if x.get("sig") or signal_at_end(u["segs"][:u["segs"].index(x) + 1]) else 1
             if seg is not None:
-                add = {k: v for k, v in seg.items() if k in ("c", "pin")}
-                keep = [t for t in (seg.get("tail") or []) if isinstance(t, str) and WEIGHT_PAREN_RE.fullmatch(t.strip())]
-                if keep:
-                    add["tail"] = keep
-                seealso.setdefault(g, []).append(add)
-                in_draft.add(key)
-                break
+                cands.append((len(rids), -len(cands), g, seg, plain * 2 >= len(rids)))
+        if cands:
+            _n, _k, g, seg, plain = max(cands, key=lambda c: (c[0], c[1]))
+            add = {k: v for k, v in seg.items() if k in ("c", "pin")}
+            keep = [t for t in (seg.get("tail") or []) if isinstance(t, str) and WEIGHT_PAREN_RE.fullmatch(t.strip())]
+            if keep:
+                add["tail"] = keep
+            if plain:
+                add["plain"] = 1     # the judge cites it for the sentence with no signal (Judge Morgan's Little)
+            seealso.setdefault(g, []).append(add)
+            in_draft.add(key)
 
     # an authority the judge cites most for a rule that a draft sentence states in other words (the checklist's
     # proposition, standards_checklist.py): "see also" on that sentence ("accept all well-pleaded facts as true ...
@@ -1650,7 +2132,26 @@ def assemble(st):
             if hist:
                 a["tail"] = list(a.get("tail") or []) + [hist]
                 in_draft.update(c["c"] for c in hist["c"] if c.get("c"))
-        adds.sort(key=lambda a: cite_rank(a["c"]))
+        adds.sort(key=lambda a: (not a.get("plain"), cite_rank(a["c"])))
+    # Subsequent history (rule 10.7) the judge's rulings give an authority the draft cites, where the wording chosen
+    # gives none: the draft's first citation of it carries it (Judge Papillion's Crane v. City of Arlington, "abrogated
+    # on other grounds by Tuttle v. Gallegos" three times in her newest qualified-immunity ruling).
+    seen = set()
+    for g in st.order(chosen):
+        for x in st.unit(st.version[g])["segs"]:
+            if not (isinstance(x, dict) and x.get("c")):
+                continue
+            key = x["c"]
+            tails = [t for t in x.get("tail") or [] if isinstance(t, dict)]
+            if key not in seen and x.get("f") != "I" and not any(t.get("h") for t in tails):
+                hist = history_of(st, key)
+                if hist:
+                    seealso.setdefault(g, []).append({"hist": key, "tail": hist})
+                    in_draft.update(c["c"] for c in hist["c"] if c.get("c"))
+            seen.add(key)
+            for t in tails:
+                seen.update(c.get("c") for c in t.get("c") or [] if isinstance(c, dict))
+        seen.update(a["c"] for a in seealso.get(g, []) if a.get("c"))
 
     order = st.order(chosen)
     brk = st.breaks(order)
@@ -1659,10 +2160,27 @@ def assemble(st):
         if b or not paras:
             paras.append([])
         paras[-1].append(g)
+    # the draft's first sentence, when its wording leans on a sentence before it in its first clause ("28 U.S.C.
+    # \u00a7 1404(a), in turn, instructs"), takes a wording of the same sentence that stands alone ("28 U.S.C. \u00a7 1404(a)
+    # provides:"), the one the judge's newest rulings use
+    if paras and st.version[paras[0][0]] and MID_CONNECTIVE_RE.match(opening_text(st.unit(st.version[paras[0][0]]))):
+        g = paras[0][0]
+        steady = [m for m in st.groups[g]["members"] if usable(st.unit(m)) and not flawed(st.unit(m))
+                  and not MID_CONNECTIVE_RE.match(opening_text(st.unit(m)))]
+        if steady:
+            st.version[g] = steady[0]
     extras = optional(st, set(order), paras)
     top_extra = most_cited(st, set(order), paras, extras, auth_n, in_draft)
     if top_extra:
         extras.append(top_extra)
+    settle_options(st, paras, extras)
+    if moved - {g for e in extras for g in e["groups"]}:
+        # a sentence the party rule takes from the draft that no optional paragraph offers stays in the draft
+        return assemble(st, alt=alt, party_rule=False)
+    if alt:
+        other = alt_paragraph(st, paras, extras)
+        if other:
+            extras.append(other)
     return paras, extras, auth_n, in_draft, seealso
 
 
@@ -1778,7 +2296,7 @@ def most_cited(st, used, paras, extras, auth_n, in_draft):
     if not groups:
         return None
     groups = [g for g in st.order(flat + groups) if g in groups]
-    return {"key": "cited", "label": "Authorities the judge cites most", "after": len(paras) - 1,
+    return {"key": "cited", "label": "Authorities the judge cites most", "after": option_after(st, paras, groups),
             "n": max(shown_n(st, g) for g in groups), "groups": groups}
 
 
@@ -1793,7 +2311,7 @@ EXTRA_SUBJECTS = [
         r"|\bfail(?:s|ed|ure)? to (?:file (?:a|an|any) )?(?:oppos(?:e|ition)\b|respon(?:d|se) to (?:the|a|an) motion)"
         r"|\bLocal (?:Civil )?Rule 7\.5\b|\bL\.R\. ?7\.5\b", re.I), None),
     ("cross", "Cross-motions", re.compile(r"cross[- ]motions?", re.I), None),
-    ("trialburden", "The movant's burden at trial", re.compile(r"(?:moving party|movant) (?:will )?bears? the burden (?:of proof )?at trial|on which the (?:moving party|movant) (?:will )?bears?|burden of proof at trial(?=[^.]{0,80}\bmov)", re.I), None),
+    ("trialburden", "The movant's burden at trial", re.compile(r"(?:moving party|movant) (?:will )?(?:bears?|carries) the burden (?:of proof )?at trial|on which the (?:moving party|movant) (?:will )?(?:bears?|carries)|burden of proof at trial(?=[^.]{0,80}\bmov)", re.I), None),
     ("qi", "Qualified immunity", re.compile(r"qualified immunity", re.I), None),
     ("r9b", "Rule 9(b)", re.compile(r"(?<![\d.])9\(b\)|circumstances constituting fraud|who, what, when, where", re.I), None),
     ("attack", "Facial and factual attacks", re.compile(r"facial attack|factual attack|facial challenge|factual challenge", re.I), None),
@@ -1806,7 +2324,10 @@ EXTRA_SUBJECTS = [
     ("nonmovant", "The nonmovant's burden", re.compile(
         r"go (?:beyond|outside) the pleadings|conclus(?:ory|\[ory\]) allegations|scintilla of evidence|speculative theories"
         r"|unsubstantiated assertions|metaphysical doubt|improbable inferences", re.I), {"r56"}),
-    ("outside", "Matters outside the pleadings", re.compile(r"outside (?:of )?the pleadings?|beyond the pleadings|12\(d\)|convert(?:ed|s|ing)? (?:the|a|it|that) (?:Rule 12\(b\)\(6\) )?(?:motion )?(?:in)?to", re.I),
+    ("outside", "Matters outside the pleadings", re.compile(r"outside (?:of )?the pleadings?|beyond the pleadings|12\(d\)|convert(?:ed|s|ing)? (?:the|a|it|that) (?:Rule 12\(b\)\(6\) )?(?:motion )?(?:in)?to"
+                                                         r"|\b(?:limit|confine)s? itself to the (?:contents of the )?(?:pleadings?|complaint)|\blimited to the contents of the pleadings?"
+                                                         r"|documents attached to (?:either )?(?:a|the) motion to dismiss"
+                                                         r"|\blimited to the complaint,? (?:and )?(?:any )?documents attached", re.I),
      {"r12b6", "r12c", "r12b1", "r12b2", "r12b3", "r12b5", "r12e", "r12f", "r9b", "amend"}),
     ("notice", "Judicial notice", re.compile(r"judicial notice|public record", re.I), None),
     ("amend", "Leave to amend", re.compile(
@@ -1814,7 +2335,9 @@ EXTRA_SUBJECTS = [
         r"|\b(?:amendment|amend|amended (?:complaint|pleading))\b[^.]{0,80}\bfutil|\bfutil(?:e|ity)\b[^.]{0,60}\bamend", re.I), None),
     ("bench", "Bench trial", re.compile(r"bench trial|non-?jury (?:trial|case)|sitting without a jury", re.I), None),
     ("tro", "Temporary restraining orders", re.compile(r"temporary restraining orders?|\bTROs?\b|65\(b\)", re.I), {"injunction"}),
-    ("officer", "Federal officer removal", re.compile(r"(?<![\d.])1442\b|federal officer", re.I), {"remand"}),
+    ("convention", "The New York Convention", re.compile(
+        r"\bConvention\b(?! on (?:the )?Rights)|Foreign Arbitral Awards|9 U\.S\.C\. §§? ?20[1-8]\b", re.I), {"arbitration"}),
+    ("officer", "Federal officer removal", re.compile(r"(?<![\d.])1442\b|federal officer|color of (?:federal )?office\b", re.I), {"remand"}),
     ("diversity", "Diversity jurisdiction", re.compile(
         r"complete(?:ly)? diver|diversity of citizenship|citizens? of (?:a )?different states|diverse citizenship"
         r"|\bcitizenship of (?:each|every|all|an? )|\bdomicil", re.I), {"remand", "joinder", "r12b1"}),
@@ -1851,7 +2374,7 @@ def subjects_for(topic):
 # first words ("such as", "those who", "held that courts", "this Court" are not).
 DANGLE_OPEN_RE = re.compile(
     r"^(?:This|These|That|Those|Such|They|Them|Their|Its|His|Her|He|She)\b(?!\s+(?:[Cc]ourt|Circuit)\b)"
-    r"|^The [Rr]ule\b(?!\s+(?:of|that|is\s+well)\b)"
+    r"|^The [Rr]ule\b(?!\s+(?:of|that|is\s+well|against|in|for|on|under|requiring|governing)\b|\s+\d)"   # not "The rule against claim splitting", "The Rule 56(d) movant"
     r"|^It\b(?!\s+is\s+(?:well|long|axiomatic|clear|settled|true|black[- ]letter|beyond|undisputed|important|necessary|"
     r"appropriate|proper|generally|also well|the (?:movant|moving|plaintiff|defendant|party|burden|province|duty|role|"
     r"function|court|law|rule|policy)|not (?:the|enough|necessary|sufficient|uncommon|unusual|unreasonable))\b)"
@@ -1862,13 +2385,22 @@ DANGLE_OPEN_RE = re.compile(
     r"Additionally|Also|Still|But|And|Yet|However|Nevertheless|Nonetheless|Indeed|Further|Rather|In addition|"
     r"In short|In sum|Of course|Notably|Importantly|In fact|In particular|Specifically|For example|For instance|In turn|"
     r"At the same time|Put another way|Said differently|Stated another way|In this regard|To be sure)\b")
+# a connective set off in a sentence's first clause ("28 U.S.C. \u00a7 1404(a), in turn, instructs"; "The rule, however,")
+MID_CONNECTIVE = (r"^(?:[^.;:“\"]|(?<=[A-Z])\.){0,90}?(?<!\band)(?<!\bor),\s+(?:however|though|then|instead|too|therefore|"
+                  r"thus|moreover|nevertheless|nonetheless|in turn|further|furthermore|additionally|likewise|similarly|"
+                  r"accordingly|consequently|conversely|in addition|in other words|by contrast|in contrast|as such)\s*,")
+MID_CONNECTIVE_RE = re.compile(MID_CONNECTIVE)
+
+
+def opening_text(u):
+    return prop_text(u["segs"]).lstrip("“\"‘'([ ")
 DANGLE_ANY_RE = re.compile(
-    r"^[^.;:“\"]{0,90}?(?<!\band)(?<!\bor),\s+(?:however|though|then|instead|too|therefore|thus|moreover|nevertheless)\s*,"
+    MID_CONNECTIVE +
     r"|^(?!(?:If|When|Where|Once|Because|Although|Though|While|Unless|Until|Before|After|Since|Whether|Even if|"
     r"Even though|Whenever|Wherever)\b)[^.;“\"]{0,80}?,\s+(?:it|they|he|she)\s+(?!is\s+(?:well|long|clear|settled|axiomatic))"
     r"|^[^.]{0,80}?\bsuch\s+(?!(?:as|that)\b)[a-z]"
     r"|^[^.]{0,200}?\b(?:these|those)\s+(?!(?:who|whom|whose|which|that|of|in|with|at|on|for|from|to)\b)[a-z]"
-    r"|^[^.]{0,60}?(?:\bthis|\b(?:of|to|in|on|with|for|by|under|from|at|upon|given|despite|meets?|meeting|satisf(?:y|ies|ied)"
+    r"|^[^.]{0,60}?(?:\bthis|\b(?i:of|to|in|on|with|for|by|under|from|at|upon|given|despite|meets?|meeting|satisf(?:y|ies|ied)"
     r"|carr(?:y|ies|ied)|bears?|sustains?|discharges?)\s+that)\s+"
     r"(?:(?!Court\b|Circuit\b|[Dd]istrict\b|[Ss]tate\b|an?\b|the\b)[“\"‘]?[\w’'-]+[”\"’,]?\s+){0,2}?(?:limitations?|limits|rules?|standards?|tests?|requirements?|"
     r"roles?|functions?|tasks?|capacity|duty|duties|obligations?|responsibilit(?:y|ies)|statutes?|sections?|"
@@ -1951,11 +2483,17 @@ SAME_RULE_WORDS = 0.25
 def repeats_draft(st, g, flat, covered):
     """Whether group g repeats a draft sentence: another wording of one (st.alternative), most of its words
     (DUP_WORDS), or every proposition of the checklist it states with a third of its words (ALT_WORDS), or with
-    SAME_RULE_WORDS of the words of a draft sentence stating one of those propositions."""
+    SAME_RULE_WORDS of the words of a draft sentence stating one of those propositions, or with an authority of a
+    draft sentence stating one of them (authorities())."""
     for h in flat:
         if st.alternative(g, h) or jaccard(st.words[g], st.words[h]) >= DUP_WORDS:
             return True
     if st.props[g] and st.props[g] <= covered:
+        # every rule it states stands in the draft, and a draft sentence stating one of them cites its authority
+        # (Little v. Liquid Air for the nonmovant's burden in Judge Vitter's older template; Celotex at 323)
+        A = authorities(st, g)
+        if A and any(st.props[g] & st.props[h] and A & authorities(st, h) for h in flat):
+            return True
         return any(jaccard(st.words[g], st.words[h]) >= (SAME_RULE_WORDS if st.props[g] & st.props[h] else ALT_WORDS)
                    for h in flat)
     return False
@@ -1979,8 +2517,8 @@ SEQUENCE_RE = re.compile(r"^[“\"‘' ]*(?:Second|Third|Fourth|Fifth|Next|Final
 # An optional paragraph runs on into the judge's next paragraph when that paragraph opens on the subject, and there
 # while its sentences stay on the subject or lean on the one before: RUN_PARAS of the judge's paragraphs and RUN_MAX
 # sentences at most.
-RUN_PARAS = 2
-RUN_MAX = 10
+RUN_PARAS = 4
+RUN_MAX = 14
 
 
 def leads_into(st, h, f):
@@ -2047,7 +2585,10 @@ def extra_run(st, g, rx, others, used, taken, flat, covered):
         text = subject_text(u["segs"])
         if h in used or h in taken or (any(r.search(text) for r in others) and not rx.search(text)):
             break
-        ok = usable(u) and st.sup[h] >= 2 and h not in out and offerable(st, h) and not repeats_draft(st, h, flat, covered)
+        # a sentence of one ruling stands in the run when it is on the subject (Olmstead's broad construction of the
+        # federal officer removal statute; Hale v. King on leave to amend a pro se complaint)
+        ok = (usable(u) and (st.sup[h] >= 2 or bool(rx.search(text))) and h not in out and offerable(st, h)
+              and not repeats_draft(st, h, flat, covered))
         if u["para"] != para:
             # the judge's next paragraph continues the paragraph when it opens on the subject with a sentence that
             # can stand here (RUN_PARAS paragraphs at most)
@@ -2063,7 +2604,88 @@ def extra_run(st, g, rx, others, used, taken, flat, covered):
             out.append(h)
         gap = not ok        # whether the sentence just before the next one is left out
         k += 1
+    if len(out) < RUN_MAX:
+        out = run_more(st, out, rx, others, used, taken, flat, covered, lead)
     return out, lead
+
+
+def run_more(st, out, rx, others, used, taken, flat, covered, lead=None):
+    """The run out with the sentences the subject's other rulings state in it: each recurring usable sentence that
+    stands, in LEAD_SHARE of the rulings that state a sentence of the run (two at least), among the run's sentences or
+    right after them while they stay on the subject (the paragraph's end, a draft sentence, a sentence of another
+    optional paragraph or on another subject ends it; RUN_PARAS paragraphs), in the judge's order; RUN_MAX sentences
+    at most. Judge Vance's pro se rulings go on from Jones v. Alfred to Johnson v. Atkins, which the newest one does
+    not state."""
+    cohort = [r for r in st.reps if any(r in st.where[h] for h in out)]
+    if len(cohort) < 2:
+        return out
+    need = max(2, math.ceil(LEAD_SHARE * len(cohort)))
+    count = collections.Counter()
+    for rid in cohort:
+        pos = [st.where[h][rid] for h in out if rid in st.where[h]]
+        bi = pos[0][0]
+        idx = [ui for b, ui in pos if b == bi]
+        units = st.blocks[bi]["units"]
+        lo, hi = min(idx), max(idx)
+        para, paras_in, seen = units[lo]["para"], 1, set()
+        for k in range(lo, len(units)):
+            u = units[k]
+            h = u["g"]
+            if k > hi:
+                text = subject_text(u["segs"])
+                if h in used or h in taken or (any(r.search(text) for r in others) and not rx.search(text)):
+                    break
+                if u["para"] != para:
+                    if paras_in >= RUN_PARAS or not rx.search(text):
+                        break
+                    para, paras_in = u["para"], paras_in + 1
+            if h not in out:
+                seen.add(h)
+        count.update(seen)
+    add = []
+    for h in sorted(count, key=lambda x: (-count[x], x)):
+        if count[h] < need or h in used or h in taken or not st.version[h] or st.sup[h] < 2:
+            continue
+        u = st.unit(st.version[h])
+        if not usable(u) or not offerable(st, h) or repeats_draft(st, h, flat, covered):
+            continue
+        text = subject_text(u["segs"])
+        if any(r.search(text) for r in others) and not rx.search(text):
+            continue
+        if any(st.alternative(h, x) or jaccard(st.words[h], st.words[x]) >= DUP_WORDS for x in out + add):
+            continue
+        add.append(h)
+        if len(out) + len(add) >= RUN_MAX:
+            break
+    if not add:
+        return out
+    r = st.order(out + add)
+    res = list(out)
+    for h in sorted(add, key=r.index):
+        i = 0
+        for j, x in enumerate(res):
+            if r.index(x) < r.index(h):
+                i = j + 1
+        if i == 0 and (lead is not None or dangles(opening(st, h, strip=False))):
+            i = 1               # the run's first sentence stays first: it leans on the draft, or the new one leans
+        res.insert(i, h)
+    return res
+
+
+def option_breaks(st, groups):
+    """The sentences of an optional paragraph that start a paragraph of their own: where most of the judge's rulings
+    that hold the two sentences one right after the other start a new paragraph between them (the newest decides a
+    tie): Judge Ashe's federal officer removal paragraph is three paragraphs."""
+    out = set()
+    for a, b in zip(groups, groups[1:]):
+        votes = []
+        for rid in st.reps:                   # newest first
+            v = st._break_at(a, b, rid, groups)
+            if v is not None:
+                votes.append(v)
+        if votes and (2 * sum(votes) > len(votes) or (2 * sum(votes) == len(votes) and votes[0])):
+            out.add(b)
+    return out
 
 
 def optional(st, used, paras):
@@ -2100,49 +2722,158 @@ def optional(st, used, paras):
             continue
         if key in RELATED_SUBJECTS:
             rx = re.compile("|".join([rx.pattern] + [r.pattern for k, _l, r in subjects if k in RELATED_SUBJECTS[key]]), rx.flags)
-        # each sentence on the subject, its wordings together, in the wording of the judge's recent rulings
-        reps = []
-        for cls in alt_classes(st, gs):
-            n = len(set().union(*(st.groups[g]["reps"] for g in cls)))
-            if n < least:
-                continue
-            # a wording framed on the case before the court ("Because plaintiff is a pro se litigant, ...") gives way
-            g = max(cls, key=lambda x: (not dangles(opening(st, x)), not CASE_FRAME_RE.match(opening(st, x)),
-                                        st.rsup[x], st.last[x], st.sup[x], -x))
-            reps.append((g, n, max(st.last[x] for x in cls)))
         others = [r for k, _l, r in subjects if k != key and k not in RELATED_SUBJECTS.get(key, ())]
-        for g, n, last in sorted(reps, key=lambda r: (not dangles(opening(st, r[0])), not CASE_FRAME_RE.match(opening(st, r[0])),
-                                                      r[2], r[1], -r[0]), reverse=True):
-            if g in taken:
-                continue
-            groups, lead = extra_run(st, g, rx, others, used, taken, flat, covered)
-            if not groups:
-                continue
+        # the other subjects that have sentences of their own to offer
+        rivals = [r for k, _l, r in subjects if k != key and k not in RELATED_SUBJECTS.get(key, ())
+                  and any(h not in taken for h in by.get(k, ()))]
+        # the sentences on the subject in the order they are tried, each its wordings in the order they are tried;
+        # the next wording when a wording's paragraph cannot stand (its first sentence leans on a sentence no
+        # paragraph can have)
+        found = None
+        for ws in option_classes(st, gs, least, rivals):
+            for g in ws:
+                if g in taken:
+                    continue
+                groups, lead = extra_run(st, g, rx, others, used, taken, flat, covered)
+                if groups:
+                    found = (groups, lead)
+                    break
+            if found:
+                break
+        if found:
+            groups, lead = found
             taken.update(groups)
-            r = st.order(flat + groups)
-            x = r.index(groups[0])
-            after = -1
-            if lead is not None:
-                after = next(i for i, p in enumerate(paras) if lead in p)
-            else:
-                for i, p in enumerate(paras):
-                    if r.index(p[0]) < x:
-                        after = i
-            if lead is None:
-                after = place_after(st, paras, after)
-            out.append({"key": key, "label": label, "after": max(after, 0) if paras else -1,
-                        "n": max(shown_n(st, h) for h in groups), "groups": groups, "_at": x})
-            break
+            out.append({"key": key, "label": label, "after": option_after(st, paras, groups, lead, general=False),
+                        "n": max(shown_n(st, h) for h in groups), "groups": groups})
     core = core_rules(st, used, paras, out)
     if core:
         out.append(core)
-    # paragraphs after one draft paragraph stand in the judge's order
-    if out:
-        r = st.order(flat + [e["groups"][0] for e in out])
-        out.sort(key=lambda e: (e["after"], r.index(e["groups"][0])))
-    for e in out:
-        e.pop("_at", None)
+    order_options(st, paras, out)
     return out
+
+
+def option_classes(st, gs, least, rivals=()):
+    """The sentences of groups gs on one subject, their alternative wordings together (a class of st.alternative)
+    when least rulings or more state one, each a list of its wordings: first the sentence the judge's current and
+    recent rulings repeat most (pool_share(); Judge Lemelle's thirteen rulings that the Court is "limited to the
+    contents of the pleadings" before three that it "must limit itself to" them), then the newest; a sentence framed
+    on the case before the court ("Because plaintiff is a pro se litigant, ...") last, and before the pool's count a
+    sentence that also states another subject with sentences of its own to offer (rivals: "the amount in controversy
+    must exceed $75,000, and there must be complete diversity" gives way, for diversity, to Judge Vance's twelve
+    rulings on parties of one state). Within a sentence, a wording two rulings or more state before one ruling's
+    newer wording, then the wording of the recent rulings, then the newest."""
+    reps = []
+    for cls in alt_classes(st, gs):
+        n = len(set().union(*(st.groups[g]["reps"] for g in cls)))
+        if n < least:
+            continue
+        ws = sorted(cls, key=lambda x: (not CASE_FRAME_RE.match(opening(st, x)),
+                                        st.sup[x] >= 2, st.rsup[x], st.last[x], st.sup[x], -x), reverse=True)
+        solo = not any(r.search(subject_text(st.unit(st.version[x])["segs"])) for x in cls for r in rivals)
+        reps.append((ws, n, max(st.last[x] for x in cls), pool_share(st, cls), solo))
+    reps.sort(key=lambda r: (not CASE_FRAME_RE.match(opening(st, r[0][0])), r[4], r[3], r[2], r[1], -r[0][0]),
+              reverse=True)
+    return [r[0] for r in reps]
+
+
+def pool_share(st, cls):
+    """(current rulings, recent rulings) that state a sentence of the wordings cls."""
+    reps = set().union(*(st.groups[g]["reps"] for g in cls))
+    return (len(reps & st.current), len(reps & st.recent))
+
+
+def shares_ruling(st, groups, flat):
+    """Whether one of the judge's rulings holds a sentence of groups and a draft sentence (flat)."""
+    rids = set()
+    for h in flat:
+        rids.update(st.where[h])
+    return any(rids.intersection(st.where[g]) for g in groups)
+
+
+def opens_section(st, g):
+    """Whether group g's sentence opens the judge's section in half or more of the rulings that state it ("Federal
+    Courts are Courts of limited jurisdiction." in Judge Zainey's Rule 12(b)(1) rulings that state it)."""
+    w = st.where[g]
+    return bool(w) and 2 * sum(1 for _bi, ui in w.values() if ui == 0) >= len(w)
+
+
+def option_after(st, paras, groups, lead=None, general=True):
+    """The draft paragraph an optional paragraph of groups goes after, -1 before the first: after the draft paragraph
+    that holds the sentence its first sentence leans on (lead); else after the last draft paragraph whose first sentence
+    comes before its first sentence in the judge's order (st.order()), -1 when none does (Kokkonen's "Federal courts are
+    courts of limited jurisdiction" opens Judge Guidry's remand sections), past the paragraphs that refer back
+    (place_after()); after the draft's last paragraph when no ruling of the judge's holds its first sentence and a draft
+    sentence: an optional paragraph from another form of the section (Judge Guidry's federal officer paragraph), whose
+    place in its own section says nothing of the draft's, or before the first when it states general rules (general:
+    "Other rules the judge states", "Authorities the judge cites most") and its first sentence opens the judge's
+    section (opens_section()). A paragraph on a subject (federal officer removal) opens only the sections on it."""
+    if not paras:
+        return -1
+    flat = [g for p in paras for g in p]
+    if lead is not None:
+        return next(i for i, p in enumerate(paras) if lead in p)
+    if not shares_ruling(st, groups[:1], flat):
+        return -1 if general and opens_section(st, groups[0]) else len(paras) - 1
+    r = st.order(flat + list(groups))
+    x = r.index(groups[0])
+    after = -1
+    for i, p in enumerate(paras):
+        if r.index(p[0]) < x:
+            after = i
+    return place_after(st, paras, after)
+
+
+def order_options(st, paras, extras):
+    """Optional paragraphs after one draft paragraph, in place: first one whose first sentence leans on the sentence
+    before it (dangles() with its connective: "Otherwise, if matters outside the pleading are presented ..." leans on
+    the draft paragraph's last sentence), then in the judge's order."""
+    if not extras:
+        return extras
+    flat = [g for p in paras for g in p]
+    r = st.order(flat + [e["groups"][0] for e in extras])
+    extras.sort(key=lambda e: (e["after"], not dangles(opening(st, e["groups"][0], strip=False)), r.index(e["groups"][0])))
+    return extras
+
+
+def settle_options(st, paras, extras):
+    """The optional paragraphs as the draft offers them: a sentence of "Authorities the judge cites most" on the
+    subject of another optional paragraph joins that paragraph, in the judge's order (Howery's sentence on factual
+    disputes under the federal officer removal statute opens Judge Guidry's federal officer paragraph), unless it would
+    open the paragraph leaning on a sentence before it; "Authorities the judge cites most" goes where its first sentence
+    stands in the judge's order (option_after()); then order_options()."""
+    cited = next((e for e in extras if e["key"] == "cited"), None)
+    if cited:
+        subjects = subjects_for(st.topic)
+        rxs = {}
+        for k, _l, rx in subjects:
+            rel = RELATED_SUBJECTS.get(k)
+            rxs[k] = re.compile("|".join([rx.pattern] + [r.pattern for k2, _l2, r in subjects if k2 in rel]), rx.flags) if rel else rx
+        keep = []
+        for g in cited["groups"]:
+            text = subject_text(st.unit(st.version[g])["segs"])
+            key = next((k for k, _l, rx in subjects if rx.search(text)), None)
+            host = next((e for e in extras if e is not cited and e["key"] == key), None) if key else None
+            if host is None and key:
+                # a related subject's sentence joins the paragraph of the subject it belongs to
+                host = next((e for e in extras if e is not cited and e["key"] in rxs and key in RELATED_SUBJECTS.get(e["key"], ())), None)
+            if host is not None:
+                # in the judge's order where a ruling holds it beside the paragraph's sentences, else at its end
+                gs = ([h for h in st.order(host["groups"] + [g]) if h in host["groups"] or h == g]
+                      if shares_ruling(st, [g], host["groups"]) else host["groups"] + [g])
+                if not (gs[0] == g and dangles(opening(st, g))):
+                    host["groups"] = gs
+                    host["n"] = max(host["n"], shown_n(st, g))
+                    if gs[0] == g and host["key"] != "core":
+                        host["after"] = option_after(st, paras, gs, general=False)
+                    continue
+            keep.append(g)
+        if keep:
+            cited["groups"] = keep
+            cited["n"] = max(shown_n(st, g) for g in keep)
+            cited["after"] = option_after(st, paras, keep)
+        else:
+            extras.remove(cited)
+    return order_options(st, paras, extras)
 
 
 RESTATE_SHARE = 0.8
@@ -2165,7 +2896,7 @@ def authorities(st, g):
     """The authorities group g's wording cites: case keys, and the sections of the statutes and rules it cites
     ("28 U.S.C. § 636(b)(1)(C)" -> "28 U.S.C. § 636")."""
     u = st.unit(st.version[g])
-    out = set(u["keys"])
+    out = set(u.get("keys") or ())
     for s in _walk(u["segs"]):
         if "lit" in s:
             out.add(re.sub(r"\(.*$", "", s["lit"]).strip(" .,;"))
@@ -2184,13 +2915,33 @@ def restates_cited(st, g, flat):
     return any(A & authorities(st, h) and len(W & _stems(st.words[h])) >= CITED_SHARE * len(W) for h in flat)
 
 
+# A rule the judge states in other words in each ruling is offered in a wording of one ruling only when the sentence
+# cites its authority and does not point into a list (CORE_LIST_RE, read past a leading connective: "Finally, the
+# fourth requirement is ...", "... adjust its
+# typical § 1404(a) analysis in three ways.", a sentence ending in a colon).
+CORE_LIST_RE = re.compile(r"^\W*(?:The\s+)?(?:first|second|third|fourth|fifth|sixth|last|final)\s+(?:requirement|element|factor|prong|step|"
+                          r"inquiry|question|consideration|condition|part)s?\b|\b(?:in|by)\s+(?:two|three|four|five|six|several)\s+"
+                          r"(?:ways|respects|steps)\b|:\s*$", re.I)
+
+
+def core_single(st, g):
+    """Whether group g's wording, the judge's sentence of one ruling, can stand for a rule in "Other rules the judge
+    states": it cites an authority (cites_any()) and does not point into a list (CORE_LIST_RE)."""
+    u = st.unit(st.version[g])
+    return cites_any(u) and not CORE_LIST_RE.search(opening(st, g).strip())
+
+
 def core_rules(st, used, paras, extras):
     """The optional paragraph "Other rules the judge states": for each rule of the checklist that the judge's sentences
-    state in CORE_SHARE of the judge's recent rulings on the standard (two at least) and that neither the draft nor
-    another optional paragraph states, the judge's recurring sentence stating it (its wordings counted together, in
-    the wording of the judge's recent rulings; one that leans on the sentence before it or repeats a draft sentence
-    gives way to the next), the rules the judge states most first, CORE_MAX at most; in the judge's order, after the
-    draft paragraph whose sentences come before them. None when the draft states every such rule."""
+    state in CORE_SHARE of the judge's recent rulings on the standard (two at least, the rulings counted whatever the
+    wording) and that neither the draft nor another optional paragraph states, the judge's sentence stating it: its
+    recurring wording (its wordings counted together, in the wording of the judge's recent rulings), else, when the
+    judge states the rule in other words in each ruling, the wording of the version of the section the draft follows,
+    else the newest ("A federal court may exercise personal jurisdiction over a nonresident defendant if (1) ...",
+    which Judge St. John's newest ruling states as "Louisiana's long-arm statute reaches to the extent the Fourteenth
+    Amendment allows"); one that leans on the sentence before it or repeats a draft sentence gives way to the next;
+    the rules the judge states most first, CORE_MAX at most; in the judge's order, after the draft paragraph whose
+    sentences come before them. None when the draft states every such rule."""
     flat = [g for p in paras for g in p]
     xs = [g for e in extras for g in e["groups"]]
     covered = set()
@@ -2210,11 +2961,11 @@ def core_rules(st, used, paras, extras):
             continue
         gs = [g for g in range(len(st.groups)) if g not in taken and g not in picked and p in st.props[g] and offerable(st, g)]
         best, bk = None, None
-        for cls in (alt_classes(st, gs) if gs else ()):
+        for cls in (alt_classes(st, gs, contain=True) if gs else ()):
             n = len(set().union(*(st.groups[g]["reps"] for g in cls)))
-            if n < 2:
-                continue
-            for g in sorted(cls, key=lambda x: (st.rsup[x], st.last[x], st.sup[x], -x), reverse=True):
+            # a wording that cites its authority first, then the wording of the judge's recent rulings
+            for g in sorted(cls, key=lambda x: (cites_any(st.unit(st.version[x])), st.rsup[x], st.last[x], st.sup[x], -x),
+                            reverse=True):
                 if dangles(opening(st, g)) or repeats_draft(st, g, flat + picked, covered):
                     continue
                 # a sentence that holds a draft sentence's words ("All reasonable inferences are drawn in favor of
@@ -2223,14 +2974,17 @@ def core_rules(st, used, paras, extras):
                 # new rule alone
                 if restates(st, g, flat) or restates_cited(st, g, flat):
                     continue
-                k = (not (st.props[g] & covered), n, st.last[g], -g)
+                if n < 2 and not core_single(st, g):
+                    continue
+                # a recurring wording first; of wordings of one ruling each, the draft's version's, then the newest
+                k = (n >= 2, not (st.props[g] & covered), n, n < 2 and st.csup[g] > 0, st.last[g], -g)
                 if bk is None or k > bk:
                     best, bk = g, k
                 break
         if best is None:
             continue
         picked.append(best)
-        support[best] = bk[1]
+        support[best] = bk[2]
         covered |= st.props[best]
         if len(picked) >= CORE_MAX:
             break
@@ -2239,12 +2993,7 @@ def core_rules(st, used, paras, extras):
     r = st.order(flat + picked)
     picked.sort(key=r.index)
     x = r.index(picked[0])
-    after = -1
-    for i, p in enumerate(paras):
-        if r.index(p[0]) < x:
-            after = i
-    after = place_after(st, paras, after)
-    return {"key": "core", "label": "Other rules the judge states", "after": max(after, 0) if paras else -1,
+    return {"key": "core", "label": "Other rules the judge states", "after": option_after(st, paras, picked),
             "n": max(shown_n(st, g) for g in picked), "groups": picked}
 
 
@@ -2398,6 +3147,9 @@ def _norm_words(t):
     return [w for w in re.findall(r"[a-z0-9]+", (t or "").lower()) if w not in CAPTION_SMALL and w not in ("et", "al", "v", "vs")]
 
 
+OWN_PARTICLES = {"de", "la", "le", "les", "du", "des", "del", "della", "di", "da", "van", "von", "der", "den", "pour", "au", "aux", "et", "y"}
+
+
 def own_case(name, rid, caption=None):
     """A ruling's name in the ruling's own letters: a caption's accents ('Lycée Français' where the PACER title has
     'Lycee Francais'); a word the ruling's text writes with a capital inside ('LaCour', 'PennyMac') where the name
@@ -2427,6 +3179,12 @@ def own_case(name, rid, caption=None):
             inner = [(c, f) for f, c in forms.items() if re.search(r"[a-z][A-Z]", f)]
             if inner and max(inner)[0] >= forms.get(core, 0):       # a capital inside is the writer's choice
                 new = max(inner)[1]
+        if raw and i and core.lower() in OWN_PARTICLES and core[:1].isupper() and not w.endswith(".") and i + 1 < len(words):
+            # a particle the ruling writes in lower case inside the name ("Lycée Français International de la Louisiane")
+            nxt = re.sub(r"[^\w].*$", "", words[i + 1])
+            pair = collections.Counter(m.group(1) for m in re.finditer(r"(?<![\w])(" + re.escape(core) + r")\s+" + re.escape(nxt) + r"(?![\w])", raw, re.I)) if nxt else {}
+            if pair.get(core.lower(), 0) > pair.get(core, 0):
+                new = core.lower()
         if raw and core.isupper() and len(core) <= 3 and i + 1 < len(words) and words[i + 1][:1].isupper():
             nxt = re.sub(r"[^\w].*$", "", words[i + 1])
             pair = collections.Counter(m.group(1) for m in re.finditer(r"(?<![\w])(" + re.escape(core) + r")\s+" + re.escape(nxt) + r"\b", raw, re.I))
@@ -2598,7 +3356,7 @@ def motion_tags(name):
         tags.discard("r12")                      # a Rule 41 motion filed as a motion to dismiss
     if "r16b4" in tags:
         tags.discard("daubert")                  # "Motion to Extend Expert Deadlines"
-    if "arbitration" in tags:
+    if "arbitration" in tags and not re.search(r"reconsider", head, re.I):
         tags.discard("recon")                    # "Motion to Vacate Arbitration Award"
     if "r12" in tags:
         grounds = {g for g, rx in R12_GROUNDS if rx.search(head)}
@@ -2747,6 +3505,46 @@ def opening_words(row, doc):
 
 
 HIST_TEXT_RE = re.compile(r"^\s?,\s?(appeal\sdismissed|report\sand\srecommendation\sadopted|modified\son\sreh[\u2019']g(?:\son\sother\sgrounds)?)\s?,?\s?$")
+# "Douglass ..., superseded by statute on other grounds, 28 U.S.C. § 636(b)(1)": history by a statute (rule 10.7.1(c))
+HIST_STAT_RE = re.compile(r"^\s?,\s?(superseded\sby\sstatute(?:\son\sother\sgrounds)?)\s?,\s?$")
+
+
+# Emphasis the plain text of a draft cannot carry (standards_cite._plain_tail()), inside a parenthetical that also
+# states other changes: "(emphasis added; alterations omitted)" -> "(alterations omitted)"; the original's emphasis
+# omitted: "(emphasis in original; citations omitted)" -> "(emphasis omitted; citations omitted)".
+EMPH_PART_RE = re.compile(r"(?i)(?:emphas[ie]s|italics)\s(?:added|supplied)")
+EMPH_ORIG_PART_RE = re.compile(r"(?i)(?:emphas[ie]s|italics)\sin\s(?:the\s)?(?:original|opinion)")
+
+
+def drop_emphasis(tl):
+    m = re.fullmatch(r"\((.*)\)", tl.strip())
+    if not m or ";" not in m.group(1):
+        return tl
+    parts = [p.strip() for p in m.group(1).split(";")]
+    keep = [("emphasis omitted" if EMPH_ORIG_PART_RE.fullmatch(p) else p) for p in parts if not EMPH_PART_RE.fullmatch(p)]
+    if keep == parts:
+        return tl
+    return "(" + "; ".join(keep) + ")" if keep else ""
+
+
+# Decisions of the Supreme Court issued per curiam that the corpus cites without the parenthetical in most rulings
+# (rule 10.6.1(a)): key, a word of the name that must match.
+PER_CURIAM = {"572 U.S. 650": "Tolan", "551 U.S. 89": "Erickson", "404 U.S. 519": "Haines", "577 U.S. 7": "Mullenix",
+              "580 U.S. 73": "Pauly", "584 U.S. 100": "Kisela", "574 U.S. 10": "Shelby", "543 U.S. 194": "Brosseau",
+              "592 U.S. 7": "Riojas"}
+
+
+def per_curiam(key, tails):
+    """A per curiam decision's tails with "(per curiam)" first, unless the judge's citation carries it."""
+    word = PER_CURIAM.get(sc.canon_key(key))
+    if not word or any(isinstance(t, str) and t.strip().lower() == "(per curiam)" for t in tails):
+        return tails
+    if word not in (sc.authority(key).get("n") or ""):
+        return tails
+    k = 0
+    while k < len(tails) and isinstance(tails[k], str) and tails[k].strip().lower() in ("(en banc)", "(plurality opinion)"):
+        k += 1
+    return list(tails[:k]) + ["(per curiam)"] + list(tails[k:])
 
 
 def history_tails(out):
@@ -2764,6 +3562,18 @@ def history_tails(out):
             h = {k: v for k, v in b.items() if k != "in"}
             a["tail"] = list(a.get("tail") or []) + [{"rel": m.group(1), "c": [h], "h": 1}]
             del out[i:i + 2]
+            continue
+        m = HIST_STAT_RE.match(t) if isinstance(t, str) else None
+        if m and isinstance(a, dict) and a.get("c") is not None and isinstance(b, dict) and "lit" in b and not b.get("sig"):
+            h = {k: v for k, v in b.items() if k != "in"}
+            a["tail"] = list(a.get("tail") or []) + [{"rel": m.group(1), "c": [h], "h": 1}]
+            del out[i:i + 2]
+            # the words had marked the case as cited inside a textual sentence: a citation sentence of its own
+            before = out[i - 2] if i >= 2 and isinstance(out[i - 2], str) else ("" if i < 2 else None)
+            after = out[i] if i < len(out) and isinstance(out[i], str) else None
+            if (a.get("in") and not a.get("tx") and before is not None and (not before.strip() or SENTENCE_END_RE.search(before.rstrip()))
+                    and after is not None and after.strip() in (".", ";")):
+                a.pop("in", None)
             continue
         i += 1
     return out
@@ -2845,6 +3655,20 @@ def quote_period(out):
     return out
 
 
+def other_kind(row, o, topic):
+    """"unclear" when a ruling's outcome is for a motion of another kind than `topic`'s: the outcome row names no
+    motion, and the ruling's own event names motions of known kinds, none of the standard's or a near kind. Hotard v.
+    PennyMac (2:25-cv-01634 doc 63), an "Order on Motion to Dismiss", granted the motion to dismiss and declined to
+    reconsider an earlier order: its "granted" is not a grant of reconsideration. None otherwise (the outcome stands)."""
+    accept = TOPIC_ACCEPT.get(topic)
+    if not accept or not o.get("outcome") or o.get("motion_doc") or len([d for d, _v in o.get("motions") or [] if d]) >= 2:
+        return None
+    tags = motion_tags(row.get("event") or "")
+    if not tags or tags & accept or any(tags & f and accept & f for f in NEAR_KINDS):
+        return None
+    return "unclear"
+
+
 class Writer:
     """One judge's file: the authority and ruling tables and the segments with their keys turned into numbers."""
 
@@ -2860,7 +3684,7 @@ class Writer:
     def a(self, key):
         i = self.auth_ix.get(key)
         if i is None:
-            rec = sc.authority(key, names=self.names.get(key))
+            rec = sc.authority(key, names=self.names.get(key), judge=self.code)
             i = self.auth_ix[key] = len(self.auth)
             self.auth.append({"k": rec["k"], "n": rec["n"], "s": rec["s"], "p": rec["p"], "d": rec["d"]})
             if rec.get("t"):
@@ -2902,6 +3726,8 @@ class Writer:
             ocs = {}
             for key in sorted(want[ri]):
                 v = topic_outcome(self.by_rid[rid], o, key)
+                if v is None:
+                    v = other_kind(self.by_rid[rid], o, key)
                 if v is not None and v != R["oc"]:
                     ocs[key] = v
             if ocs:
@@ -2931,8 +3757,9 @@ class Writer:
         if s.get("c") is None:
             return {"c": None, "amb": True, "raw": s.get("raw") or ""}
         d = {"c": self.a(s["c"]), "pin": s.get("pin") or "", "sig": s.get("sig") or ""}
-        if s.get("tail"):
-            d["tail"] = self.tails(s["tail"])
+        tails = per_curiam(s["c"], s.get("tail") or [])
+        if tails:
+            d["tail"] = self.tails(tails)
         if s.get("in"):
             d["in"] = 1
             if s.get("tx"):
@@ -2947,7 +3774,9 @@ class Writer:
         out = []
         for tl in tails:
             if isinstance(tl, str):
-                out.append(tl)
+                tl = drop_emphasis(tl)
+                if tl:
+                    out.append(tl)
             elif "x" in tl:
                 out.append({"x": self.segs(tl["x"], unit=False)})
             elif "rel" in tl:
@@ -3032,6 +3861,14 @@ def with_seealso(segs, adds):
     if not adds:
         return segs
     segs = list(segs)
+    for h in (a for a in adds if "hist" in a):
+        # history for the unit's first citation of the authority (assemble())
+        k = next((i for i, x in enumerate(segs) if isinstance(x, dict) and x.get("c") == h["hist"] and x.get("f") != "I"), None)
+        if k is not None:
+            segs[k] = dict(segs[k], tail=list(segs[k].get("tail") or []) + [h["tail"]])
+    adds = [a for a in adds if "hist" not in a]
+    if not adds:
+        return segs
     tail = ""
     if segs and isinstance(segs[-1], str) and segs[-1].rstrip().endswith("."):
         tail = segs.pop()
@@ -3041,17 +3878,27 @@ def with_seealso(segs, adds):
         tail = tail[len(body):]
     ends_cite = bool(segs) and isinstance(segs[-1], dict)
     sig = signal_at_end(segs) if ends_cite else ""
+    def signed(a, cur):
+        # (segment, signal in force after it): an authority the judge cites for the sentence with no signal joins the
+        # citations that carry none; the others go under "see also"
+        b = {k: v for k, v in a.items() if k != "plain"}
+        if a.get("plain") and cur == "":
+            return dict(b, sig="", add=1), ""
+        return dict(b, sig="" if cur == "see also" else "See also", add=1), "see also"
+
     if ends_cite and sig not in LATE_SIGNALS:
-        out = segs
-        for k, a in enumerate(adds):
+        out, cur = segs, sig
+        for a in adds:
             out.append("; ")
-            out.append(dict(a, sig="" if (k or sig == "see also") else "See also", add=1))
+            seg, cur = signed(a, cur)
+            out.append(seg)
     else:
-        out = segs + [(tail.rstrip() or ".") + " " if tail or ends_cite else " "]
+        out, cur = segs + [(tail.rstrip() or ".") + " " if tail or ends_cite else " "], None
         for k, a in enumerate(adds):
             if k:
                 out.append("; ")
-            out.append(dict(a, sig="" if k else "See also", add=1))
+            seg, cur = signed(a, "" if cur is None else cur)
+            out.append(seg)
     out.append(".")
     return out
 
@@ -3070,6 +3917,9 @@ def unit_json(W, st, g, own=False, adds=None, strip=False):
     d = {"s": W.segs(segs), "n": max(st.sup[g], len(holders)), "src": src, "lean": lean_of(st.topic, prop_text(u["segs"]))}
     if own and src:
         d["own"] = 1
+    cut = sum(1 for rid, _p in holders[:SRC_MAX] if rid in st.__dict__.get("cut_src", {}).get(g, ()))
+    if cut or u.get("cut"):
+        d["cut"] = max(1, cut)       # the listed rulings that add an aside about the case then before the court (cut_asides)
     if u.get("block"):
         d["block"] = 1               # a block quotation (the reader's): indented, without quotation marks around it
     if u.get("stale"):
@@ -3086,8 +3936,28 @@ def unit_json(W, st, g, own=False, adds=None, strip=False):
 CLOSE_QUOTE_RE = re.compile(r"[\u201d\u2019\"]\)?[.,;]?\s*$")
 
 
+def rule_cite(st, g, segs):
+    """A quotation of a rule or statute that the wording chosen leaves uncited takes the citation the judge's other
+    copies of the sentence give it (Judge Milazzo's Rule 702 quotation: "Fed. R. Evid. 702." in JRK, none in
+    Jacobson), the one most of those copies give."""
+    if any(isinstance(x, dict) for x in segs) or not segs or not isinstance(segs[-1], str):
+        return segs
+    if not CLOSE_QUOTE_RE.search(segs[-1]) or not segs[-1].rstrip().endswith(("\u201d", "\u2019", '"')):
+        return segs
+    votes = collections.Counter()
+    for m in st.groups[g]["members"]:
+        cites = [x for x in st.unit(m)["segs"] if isinstance(x, dict)]
+        if len(cites) == 1 and "lit" in cites[0] and not cites[0].get("sig") and not cites[0].get("in"):
+            votes[cites[0]["lit"]] += 1
+    if not votes:
+        return segs
+    lit = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+    return list(segs[:-1]) + [segs[-1].rstrip() + " ", {"lit": lit, "sig": ""}, "."]
+
+
 def fill_pins(st, g, segs):
     """A quotation cited without a page takes the page the judge's other copies of the sentence give it."""
+    segs = rule_cite(st, g, segs)
     out = list(segs)
     for k, seg in enumerate(out):
         if not (isinstance(seg, dict) and seg.get("c") and not (seg.get("pin") or "").strip() and seg.get("f") != "I"):
@@ -3235,12 +4105,17 @@ ORDINAL_RE = re.compile(r"^(First|Second|Third|Fourth|Fifth)(?:,\s+|\s+(?=[a-z�
 ORDINALS = {"First": 1, "Second": 2, "Third": 3, "Fourth": 4, "Fifth": 5}
 
 
-def strips(st, order):
+# A word that closes the judge's list of rules ("Finally, ...") (strips(), an optional paragraph's first sentence).
+CLOSING_WORD_RE = re.compile(r"\s*[\"“]?(?:Finally|Lastly|Last|In closing)\b", re.I)
+
+
+def strips(st, order, prev=None):
     """For each group of the draft, in order: whether its leading connective goes (the sentence before it in its
-    source is not the one before it in the draft). An ordinal stays when the draft's next ordinal sentence is the next
-    ordinal ("First, ..." and later "Second, ..."); a later ordinal goes when the draft does not state the one before
-    it, and "First," goes when its source's "Second," sentence is not in the draft."""
-    out, prev = [], None
+    source is not the one before it in the draft; prev is the sentence before the first, for an optional paragraph
+    the last sentence of the draft paragraph it follows). An ordinal stays when the draft's next ordinal sentence is
+    the next ordinal ("First, ..." and later "Second, ..."); a later ordinal goes when the draft does not state the
+    one before it, and "First," goes when its source's "Second," sentence is not in the draft."""
+    out = []
     for g in order:
         out.append(st.before_in_source(g) != prev)
         prev = g
@@ -3345,6 +4220,8 @@ def build(judge=None, topic_only=None, out_dir=OUT, log=print, cache=None):
         for keys in seen.values():
             court_auth[topic].update(keys)
 
+    cut_asides(per, by_rid)
+    general_roles(per)
     court_words(per)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -3393,11 +4270,27 @@ def build(judge=None, topic_only=None, out_dir=OUT, log=print, cache=None):
             for wl_key, twin in getattr(st, "twins", {}).items():     # reported(): the draft cites the reporter
                 in_draft.discard(wl_key)
                 in_draft.add(twin)
-            X = []
+            X, follows = [], set()
             for e in extras:
-                ecut = strips(st, e["groups"])
-                X.append({"key": e["key"], "label": e["label"], "after": e["after"], "n": e["n"],
-                          "u": close_quotes([unit_json(W, st, g, strip=c) for g, c in zip(e["groups"], ecut)])})
+                ev = e.get("view") or st          # alt_paragraph(): the other version's wordings
+                # the first optional paragraph after a draft paragraph keeps its connective when the paragraph's last
+                # sentence is the one before it in its source ("Moreover, the nonmoving party may not rest upon mere
+                # allegations ..." and then "However, 'where the movant bears the burden of proof at trial ...'")
+                a = e["after"]
+                prev = paras[a][-1] if ev is st and 0 <= a < len(paras) and a not in follows else None
+                follows.add(a)
+                # "Finally," stays only on the draft's last paragraph
+                if prev is not None and CLOSING_WORD_RE.match(opening(st, e["groups"][0], strip=False)) and (
+                        a < len(paras) - 1 or sum(1 for x in extras if x["after"] == a) > 1):
+                    prev = None
+                ecut = strips(ev, e["groups"], prev)
+                # a subject's paragraph keeps the judge's paragraph breaks: a unit with "p" starts a paragraph of it
+                brk = option_breaks(st, e["groups"]) if ev is st and e["key"] not in ("core", "cited") else set()
+                us = close_quotes([unit_json(W, ev, g, strip=c) for g, c in zip(e["groups"], ecut)])
+                for g, uj in zip(e["groups"], us):
+                    if g in brk:
+                        uj["p"] = 1
+                X.append({"key": e["key"], "label": e["label"], "after": e["after"], "n": e["n"], "u": us})
             N = st.N
             A = []
             for akey, n in sorted(auth_n.items(), key=lambda kv: (-kv[1], kv[0]))[:AUTH_LIST]:
@@ -3435,7 +4328,7 @@ def support_tag(u):
     the judge's quotation of the earlier text; "stale": the judge's sentence follows the earlier text)."""
     if u.get("cur"):
         return f"[Rule 702 as amended; the judge quotes the earlier text in {u['n']}] "
-    return f"[{u['n']}{'; Rule 702 before Dec. 1, 2023' if u.get('stale') else ''}] "
+    return f"[{u['n']}{'; Rule 702 before Dec. 1, 2023' if u.get('stale') else ''}{'; aside on the case left out' if u.get('cut') else ''}] "
 
 
 def show(path, topic=None):
@@ -3449,21 +4342,31 @@ def show(path, topic=None):
         after = collections.defaultdict(list)
         for e in T["extra"]:
             after[e["after"]].append(e)
-        layout = []                     # (label, n, units)
+        layout = []                     # (label, n, units); label None: a later paragraph of an optional paragraph
+
+        def option(e):
+            # an optional paragraph in the judge's paragraphs: a unit with "p" starts the next one
+            first = True
+            for u in e["u"]:
+                if first or u.get("p"):
+                    layout.append((e["label"] if first else None, e["n"], []))
+                    first = False
+                layout[-1][2].append(u)
         for e in after.get(-1, []):
-            layout.append((e["label"], e["n"], e["u"]))
+            option(e)
         for i, p in enumerate(T["paras"]):
             layout.append(("", 0, p["u"]))
             for e in after.get(i, []):
-                layout.append((e["label"], e["n"], e["u"]))
+                option(e)
         flat = [u for _l, _n, us in layout for u in us]
-        picks, used = {}, set()
+        picks, used, last = {}, set(), None
         for i, u in enumerate(flat):
             if u.get("own") and u.get("src"):
-                pick = sc.choose_own(u["src"], rul, "move", used, key)
+                pick = sc.choose_own(u["src"], rul, "move", used, key, last)
                 if pick:
                     used.add(pick[0])
                     picks[i] = pick
+                    last = pick[0]
 
         def own(ui):
             if ui not in picks:
@@ -3474,7 +4377,7 @@ def show(path, topic=None):
         print(f"==== {d['name']} {key}: {T['n']} rulings, {T['since']} to {T['latest']}"
               + ("  [one ruling's section: the judge's sections on the standard do not repeat]" if T.get("one") else ""))
         for (label, n, us), p in zip(layout, runs):
-            lead = f"   + {label} ({n}): " if label else "   "
+            lead = f"   + {label} ({n}): " if label else "     + " if label is None else "   "
             print(lead + " ".join(support_tag(u) + sc.plain(r) for r, u in zip(p, us)))
             print()
         print("   authorities: " + "; ".join(f"{auth[a]['s'] or auth[a]['n']} {n}{'*' if f else ''}" for a, n, _c, f in T["auth"][:10]))
