@@ -17,8 +17,9 @@ import { magHref, magOf, renderMagistrate, renderMagistrates } from './magistrat
 import { CNS, counselStale, drawCnDetail, drawCnList, drawCnSugg, renderCounsel } from './counsel.js';
 import { askWire, omnibox, omnis } from './command.js';
 import { initAccount } from './account.js';
+import { renderStandard } from './standard.js';
 // ------------------------------------------------------------ render
-const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog };
+const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog, standard: renderStandard };
 function render() {
   const S = state.stats;
   if (state.page === 'judge' && !S.names[state.judge]) state.page = 'judges';
@@ -41,7 +42,7 @@ let lastPeriod = null; let lastPage = '';
 function update() {
   if (!state.data) return;
   if (state.period !== lastPeriod) { state.stats = compute(state.data, state.period); lastPeriod = state.period; }
-  const pageKey = state.page + '/' + state.judge + '/' + (state.page === 'case' ? state.caseId : state.page === 'magistrate' ? state.mag : state.page === 'motions' ? (state.mo.type === 'pending' ? 'pending' : 'type') : state.page === 'counsel' ? state.cn.atty + '|' + state.cn.firm : '');
+  const pageKey = state.page + '/' + state.judge + '/' + (state.page === 'case' ? state.caseId : state.page === 'magistrate' ? state.mag : state.page === 'motions' ? (state.mo.type === 'pending' ? 'pending' : 'type') : state.page === 'counsel' ? state.cn.atty + '|' + state.cn.firm : state.page === 'standard' ? state.std.judge + '|' + state.std.motion : '');
   render();
   if (pageKey !== lastPage) { if (lastPage) window.scrollTo({ top: 0 }); lastPage = pageKey; }
   if (state.homeJump) { state.homeJump = false; if (state.page === 'judges') $('home-court').scrollIntoView(); }

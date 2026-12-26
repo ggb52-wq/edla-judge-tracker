@@ -1,0 +1,179 @@
+/* Legal standard drafts (Dec. 25, 2026). Loaded by assets/js/standard.js. Builds on foundation.css and system.css
+   tokens: blue is the judge on the page, gray the court; amber marks interface state only. The draft is set like a page
+   of a brief (IBM Plex Serif, wide leading); the rails beside it and the side column carry the data. */
+#page-standard { padding-bottom: var(--sp-7, 48px); }
+#page-standard .fd { margin-bottom: var(--sp-4, 16px); }
+.ls-note { margin: 8px 0; color: var(--ink-3); font-size: var(--fs-sm, 13px); }
+
+/* ---------------------------------------------------------------- picker: judges by standards */
+.ls-pick { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r, 4px); background: var(--panel); }
+.ls-grid { width: 100%; border-collapse: separate; border-spacing: 0; font: 13px var(--font); font-variant-numeric: tabular-nums; }
+.ls-grid th, .ls-grid td { padding: 0; text-align: center; border-bottom: 1px solid var(--line); }
+.ls-grid tbody tr:last-child > * { border-bottom: 0; }
+.ls-grid thead th { min-width: 74px; padding: 10px 6px 8px; vertical-align: bottom; background: var(--panel); color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.ls-grid thead th span { display: block; line-height: 1.25; }
+.ls-grid thead th small { display: block; margin-top: 3px; color: var(--ink-3); font-weight: 500; }
+.ls-grid thead th.on { box-shadow: inset 0 -3px 0 var(--amber); color: var(--ink); }
+.ls-grid th[scope="row"], .ls-grid .ls-gj { position: sticky; left: 0; z-index: 1; padding: 0 14px; background: var(--panel); text-align: left; white-space: nowrap; font-weight: 500; }
+.ls-grid .ls-gj { color: var(--ink-3); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+.ls-grid tbody th a { color: var(--ink); text-decoration: none; }
+.ls-grid tbody th a:hover { color: var(--link); text-decoration: underline; }
+.ls-grid tbody tr.on th[scope="row"] { box-shadow: inset 3px 0 0 var(--amber); }
+.ls-grid tbody tr.on th[scope="row"] a { font-weight: 600; }
+.ls-grid td.z { color: var(--ink-3); font-size: 12px; }
+.ls-cell { display: block; margin: 2px; padding: 7px 4px; border-radius: 2px; font-weight: 600; text-decoration: none; }
+.ls-cell:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.ls-cell:focus-visible { outline: 2px solid var(--amber); outline-offset: 0; }
+.ls-pfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 10px; }
+.ls-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ls-key span { display: inline-flex; align-items: center; gap: 5px; }
+.ls-key i { width: 16px; height: 11px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+.ls-more { padding: 0; border: 0; background: none; color: var(--link); font: 500 13px var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------------------------------------------------------------- controls */
+.ls-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; margin-bottom: 18px; padding: 4px 0 16px; border-bottom: 1px solid var(--line); }
+.ls-f { display: grid; gap: 5px; }
+.ls-f > span { color: var(--ink-3); font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; }
+.ls-sel { max-width: 260px; height: 31px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink); font: 500 13px var(--font); }
+.ls-sel:focus-visible, .ls-sw:focus-visible, .ls-act:focus-visible, .ls-chip:focus-visible, .ls-ab:focus-visible, .ls-jb:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.ls-ctl .ls-seg { box-sizing: border-box; height: 31px; align-items: stretch; }
+.ls-ctl .ls-seg button { padding: 0 10px; font-size: 12.5px; }
+.ls-sw { display: inline-flex; align-items: center; gap: 8px; height: 31px; padding: 0 10px 0 7px; border: 1px solid var(--line-2); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink-2); font: 500 12.5px var(--font); cursor: pointer; }
+.ls-sw i { position: relative; flex: none; width: 26px; height: 14px; border-radius: 7px; background: var(--line-2); transition: background .15s; }
+.ls-sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--panel); transition: left .15s; }
+.ls-sw[aria-pressed="true"] { color: var(--ink); }
+.ls-sw[aria-pressed="true"] i { background: var(--ink); }
+.ls-sw[aria-pressed="true"] i::after { left: 14px; }
+.ls-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.ls-act { height: 31px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink); font: 500 13px var(--font); cursor: pointer; }
+.ls-act:hover { background: var(--hover); }
+.ls-act:first-child { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.ls-act.done { box-shadow: 0 0 0 2px var(--amber); }
+
+/* ---------------------------------------------------------------- the draft */
+.ls-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 30px; }
+.ls-main { min-width: 0; }
+.ls-sheet { position: relative; max-width: 840px; }
+.ls-paper { padding: 40px 56px 44px 76px; border: 1px solid var(--line); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink); }
+.ls-ph { margin: 0 0 16px; color: var(--ink); font: 700 16px/1.4 var(--serif); letter-spacing: .05em; text-align: center; text-transform: none; }
+.ls-ph::before { display: none; }
+.ls-p { margin: 0 0 6px; color: var(--ink); font: 400 16.5px/1.95 var(--serif); text-indent: 3em; text-wrap: pretty; }
+.ls-p i { font-style: italic; }
+.ls-u { border-radius: 2px; transition: background .12s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ls-u:hover, .ls-u.on { background: var(--sel); }
+.ls-u:focus { outline: none; }
+.ls-u:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; background: var(--sel); }
+/* a block quotation: set apart and indented, without its quotation marks; the citation and the rest of the paragraph
+   follow at the margin */
+.ls-bq { margin: 2px 3em 14px; padding: 0; color: var(--ink); font: 400 16px/1.6 var(--serif); text-wrap: pretty; }
+.ls-bq i { font-style: italic; }
+.ls-p.ls-cont { text-indent: 0; }
+/* a "see also" the drafter added from the judge's other sentences on the rule */
+.ls-add { text-decoration: underline dotted var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help; }
+/* a draft that is one ruling's section */
+.ls-one { display: inline-block; margin-left: 2px; padding: 1px 7px; border: 1px solid var(--line-2); border-radius: 3px; color: var(--ink-2); font: 600 11px/1.6 var(--font); letter-spacing: .05em; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
+#page-standard .fd-finding .info { margin-left: 4px; vertical-align: middle; }
+.ls-xl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 16px 0 0; color: var(--ink-3); font: 600 11px var(--font); letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.ls-xrm { padding: 0; border: 0; background: none; color: var(--link); font: 500 12px var(--font); letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* rails: one per sentence, its fill the share of the judge's rulings on the standard that hold the sentence */
+.ls-rails { position: absolute; inset: 0 auto 0 0; z-index: 1; width: 76px; pointer-events: none; }
+.ls-rail { position: absolute; left: 24px; width: 34px; height: 6px; border-radius: 1px; background: var(--judge-2); pointer-events: auto; }
+.ls-rail i { position: absolute; inset: 0 auto 0 0; border-radius: 1px; background: var(--judge); }
+.ls-rail.on { box-shadow: 0 0 0 2px var(--amber); }
+/* optional paragraphs */
+.ls-x { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 840px; margin: 0 0 12px; }
+.ls-xh, .ls-alt > span { margin-right: 4px; color: var(--ink-3); font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; }
+.ls-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink-2); font: 500 12.5px var(--font); text-decoration: none; cursor: pointer; }
+.ls-chip:hover { background: var(--hover); color: var(--ink); }
+.ls-chip small { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ls-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--sel); color: var(--ink); }
+.ls-cb { position: relative; flex: none; width: 26px; height: 5px; overflow: hidden; border-radius: 1px; background: var(--judge-2); }
+.ls-cb b { position: absolute; inset: 0 auto 0 0; background: var(--judge); }
+.ls-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+
+/* ---------------------------------------------------------------- side column */
+.ls-side { display: grid; gap: 24px; min-width: 0; }
+.ls-sp { padding-top: 12px; border-top: 1px solid var(--line-2); }
+.ls-sh { margin: 0 0 10px; color: var(--ink); font: 500 15px/1.4 var(--font); letter-spacing: 0; text-transform: none; text-wrap: pretty; }
+.ls-sh::before { display: none; }
+.ls-sh i { font-style: italic; }
+.ls-al, .ls-rl, .ls-jlist { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ls-al > li, .ls-rl > li, .ls-jlist > li { list-style: none; }
+.ls-ab { display: grid; grid-template-columns: minmax(0, 112px) minmax(0, 1fr) 30px; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 2px; color: var(--ink-2); font-size: 12.5px; text-decoration: none; }
+.ls-ab:hover { background: var(--hover); color: var(--ink); }
+.ls-an { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-at, .ls-jt { position: relative; height: 10px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.ls-at b { position: absolute; inset: 0 auto 0 0; border-radius: 1px; box-shadow: inset 0 0 0 1.5px var(--judge); }
+.ls-ab.in .ls-at b { background: var(--judge); }
+.ls-at em, .ls-jt em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-2); opacity: .65; }
+.ls-av { color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
+.ls-ab.in .ls-av { color: var(--ink); font-weight: 600; }
+.ls-akey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--ink-3); font-size: 11.5px; }
+.ls-akey span { display: inline-flex; align-items: center; gap: 5px; }
+.ls-akey i { display: inline-block; width: 12px; height: 8px; border-radius: 1px; box-shadow: inset 0 0 0 1.5px var(--judge); }
+.ls-akey i.in { background: var(--judge); }
+.ls-akey i.t { width: 2px; height: 11px; background: var(--ink-2); box-shadow: none; opacity: .65; }
+.ls-r { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 3px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.ls-r > :nth-child(n+3) { grid-column: 2; }
+.ls-r .chip { justify-self: start; }
+.ls-rd { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ls-rn { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.ls-rn:hover { color: var(--link); text-decoration: underline; }
+.ls-r.in .ls-rn { font-weight: 600; }
+.ls-rl > li[hidden] { display: none; }
+.ls-ro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ls-ro em, .ls-csrc em { color: var(--judge); font: 600 11px var(--font); font-style: normal; }
+
+/* ---------------------------------------------------------------- the sentence card */
+.ls-card { position: absolute; z-index: 66; width: 340px; max-width: calc(100vw - 16px); padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--r-md, 8px); background: var(--panel); color: var(--ink-2); box-shadow: var(--shadow-2); font: 13px/1.45 var(--font); }
+.ls-ct { margin: 0 0 8px; color: var(--ink); font-weight: 500; }
+.ls-cbar { position: relative; height: 6px; margin-bottom: 10px; border-radius: 1px; background: var(--judge-2); }
+.ls-cbar b { position: absolute; inset: 0 auto 0 0; border-radius: 1px; background: var(--judge); }
+.ls-lean { display: block; margin-bottom: 8px; color: var(--ink-3); font: 600 11px var(--font); letter-spacing: .04em; text-transform: uppercase; }
+.ls-csrc { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ls-csrc li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.ls-csrc a { color: var(--link); }
+.ls-csrc span { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ls-cadd { margin: 0 0 8px; color: var(--ink-2); font-size: 12.5px; }
+.ls-cadd b { color: var(--ink); font-weight: 600; }
+.ls-cadd i { font-style: italic; }
+
+/* ---------------------------------------------------------------- entry points: judge page tab, Motions page, case page */
+.ls-jp { padding-bottom: 16px; }
+.ls-jbars { padding: 6px 22px 4px; }
+.ls-jb { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 44px; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 2px; color: var(--ink-2); font-size: 13px; text-decoration: none; }
+.ls-jb:hover { background: var(--hover); color: var(--ink); }
+.ls-jl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-jt { height: 14px; }
+.ls-jt b { position: absolute; inset: 0 auto 0 0; border-radius: 1px; background: var(--judge); }
+.ls-jv { color: var(--ink); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.ls-moslot { margin-left: auto; }
+.ls-moslot:empty, .ls-mslot:empty { display: none; }
+.ls-mslot { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.ls-go { color: var(--link); font-size: 12.5px; text-decoration: none; white-space: nowrap; }
+.ls-go:hover { text-decoration: underline; }
+
+@media (max-width: 1080px) { .ls-body { grid-template-columns: minmax(0, 1fr); } .ls-sheet, .ls-x { max-width: none; } }
+@media (max-width: 640px) {
+  .ls-paper { padding: 22px 14px 26px 40px; }
+  .ls-rails { width: 40px; }
+  .ls-rail { left: 9px; width: 24px; }
+  .ls-p { font-size: 15.5px; line-height: 1.85; text-indent: 2em; }
+  .ls-bq { margin: 2px 1.25em 12px; font-size: 15px; }
+  .ls-acts { margin-left: 0; }
+  .ls-sel { max-width: 100%; }
+  .ls-jbars { padding: 6px 14px 4px; }
+  .ls-jb { grid-template-columns: minmax(0, 128px) minmax(0, 1fr) 36px; }
+  .ls-grid thead th { min-width: 64px; }
+}
+@media print {
+  #page-standard .fd, #page-standard .ls-ctl, #page-standard .ls-side, #page-standard .ls-x, #page-standard .ls-rails, #page-standard .ls-xl, .ls-card { display: none !important; }
+  #page-standard .ls-body { display: block; }
+  #page-standard .ls-paper { max-width: none; padding: 0; border: 0; }
+  #page-standard .ls-ph { font: 700 12pt "Times New Roman", Times, serif; }
+  #page-standard .ls-p { font: 12pt/2 "Times New Roman", Times, serif; text-indent: .5in; }
+  #page-standard .ls-u { background: none !important; }
+  #page-standard .ls-p.ls-cont { text-indent: 0; }
+  #page-standard .ls-bq { margin: 0 .5in 12pt; font: 12pt/1.15 "Times New Roman", Times, serif; }
+  #page-standard .ls-add { text-decoration: none; }
+}

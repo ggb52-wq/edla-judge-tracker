@@ -1,0 +1,48 @@
+name: Draft each judge's legal standards
+
+on:
+  schedule:
+    # Daily, 4:41 AM Central in standard time. The drafts read the legal-standard sections of every written opinion
+    # on file (scripts/legal_standard.py, about four minutes), so new opinions reach them the morning after GovInfo
+    # posts them.
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: legal-standards
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Draft the legal standards from the opinions on file
+        run: python -u scripts/legal_standard.py
+
+      - name: Commit when the drafts changed
+        run: |
+          if [ -z "$(git status --porcelain -- data/standards)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/standards
+          git commit -m "Legal standards $(date -u +%Y-%m-%d)"
+          # main may have moved during the run (the data update commits every 15 minutes); rebase onto it.
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "Could not push after 4 tries" >&2
+          exit 1

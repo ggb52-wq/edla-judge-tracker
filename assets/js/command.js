@@ -5,6 +5,7 @@ import { caseHref } from './cases.js';
 import { nextSubDates } from './notices.js';
 import { magHref, magJudges, magOf } from './magistrates.js';
 import { CNS, cnGen, cnIndex, cnsFailed, cnsGen, counselLoad } from './counsel.js';
+import { stdOmni } from './standard.js';
 // ------------------------------------------------------------ search box: judges, case numbers, and opinion keywords
 // "2:25-cv-01750", "25-cv-1750", "25cv1750", or "1750" all find the same case.
 function caseQuery(q) {
@@ -17,6 +18,8 @@ function caseQuery(q) {
 function omniResults(raw) {
   const q = raw.trim(); if (!q || !state.stats) return [];
   const S = state.stats; const lc = q.toLowerCase(); const out = [];
+  // A judge and a standard named together ("africk 12(b)(6)"): the draft of the judge's legal standard.
+  out.push(...stdOmni(q));
   judgesAlpha().filter((j) => j.name.toLowerCase().startsWith(lc) || (lc.length >= 3 && j.name.toLowerCase().includes(lc)) || j.code.toLowerCase() === lc).slice(0, 4).forEach((j) => {
     const op = S.opinions.find((r) => r.code === j.code);
     out.push({ kind: 'Judge', label: 'Judge ' + j.name, sub: plural(op.total, 'written opinion') + ' · ' + j.code, href: judgeHref(j.code) });

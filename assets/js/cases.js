@@ -11,6 +11,7 @@ import { caseCounsel, cnxArgued, counselBrief, drawCaseCounsel } from './counsel
 import { caseQuery } from './command.js';
 import { chip, drawer, factTile, findingHead, stripChart, tabs } from './components.js';
 import { followStar } from './follow.js';
+import { stdMotionSlot } from './standard.js';
 const caseHref = (id) => '#case/' + id;
 const caseNumLink = (id, doc, cls) => el('a', { className: cls || 'case', href: caseHref(id), textContent: id + (doc ? ' · ' + doc : ''), title: 'Open the case page' });
 const clCase = (id) => CL + '?type=r&court=laed&docket_number=' + encodeURIComponent(id);
@@ -145,6 +146,8 @@ function motionCard(m, C, today) {
   if (dates.length) card.append(el('ol', { className: 'cd-rules' }, ...dates.map((d) => el('li', { className: d.past ? 'past' : 'ahead' },
     el('span', { className: 'cd-rd', textContent: fmtShort(d.date) }), el('span', { className: 'cd-rl' }, d.label, el('small', { textContent: ' ' + d.rule + ' · ' + d.rel }))))));
   if (!C.judge) { card.append(el('p', { className: 'cd-mline dim', textContent: 'Pick the judge above to compare this motion with past rulings.' })); return card; }
+  // A motion awaiting a ruling: the draft of the judge's legal standard for it, when the judge's rulings recite one.
+  if (S.names[C.judge]) { const slot = stdMotionSlot(C.judge, m); if (slot) card.firstChild.append(slot); }
   const w = waitFor(C.judge, m.kind);
   if (w.scope === 'none') {
     card.append(el('p', { className: 'cd-mline dim', textContent: `Filed ${age === 0 ? 'today' : dayWord(age) + ' ago'}. The site has ${plural(w.n, 'past ruling')} on this kind of motion, fewer than the ${FEW} a comparison needs.` }));

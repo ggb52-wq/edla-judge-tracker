@@ -5,6 +5,7 @@ import { nextSubDates } from './notices.js';
 import { magHref, magJudges, magOf, thead } from './magistrates.js';
 import { chip, drawer, infoPop, stripChart, tabs } from './components.js';
 import { downloadCsv } from './csv.js';
+import { stdKeyForMo, stdSlot } from './standard.js';
 // ------------------------------------------------------------ page: motions
 // One section per kind of motion (Rule 12, Rule 56, discovery, then the other categories): how the written rulings
 // came out, how long they took, how the district judges compare, and the rulings themselves. Every figure follows
@@ -386,6 +387,8 @@ function stdLine(std, read, lead) {
 }
 function drawMoCites(rows, sel) {
   const M = state.mo; const box = $('mo-cites'); const noun = moNoun(M); const cases = moCases(M); const kindNoun = MO_NOUN[M.type];
+  // One district judge's rulings: a link to the draft of the judge's legal standard for this kind of motion.
+  stdSlot($('mo-cites-std'), sel.kind === 'dj' ? sel.code : '', stdKeyForMo(M.type, M.sub));
   if (!rows.length) { setPlain('h-mo-cites', 'Authorities most often cited in these rulings'); box.replaceChildren(el('p', { className: 'cap', textContent: 'No written rulings for this selection.' })); return; }
   if (!CITES) { box.replaceChildren(el('p', { className: 'cap', textContent: 'Reading the citations…' })); citesLoad().then((C) => { if (C && state.page === 'motions' && state.mo === M) drawMoCites(rows, sel); }); return; }
   const { list: every, read } = citeCounts(rows);

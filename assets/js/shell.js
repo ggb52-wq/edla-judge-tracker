@@ -12,6 +12,7 @@ import { caseHref } from './cases.js';
 import { magHref, magOf } from './magistrates.js';
 import { lastCheck } from './home.js';
 import { calEvents } from './calendar.js';
+import { stdIndex, stdIndexLoad } from './standard.js';
 
 // ------------------------------------------------------------ header
 // Sticky headings below the header follow its height (--top-h). On a phone the menu is a bar along the bottom.
@@ -49,13 +50,13 @@ function magCard(code) {
 // ------------------------------------------------------------ command bar
 // One box for every lookup: judges, magistrate judges, cases by number or party, attorneys and firms, motion types,
 // opinion text, and questions in plain words, which go to the Ask service and are answered in the same box.
-const GROUPS = [['Ask', 'Ask'], ['Go', 'Go to'], ['Judge', 'Judges'], ['Section', 'Judges'], ['Magistrate', 'Magistrate judges'], ['Case', 'Cases'], ['Attorney', 'Attorneys'],
+const GROUPS = [['Ask', 'Ask'], ['Go', 'Go to'], ['Standard', 'Legal standards'], ['Judge', 'Judges'], ['Section', 'Judges'], ['Magistrate', 'Magistrate judges'], ['Case', 'Cases'], ['Attorney', 'Attorneys'],
   ['Firm', 'Firms'], ['Party', 'Clients and parties'], ['Motions', 'Motions'], ['Full text', 'Opinions'], ['Search', 'Opinions'], ['Following', 'Following']];
 const PLACES = [['Today', '#today', 'What changed in the court and in what you follow'], ['Judges', '#judges', 'Every district judge'], ['Counsel', '#counsel', 'Attorneys and firms of record'],
   ['My cases', '#cases', 'Your watchlist and case lookup'], ['Motions', '#motions/r12', 'Outcomes and time to ruling by kind of motion'], ['Library', '#library', 'Opinions, calendar, activity, trials, magistrate judges, notices'],
   ['Opinions', '#opinions', 'Search every written opinion'], ['Calendar', '#calendar', 'Trials, hearings, and conferences by day'], ['Activity', '#activity', 'Every civil docket entry from the feed'],
   ['Trials', '#trials', 'Civil trials since 2020'], ['Magistrate judges', '#magistrates', 'Referrals, opinions, and settlement conferences'], ['Court notices', '#notices', 'General Orders, court news, Fifth Circuit decisions'],
-  ['Update log', '#log', 'Each data update'], ['Compare judges', '#compare', 'Up to four judges side by side']];
+  ['Update log', '#log', 'Each data update'], ['Compare judges', '#compare', 'Up to four judges side by side'], ['Legal standards', '#standard', 'Draft the legal standard section from a judge\'s own rulings']];
 const QUESTION_RE = /\?\s*$|^(how|what|which|who|when|where|why|does|do|is|are|can|should|will|has|have)\b/i;
 const looksAsked = (q) => QUESTION_RE.test(q) || q.trim().split(/\s+/).length >= 5;
 
@@ -118,7 +119,7 @@ function cmdResults(raw) {
   const asks = out.filter((r) => r.kind === 'Ask'); const rest = out.map((r, i) => [r, i]).filter(([r]) => r.kind !== 'Ask').sort((a, b) => rank(a[0].kind) - rank(b[0].kind) || a[1] - b[1]).map(([r]) => r);
   return looksAsked(q) ? [...asks, ...rest] : [...rest, ...asks];
 }
-const ICONS = { Ask: '?', Go: '→', Judge: 'J', Section: 'J', Magistrate: 'M', Case: '#', Attorney: 'A', Firm: 'F', Party: 'P', Motions: '≡', 'Full text': '¶', Search: '¶', Following: '★' };
+const ICONS = { Ask: '?', Go: '→', Standard: '§', Judge: 'J', Section: 'J', Magistrate: 'M', Case: '#', Attorney: 'A', Firm: 'F', Party: 'P', Motions: '≡', 'Full text': '¶', Search: '¶', Following: '★' };
 function cmdDraw() {
   const q = $('cmdk-q').value; cmdItems = cmdResults(q); cmdActive = 0;
   // The counsel index loads the first time three letters are typed that are not a case number.
@@ -177,6 +178,8 @@ function renderLibrary() {
   const magOps = ((D.magistrates || {}).opinions || []); const mags = ((D.magistrates || {}).judges || []).filter((m) => !m.former && !m.pending).length;
   const orders = ((D.notices || {}).orders || []); const OY = d3.range(+today.slice(0, 4) - 9, +today.slice(0, 4) + 1).map(String);
   const runs = D.runs || []; const R14 = days(addDays(today, -13), 14);
+  // The legal standards' index loads the first time a page needs it; the catalog row fills in when it arrives.
+  const SI = stdIndex(); if (!SI) stdIndexLoad().then(() => { if (state.page === 'library') renderLibrary(); });
   const c = lastCheck();
   const cards = [
     ['Written opinions', '#opinions', fmt.int(S.allOpinions.length), 'written opinions on file, searchable by judge, ruling type, outcome, and full text.', 'by month, 12 months',
@@ -194,6 +197,7 @@ function renderLibrary() {
     ['Update log', '#log', c ? c.stamp : '–', c ? 'Central time, the latest check of the court\'s feed, run every 15 minutes.' : 'Each data update and what it added.', 'updates by day, 14 days',
       sparkCols(count(R14, runs, (r) => String(r.at).slice(0, 10)), { label: 'Data updates by day', names: R14.map(fmtDate), fmt: fmt.int })],
     ['Compare judges', '#compare', '4', 'district judges at most, side by side on shared scales.', '', null],
+    ['Legal standards', '#standard', SI ? fmt.int(SI.topics.filter(([k]) => Object.values(SI.judges).some((j) => j[k])).length) : '–', 'legal standards the district judges recite, each drafted as a brief section from the judge\'s own rulings.', '', null],
   ];
   // A catalog (Dec. 21, 2026): one row per collection with its count, what it holds, and its recent activity, labeled.
   page.replaceChildren(
