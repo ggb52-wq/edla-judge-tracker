@@ -1027,11 +1027,20 @@ def choose_own(src, rulings, side, used, key="", last=None):
     years before an older one; within each, for the moving party the newest
     ruling that granted the motion, then one granting it in part; for the opposing party the newest that denied it,
     then in part; then the newest; within the first tier that has a ruling, a ruling already cited gives way to one
-    that is not; none when the unit's sources hold only `last`, the ruling of the previous own cite. A ruling's
-    outcome on the standard `key` is its ocs[key] where the file has one, else its oc."""
+    that is not. `last`, the ruling of the previous own cite, is never a candidate; none when no other ruling holds
+    the sentence, and that ends the run (the marker None in `used`), so the ruling may return in the paragraph after.
+    A ruling's outcome on the standard `key` is its ocs[key] where the file has one, else its oc."""
     lst = [x for x in src or [] if isinstance(x, list) and len(x) >= 2 and isinstance(x[0], int) and 0 <= x[0] < len(rulings)]
-    if not lst or (last is not None and all(x[0] == last for x in lst)):
+    if not lst:
         return None
+    if None in used:
+        last = None
+    if last is not None:
+        lst = [x for x in lst if x[0] != last]
+    if not lst:
+        used.add(None)
+        return None
+    used.discard(None)
 
     def oc(r):
         o = (r or {}).get("ocs") or {}
@@ -1475,6 +1484,11 @@ class Scorer:
         words = [CL.squeeze(w) for w in [s] + sorted(title_words(n), key=len, reverse=True)[:2] if w]
         psq = CL.squeeze(re.split(r"\s?nn?\.", pin)[0]) if pin else ""
         has_key = has_name = has_pin = False
+        psqs = [psq] if psq else []
+        wide = re.fullmatch(r"(\d{2,})[-\u2013](\d)(\d)", re.split(r"\s?nn?\.", pin)[0].strip()) if pin else None
+        if wide and wide.group(2) == wide.group(1)[-2]:
+            # a range end the renderer gives two digits (rule 3.2(a), "804\u201305"): the ruling's own "804-5" is the same pages
+            psqs += [CL.squeeze(wide.group(1) + d + wide.group(3)) for d in "-\u2013"]
         for ri, _ in src:
             r = self.ruling(ri)
             w = self.tx.doc(r.get("case", ""), r.get("doc", ""))["cites"]
@@ -1482,7 +1496,7 @@ class Scorer:
                 continue
             has_key = True
             has_name = has_name or any(x in w for x in words)
-            has_pin = has_pin or (bool(psq) and ((ksq + psq) in w or ("at" + psq) in w))
+            has_pin = has_pin or any((ksq + q) in w or ("at" + q) in w for q in psqs)
         if not has_key:
             out.append(f"None of the unit's source rulings cites {nm} ({k}).")
         else:
@@ -1627,8 +1641,10 @@ class Scorer:
         gid = {i: g for g, idxs in enumerate(groups) for i in idxs}
         out = []
 
-        def add(a, pin, form, cap, what, same=False, textual=False, noname=False):
+        def add(a, pin, form, cap, what, same=False, textual=False, noname=False, bare=False):
             S = self._strings(a, pin, cap, textual, noname)
+            if bare:            # in the text of a sentence, without a pin, after the full citation: the short name alone
+                S["short"] = a.get("s") or ""
             if same:            # the page of the citation before: "Id." alone (an "Id. at" with the page is also found)
                 S["Id."] = "Id." if cap else "id."
             out.append((form, what, [(form, S[form])] + [(f, S[f]) for f in ("full", "short", "Id.") if f != form],
@@ -1708,7 +1724,8 @@ class Scorer:
                 else:
                     form = "full"
                     st["full"].add(c)
-                add(a, seg.get("pin") or "", form, cap, a.get("s") or a.get("k"), same, textual=bool(seg.get("tx")))
+                add(a, seg.get("pin") or "", form, cap, a.get("s") or a.get("k"), same, textual=bool(seg.get("tx")),
+                    bare=bool(form == "short" and (seg.get("in") or seg.get("tx")) and not seg.get("pin") and a.get("s") and not seg.get("tail")))
                 tails(seg)
             if idxs[-1] == i:
                 after = "".join(x for x in segs[i + 1:i + 2] if isinstance(x, str))

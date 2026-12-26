@@ -164,6 +164,77 @@ class FullCitationTest(Base):
         out = sc.render([[["A rule. ", {"c": "1998 WL 43217", "pin": "*2", "sig": "", "tail": [{"rel": "aff'd", "h": 1, "c": [{"c": "182 F.3d 353", "pin": "", "sig": "", "nn": 1}]}]}, "."]]], auth)
         self.assertEqual(text_of(out), "A rule. Fields v. Pool Offshore, Inc., No. 97-3170, 1998 WL 43217, at *2 (E.D. La. Feb. 3, 1998), aff\u2019d, 182 F.3d 353 (5th Cir. 1999).")
 
+    def test_a_textual_reference_after_the_full_citation(self):
+        # Round 5 (DJP remand 2.2: "in Home Depot, 587 U.S. 435, distinguished"; JTM daubert 2.1 with the judge's other
+        # section on: "decisions in Daubert, 509 U.S. 579, and Kumho Tire, 526 U.S. 137").
+        auth = {"587 U.S. 435": {"k": "587 U.S. 435", "n": "Home Depot U.S.A., Inc. v. Jackson", "s": "Home Depot", "p": "2019", "d": ""},
+                "509 U.S. 579": {"k": "509 U.S. 579", "n": "Daubert v. Merrell Dow Pharms., Inc.", "s": "Daubert", "p": "1993", "d": ""},
+                "526 U.S. 137": {"k": "526 U.S. 137", "n": "Kumho Tire Co. v. Carmichael", "s": "Kumho Tire", "p": "1999", "d": ""}}
+        cc = lambda k, pin="", **m: dict({"c": k, "pin": pin, "sig": "", "tail": []}, **m)
+        first = ["A rule. ", cc("587 U.S. 435", "437"), "; ", cc("509 U.S. 579", "589"), "; ", cc("526 U.S. 137", "141"), "."]
+        out = sc.render([[first, ["The Supreme Court, in ", cc("587 U.S. 435", **{"in": 1}), ", distinguished the two. ", cc("587 U.S. 435", "441–42"), "."],
+                          ["Rule 702 reflects the decisions in ", cc("509 U.S. 579", **{"in": 1, "tx": 1}), ", and ", cc("526 U.S. 137", **{"in": 1, "tx": 1}), "."],
+                          ["See ", cc("509 U.S. 579", **{"in": 1}), ", ", cc("587 U.S. 435", **{"in": 1}), ", and ", cc("526 U.S. 137", **{"in": 1}), "."],
+                          ["As held in ", cc("526 U.S. 137", "150", **{"in": 1}), ", and since."]]], auth)
+        self.assertEqual([sc.plain(u) for u in out[0]][1:], [
+            "The Supreme Court, in Home Depot, distinguished the two. Id. at 441–42.",
+            "Rule 702 reflects the decisions in Daubert and Kumho Tire.",
+            "See Daubert, Home Depot, and Kumho Tire.",
+            "As held in Kumho Tire, 526 U.S. at 150, and since."])
+        # without the full citation above, each is given in full
+        out = sc.render([[["Rule 702 reflects the decisions in ", cc("509 U.S. 579", **{"in": 1}), ", and ", cc("526 U.S. 137", **{"in": 1}), "."]]], auth)
+        self.assertEqual(sc.plain(out), "Rule 702 reflects the decisions in Daubert v. Merrell Dow Pharms., Inc., 509 U.S. 579 (1993), and Kumho Tire Co. v. "
+                                        "Carmichael, 526 U.S. 137 (1999).")
+
+    def test_sub_nom_history(self):
+        # Round 5 (NJB remand, federal officer option): "aff'd sub nom. Bartel v. Alcoa S.S. Co." after Bartel v. Alcoa
+        # Steamship Co. printed "aff'd, Bartel v. Alcoa S.S. Co., 805 F.3d 169". Rule 10.7.2: the same name once
+        # abbreviated takes no name; a different name keeps "sub nom.".
+        hist = lambda s: [x for x in s["tail"] if isinstance(x, dict) and x.get("h")]
+        s = one(self, "Bartel v. Alcoa Steamship Co., 64 F. Supp. 3d 843, 852–53 (M.D. La. 2014), aff’d sub nom. Bartel v. Alcoa S.S. Co., "
+                      "805 F.3d 169 (5th Cir. 2015).")
+        h = hist(s)[0]
+        self.assertEqual((h["rel"], h["c"][0]["c"], h["c"][0].get("nn")), ("aff'd", "805 F.3d 169", 1))
+        s = one(self, "Smith v. Jones, 123 F.3d 456, 460 (5th Cir. 1999), aff’d sub nom. Doe v. Roe, 1 F.4th 2 (5th Cir. 2021).")
+        h = hist(s)[0]
+        self.assertEqual((h["rel"], h["c"][0].get("nn")), ("aff'd sub nom.", None))
+        auth = {"123 F.3d 456": {"k": "123 F.3d 456", "n": "Smith v. Jones", "s": "Smith", "p": "5th Cir. 1999", "d": ""},
+                "1 F.4th 2": {"k": "1 F.4th 2", "n": "Doe v. Roe", "s": "Doe", "p": "5th Cir. 2021", "d": ""}}
+        out = sc.render([[["A rule. ", {"c": "123 F.3d 456", "pin": "460", "sig": "", "tail": [h]}, "."]]], auth)
+        self.assertEqual(sc.plain(out), "A rule. Smith v. Jones, 123 F.3d 456, 460 (5th Cir. 1999), aff’d sub nom. Doe v. Roe, 1 F.4th 2 (5th Cir. 2021).")
+
+    def test_history_takes_by_before_the_later_decision(self):
+        # WBV recon option: "abrogated on other grounds, Little v. Liquid Air Corp." (T8: "abrogated on other grounds by").
+        s = one(self, "Smith v. Jones, 123 F.3d 456, 460 (5th Cir. 1999), abrogated on other grounds, Doe v. Roe, 1 F.4th 2 (5th Cir. 2021).")
+        self.assertEqual(s["tail"][0]["rel"], "abrogated on other grounds by")
+        s = one(self, "Smith v. Jones, 123 F.3d 456, 460 (5th Cir. 1999), overruled, Doe v. Roe, 1 F.4th 2 (5th Cir. 2021).")
+        self.assertEqual(s["tail"][0]["rel"], "overruled by")
+        s = one(self, "Smith v. Jones, 123 F.3d 456, 460 (5th Cir. 1999), aff’d, Doe v. Roe, 1 F.4th 2 (5th Cir. 2021).")
+        self.assertEqual(s["tail"][0]["rel"], "aff'd")
+
+    def test_cert_denied_without_the_period(self):
+        # DJP remand: "cert denied, 502 U.S. 1049, 112 S.Ct. 914 (1992)" made an authority without a name of 502 U.S. 1049.
+        segs, _ = tok("A rule. In re Shell Oil Co., 932 F.2d 1518, 1523 (5th Cir. 1991), cert denied, 502 U.S. 1049, 112 S.Ct. 914 (1992). Next.")
+        self.assertEqual([x["c"] for x in cites(segs)], ["932 F.2d 1518"])
+        self.assertEqual(cites(segs)[0]["tail"], [])
+
+    def test_table_t6_words_of_round_5(self):
+        # JCZ r56 own cite: "Kenner Gardens Hospitality, LLC"; CJB recon: the caption's "Blvd"; JTM r56 2.4: the judge's "Reg." for Regional.
+        self.assertEqual(sc.bluebook_name("Castro v. Kenner Gardens Hospitality, LLC")[0], "Castro v. Kenner Gardens Hosp., LLC")
+        self.assertEqual(sc.bluebook_name("3131 Veterans Blvd LLC v. Indian Harbor Insurance Company")[0], "3131 Veterans Blvd. LLC v. Indian Harbor Ins. Co.")
+        self.assertEqual(sc.bluebook_cited("Johnson v. Deep E. Tex. Reg. Narcotics Trafficking Task Force"),
+                         "Johnson v. Deep E. Tex. Reg\u2019l Narcotics Trafficking Task Force")
+        self.assertEqual(sc.bluebook_cited("Smith v. Tex. Dep\u2019t of Licensing & Reg."), "Smith v. Tex. Dep\u2019t of Licensing & Reg.")
+
+    def test_a_range_end_keeps_two_digits(self):
+        # Rule 3.2(a) (NJB r12b1, diversity option: "804-5").
+        self.assertEqual(sc.norm_pin("804-5"), "804–05")
+        self.assertEqual(sc.norm_pin("1099-1"), "1099–1")           # no range: left as written
+        self.assertEqual(sc.norm_pin("23-4"), "23–24")
+        self.assertEqual(sc.norm_pin("*3-4"), "*3–4")
+        self.assertEqual(sc.norm_pin("555-556"), "555–56")
+        self.assertEqual(sc.norm_pin("881–82"), "881–82")
+
     def test_parentheticals(self):
         s = one(self, "Smith v. Jones, 123 F.3d 456, 460 (5th Cir. 1999) (per curiam) (internal quotation marks omitted) (citations omitted).")
         self.assertEqual(s["tail"], ["(per curiam)", "(internal quotation marks omitted)", "(citations omitted)"])
@@ -774,7 +845,7 @@ class NameChoiceTest(Base):
                   + [("BWA", "Johnson v. " + tf.format("Reg.") + " Johnson, 379 F.3d at 302.")]
                   + [(ch, "Johnson v. " + tf.format("Reg’l")) for ch in ("WJC", "LMA")])
         a = sc.authority("379 F.3d 293")
-        self.assertEqual((a["n"], a["s"]), ("Johnson v. Deep E. Tex. Reg. Narcotics Trafficking Task Force", "Johnson"))
+        self.assertEqual((a["n"], a["s"]), ("Johnson v. Deep E. Tex. Reg’l Narcotics Trafficking Task Force", "Johnson"))   # T6: Regional (round 5)
         # A short form that begins every spelling ('Nishimatsu') does not count for one of them.
         ch = {"Nishimatsu Constr. Co. v. Houston Nat’l Bank": {"A", "B"}, "Nishimatsu Constr. Ltd. v. Houston Nat’l Bank": {"C"}}
         v = sc._party_votes(list(ch), ch, {"Nishimatsu": {"A", "B", "D", "E"}})
@@ -1023,6 +1094,16 @@ class ParentheticalOrderTest(Base):
         self.assertEqual(a["pin"], "570")
         self.assertEqual(one(self, "The Court said so. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 547 (2007).")["pin"], "547")
 
+    def test_iqbals_syllabus_page(self):
+        # Round 5 (NJB r12b6 1.5; a DJP r12b6 option): 663 is Iqbal's syllabus; both passages stand at 678.
+        a = one(self, "A claim is facially plausible when the facts allow the court to “draw the reasonable inference that the defendant "
+                      "is liable for the misconduct alleged.” Ashcroft v. Iqbal, 556 U.S. 662, 663 (2009).")
+        self.assertEqual(a["pin"], "678")
+        a = one(self, "“‘[D]etailed factual allegations’ are not required.” Ashcroft v. Iqbal, 556 U.S. 662, 663 (2009).")
+        self.assertEqual(a["pin"], "678")
+        self.assertEqual(one(self, "The Court said so. Ashcroft v. Iqbal, 556 U.S. 662, 663 (2009).")["pin"], "663")
+        self.assertEqual(one(self, "Legal conclusions are not entitled to the assumption of truth. Ashcroft v. Iqbal, 556 U.S. 662, 679 (2009).")["pin"], "679")
+
 
 class StringTailOrderTest(Base):
     def test_quoting_and_citing_come_after_the_alterations(self):
@@ -1033,6 +1114,43 @@ class StringTailOrderTest(Base):
                       "544, 570 (2007)) (internal quotation marks omitted) (emphasis added).")
         self.assertEqual([x if isinstance(x, str) else x["rel"] for x in b["tail"]],
                          ["(internal quotation marks omitted)", "citing"])
+
+    def test_internal_quotation_marks_stand_after_quoting_and_before_citing(self):
+        # Round 5 (WBV r56 1.5 and two WBV recon options): the judge writes "(quoting Little ...) (internal quotation
+        # marks omitted)", rule 1.5(b)'s order, and the draft printed the two the other way round.
+        rels = lambda a: [x if isinstance(x, str) else x["rel"] for x in a["tail"]]
+        a = one(self, "A claim must be plausible. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009) (quoting Bell Atl. Corp. v. Twombly, 550 U.S. "
+                      "544, 570 (2007)) (internal quotation marks omitted).")
+        self.assertEqual(rels(a), ["quoting", "(internal quotation marks omitted)"])
+        a = one(self, "A claim must be plausible. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009) (internal quotation marks omitted) (quoting "
+                      "Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007)).")
+        self.assertEqual(rels(a), ["quoting", "(internal quotation marks omitted)"])
+        q, c, i = {"rel": "quoting", "c": []}, {"rel": "citing", "c": []}, "(internal quotation marks omitted)"
+        self.assertEqual(sc.order_tails([q, c, i]), [q, i, c])
+        self.assertEqual(sc.order_tails([i, c]), [i, c])
+        self.assertEqual(sc.order_tails([c, i]), [i, c])
+        # relations the reader keeps as text; the judge's order of "citing" and "quoting" stands
+        self.assertEqual(sc.order_tails(["(citing Fed. R. Civ. P. 56(a))", i, "(quoting Fed. R. Civ. P. 56(c))"]),
+                         ["(citing Fed. R. Civ. P. 56(a))", "(quoting Fed. R. Civ. P. 56(c))", i])
+        self.assertEqual(sc.order_tails([i, "(quoting Fed. R. Civ. P. 56(c))", "(citing Fed. R. Civ. P. 56(a))"]),
+                         ["(quoting Fed. R. Civ. P. 56(c))", i, "(citing Fed. R. Civ. P. 56(a))"])
+        # the other alterations and omissions stay ahead of "quoting"
+        for x in ("(alteration in original)", "(emphasis added)", "(footnote omitted)", "(citations omitted)", "(citation modified)",
+                  "(internal citations omitted)"):
+            self.assertEqual(sc.order_tails([q, i, x, c]), [x, q, i, c], x)
+        # a history relation is no "quoting" parenthetical, and without one the judge's order stands
+        h = {"rel": "aff'd", "c": [], "h": 1}
+        self.assertEqual(sc.order_tails([i, "(emphasis added)", h]), [i, "(emphasis added)", h])
+        self.assertEqual(sc.order_tails([]), [])
+
+    def test_the_bluebooks_words_for_internal_quotation_marks(self):
+        # JTM r12b1, standing option: "(internal quotations omitted)".
+        for x in ("(internal quotations omitted)", "(internal quotes omitted)", "(internal quotation omitted)", "(Internal quotation marks omitted)"):
+            self.assertEqual(sc.norm_tail(x), "(internal quotation marks omitted)", x)
+        for x in ("(citations omitted)", "(internal citations omitted)", "(quotations omitted)", "(internal quotation marks and citations omitted)"):
+            self.assertEqual(sc.norm_tail(x), x)
+        a = one(self, "Standing has three elements. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009) (internal quotations omitted).")
+        self.assertEqual(a["tail"], ["(internal quotation marks omitted)"])
 
 
 class WestlawIndexTest(Base):
@@ -1904,9 +2022,41 @@ class ChooseOwnTest(unittest.TestCase):
         # Judge Papillion's leave-to-amend section of three sentences cited Kennedy twice, two sentences apart.
         R = [{"date": "2024-06-06", "oc": "granted"}, {"date": "2024-02-28", "oc": "denied"}]
         self.assertIsNone(sc.choose_own([[0, 14]], R, "move", {0}, "amend", 0))
-        self.assertEqual(sc.choose_own([[0, 14], [1, 9]], R, "move", {0}, "amend", 0), [0, 14])
+        self.assertEqual(sc.choose_own([[0, 14], [1, 9]], R, "move", {0}, "amend", 0), [1, 9])
         self.assertEqual(sc.choose_own([[0, 14]], R, "move", {0}, "amend", 1), [0, 14])
         self.assertEqual(sc.choose_own([[0, 14]], R, "move", {0}, "amend"), [0, 14])
+
+    def test_never_the_ruling_of_the_paragraph_before(self):
+        # Round 5, nine drafts (LMA r12b6: Pritchett at 7 in three paragraphs running for the opposing party, though
+        # Brown v. EPIC, a partial grant, holds the second sentence): the tier's first ruling came back when every
+        # ruling of the tier was cited, and `last` stopped a repeat only when the sources held nothing else.
+        R = [{"date": "2026-10-08", "oc": "denied"}, {"date": "2026-06-26", "oc": "partial"}, {"date": "2026-04-01", "oc": "granted"},
+             {"date": "2021-03-01", "oc": "denied"}]
+        src = [[0, 7], [1, 6], [2, 5], [3, 4]]
+
+        def run(units, side):
+            used, last, out = set(), None, []
+            for u in units:                 # the callers' loop: `last` is the ruling of the last cite made
+                x = sc.choose_own(u, R, side, used, "r12b6", last)
+                out.append(x and x[0])
+                if x:
+                    used.add(x[0])
+                    last = x[0]
+            return out
+        self.assertEqual(run([src, src, src], "oppose"), [0, 1, 0])        # the denial, the partial grant, the denial
+        self.assertEqual(run([src, src[:1] + src[2:], src], "oppose"), [0, 2, 0])      # recent before an older denial
+        self.assertEqual(run([src, src[:1] + src[3:], src], "oppose"), [0, 3, 0])
+        self.assertEqual(run([src, src, src], "move"), [2, 1, 2])
+        # No other ruling holds the sentence: no own cite; that ends the run, and the ruling may return after it.
+        self.assertEqual(run([src, src[:1], src[:1], src], "oppose"), [0, None, 0, 1])
+        self.assertEqual(run([src[:1], src[:1], src[:1], src[:1]], "oppose"), [0, None, 0, None])
+        used = {0}
+        self.assertIsNone(sc.choose_own(src[:1], R, "oppose", used, "r12b6", 0))
+        self.assertIn(sc.RUN_END, used)
+        self.assertEqual(sc.choose_own(src[:1], R, "oppose", used, "r12b6", 0), [0, 7])
+        self.assertNotIn(sc.RUN_END, used)
+        self.assertIsNone(sc.choose_own([], R, "oppose", used, "r12b6", 0))            # no sources: the run stands
+        self.assertNotIn(sc.RUN_END, used)
 
 
 class MotionOutcomeTest(unittest.TestCase):
@@ -1946,6 +2096,133 @@ class MotionOutcomeTest(unittest.TestCase):
             self.assertEqual(ls.topic_outcome(row, o, "r12b6"), "granted")
             self.assertEqual(ls.topic_outcome(row, o, "stayappeal"), "")
             self.assertIsNone(ls.topic_outcome(row, {"motions": [["19", "denied"]]}, "remand"))
+        finally:
+            ls._MOTION_SOURCES.clear()
+            ls._MOTION_SOURCES.update(saved)
+
+    def test_a_rule_56d_request_is_not_the_summary_judgment_motion(self):
+        # The party that asks under Rule 56(d) opposes summary judgment: the motion's outcome is not the request's.
+        saved = dict(ls._MOTION_SOURCES)
+        ls._MOTION_SOURCES.clear()
+        ls._MOTION_SOURCES.update({"wo": {
+            ("2:25-cv-00455", "20"): {"motions": [{"doc": "17", "name": "Motion for Summary Judgment"}]},
+            ("2:22-cv-00610", "57"): {"motions": [{"doc": "29", "name": "Motion for Summary Judgment"}]},
+            ("2:24-cv-02339", "31"): {"motions": [
+                {"doc": "30", "name": "Motion to Defer Consideration of Plaintiff's Motion for Partial Summary Judgment"},
+                {"doc": "29", "name": "Motion for Partial Summary Judgment"}]},
+            ("2:23-cv-07391", "66"): {"motions": [{"doc": "54", "name": "Motion for Summary Judgment"},
+                                                  {"doc": "57", "name": "Motion to Deny or Defer Summary Judgment"}]},
+            ("2:23-cv-01247", "83"): {"motions": [{"doc": "63", "name": "Motion to Vacate"}]}}, "feed": {}})
+        try:
+            cotton = {"case": "2:25-cv-00455", "doc": "20", "event": "Order on Motion for Summary Judgment"}
+            self.assertEqual(ls.topic_outcome(cotton, {"outcome": "granted", "motion_doc": "17"}, "r56d"), "denied")
+            self.assertIsNone(ls.topic_outcome(cotton, {"outcome": "granted", "motion_doc": "17"}, "r56"))      # the row's outcome stands
+            rob = {"case": "2:22-cv-00610", "doc": "57", "event": "Order on Motion for Summary Judgment"}
+            self.assertEqual(ls.topic_outcome(rob, {"outcome": "denied_wop", "motion_doc": "29"}, "r56d"), "granted")
+            self.assertEqual(ls.topic_outcome(rob, {"outcome": "denied", "motion_doc": "29"}, "r56d"), "")        # denied on the merits or deferred
+            self.assertEqual(ls.topic_outcome(rob, {"outcome": "partial", "motion_doc": "29"}, "r56d"), "")
+            burgh = {"case": "2:24-cv-02339", "doc": "31", "event": "Order on Motion to Defer Consideration of Plaintiff's Motion for, "
+                                                                     "Order on Motion for Partial Summary Judgment"}
+            o = {"outcome": "denied_wop", "motions": [["30", "granted"], ["29", "denied_wop"]]}
+            self.assertEqual(ls.topic_outcome(burgh, o, "r56d"), "granted")
+            self.assertEqual(ls.topic_outcome(burgh, o, "r56"), "denied_wop")
+            tij = {"case": "2:23-cv-07391", "doc": "66", "event": "Order on Motion for Summary Judgment, Order on Motion to deny or defer summary judgment"}
+            self.assertEqual(ls.topic_outcome(tij, {"outcome": "mixed", "motions": [["54", "granted"], ["57", "denied"]]}, "r56d"), "denied")
+            # a motion the sources do not name, in a one-motion row: the event's one motion names it
+            self.assertEqual(ls.topic_outcome({"case": "2:20-cv-00001", "doc": "9", "event": "Order on Motion for Summary Judgment"},
+                                              {"outcome": "granted", "motion_doc": "5"}, "r56d"), "denied")
+            self.assertEqual(ls.topic_outcome({"case": "2:20-cv-00001", "doc": "9", "event": "Order on Motion to Defer Ruling"},
+                                              {"outcome": "granted", "motion_doc": "5"}, "r56d"), "granted")
+            # neither motion named: the ruling's outcome stands
+            self.assertIsNone(ls.topic_outcome({"case": "2:20-cv-00001", "doc": "9", "event": "Order"}, {"outcome": "granted", "motion_doc": "5"}, "r56d"))
+            # a motion of another known kind (Holmes, motions to vacate): no outcome for the request
+            self.assertEqual(ls.topic_outcome({"case": "2:23-cv-01247", "doc": "83", "event": "Order on Motion to Vacate"},
+                                              {"outcome": "partial", "motion_doc": "63"}, "r56d"), "")
+            self.assertIsNone(ls.topic_outcome(cotton, {}, "r56d"))
+        finally:
+            ls._MOTION_SOURCES.clear()
+            ls._MOTION_SOURCES.update(saved)
+
+    def test_the_decrees_words_for_a_motion_across_a_line_break(self):
+        # JES v. Scottsdale (2:23-cv-07142 doc 93), cross-motions no source names: "motion (Rec. Doc. 58) for partial
+        # summary" / "judgment is GRANTED" was not read as a summary-judgment motion, and the ruling read denied.
+        saved, texts = dict(ls._MOTION_SOURCES), ls.TEXTS
+        ls._MOTION_SOURCES.clear()
+        ls._MOTION_SOURCES.update({"wo": {}, "feed": {}})
+        ls._DECREE_WORDS.clear()
+        with tempfile.TemporaryDirectory() as d:
+            ls.TEXTS = Path(d)
+            try:
+                (Path(d) / "2_23-cv-07142_93.txt").write_text(
+                    "ORDER AND REASONS\nBefore the Court are cross-motions.\nIT IS ORDERED that Plaintiffs\u2019 motion (Rec. Doc. 46) for "
+                    "partial summary judgment is DENIED.\nIT IS FURTHER ORDERED that Defendant\u2019s motion (Rec. Doc. 58) for partial summary\n"
+                    "judgment is GRANTED.", encoding="utf-8")
+                row = {"case": "2:23-cv-07142", "doc": "93", "event": ""}
+                o = {"outcome": "mixed", "motions": [["46", "denied"], ["58", "granted"]]}
+                self.assertEqual(ls.topic_outcome(row, o, "r56"), "mixed")
+            finally:
+                ls.TEXTS = texts
+                ls._DECREE_WORDS.clear()
+                ls._MOTION_SOURCES.clear()
+                ls._MOTION_SOURCES.update(saved)
+
+    def test_named_motions_of_the_kind_decide(self):
+        # Round 5, BSL r56: Sullivan v. Crosby (2:25-cv-00243 doc 76) granted the summary-judgment motion (doc 66) and
+        # mooted three motions no source names; on file as "moot", it was passed over for the moving party.
+        saved, texts = dict(ls._MOTION_SOURCES), ls.TEXTS
+        ls._MOTION_SOURCES.clear()
+        ls._MOTION_SOURCES.update({"wo": {("2:25-cv-00243", "76"): {"motions": [{"doc": "66", "name": "Motion for Summary Judgment"}]}}, "feed": {}})
+        ls._DECREE_WORDS.clear()
+        o = {"outcome": "moot", "motions": [["66", "granted"], ["47", "moot"], ["49", "moot"], ["54", "moot"]]}
+        with tempfile.TemporaryDirectory() as d:
+            ls.TEXTS = Path(d)
+            try:
+                row = {"case": "2:25-cv-00243", "doc": "76", "event": "Order on Motion for Sanctions"}
+                self.assertEqual(ls.topic_outcome(row, o, "r56"), "granted")
+                self.assertIsNone(ls.topic_outcome(row, o, "r12b6"))            # motions not named: the ruling's outcome stands
+                # no source names the motion: the decree's own words for it tell its kind
+                ls._MOTION_SOURCES["wo"] = {}
+                (Path(d) / "2_25-cv-00243_77.txt").write_text(
+                    "ORDER AND REASONS\nBefore the Court are several motions.\nIT IS ORDERED that defendants\u2019 motion (Rec. Doc. 66) for "
+                    "summary judgment is GRANTED.\nIT IS FURTHER ORDERED that plaintiff\u2019s motion (Rec. Doc. 47) is DENIED AS MOOT.",
+                    encoding="utf-8")
+                row2 = dict(row, doc="77")
+                o2 = {"outcome": "moot", "motions": [["66", "granted"], ["47", "moot"]]}
+                self.assertEqual(ls.topic_outcome(row2, o2, "r56"), "granted")
+                self.assertIsNone(ls.topic_outcome(row2, o2, "remand"))
+            finally:
+                ls.TEXTS = texts
+                ls._DECREE_WORDS.clear()
+                ls._MOTION_SOURCES.clear()
+                ls._MOTION_SOURCES.update(saved)
+
+    def test_the_event_names_a_motion_of_another_kind(self):
+        # Round 5, BSL r12b6: Sears v. Cvitanovich (2:25-cv-01927 doc 45), an "Order on Motion for Reconsideration" that
+        # upheld a dismissal, was the opposing party's denial. Its row cites the motion (doc 36); no source names it.
+        saved = dict(ls._MOTION_SOURCES)
+        ls._MOTION_SOURCES.clear()
+        ls._MOTION_SOURCES.update({"wo": {("2:25-cv-01927", "46"): {"motions": [{"doc": "36", "name": "Motion to Dismiss for Failure to State a Claim"}]}},
+                                   "feed": {}})
+        try:
+            row = {"case": "2:25-cv-01927", "doc": "45", "event": "Order on Motion for Reconsideration"}
+            o = {"outcome": "denied", "motion_doc": "36"}
+            self.assertEqual(ls.topic_outcome(row, o, "r12b6"), "")
+            self.assertEqual(ls.topic_outcome(row, o, "r56"), "")
+            self.assertIsNone(ls.topic_outcome(row, o, "recon"))                 # the event's own kind
+            self.assertIsNone(ls.topic_outcome(row, o, "r59e"))
+            self.assertIsNone(ls.topic_outcome(dict(row, event="Order and Reasons"), o, "r12b6"))      # no kind named
+            self.assertIsNone(ls.topic_outcome(dict(row, event="Order on Motion to Dismiss for Lack of Jurisdiction"), o, "r12b6"))   # a near kind
+            self.assertIsNone(ls.topic_outcome(row, {"motion_doc": "36"}, "r12b6"))                     # no outcome on file
+            self.assertIsNone(ls.topic_outcome(dict(row, doc="46"), o, "r12b6"))                         # the motion is named: its name decides
+            # an event of two motions is read part by part (Polizzi: summary judgment and Rule 12(b)(6))
+            two = dict(row, event="Order on Motion for Summary Judgment, Order on Motion to Dismiss/Failure to State a Claim")
+            self.assertIsNone(ls.topic_outcome(two, o, "r12b6"))
+            self.assertIsNone(ls.topic_outcome(two, o, "r56"))
+            self.assertEqual(ls.topic_outcome(two, o, "remand"), "")
+            self.assertIsNone(ls.topic_outcome(dict(row, event="Order on Motion for More Definite Statement, Order on Motion to Strike"), o, "r12f"))
+            self.assertIsNone(ls.topic_outcome(dict(row, event="Order on Motion for Judgment as a Matter of Law"), o, "newtrial"))   # may ask for a new trial in the alternative
+            # a part of an unknown kind: the event does not tell
+            self.assertIsNone(ls.topic_outcome(dict(row, event="Order on Motion for Reconsideration AND Order on Motion for Miscellaneous Relief"), o, "r12b6"))
         finally:
             ls._MOTION_SOURCES.clear()
             ls._MOTION_SOURCES.update(saved)
@@ -2024,6 +2301,43 @@ class TitleTest(unittest.TestCase):
     def test_caption_parties(self):
         self.assertEqual(ls.caption_parties(self.ARCOZ), ("NATHALIE ARCOZ", "UNITED STATES OF AMERICA", False))
         self.assertEqual(ls.caption_parties(self.RDHOME)[:2], ("UNITED CASUALTY AND SURETY INSURANCE COMPANY", "ROAD HOME SOLUTIONS, LLC"))
+
+    def test_caption_entity_over_the_title(self):
+        # Round 5 (SSV daubert; NJB r56): the docket title and the ruling's caption name two entities that share words.
+        head = ["UNITED STATES DISTRICT COURT", "EASTERN DISTRICT OF LOUISIANA"]
+        schex = head + ["LARRY SCHEXNAYDER, ET AL.     CIVIL ACTION", "VERSUS     NO. 17-3207", "BP EXPLORATION & PRODUCTION, INC.,   SECTION \u201cR\u201d", "ET AL."]
+        self.assertEqual(ls.named("Schexnayder v. BP America Production Company et al", schex), ("Schexnayder v. BP Exploration & Production, Inc.", False))
+        whit = head + ["JACQUELINE WHITFIELD     CIVIL ACTION", "VERSUS     NO. 24-806", "PERE ANTOINE, LLC     SECTION: \u201cG\u201d"]
+        self.assertEqual(ls.named("Whitfield v. Pere Antoine, Inc.", whit), ("Whitfield v. Pere Antoine, LLC", False))
+        # one party under two spellings keeps the docket title: the same words, a caption the PDF split, a longer form
+        jones = head + ["DEMETRIUS JONES     CIVIL ACTION", "VERSUS     NO. 25-998", "WELLS FARGO HOME MORTGAGE, INC.,     SECTION A", "ET AL."]
+        self.assertEqual(ls.named("Jones v. Wells Fargo Home Mortgage Inc. et al", jones)[0], "Jones v. Wells Fargo Home Mortgage Inc. et al")
+        split = head + ["JOHN SMITH     CIVIL ACTION", "VERSUS     NO. 24-100", "ASSOCI ATED TERMINALS, LLC     SECTION A"]
+        self.assertEqual(ls.named("Smith v. Associated Terminals, LLC", split)[0], "Smith v. Associated Terminals, LLC")
+        kav = head + ["MARY KAVANAUGH     CIVIL ACTION", "VERSUS     NO. 26-464", "AFFIRM, INC.     SECTION A"]
+        self.assertEqual(ls.named("Kavanaugh v. Affirm Holdings, Inc.", kav)[0], "Kavanaugh v. Affirm Holdings, Inc.")
+        # another first-listed defendant that shares a designation or a common word, or an official with a title: the title stays
+        rou = head + ["JOHN ROUSSELL     CIVIL ACTION", "VERSUS     NO. 24-100", "HUNTINGTON INGALLS, INC., ET AL.     SECTION A"]
+        self.assertEqual(ls.named("Roussell v. Taylor-Seidenbach, Inc.", rou)[0], "Roussell v. Taylor-Seidenbach, Inc.")
+        gol = head + ["R&R BOATS, INC.     CIVIL ACTION", "VERSUS     NO. 24-100", "GOL, LLC     SECTION A"]
+        self.assertEqual(ls.named("R&R Boats, Inc. v. Gulf Offshore Logistics, LLC", gol)[0], "R&R Boats, Inc. v. Gulf Offshore Logistics, LLC")
+        va = head + ["AHMED THABATAH     CIVIL ACTION", "VERSUS     NO. 24-100", "DOUGLAS COLLINS, SECRETARY, U.S. DEPARTMENT OF VETERAN     SECTION A"]
+        self.assertEqual(ls.named("Thabatah v. U.S. Department of Veteran Affairs", va)[0], "Thabatah v. U.S. Department of Veteran Affairs")
+        co = head + ["JOHN SMITH     CIVIL ACTION", "VERSUS     NO. 24-100", "ACME MARINE COMPANY     SECTION A"]
+        self.assertEqual(ls.named("Smith v. Acme Marine Co.", co)[0], "Smith v. Acme Marine Co.")
+
+    def test_a_caption_comma_before_a_designation_on_its_own_line(self):
+        # Harris v. Inland Marine Services (CJB transfer): the caption breaks the line after the comma.
+        head = ["UNITED STATES DISTRICT COURT", "EASTERN DISTRICT OF LOUISIANA"]
+        harris = head + ["JESSIE HARRIS", "VERSUS", "INLAND MARINE SERVICES,", "INC.", " CIVIL ACTION", "No. 24-1129", "SECTION: \u201cJ\u201d(2)"]
+        self.assertEqual(ls.caption_parties(harris), ("JESSIE HARRIS", "INLAND MARINE SERVICES, INC.", False))
+        self.assertEqual(ls.named("Harris v. Inland Marine Services, L.L.C.", harris)[0], "Harris v. Inland Marine Services, Inc.")
+        # a line that ends with a comma before a party's next words, and a caption without the comma, stay as they were
+        khan = head + ["MASOODA KHAN,", " Plaintiff", "CIVIL ACTION", "VERSUS NO. 23-1399", "GEOVERA SPECIALTY", "INSURANCE COMPANY,",
+                       " Defendant", "SECTION: \u201cE\u201d (5)"]
+        self.assertEqual(ls.caption_parties(khan)[:2], ("MASOODA KHAN", "GEOVERA SPECIALTY INSURANCE COMPANY"))
+        nor = head + ["AUSTIN NORWOOD, ET AL     CIVIL ACTION", "VERSUS     No. 17-3203", "BP EXPLORATION & PRODUCTION     SECTION I", "INC., ET AL."]
+        self.assertEqual(ls.caption_parties(nor)[1], "BP EXPLORATION & PRODUCTION INC.")
 
     def test_caption_defendant_over_the_title(self):
         self.assertEqual(ls.named("Arcoz v. Aymond, et al", self.ARCOZ), ("Arcoz v. United States of America", False))

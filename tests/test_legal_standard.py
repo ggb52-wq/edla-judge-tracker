@@ -349,6 +349,54 @@ class FormsRound4Test(unittest.TestCase):
         self.assertEqual(ls.drop_emphasis("(emphasis in original; citations omitted)"), "(emphasis omitted; citations omitted)")
         self.assertEqual(ls.drop_emphasis("(citation omitted)"), "(citation omitted)")
 
+    def test_own_cite_moves_to_a_sentence_a_recent_ruling_holds(self):
+        # Round 5, SSV recon 2.1: the first sentence's wording stands in a 2022 ruling alone; the ruling of Aug. 6, 2026
+        # holds the second sentence.
+        R = [{"date": "2026-11-20"}, {"date": "2022-08-03"}, {"date": "2026-08-06"}]
+        mk = lambda: {"recon": {"paras": [{"u": [{"s": ["A."], "own": 1, "src": [[1, 3]]}, {"s": ["B."], "src": [[2, 5], [1, 3]]}, {"s": ["C."], "src": [[2, 5]]}]},
+                                          {"u": [{"s": ["D."], "own": 1, "src": [[2, 6], [1, 4]]}, {"s": ["E."], "src": [[0, 2]]}]},
+                                          {"u": [{"s": ["F."], "own": 1, "src": [[1, 4]]}, {"s": ["G."], "src": [[1, 5]]}]},
+                                          {"u": [{"s": ["H."], "own": 1, "src": [[1, 4]]}, {"s": ["Rule 702."], "cur": 1, "src": [[2, 5]]}]}]}}
+        T = mk()
+        self.assertEqual(ls.own_later(T, R), 1)
+        self.assertEqual([[i for i, u in enumerate(p["u"]) if u.get("own")] for p in T["recon"]["paras"]], [[1], [0], [0], [0]])
+        T = mk()
+        self.assertEqual(ls.own_later(T, [{}, {}, {}]), 0)            # no dates: as built
+        self.assertEqual([[i for i, u in enumerate(p["u"]) if u.get("own")] for p in T["recon"]["paras"]], [[0], [0], [0], [0]])
+
+    def test_authority_table_rows(self):
+        # Round 5: no row without a name (JTM r12b6 "550 U.S. 547", DJP remand "502 U.S. 1049"); a decision cited by Westlaw
+        # number and by reporter is one row (JTM recon: Austin, 6 and 3 rulings).
+        ls.sc.reset()
+        ls.sc.set_citations([("864 F.3d 326", "Austin v. Kroger Tex., L.P.", "5th Cir.", "2017"), ("910 F.2d 167", "Lavespere v. Niagara Mach. & Tool Works, Inc.", "5th Cir.", "1990")])
+        try:
+            w = ls.Writer("JTM", "Jane Triche Milazzo", {}, {}, {})
+            rows = ls.auth_rows(w, {"910 F.2d 167": 9, "2017 WL 1379453": 6, "864 F.3d 326": 3, "502 U.S. 1049": 1}, {"864 F.3d 326", "910 F.2d 167"},
+                                {"2017 WL 1379453": "864 F.3d 326"}, 12, lambda k: 0.5)
+            self.assertEqual([(w.auth[i]["k"], n, d) for i, n, _s, d in rows], [("864 F.3d 326", 9, 1), ("910 F.2d 167", 9, 1)])
+            self.assertTrue(all(w.auth[i]["n"] for i, *_ in rows))
+            rows = ls.auth_rows(w, {"2017 WL 1379453": 6, "864 F.3d 326": 8}, {"864 F.3d 326"}, {"2017 WL 1379453": "864 F.3d 326"}, 12, lambda k: 0)
+            self.assertEqual([n for _i, n, _s, _d in rows], [12])           # never more rulings than the standard has
+        finally:
+            ls.sc.reset()
+
+    def test_parentheticals_in_the_file(self):
+        # Round 5: rule 1.5(b)'s order at the time of writing (a cached reading holds the order of the code that read
+        # it; WBV r56 1.5), the Bluebook's words for the omission (JTM r12b1), and the apostrophe the sentences print
+        # (CJB daubert 4.2: "an expert's reliability" inside a quoted parenthetical).
+        w = ls.Writer("WBV", "Wendy B. Vitter", {}, {}, {})
+        q = {"rel": "quoting", "c": []}
+        out = w.tails(["(internal quotations omitted)", q])
+        self.assertEqual([x if isinstance(x, str) else x["rel"] for x in out], ["quoting", "(internal quotation marks omitted)"])
+        self.assertEqual(w.tails(["(\u201c[A] trial judge has considerable leeway in determining how to test an expert's reliability.\u201d)"]),
+                         ["(\u201c[A] trial judge has considerable leeway in determining how to test an expert\u2019s reliability.\u201d)"])
+        self.assertEqual(w.tails(["(en banc)", "(citations omitted)"]), ["(en banc)", "(citations omitted)"])
+        # rule 10.6.2 (DJP r56 2.3): the last member of "first citing ...; then citing ..." takes "and then"
+        self.assertEqual(w.tails([{"x": ["first citing ", "A", "; then citing ", "B"]}]), [{"x": ["first citing A; and then citing B"]}])
+        self.assertEqual(w.tails([{"x": ["first citing A; then quoting B; then citing ", "C"]}]), [{"x": ["first citing A; then quoting B; and then citing C"]}])
+        self.assertEqual(w.tails([{"x": ["first citing A; and then citing B"]}]), [{"x": ["first citing A; and then citing B"]}])
+        self.assertEqual(w.tails([{"x": ["holding so; then citing B"]}]), [{"x": ["holding so; then citing B"]}])
+
     def test_a_per_curiam_decision(self):
         real = ls.sc.authority
         ls.sc.authority = lambda key, names=None, judge=None: {"k": key, "n": {"572 U.S. 650": "Tolan v. Cotton"}.get(key, "Doe v. Roe")}
@@ -479,3 +527,60 @@ class SingleQuotes(unittest.TestCase):
         st = ls.Standard("recon", blocks)
         g = blocks[0]["units"][0]["g"]
         self.assertEqual(st.unit(st.version[g])["text"], good)
+
+
+class AddedAuthorities(unittest.TestCase):
+    """Round 5: an authority added to a draft sentence (assemble(), with_seealso())."""
+
+    QUOTED = "\u201cFederal courts are courts of limited jurisdiction.\u201d "
+
+    def test_plain_needs_the_drafts_own_quotation(self):
+        vq = ls.quoted_run({"segs": [self.QUOTED, cite("511 U.S. 375", "377"), "."]})
+        self.assertEqual(vq, "federalcourtsarecourtsoflimitedjurisdiction")
+        # Ditcharo: the sentence without quotation marks, Manguno after it with no signal
+        x = cite("276 F.3d 720", "723")
+        bare = {"segs": ["Federal courts are courts of limited jurisdiction. ", cite("511 U.S. 375", "377"), "; ", x, "."]}
+        self.assertFalse(ls.cites_plain(bare, x, vq))
+        # other quoted words (Namer: the general practice, without "Rule 54(b)")
+        other = {"segs": ["\u201cFederal courts are courts of limited subject matter jurisdiction.\u201d ", x, "."]}
+        self.assertFalse(ls.cites_plain(other, x, vq))
+        # the same quotation, no signal: a source of the quotation in the judge's own ruling
+        same = {"segs": [self.QUOTED, cite("511 U.S. 375", "377"), "; ", x, "."]}
+        self.assertTrue(ls.cites_plain(same, x, vq))
+        # a draft sentence that quotes nothing takes the authority as the judge cites it
+        self.assertTrue(ls.cites_plain(same, x, ""))
+        y = cite("276 F.3d 720", "723", sig="See also")
+        self.assertFalse(ls.cites_plain({"segs": [self.QUOTED, cite("511 U.S. 375", "377"), "; ", y, "."]}, y, vq))
+
+    def test_an_add_that_is_not_plain_goes_under_see_also_after_a_quotation(self):
+        out = ls.with_seealso([self.QUOTED, cite("511 U.S. 375", "377"), "."], [{"c": "276 F.3d 720", "pin": "723"}])
+        self.assertEqual(out[-2]["sig"], "See also")
+        self.assertEqual(out[-2]["add"], 1)
+
+    def test_the_sentence_most_of_the_judges_rulings_cite_it_for(self):
+        m = cite("276 F.3d 720", "723")
+        st = SimpleNamespace(
+            blocks=[{"rid": r, "units": [{"segs": ["Limited. ", m, "."]}, {"segs": ["Strictly construed. ", m, "."]}]} for r in "ab"]
+            + [{"rid": "c", "units": [{"segs": ["Limited."]}, {"segs": ["Strictly construed. ", m, "."]}]}],
+            copy={"a": "a", "b": "a", "c": "c"},
+            groups=[{"members": [(0, 0), (1, 0), (2, 0)]}, {"members": [(0, 1), (1, 1), (2, 1)]}])
+        self.assertEqual(ls.cited_elsewhere(st, "276 F.3d 720", {0}), 2)     # a and its copy b count once
+        self.assertEqual(ls.cited_elsewhere(st, "276 F.3d 720", {0, 1}), 0)
+        self.assertEqual(ls.cited_elsewhere(st, "276 F.3d 720", {1}), 1)
+
+    def test_the_judges_own_page_for_the_rule(self):
+        lead = "Once the moving party carries that burden, the nonmoving party must come forward with specific facts showing a genuine dispute for trial. "
+        doubt = "These facts must create more than some metaphysical doubt as to the material facts. "
+        k = "475 U.S. 574"
+        units = [(r, [[lead, cite(k, "587"), "."], [doubt, cite(k, "586"), "."]]) for r in ("a", "b", "c")]
+        units.append(("d", [["If the moving party meets its burden, the nonmoving party must come forward with specific facts showing a genuine issue for trial. ",
+                             cite(k, "586", sig="See also"), "."]]))
+        st = fake_st(units)
+        st.topic = "r56"
+        for b in st.blocks:
+            for u in b["units"]:
+                u["text"] = ls.prop_text(u["segs"])
+        words = ls.content_words("If the moving party meets its burden, the nonmoving party must come forward with specific facts showing a genuine issue for trial.")
+        self.assertEqual(ls.own_rule_pin(st, k, words), "587")
+        # no sentence of the judge's that cites it states the rule: the court-wide vote decides (None here)
+        self.assertIsNone(ls.own_rule_pin(st, k, ls.content_words("A court may take judicial notice of public records.")))

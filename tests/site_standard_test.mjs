@@ -164,11 +164,12 @@ assert.equal(unitText(draft([{ u: [own([[0, 2]])] }], { cite: 'ecf' }), 0, 0), '
 assert.equal(unitText(draft([{ u: [own([[0, 2]])] }], { cite: 'slip' }), 0, 0), 'The standard. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009); Joseph v. Ericksen Krentel, LLP, No. 25-2451, slip op. at 2 (E.D. La. July 31, 2026) (Africk, J.).');
 assert.equal(unitText(draft([{ u: [own([[3, 4]])] }]), 0, 0), 'The standard. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009); Doe v. Roe, No. 23-4000, R. Doc. 44, at 4 (E.D. La. Sept. 3, 2024) (Africk, J.).');
 for (const [cite, short] of [['rdoc', 'Joseph, No. 25-2451, R. Doc. 20, at 3'], ['ecf', 'Joseph, No. 25-2451, ECF No. 20, at 3'], ['slip', 'Joseph, No. 25-2451, slip op. at 3']]) {
-  D = draft([{ u: [own([[0, 2]]), U(['Next. ', c(1, '570'), '.'], { own: 1, src: [[0, 3], [2, 6]] })] }], { cite });
-  assert.equal(unitText(D, 0, 1), 'Next. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007); ' + short + '.', cite);
+  // the ruling of the own cite just before is never cited again at once: another ruling stands between the two
+  D = draft([{ u: [own([[0, 2]]), own([[2, 6]]), U(['Next. ', c(1, '570'), '.'], { own: 1, src: [[0, 3]] })] }], { cite });
+  assert.equal(unitText(D, 0, 2), 'Next. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007); ' + short + '.', cite);
 }
-D = draft([{ u: [own([[3, 4]]), U(['Next. ', c(1, '570'), '.'], { own: 1, src: [[3, 5], [2, 6]] })] }]);
-assert.equal(unitText(D, 0, 1), 'Next. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007); Doe, No. 23-4000, R. Doc. 44, at 5.');
+D = draft([{ u: [own([[3, 4]]), own([[2, 6]]), U(['Next. ', c(1, '570'), '.'], { own: 1, src: [[3, 5]] })] }]);
+assert.equal(unitText(D, 0, 2), 'Next. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007); Doe, No. 23-4000, R. Doc. 44, at 5.');
 // The Westlaw style (once STD_CITES lists it): the Westlaw citation with no pin, and Id. alone after it; a ruling without
 // a Westlaw number takes the R. Doc. form.
 {
@@ -193,13 +194,15 @@ assert.equal(unitText(draft([{ u: [own([[0, 2]])] }], { own: false }), 0, 0), 'T
 // (Compare, But see, See generally); a citation sentence of its own after the unit when the unit ends in text, in a
 // citation inside a textual sentence, or in a cite to the record. Id. follows a ruling cited alone.
 D = draft([{ u: [U(['“The rule.” ', { lit: 'Fed. R. Civ. P. 12(d)', sig: '' }, '.'], { own: 1, src: [[1, 4]] }),
-  U(['A sentence with no citation.'], { own: 1, src: [[1, 5], [2, 9]] }),
+  U(['Between.'], { own: 1, src: [[1, 8]] }),      // only the ruling just cited holds it: no own cite, and the run ends
+  U(['A sentence with no citation.'], { own: 1, src: [[1, 5]] }),
   U(['Compare. ', c(0, '678', 'Cf.'), '.'], { own: 1, src: [[2, 6]] }),
   U(['Inside ', c(1, '570', '', { in: 1 }), '.'], { own: 1, src: [[0, 7]] })] }]);
 assert.equal(unitText(D, 0, 0), '“The rule.” Fed. R. Civ. P. 12(d); Smith v. Acme Ins. Co., No. 25-1412, R. Doc. 15, at 4 (E.D. La. Mar. 2, 2026) (Africk, J.).');
-assert.equal(unitText(D, 0, 1), 'A sentence with no citation. Smith, No. 25-1412, R. Doc. 15, at 5.');   // Smith was joined to a string citation, so it was not cited alone
-assert.equal(unitText(D, 0, 2), 'Compare. Barnum v. Welch, No. 24-203, R. Doc. 31, at 6 (E.D. La. Jan. 27, 2025) (Africk, J.); cf. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009).');
-assert.equal(unitText(D, 0, 3), 'Inside Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007). Joseph v. Ericksen Krentel, LLP, No. 25-2451, R. Doc. 20, at 7 (E.D. La. July 31, 2026) (Africk, J.).');
+assert.equal(unitText(D, 0, 1), 'Between.');
+assert.equal(unitText(D, 0, 2), 'A sentence with no citation. Smith, No. 25-1412, R. Doc. 15, at 5.');   // Smith was joined to a string citation, so it was not cited alone
+assert.equal(unitText(D, 0, 3), 'Compare. Barnum v. Welch, No. 24-203, R. Doc. 31, at 6 (E.D. La. Jan. 27, 2025) (Africk, J.); cf. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009).');
+assert.equal(unitText(D, 0, 4), 'Inside Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007). Joseph v. Ericksen Krentel, LLP, No. 25-2451, R. Doc. 20, at 7 (E.D. La. July 31, 2026) (Africk, J.).');
 
 // "See also, e.g.," and "Accord, e.g.,": the ruling first; "Compare ... with": the ruling's sentence first; a record cite
 // at the end: the ruling's sentence after.
@@ -222,20 +225,27 @@ assert.equal(unitText(D, 0, 3), 'H. Iqbal, 556 U.S. at 679. Smith, No. 25-1412, 
 assert.equal(unitText(D, 0, 4), 'The Court held in Celotex, 477 U.S. at 324; see also Twombly, 550 U.S. at 573. Barnum v. Welch, No. 24-203, R. Doc. 31, at 7 (E.D. La. Jan. 27, 2025) (Africk, J.).');
 // Id. around a ruling set inside a citation sentence: first in the next sentence after the same ruling alone; never when a
 // citation comes between; a ruling's sentence before a "But see" sentence comes between.
-D = draft([{ u: [U(['First.'], { own: 1, src: [[0, 3]] }), U(['Second. ', c(3, '322', 'See also'), '.'], { own: 1, src: [[0, 4], [2, 9]] }),
-  U(['Third. ', c(4, '232'), '; ', c(1, '570', 'See also'), '.'], { own: 1, src: [[0, 5], [2, 9]] }), U(['Fourth. ', c(1, '571'), '.']),
-  U(['Fifth. ', c(1, '572', 'But see'), '.'], { own: 1, src: [[0, 6], [2, 9]] }), U(['Sixth. ', c(1, '573'), '.'])] }]);
-assert.equal(text(D), 'First. Joseph v. Ericksen Krentel, LLP, No. 25-2451, R. Doc. 20, at 3 (E.D. La. July 31, 2026) (Africk, J.). Second. Id. at 4; see also Celotex Corp. v. Catrett, 477 U.S. 317, 322 (1986). '
-  + 'Third. Lormand v. US Unwired, Inc., 565 F.3d 228, 232 (5th Cir. 2009); Joseph, No. 25-2451, R. Doc. 20, at 5; see also Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007). Fourth. Twombly, 550 U.S. at 571. '
-  + 'Fifth. Joseph, No. 25-2451, R. Doc. 20, at 6. But see Twombly, 550 U.S. at 572. Sixth. Id. at 573.');
+// ("Between." is a sentence only the ruling just cited holds: it takes no own cite and ends the run, so the ruling may return.)
+D = draft([{ u: [U(['First.'], { own: 1, src: [[0, 3]] }), U(['Between.'], { own: 1, src: [[0, 8]] }), U(['Second. ', c(3, '322', 'See also'), '.'], { own: 1, src: [[0, 4]] }),
+  U(['Between.'], { own: 1, src: [[0, 8]] }), U(['Third. ', c(4, '232'), '; ', c(1, '570', 'See also'), '.'], { own: 1, src: [[0, 5]] }), U(['Fourth. ', c(1, '571'), '.']),
+  U(['Between.'], { own: 1, src: [[0, 8]] }), U(['Fifth. ', c(1, '572', 'But see'), '.'], { own: 1, src: [[0, 6]] }), U(['Sixth. ', c(1, '573'), '.'])] }]);
+assert.equal(text(D), 'First. Joseph v. Ericksen Krentel, LLP, No. 25-2451, R. Doc. 20, at 3 (E.D. La. July 31, 2026) (Africk, J.). Between. Second. Id. at 4; see also Celotex Corp. v. Catrett, 477 U.S. 317, 322 (1986). '
+  + 'Between. Third. Lormand v. US Unwired, Inc., 565 F.3d 228, 232 (5th Cir. 2009); Joseph, No. 25-2451, R. Doc. 20, at 5; see also Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007). Fourth. Twombly, 550 U.S. at 571. '
+  + 'Between. Fifth. Joseph, No. 25-2451, R. Doc. 20, at 6. But see Twombly, 550 U.S. at 572. Sixth. Id. at 573.');
 
 // A ruling cited in a citation sentence of its own is Id. in the next unit that cites it; a case cited between them breaks Id.
-D = draft([{ u: [U(['First.'], { own: 1, src: [[1, 4]] }), U(['Second.'], { own: 1, src: [[1, 5], [2, 9]] }), U(['Third. ', c(0, '678'), '.'], { own: 0 }), U(['Fourth.'], { own: 1, src: [[1, 6], [2, 9]] })] }]);
-assert.equal(text(D), 'First. Smith v. Acme Ins. Co., No. 25-1412, R. Doc. 15, at 4 (E.D. La. Mar. 2, 2026) (Africk, J.). Second. Id. at 5. '
-  + 'Third. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009). Fourth. Smith, No. 25-1412, R. Doc. 15, at 6.');
-// A unit whose sentence only the ruling of the previous own cite holds takes no own cite (Judge Papillion's leave to amend).
+D = draft([{ u: [U(['First.'], { own: 1, src: [[1, 4]] }), U(['Between.'], { own: 1, src: [[1, 8]] }), U(['Second.'], { own: 1, src: [[1, 5]] }), U(['Third. ', c(0, '678'), '.'], { own: 0 }),
+  U(['Between.'], { own: 1, src: [[1, 8]] }), U(['Fourth.'], { own: 1, src: [[1, 6]] })] }]);
+assert.equal(text(D), 'First. Smith v. Acme Ins. Co., No. 25-1412, R. Doc. 15, at 4 (E.D. La. Mar. 2, 2026) (Africk, J.). Between. Second. Id. at 5. '
+  + 'Third. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009). Between. Fourth. Smith, No. 25-1412, R. Doc. 15, at 6.');
+// A unit whose sentence only the ruling of the previous own cite holds takes no own cite (Judge Papillion's leave to
+// amend). That ends the run: the ruling may return in the unit after.
 D = draft([{ u: [U(['First.'], { own: 1, src: [[1, 4]] }), U(['Second.'], { own: 1, src: [[1, 5]] })] }, { u: [U(['Third.'], { own: 1, src: [[1, 6]] })] }]);
-assert.equal(text(D), 'First. Smith v. Acme Ins. Co., No. 25-1412, R. Doc. 15, at 4 (E.D. La. Mar. 2, 2026) (Africk, J.). Second.\n\nThird.');
+assert.equal(text(D), 'First. Smith v. Acme Ins. Co., No. 25-1412, R. Doc. 15, at 4 (E.D. La. Mar. 2, 2026) (Africk, J.). Second.\n\nThird. Id. at 6.');
+// Round 5: one ruling was the own cite of two and three paragraphs in a row (nine drafts). The ruling of the paragraph
+// before is not a candidate; the outcome order stands among the rest; it returns once another ruling stands between.
+D = draft([{ u: [U(['First.'], { own: 1, src: [[1, 4], [0, 2]] })] }, { u: [U(['Second.'], { own: 1, src: [[1, 5], [0, 3]] })] }, { u: [U(['Third.'], { own: 1, src: [[1, 6], [0, 4]] })] }]);
+assert.deepEqual(D.paras.map((p) => p.units[0].own.own), [1, 0, 1]);
 
 // Which ruling: the moving party's brief cites the newest grant, then a partial grant; the opposing party's the newest
 // denial, then a partial grant; then the newest; a ruling already cited gives way only to one of the same tier.
@@ -249,8 +259,18 @@ used.add(0); used.add(2); assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'move', 
 assert.deepEqual(H.stdChooseOwn(src, RULINGS, 'oppose', new Set()), [2, 4]);
 // sources that hold only the ruling of the previous own cite: no own cite (Judge Papillion's leave-to-amend section)
 assert.equal(H.stdChooseOwn([[1, 5]], RULINGS, 'move', new Set([1]), '', 1), null);
-assert.deepEqual(H.stdChooseOwn([[1, 5], [0, 6]], RULINGS, 'move', new Set([1]), '', 1), [1, 5]);
+assert.deepEqual(H.stdChooseOwn([[1, 5], [0, 6]], RULINGS, 'move', new Set([1]), '', 1), [0, 6]);     // never the ruling just cited
 assert.deepEqual(H.stdChooseOwn([[1, 5]], RULINGS, 'move', new Set([1]), '', 0), [1, 5]);
+{
+  // no other ruling holds the sentence: no own cite, the marker null goes into `used`, and the next call may name the ruling again
+  const u2 = new Set([1]);
+  assert.equal(H.stdChooseOwn([[1, 5]], RULINGS, 'move', u2, '', 1), null);
+  assert.ok(u2.has(null));
+  assert.deepEqual(H.stdChooseOwn([[1, 6], [0, 2]], RULINGS, 'move', u2, '', 1), [1, 6]);
+  assert.ok(!u2.has(null));
+  assert.equal(H.stdChooseOwn([], RULINGS, 'move', u2, '', 1), null);        // a unit without sources leaves the run as it is
+  assert.ok(!u2.has(null));
+}
 // A ruling of the last three years before the newest comes before an older one, whatever its outcome (SSV recon).
 {
   const R = [{ date: '2026-11-20', oc: 'denied' }, { date: '2022-05-02', oc: 'granted' }, { date: '2023-11-20', oc: 'partial' }, { date: '2023-11-19', oc: 'granted' }];
@@ -281,9 +301,10 @@ const APX = { k: "443 F. App'x 829", n: "Smith v. La. Dep't of Transp.", s: 'Smi
 assert.equal(runs(H.stdFullRuns, APX, '832'), 'Smith v. La. Dep\u2019t of Transp., 443 F. App\u2019x 829, 832 (4th Cir. 2011)');
 assert.equal(runs(H.stdShortRuns, APX, '832'), 'Smith, 443 F. App\u2019x at 832');
 
-D = draft([{ u: [own(src), own(src)] }], { side: 'oppose' });
-assert.deepEqual(D.paras[0].units.map((u) => u.own.own), [2, 2]);     // the denial again: the outcome order before variety
-assert.ok(D.ownCited.has(2) && !D.ownCited.has(0) && !D.ownCited.has(1));
+D = draft([{ u: [own(src), own(src), own(src)] }], { side: 'oppose' });
+// the denial, then the partial grant (never the ruling just cited), then the denial again: the outcome order before variety
+assert.deepEqual(D.paras[0].units.map((u) => u.own.own), [2, 0, 2]);
+assert.ok(D.ownCited.has(2) && D.ownCited.has(0) && !D.ownCited.has(1));
 
 // Optional paragraphs go after the paragraph they follow, in the file's order; below 0 at the top, past the end last.
 const P = (t) => ({ u: [U([t])] });
@@ -513,5 +534,19 @@ for (const s of BIG) {
 assert.equal(H.stdCutNote(1), 'The draft leaves out an aside about the case then before the court that one of these rulings adds to the sentence.');
 assert.equal(H.stdCutNote(3), 'The draft leaves out an aside about the case then before the court that 3 of these rulings add to the sentence.');
 assert.equal(H.stdCutNote(undefined), H.stdCutNote(1));
+
+// Round 5: a textual reference, without a pin, to an authority the draft has cited in full is the short name alone
+// (DJP remand 2.2 had "in Home Depot, 587 U.S. 435, distinguished"); the comma that closed a full citation before "and"
+// goes, and a series of three keeps its commas.
+D = draft([{ u: [U(['A rule. ', c(0, '678'), '; ', c(1, '570'), '; ', c(3, '322'), '.']), U(['The Court, in ', c(0, '', '', { in: 1 }), ', said so. ', c(0, '679'), '.']),
+  U(['The decisions in ', c(1, '', '', { in: 1, tx: 1 }), ', and ', c(3, '', '', { in: 1, tx: 1 }), ' govern.']),
+  U(['See ', c(0, '', '', { in: 1 }), ', ', c(1, '', '', { in: 1 }), ', and ', c(3, '', '', { in: 1 }), '.']), U(['As held in ', c(3, '324', '', { in: 1 }), ', and since.'])] }]);
+assert.equal(unitText(D, 0, 1), 'The Court, in Iqbal, said so. Id. at 679.');
+assert.equal(unitText(D, 0, 2), 'The decisions in Twombly and Celotex govern.');
+assert.equal(unitText(D, 0, 3), 'See Iqbal, Twombly, and Celotex.');
+assert.equal(unitText(D, 0, 4), 'As held in Celotex, 477 U.S. at 324, and since.');
+// Subsequent history under another name keeps "sub nom." and runs into the citation.
+D = draft([{ u: [U(['A rule. ', { c: 0, pin: '678', sig: '', tail: [{ rel: "aff'd sub nom.", h: 1, c: [{ c: 1, pin: '', sig: '', tail: [] }] }] }, '.'])] }]);
+assert.equal(unitText(D, 0, 0), 'A rule. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009), aff\u2019d sub nom. Bell Atl. Corp. v. Twombly, 550 U.S. 544 (2007).');
 
 console.log('site_standard_test: ok');

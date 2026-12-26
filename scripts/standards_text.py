@@ -2662,7 +2662,9 @@ _CUT_COMMA_RX = re.compile(
     r",(”)?\s+as\s+(?:is\s+(?:the\s+case|true|so)\s+)?" + _AS_HERE + r"\s*,(\s*“)?"
     r"|,(”)?\s+as\s+" + _CUT_WHO + r"\s+(?:does|do|did|will|has|have|is|are|was|were|must|may|can|would|could|should)"
     r"(?:\s+[a-z][\w’'-]*){0,8}?\s+here\s*,(\s*“)?")
-_CUT_DASH_RX = re.compile(r"(?:—|–|--)\s?as\s+here\s?(?:—|–|--)|\(as\s+here\)")
+_CUT_DASH_RX = re.compile(r"(?:—|–|--)\s?as\s+here\s?(?:—|–|--)|\(as\s+here\)"
+                          # "a counterclaim—or, here, a third-party petition—“is irrelevant"
+                          r"|(?:—|–|--)\s?or,\s+here,\s+[^—–\n]{1,80}?\s?(?:—|–|--)")
 _CUT_DROP_COMMA = frozenset("when whenever where wherever if or and but because although though unless while since until once whether".split())
 
 

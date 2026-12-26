@@ -1815,3 +1815,15 @@ class ThirdReviewTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OrHereAsideRound5(unittest.TestCase):
+    def test_an_aside_that_opens_or_here_between_dashes_is_cut(self):
+        t = ("Thus, a counterclaim\u2014or, here, a third-party petition\u2014\u201cis irrelevant to whether the court [would have] "
+             "original jurisdiction over the civil action.\u201d")
+        self.assertEqual(len(st.case_asides(t)), 1)
+        self.assertEqual(st.strip_asides(t, wide=True),
+                         "Thus, a counterclaim \u201cis irrelevant to whether the court [would have] original jurisdiction over "
+                         "the civil action.\u201d")
+        # a dash pair without "here" stays
+        self.assertEqual(st.case_asides("A counterclaim\u2014or a third-party petition\u2014is irrelevant in this case."), [])

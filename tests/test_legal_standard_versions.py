@@ -476,6 +476,22 @@ class SentenceRules(unittest.TestCase):
                   "dispute the movant\u2019s contention that there are no disputed facts, a trial would be useless."):
             self.assertTrue(ls.usable(unit(t)), t)
 
+    def test_the_courts_own_order_and_a_motion_named_by_its_mover(self):
+        # Judge Vance's reconsideration section (Hart v. Sunbelt Supply), Judge Lemelle's motion to compel, and Judge
+        # Milazzo's protective-order section: the court's order in the case and a motion of the case.
+        for t in ("Because the Court\u2019s order denying plaintiff\u2019s application for injunctive relief adjudicated "
+                  "fewer than all the claims in the action, it is an interlocutory order, and Rule 54(b) governs the motion "
+                  "for reconsideration.",
+                  "The United States\u2019 Motion includes a certification as required by Rule 37(a)(1).",
+                  "As such, the Court will analyze D.M.\u2019s Motion in accordance with her requested relief."):
+            self.assertFalse(ls.usable(unit(t)), t)
+        for t in ("A party\u2019s motion to compel must include a certification that the movant has in good faith conferred "
+                  "with the party failing to make disclosure.",
+                  "The court\u2019s order granting a new trial must state the reasons for the ruling.",
+                  "Under Rule 54(b), the trial court is free to reconsider and reverse its decision for any reason it "
+                  "deems sufficient."):
+            self.assertTrue(ls.usable(unit(t)), t)
+
     def test_a_rule_named_in_its_own_sentence_does_not_lean_back(self):
         self.assertFalse(ls.dangles("The rule against claim splitting prohibits a party from prosecuting multiple suits."))
         self.assertFalse(ls.dangles("The Rule 56(d) movant must set forth a plausible basis for believing that facts exist."))
@@ -621,6 +637,31 @@ class VersionChoice(unittest.TestCase):
         self.assertIsNotNone(st.alt_template)
 
 
+class StaleVersion(unittest.TestCase):
+    """Round 5: a version the judge no longer uses gives way to one ruling's section."""
+
+    def blocks(self, old_year):
+        X = [X1, X2, X3]
+        blocks = [ver("2:26-cv-00001|1", "2026-08-06", [P1, P2]), ver("2:25-cv-00002|1", "2025-06-17", [Q1, Q2]),
+                  ver("2:24-cv-00003|1", "2024-08-01", [Y1, Y2]), ver("2:23-cv-00004|1", "2023-08-07", [Y3, Q1])]
+        blocks += [ver(f"2:22-cv-0000{i}|1", f"{old_year}-0{i}-03", X) for i in (8, 7, 6)]
+        return blocks
+
+    def test_a_version_older_than_the_four_newest_rulings_by_more_than_three_years(self):
+        st = ls.Standard("remand", self.blocks(2022))
+        self.assertIsNone(st.template)
+        self.assertEqual({st.case[r] for r in st.stale}, {"2:22-cv-00008", "2:22-cv-00007", "2:22-cv-00006"})
+        paras, extras, *_ = ls.assemble(st)
+        texts = [st.unit(st.version[g])["text"] for p in paras for g in p]
+        self.assertFalse(set(texts) & {X1, X2, X3})
+        self.assertIsNotNone(st.fb_rank)        # one ruling's section, fallback()
+
+    def test_within_three_years_the_version_stays(self):
+        st = ls.Standard("remand", self.blocks(2024)[:1] + self.blocks(2024)[1:])
+        self.assertIsNone(st.stale)
+        self.assertEqual({st.case[r] for r in st.template}, {"2:22-cv-00008", "2:22-cv-00007", "2:22-cv-00006"})
+
+
 class OneRuling(unittest.TestCase):
     def test_one_rulings_section_and_the_other_ruling_offered(self):
         blocks = [ver("2:26-cv-00001|1", "2026-10-01", [P1, P2]), ver("2:25-cv-00002|1", "2025-10-01", [Q1, Q2])]
@@ -742,3 +783,68 @@ class Leakage(unittest.TestCase):
         self.assertEqual(st.unit(st.version[g])["text"], INTURN)      # the newest ruling's wording wins the vote
         out = drafted(st)
         self.assertEqual(out[0], PROVIDES)
+
+
+class WordingClassesRound5(unittest.TestCase):
+    def test_a_hyphen_a_closed_compound_and_a_broken_word_are_one_wording(self):
+        a = unit("The evidence may not persuade the reasonable fact-finder to return a verdict before the entry of a final judgment.")
+        b = unit("The evidence may not persuade the reasonable factfinder to return a verdict before the entry of a final judgment.")
+        c = unit("The evidence may not persuade the reasonable factfinder to return a verdict before the entry of a final ju dg me nt.")
+        d = unit("The evidence may not persuade the reasonable jury to return a verdict before the entry of a final judgment.")
+        self.assertEqual(ls.wording_class(a), ls.wording_class(b))
+        self.assertEqual(ls.wording_class(b), ls.wording_class(c))
+        self.assertNotEqual(ls.wording_class(a), ls.wording_class(d))
+        his = unit("A plaintiff must plead facts in support of his claim.")
+        her = unit("A plaintiff must plead facts in support of her claim.")
+        self.assertEqual(ls.wording_class(his), ls.wording_class(her))
+
+    def test_an_uncited_rule_quotation_votes_and_takes_the_rules_citation(self):
+        new = "Federal Rule of Civil Procedure 12(b)(6) allows for dismissal of a complaint for \u201cfailure to state a claim upon which relief can be granted.\u201d"
+        old = "Rule 12(b)(6) of the Federal Rules of Civil Procedure allows for dismissal of a complaint for \u201cfailure to state a claim upon which relief can be granted.\u201d "
+        blocks = [block(f"2:26-cv-0000{i}|1", f"2026-0{9 - i}-01", [new, Y1, Y2]) for i in (1, 2, 3)]
+        for i in (4, 5):
+            b = block(f"2:23-cv-0000{i}|1", f"2023-0{9 - i}-01", [old, Y1, Y2])
+            b["units"][0]["segs"] = [old, {"lit": "Fed. R. Civ. P. 12(b)(6)", "sig": ""}, "."]
+            blocks.append(b)
+        for b in blocks:
+            b["topic"] = "r12b6"
+        st = ls.Standard("r12b6", blocks)
+        g = blocks[0]["units"][0]["g"]
+        self.assertEqual(blocks[4]["units"][0]["g"], g)
+        self.assertEqual(st.unit(st.version[g])["text"], new)
+        segs = ls.rule_cite(st, g, st.unit(st.version[g])["segs"])
+        self.assertEqual(segs[-2], {"lit": "Fed. R. Civ. P. 12(b)(6)", "sig": ""})
+        # an uncited sentence that is not a quotation still gives way to a cited copy
+        self.assertFalse(ls.uncited_quotation(unit("A court accepts all well-pleaded facts as true.")))
+
+    def test_a_rule_number_the_pdf_split_is_a_slip(self):
+        self.assertTrue(ls.flawed(unit("An order may be revised at any time before the entry of a final judgment. Fed. R. Civ. P. 5 4(b).")))
+        self.assertFalse(ls.flawed(unit("An order may be revised at any time under Rule 54(b) and Rules 59 and 60.")))
+        self.assertEqual(ls.tidy("a final judgment. Fed. R. Civ. P. 5 4(b)."), "a final judgment. Fed. R. Civ. P. 54(b).")
+        cut = unit("An order may be revised at any time before the entry of a final judgment. ")
+        cut["segs"] = [cut["text"], {"lit": "Fed. R. Civ. P. 5", "sig": ""}, " 4(b)."]
+        self.assertTrue(ls.flawed(cut))
+        cut["segs"] = [cut["text"], {"lit": "Fed. R. Civ. P. 54(b)", "sig": ""}, "."]
+        self.assertFalse(ls.flawed(cut))
+        self.assertEqual(ls.tidy("under Rules 59 and 60, and 28 U.S.C. § 1332(a)"), "under Rules 59 and 60, and 28 U.S.C. § 1332(a)")
+
+
+class CaseSentencesRound5(unittest.TestCase):
+    def test_the_rulings_plan_and_the_courts_acts_in_the_case(self):
+        for t in ["This Part will address the IDEA and ADA claims in turn.",
+                  "Although the Court heard evidence at the preliminary injunction hearing, the Court considers that evidence only "
+                  "where relevant to the preliminary injunction analysis and not in evaluating the sufficiency of the pleadings.",
+                  "The Court held an evidentiary hearing on the motion."]:
+            self.assertTrue(ls.FINDING_RE.search(t), t)
+            self.assertFalse(ls.usable(unit(t)), t)
+        for t in ["In Twombly, the Court held that a complaint must state a plausible claim.",
+                  "This section of the statute addresses removal by a federal officer.",
+                  "The court may hold a hearing to receive evidence before it rules on the motion."]:
+            self.assertFalse(ls.FINDING_RE.search(t), t)
+
+    def test_a_cross_reference_to_the_rulings_own_text(self):
+        t = ("Where the jurisdictional question is confined to the pleadings, the Rule 12(b)(6) standard, set forth more fully "
+             "below, applies.")
+        self.assertTrue(ls.BACKREF_RE.search(t))
+        self.assertFalse(ls.usable(unit(t)))
+        self.assertFalse(ls.BACKREF_RE.search("The standard set forth in Twombly applies to every complaint."))

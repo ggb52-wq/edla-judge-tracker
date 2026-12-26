@@ -1934,3 +1934,17 @@ class GeneralRoleLeak(unittest.TestCase):
             text = "Plaintiffs must \u201cnudge[] their claims across the line from conceivable to plausible.\u201d "
             self.assertEqual(sc.check_leaks("r12b6", [(0, 0, {"s": [text], "src": [], "n": 5})]), 1.0)
             self.assertEqual(sc.check_leaks("r12b6", [(0, 0, {"s": [text], "src": [], "n": 2})]), 0.0)
+
+
+class Round5Wordings(unittest.TestCase):
+    """Wordings the round-5 review found without a key (Dec. 26, 2026); the sentences are written for the test."""
+
+    def test_leave_not_granted_automatically(self):
+        self.assertIn("notauto", CL.match("amend", "Leave to amend should not be granted automatically."))
+
+    def test_courts_are_of_limited_jurisdiction(self):
+        self.assertIn("limited", CL.match("r12b1", "Federal courts are of limited jurisdiction and need a statute to hear a claim."))
+
+    def test_burden_is_on_the_plaintiff(self):
+        self.assertIn("burden", CL.match("r12b1", "The burden of establishing subject matter jurisdiction is on the plaintiff."))
+        self.assertNotIn("burden", CL.match("r12b1", "The burden of discovery is on the plaintiff."))

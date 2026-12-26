@@ -172,7 +172,7 @@ NUM_TAIL_RE = re.compile(r"(?<![\d/])(\d{1,2}) ?/ ?(\d{1,2}) ?/$")     # "(5th C
 DIST_COMMA_RE = re.compile(r"(?<![\w.])([NSEWMC])\.D(?:,|(?= ))\s*(?=[A-Z])")  # "(E.D, La. ...)", "(E.D La. ...)" -> "E.D. La."
 MONTH_DAY_RE = re.compile(r"(?<![\w])(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s?(\d{1,2}),?$")
 HIST_RE = re.compile(
-    r"\s?,\s?(?P<h>(?:cert\.|certiorari)\s(?:denied|dismissed|granted)|reh['’]g(?:\sen\sbanc)?\s(?:denied|granted)|writs?\s(?:denied|not\sconsidered|granted|dismissed)"
+    r"\s?,\s?(?P<h>(?:cert\.?|certiorari)\s(?:denied|dismissed|granted)|reh['’]g(?:\sen\sbanc)?\s(?:denied|granted)|writs?\s(?:denied|not\sconsidered|granted|dismissed)"
     r"|aff['’]d(?:\sin\spart)?(?:\s(?:and|&)\s(?:rev['’]d|vacated)\sin\spart)?(?:\son\sother\sgrounds)?|aff['’]g"
     r"|rev['’]d(?:\sin\spart)?(?:\son\sother\sgrounds)?|rev['’]g|vacated(?:\sin\spart)?(?:\son\sother\sgrounds)?(?:\sand\sremanded)?"
     r"|(?:abrogated|overruled|superseded|disapproved|modified)(?:\sin\spart)?(?:\s(?:by|on)\s(?:statute|rule|other\sgrounds))?(?:\son\sother\sgrounds)?"
@@ -183,6 +183,8 @@ HIST_DROP_RE = re.compile(r"^(?:cert|certiorari|reh|writ|as\samended)")
 LA_DOCKET_RE = re.compile(r",\s?((?:19|20)\d\d\s?-\s?[A-Z]{0,2}\s?-?\s?\d{2,6}),\s?$")
 SPLIT_SECTION_RE = re.compile(r"((?:§§?|[Aa][Rr][Tt][Ss]?\.)\s?\d{1,5})\s(\d{1,4})(?=\()")     # "§ 1 332(a)", "art. 1 266(A)": a number the PDF split
 SUB_NOM_RE = re.compile(r"sub\snom\.\s?")
+# T8: a later decision that abrogates or overrules is introduced by "by" ("abrogated on other grounds by Little").
+HIST_NEEDS_BY_RE = re.compile(r"(?:abrogated|overruled|superseded|disapproved|modified)(?:\sin\spart)?(?:\son\sother\sgrounds)?")
 HIST_TARGET_RE = re.compile(r"(?:\d{1,4}\s(?:U\.\s?S\.|S\.\s?Ct\.)\s(?:\d{1,5}|_{1,9})|Nos?\.\s[\w-]{1,20})(?:\s?\([^()]{1,40}\))?"
                             r"|\([^()]{0,40}(?:19|20)\d\d\)")       # "as amended on denial of reh'g (Dec. 19, 1997)"
 REL_RE = re.compile(r"(?P<r>(?:quoting|citing|cited\sin|quoted\sin|cited\swith\sapproval\sin|adopting|discussing|collecting\scases(?:\sand\sciting)?|applying|relying\son)"
@@ -387,7 +389,8 @@ def _cap_v(m):
 
 
 def norm_pin(p):
-    """'599– 600' -> '599–600'; '555-556' -> '555–56'; '* 3 -*4' -> '*3–4'; '678 &n.3' -> '678 & n.3'."""
+    """'599– 600' -> '599–600'; '555-556' -> '555–56'; '* 3 -*4' -> '*3–4'; '678 &n.3' -> '678 & n.3'; '804-5' ->
+    '804–05' (rule 3.2(a) keeps the last two digits of a range's end; NJB r12b1, diversity option)."""
     if not p:
         return ""
     p = WS_RE.sub(" ", p).strip(" ,")
@@ -400,6 +403,8 @@ def norm_pin(p):
             while k < len(a) - 2 and a[k] == b[k]:
                 k += 1
             b = b[k:]
+        elif len(b) == 1 and len(a) >= 2 and not star and int(a[:-1] + b) > int(a):
+            b = (a[:-1] + b)[-2:]
         return f"{star}{a}–{b}"
     p = RANGE_RE.sub(rng, p)
     p = re.sub(r"\s?&\s?(nn?\.)", r" & \1", p)
@@ -893,6 +898,46 @@ ALTER_TAIL_RE = re.compile(r"\((?:(?:some|other|all)\s)?(?:alterations?|emphas[i
                            r"punctuation|quotation marks)\b", re.I)
 # A relation the reader keeps as text: "(quoting Fed. R. Civ. P. 8(a)(2))" quotes a rule, not a case.
 REL_TAIL_RE = re.compile(r"\((?:quoting|citing|quoted\sin|cited\sin|cited\swith\sapproval\sin)\s", re.I)
+# "(internal quotation marks omitted)" and its variants: after "(quoting ...)" and before "(citing ...)" (rule 1.5(b)).
+INTERNAL_TAIL_RE = re.compile(r"\((?:internal\s)?(?:quotations?(?:\smarks?)?|quotes?)\b", re.I)
+# Rule 5.2: the phrase is "internal quotation marks omitted" ("(internal quotations omitted)", JTM r12b1).
+INTERNAL_FORM_RE = re.compile(r"^\(internal\s(?:quotations?(?:\smarks?)?|quotes?)\somitted\)$", re.I)
+
+
+def norm_tail(tl):
+    """A parenthetical in the Bluebook's words where the judge varies them: "(internal quotations omitted)" and
+    "(internal quotes omitted)" are "(internal quotation marks omitted)"."""
+    return "(internal quotation marks omitted)" if INTERNAL_FORM_RE.match(tl) else tl
+
+
+def _is_rel(x):
+    return bool(isinstance(x, dict) and "rel" in x and not x.get("h") or isinstance(x, str) and REL_TAIL_RE.match(x))
+
+
+def _rel_quotes(x):
+    return (x["rel"] if isinstance(x, dict) else x[1:]).lower().startswith("quot")
+
+
+def order_tails(rest):
+    """A citation's parentheticals in the order of rule 1.5(b), for those that follow its weight parentheticals:
+    alterations and omissions ((alteration in original), (emphasis added), (footnote omitted), (citations omitted),
+    (citation modified)) before the first "quoting" or "citing" parenthetical; "(internal quotation marks omitted)"
+    after the last "quoting" parenthetical and before "citing" ones; the rest as written. Without a "quoting" or
+    "citing" parenthetical the order is the judge's. Round 5: Judge Vitter writes "(quoting Little ...) (internal
+    quotation marks omitted)" and the drafts had turned the two around (WBV r56 1.5, two WBV recon options)."""
+    if not any(_is_rel(x) for x in rest):
+        return rest
+    inner = [x for x in rest if isinstance(x, str) and INTERNAL_TAIL_RE.match(x)]
+    rest = [x for x in rest if not any(x is y for y in inner)]
+    first = next(i for i, x in enumerate(rest) if _is_rel(x))
+    late = [x for x in rest[first:] if isinstance(x, str) and ALTER_TAIL_RE.match(x)]
+    if late:
+        rest = rest[:first] + late + [x for x in rest[first:] if not any(x is y for y in late)]
+    if inner:
+        quoting = [i for i, x in enumerate(rest) if _is_rel(x) and _rel_quotes(x)]
+        at = quoting[-1] + 1 if quoting else next(i for i, x in enumerate(rest) if _is_rel(x))
+        rest = rest[:at] + inner + rest[at:]
+    return rest
 
 
 def weight_of(key):
@@ -913,7 +958,13 @@ def weight_of(key):
 
 # Pins the corpus repeats for a passage that is on another page: Twombly's "plausible on its face" is at 570 (547 is
 # the syllabus, which is not part of the opinion). (key, pin written, pin of the passage, words of the passage).
-PIN_FIXES = (("550 U.S. 544", "547", "570", re.compile(r"plausible\s+on\s+its\s+face", re.I)),)
+# Iqbal's opinion begins at 666: 663 is the syllabus, and both passages stand at 678 ("A claim has facial plausibility
+# when the plaintiff pleads factual content that allows the court to draw the reasonable inference that the defendant
+# is liable for the misconduct alleged"; "the pleading standard Rule 8 announces does not require 'detailed factual
+# allegations'"). Round 5: NJB r12b6 1.5 and a DJP r12b6 option, each as the judge's footnote has it.
+PIN_FIXES = (("550 U.S. 544", "547", "570", re.compile(r"plausible\s+on\s+its\s+face", re.I)),
+             ("556 U.S. 662", "663", "678", re.compile(r"reasonable\s+inference\s+that\s+the\s+defendant\s+is\s+liable"
+                                                       r"|\[?d\]?etailed\s+factual\s+allegations", re.I)))
 
 
 def _fix_pins(segs, text):
@@ -949,8 +1000,8 @@ def _separate_opinion(s, tails):
 
 def _weigh(segs):
     """Each case citation's parentheticals in the order of rule 1.5(b): its weight parentheticals first (those the
-    judge wrote and those weight_of() gives it), then alterations and omissions before "quoting" and "citing"; the
-    rest as written."""
+    judge wrote and those weight_of() gives it), then the order of order_tails(): alterations and omissions before
+    "quoting" and "citing", "(internal quotation marks omitted)" between the two; the rest as written."""
     for s in segs:
         if not isinstance(s, dict):
             continue
@@ -969,13 +1020,8 @@ def _weigh(segs):
         sep = _separate_opinion(s, tails)
         if sep:
             want.append(sep)
-        rest = [x for x in tails if not (isinstance(x, str) and x.lower() in WEIGHT_TAILS)]
-        first_rel = next((i for i, x in enumerate(rest) if isinstance(x, dict) and "rel" in x and not x.get("h")
-                          or isinstance(x, str) and REL_TAIL_RE.match(x)), None)
-        if first_rel is not None:
-            late = [x for x in rest[first_rel:] if isinstance(x, str) and ALTER_TAIL_RE.match(x)]
-            if late:
-                rest = rest[:first_rel] + late + [x for x in rest[first_rel:] if not any(x is y for y in late)]
+        rest = order_tails([norm_tail(x) if isinstance(x, str) else x for x in tails
+                            if not (isinstance(x, str) and x.lower() in WEIGHT_TAILS)])
         new = want + rest
         if new != (s.get("tail") or []):
             s["tail"] = new
@@ -1759,13 +1805,26 @@ def _tail_item(t, a, b, content, st):
     return {"x": _scan(t, a, b, sub, top=False)}
 
 
-def _history(t, pos, end, st):
+def _same_case(a, b):
+    """Two case names are one once abbreviated (rule 10.7.2): "Bartel v. Alcoa Steamship Co." and "Bartel v. Alcoa
+    S.S. Co."."""
+    wa, wb = (words(bluebook_cited(x.strip(" ,"))) for x in (a, b))
+    return bool(wa) and wa == wb
+
+
+def _history(t, pos, end, st, name=""):
+    """A citation's subsequent history from pos: ([{"rel", "c", "h"}], end). name: the cited decision's name as the
+    judge writes it, for "sub nom." (rule 10.7.2): a later decision under the same name once abbreviated is given
+    without a name ("aff'd, 805 F.3d 169"), and one under another name keeps "sub nom." (round 5, NJB remand: the
+    draft printed "aff'd, Bartel v. Alcoa S.S. Co., 805 F.3d 169" after Bartel v. Alcoa S.S. Co.)."""
     hist = []
     while True:
         m = HIST_RE.match(t, pos, end)
         if not m:
             break
         phrase = WS_RE.sub(" ", m.group("h")).replace("’", "'")
+        if phrase.startswith("cert "):
+            phrase = "cert. " + phrase[5:]
         q = m.end()
         sn = SUB_NOM_RE.match(t, q, end)
         if sn:
@@ -1779,11 +1838,19 @@ def _history(t, pos, end, st):
             elif not any(ch.isalpha() for ch in t[q:a.start()]):
                 # "aff’d, 182 F.3d 353": the judge gives no name, the case's own (rule 10.7.2); the draft gives none
                 seg["nn"] = 1
+            elif sn and name and _same_case(name, t[q:a.start()]):
+                seg["nn"] = 1
+            elif sn:
+                phrase += " sub nom."
+            if seg is not None and HIST_NEEDS_BY_RE.fullmatch(phrase):
+                phrase += " by"              # "abrogated on other grounds, Little v. Liquid Air Corp." (WBV recon)
         elif a and a.group("vol") and a.group("at"):
             # "abrogated on other grounds by Little, 37 F.3d at 1076": a short form in the history.
             made = _segment(t, a, q, end, st)
             if made and made[1] == q and isinstance(made[0], dict) and made[0].get("c"):
                 seg, ce = made[0], made[2]
+                if HIST_NEEDS_BY_RE.fullmatch(phrase):
+                    phrase += " by"
                 hist.append({"rel": phrase, "c": [seg], "h": 1}) if not HIST_DROP_RE.match(phrase) else None
                 pos = ce
                 continue
@@ -1812,7 +1879,7 @@ def _case_at(t, m, lo, end, st):
     written = seg.pop("w", None) or seg.get("c")
     tl, pos = _tails(t, pos, end, st)
     seg["tail"] = tl
-    hist, pos2 = _history(t, pos, end, st)
+    hist, pos2 = _history(t, pos, end, st, t[cs:m.start()])
     if pos2 > pos and not hist:
         # A history the drafts leave out ("as amended on denial of reh'g (Dec. 19, 1997)"), then the citation's own
         # parentheticals: "(citation omitted)".
@@ -3145,7 +3212,7 @@ def _short_form(s, n):
 
 # ---- Bluebook rule 10 for the names of cited authorities (the judges' own forms vary).
 # Table T6 words the table above lacks, and forms judges write that T6 spells otherwise.
-T6_MORE = {"rights": "Rts.", "research": "Rsch.", "companies": "Cos.", "solutions": "Sols.", "solution": "Sol.",
+T6_MORE = {"blvd": "Blvd.", "rights": "Rts.", "research": "Rsch.", "companies": "Cos.", "solutions": "Sols.", "solution": "Sol.",
            "telecommunications": "Telecomms.", "immigration": "Immigr.", "estate": "Est.", "court": "Ct.", "group": "Grp.",
            "trust": "Tr.", "accident": "Acc.", "conference": "Conf.", "productions": "Prods.", "labor": "Lab.", "justice": "Just.", "family": "Fam.", "judicial": "Jud.", "attorney": "Att'y", "east": "E.",
            "west": "W.", "north": "N.", "south": "S.", "exports": "Exps.", "regulatory": "Regul.", "regulation": "Regul.",
@@ -3232,6 +3299,8 @@ def _abbrev_cited(p):
             out.append((T6_MORE.get(lw) or T6[lw]) + tail)
         elif core[:1].isupper() and lw in T10 and not _city_next(ws, i + 1):
             out.append(T10[lw] + tail)
+        elif lw == "reg." and core[:1].isupper() and i + 1 < len(ws) and ws[i + 1][:1].isupper():
+            out.append("Reg'l" + tail)       # a judge's "Reg." for Regional before the body it names (T6: Reg'l)
         elif T6_FIX.get(lw):
             out.append(T6_FIX[lw] + tail)
         else:
@@ -3572,7 +3641,8 @@ def _text_before(segs, i):
     return "".join(reversed(parts)), k < 0
 
 
-HIST_INTO_RE = re.compile(r"\b(?:by|in)$")
+BARE_AND_RE = re.compile(r", (?:and|or) ")
+HIST_INTO_RE = re.compile(r"\b(?:by|in)$|\bsub nom\.$")
 
 
 def _render_items(items, auth, st, sep):
@@ -3644,7 +3714,15 @@ def _seg_runs(seg, auth, st, *, allow_id, cap, sole=False):
         if pin and pin != st["lastpin"]:
             runs.append((" at " + pin, False))
     elif c in st["full"]:
-        runs += _short_runs(a, pin)
+        s = a.get("s") or default_short(a.get("n") or "")
+        if (seg.get("in") or seg.get("tx")) and not pin and s and not seg.get("tail"):
+            # In the text of a sentence, without a pin, an authority the draft has cited in full is its short name
+            # alone: "The Supreme Court, in Home Depot, distinguished ..." (round 5, DJP remand 2.2, had "in Home
+            # Depot, 587 U.S. 435, distinguished"). render_unit() reads st["bare"] for the comma before "and".
+            runs.append((typo(s), True))
+            st["bare"] = True
+        else:
+            runs += _short_runs(a, pin)
     else:
         runs += _full_runs(a, pin, textual=bool(seg.get("tx")), noname=bool(seg.get("nn")))
         st["full"].add(c)
@@ -3722,12 +3800,18 @@ def render_unit(segs, auth, st, ent=None):
     place, at = own_place(segs, groups) if ent else ("", None)
     runs = []
     for i, seg in enumerate(segs):
+        bare = st.pop("bare", None)
         if place == "end" and i == len(segs) - 1:
             runs.append(("; ", False))
             runs += _own_runs(ent, st, cap=False)
             runs.append((seg, False))
             continue
         if not _cite_like(seg):
+            if bare and isinstance(seg, str) and BARE_AND_RE.match(seg) and not (i >= 3 and segs[i - 2] == ", " and _cite_like(segs[i - 3])):
+                # "decisions in Daubert v. Merrell Dow Pharms., Inc., 509 U.S. 579 (1993), and Kumho Tire ..." as short
+                # names: "decisions in Daubert and Kumho Tire" (the comma closed the full citation; a series of three
+                # keeps it)
+                seg = seg[1:]
             runs += _seg_runs(seg, auth, st, allow_id=False, cap=False)
             continue
         g = gid[i]
@@ -3897,20 +3981,36 @@ def recent_from(rulings):
     return "%04d%s" % (int(top[:4]) - RECENT_YEARS, top[4:])
 
 
+RUN_END = None      # in choose_own()'s `used`: the paragraph before went without an own cite
+
+
 def choose_own(src, rulings, side, used, key="", last=None):
     """The [ruling, page] of a unit's source list that a brief for `side` ("move" or "oppose") cites: the moving
     party's the newest grant, then a partial grant; the opposing party's the newest denial, then a partial grant; then
     the newest. A ruling of the last RECENT_YEARS years (recent_from()) comes before any older ruling, whatever its
     outcome, unless it decided no motion of the standard's kind. The outcome order comes first: a ruling already cited
     (`used`) gives way only to one of the same tier not yet cited (Judge Fallon's Daubert draft had cited a denial for
-    the moving party because the two grants holding the sentence were cited above it). None when the unit's sources
-    hold only `last`, the ruling the draft's previous own cite named (Judge Papillion's leave-to-amend section of three
-    sentences cited Kennedy twice, two sentences apart). A ruling's outcome on the standard `key` is its "ocs"[key]
-    where the file has one (the motions of that standard's kind the ruling decided; "" when it decided none), else its
-    "oc" (assets/js/standard.js stdChooseOwn())."""
+    the moving party because the two grants holding the sentence were cited above it).
+
+    `last`, the ruling the draft's previous own cite named, is never a candidate, so no two paragraphs in a row cite
+    one ruling (round 5: nine drafts cited one ruling in two or three paragraphs running, because the tier's first
+    ruling came back when every ruling of the tier was cited). None when no other ruling holds the sentence: the
+    paragraph carries no own cite, and that ends the run. choose_own() then puts RUN_END into `used`, where the next
+    call reads it, so a caller that keeps `last` as the ruling of the last cite made needs no change: the ruling may
+    return in the paragraph after. A ruling's outcome on the standard `key` is its "ocs"[key] where the file has one
+    (the motions of that standard's kind the ruling decided; "" when it decided none), else its "oc"
+    (assets/js/standard.js stdChooseOwn())."""
     lst = [x for x in src or [] if isinstance(x, (list, tuple)) and 0 <= x[0] < len(rulings)]
-    if not lst or (last is not None and all(x[0] == last for x in lst)):
+    if not lst:
         return None
+    if RUN_END in used:
+        last = None
+    if last is not None:
+        lst = [x for x in lst if x[0] != last]
+    if not lst:
+        used.add(RUN_END)
+        return None
+    used.discard(RUN_END)
 
     def oc(r):
         o = r.get("ocs") or {}
@@ -3967,7 +4067,7 @@ T6 = {
     "environmental": "Env't", "equality": "Equal.", "equipment": "Equip.", "exchange": "Exch.", "executive": "Exec.",
     "exploration": "Expl.", "export": "Exp.", "exporter": "Exp.", "federal": "Fed.", "federation": "Fed'n", "fidelity": "Fid.",
     "finance": "Fin.", "financial": "Fin.", "financing": "Fin.", "foundation": "Found.", "general": "Gen.", "government": "Gov't",
-    "guaranty": "Guar.", "hospital": "Hosp.", "hospitals": "Hosps.", "housing": "Hous.", "import": "Imp.", "importer": "Imp.",
+    "guaranty": "Guar.", "hospital": "Hosp.", "hospitality": "Hosp.", "hospitals": "Hosps.", "housing": "Hous.", "import": "Imp.", "importer": "Imp.",
     "incorporated": "Inc.", "indemnity": "Indem.", "independent": "Indep.", "industrial": "Indus.", "industries": "Indus.",
     "industry": "Indus.", "information": "Info.", "injury": "Inj.", "institute": "Inst.", "institution": "Inst.",
     "insurance": "Ins.", "international": "Int'l", "investment": "Inv.", "investments": "Invs.", "laboratory": "Lab.",

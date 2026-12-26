@@ -704,3 +704,116 @@ class SameQuote(unittest.TestCase):
         self.assertFalse(ls.same_quote(st, a, b))
         st, (a, _m, b) = self.standard(KUMHO_B, key="509 U.S. 579")
         self.assertFalse(ls.same_quote(st, a, b))
+
+
+class RunsRound5(unittest.TestCase):
+    """Where an optional paragraph starts and ends (round 5, Dec. 26, 2026)."""
+    AMOUNT = ["The removing defendant's burden of showing the amount in controversy depends on what the complaint alleges.",
+              "Thus, the plaintiff remains the master of the complaint.",
+              "Louisiana law ordinarily does not allow a plaintiff to plead a specific amount of damages.",
+              "The defendant must then prove the amount in controversy by a preponderance of the evidence.",
+              "The removal statute is strictly construed."]
+
+    def rx(self, key="amount", topic="remand"):
+        return {k: r for k, _l, r in ls.subjects_for(topic)}[key]
+
+    def test_the_sentence_the_same_rulings_hold_right_before_joins(self):
+        texts = ["The burden then shifts to the party opposing the motion to identify specific evidence in the record.",
+                 "Speculative theories cannot defeat a motion for summary judgment.",
+                 "The movant has the initial burden."]
+        st = RunStandard(texts, [[(2, 0), (0, 0), (1, 0)], [(2, 0), (0, 0), (1, 0)], [(2, 0), (0, 0), (1, 0)]], topic="r56")
+        st.props[0] = st.props[1] = {"specific"}    # a rule the subject's sentences state, in the same rulings
+        groups, _lead = ls.extra_run(st, 1, self.rx("nonmovant", "r56"), [], {2}, set(), [2], set())
+        self.assertEqual(groups, [0, 1])
+        st = RunStandard(texts, [[(2, 0), (0, 0), (1, 0)], [(2, 0), (0, 0), (1, 0)], [(2, 0), (0, 0), (1, 0)]], topic="r56")
+        st.props[0], st.props[1] = {"policy"}, {"specific"}     # a rule of its own stays for "Other rules the judge states"
+        groups, _lead = ls.extra_run(st, 1, self.rx("nonmovant", "r56"), [], {2}, set(), [2], set())
+        self.assertEqual(groups, [1])
+
+    def test_a_sentence_other_rulings_hold_elsewhere_does_not_join(self):
+        texts = ["The burden then shifts to the party opposing the motion to identify specific evidence in the record.",
+                 "Speculative theories cannot defeat a motion for summary judgment.",
+                 "The movant has the initial burden."]
+        st = RunStandard(texts, [[(2, 0), (0, 0), (1, 0)], [(1, 0)], [(1, 0)], [(0, 0), (2, 0)], [(0, 0), (2, 0)]], topic="r56")
+        st.props[0] = st.props[1] = {"specific"}
+        groups, _lead = ls.extra_run(st, 1, self.rx("nonmovant", "r56"), [], {2}, set(), [2], set())
+        self.assertEqual(groups, [1])
+
+    def test_the_walk_back_crosses_into_the_paragraph_before_on_the_subject(self):
+        blocks = [[(4, 0), (0, 1), (1, 1), (2, 2), (3, 2)], [(4, 0), (0, 1), (1, 1), (2, 2), (3, 2)]]
+        st = RunStandard(self.AMOUNT, blocks, topic="remand")
+        groups, _lead = ls.extra_run(st, 2, self.rx(), [], {4}, set(), [4], set())
+        self.assertEqual(groups, [0, 1, 2, 3])
+        self.assertEqual(ls.option_breaks(st, groups), {2})
+
+    def test_the_walk_back_does_not_cross_into_a_paragraph_off_the_subject(self):
+        texts = list(self.AMOUNT)
+        texts[0] = "A defendant may remove a civil action over which the district courts have original jurisdiction."
+        blocks = [[(0, 1), (1, 1), (2, 2), (3, 2)], [(0, 1), (1, 1), (2, 2), (3, 2)]]
+        st = RunStandard(texts, blocks, topic="remand")
+        groups, _lead = ls.extra_run(st, 2, self.rx(), [], set(), set(), [], set())
+        self.assertEqual(groups, [2, 3])
+
+    def test_finally_at_the_start_of_the_judges_paragraph_does_not_drop_it(self):
+        texts = ["The burden then shifts to the nonmoving party.",
+                 "Finally, a party is not entitled to summary judgment simply because the motion is unopposed.",
+                 "Rather, the moving party must still show that no material fact is in dispute."]
+        st = RunStandard(texts, [[(0, 0), (1, 1), (2, 1)], [(0, 0), (1, 1), (2, 1)]], topic="r56")
+        groups, lead = ls.extra_run(st, 1, self.rx("unopposed", "r56"), [], {0}, set(), [0], set())
+        self.assertEqual(groups, [1, 2])
+        self.assertIsNone(lead)
+        # inside a paragraph the sequence word still leans on the item before it
+        st = RunStandard(texts, [[(0, 0), (1, 0), (2, 0)], [(1, 0), (2, 0)]], topic="r56")
+        st.sup[0] = 1
+        self.assertEqual(ls.extra_run(st, 1, self.rx("unopposed", "r56"), [], set(), set(), [], set()), (None, None))
+
+    def test_the_run_goes_on_through_a_sentence_the_same_rulings_hold(self):
+        texts = ["A court may not look beyond the pleadings on a motion to dismiss.",
+                 "If the court considers matters outside the pleadings, the motion must be converted into a motion for summary judgment.",
+                 "If conversion to summary judgment is appropriate, the court must notify the parties.",
+                 "A notice of removal must be filed within thirty days of service."]
+        blocks = [[(0, 0), (1, 1), (2, 1), (3, 1)], [(0, 0), (1, 1), (2, 1), (3, 1)]]
+        st = RunStandard(texts, blocks)
+        groups, _lead = ls.extra_run(st, 0, OUTSIDE["outside"], [], set(), set(), [], set())
+        self.assertEqual(groups, [0, 1, 2])     # the removal sentence shares no words with the run: it ends there
+
+    def test_movant_who_also_carries_the_burden_at_trial(self):
+        self.assertEqual(subject_of("When the movant also carries the burden of proof at trial, its burden is even higher.", "r56"), "trialburden")
+
+
+class SubjectRepeats(unittest.TestCase):
+    """A sentence that adds the subject's own rule to a rule the draft states is not a repeat (round 5)."""
+    TEXTS = ["The removing party bears the burden of demonstrating that federal jurisdiction exists.",
+             "On a motion to remand, the removing party bears the burden of establishing the citizenship of the parties to show complete diversity.",
+             "The removing party bears the burden of showing that federal jurisdiction exists and that removal was proper."]
+
+    def test_a_sentence_on_the_subject_does_not_repeat_the_general_rule(self):
+        st = RunStandard(self.TEXTS, [[(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 0), (2, 0)]], topic="remand")
+        st.props[0], st.props[1], st.props[2] = {"burden"}, {"burden", "diversity"}, {"burden"}
+        rx = {k: r for k, _l, r in ls.subjects_for("remand")}["diversity"]
+        covered = {"burden", "diversity"}
+        self.assertTrue(ls.repeats_draft(st, 1, [0], covered))            # read without its subject, the rule again
+        self.assertFalse(ls.repeats_draft(st, 1, [0], covered, rx))       # on diversity, beside a general sentence
+        self.assertTrue(ls.repeats_draft(st, 2, [0], covered, rx))        # a general sentence still repeats
+
+    def test_a_sentence_that_leans_on_the_paragraphs_sentence_carries_its_subject(self):
+        texts = ["Summary judgment is proper when the moving party shows that no material fact is in dispute.",
+                 "A party is not entitled to summary judgment simply because the motion is unopposed.",
+                 "Rather, its burden stays the same: the moving party must show that no material fact is in dispute."]
+        st = RunStandard(texts, [[(0, 0), (1, 1), (2, 1)], [(0, 0), (1, 1), (2, 1)]], topic="r56")
+        st.props[0] = st.props[2] = {"rule"}
+        rx = {k: r for k, _l, r in ls.subjects_for("r56")}["unopposed"]
+        self.assertTrue(ls.repeats_draft(st, 2, [0], {"rule"}))
+        groups, _lead = ls.extra_run(st, 1, rx, [], {0}, set(), [0], {"rule"})
+        self.assertEqual(groups, [1, 2])
+
+
+class ParagraphBefore(unittest.TestCase):
+    def test_a_statute_item_does_not_open_the_paragraph(self):
+        texts = ["(g) Where the action removable under section 1442(a) seeks testimony, the notice is due in 30 days.",
+                 "Section 1442(a)(1) is a pure jurisdictional statute.",
+                 "The removal statute is strictly construed."]
+        st = RunStandard(texts, [[(2, 0), (0, 1), (1, 2)], [(2, 0), (0, 1), (1, 2)]], topic="remand")
+        rx = {k: r for k, _l, r in ls.subjects_for("remand")}["officer"]
+        groups, _lead = ls.extra_run(st, 1, rx, [], {2}, set(), [2], set())
+        self.assertEqual(groups, [1])

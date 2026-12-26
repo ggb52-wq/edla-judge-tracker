@@ -83,8 +83,8 @@ function stdTailRuns(tails, ctx, put, full = true) {
   (tails || []).forEach((tl) => {
     if (typeof tl === 'string') { if (full || !STD_WEIGHT.has(tl.toLowerCase())) put(' ' + tl, false); return; }
     if (!tl || typeof tl !== 'object') return;
-    // Subsequent history (rule 10.7, T8): "aff’d, 834 F. App’x 124"; a phrase ending in "by" or "in" runs into the citation.
-    if (tl.h) { const rel = String(tl.rel || '').replace(/'/g, '\u2019'); put(', ', false); put(rel, true); put(/\b(?:by|in)$/.test(rel) ? ' ' : ', ', false); stdItems(tl.c, ctx, put, '; '); }
+    // Subsequent history (rule 10.7, T8): "aff’d, 834 F. App’x 124"; a phrase ending in "by", "in", or "sub nom." runs into the citation.
+    if (tl.h) { const rel = String(tl.rel || '').replace(/'/g, '\u2019'); put(', ', false); put(rel, true); put(/\b(?:by|in)$|\bsub nom\.$/.test(rel) ? ' ' : ', ', false); stdItems(tl.c, ctx, put, '; '); }
     else if ('rel' in tl) { put(' (' + tl.rel + ' ', false); stdItems(tl.c, ctx, put, '; '); put(')', false); }
     else if ('x' in tl) { put(' (', false); (tl.x || []).forEach((it) => stdSegRuns(it, ctx, put, false, false)); put(')', false); }
   });
@@ -112,8 +112,12 @@ function stdSegRuns(seg, ctx, put, allowId, cap, sole = false) {
   // "Id." alone when the citation just before it in the draft gave the same page.
   let full = false;
   if (allowId && ctx.last === 'c:' + c) { put(cap ? 'Id.' : 'id.', true); if (pin && pin !== ctx.lastpin) put(' at ' + pin, false); }
-  else if (ctx.full.has(c)) stdShortRuns(a, pin, put);
-  else { stdFullRuns(a, pin, put, !!seg.tx, !!seg.nn); ctx.full.add(c); full = true; }
+  else if (ctx.full.has(c)) {
+    // In the text of a sentence, without a pin, an authority the draft has cited in full is its short name alone ("The
+    // Supreme Court, in Home Depot, distinguished ..."); stdUnitRuns() reads ctx.bare for the comma before "and".
+    const sn = a.s || a.n || '';
+    if ((seg.in || seg.tx) && !pin && sn && !(seg.tail && seg.tail.length)) { put(String(sn).replace(/'/g, '\u2019'), true); ctx.bare = true; } else stdShortRuns(a, pin, put);
+  } else { stdFullRuns(a, pin, put, !!seg.tx, !!seg.nn); ctx.full.add(c); full = true; }
   stdTailRuns(seg.tail, ctx, put, full);
   ctx.cited.add(c);
 }
@@ -195,8 +199,14 @@ function stdUnitRuns(U, ctx, own) {
   const groups = stdGroups(segs); const gid = new Map(); groups.forEach((g, n) => g.forEach((i) => gid.set(i, n)));
   const [place, at] = own ? stdOwnPlace(segs, groups) : ['', -1];
   segs.forEach((seg, i) => {
+    const bare = ctx.bare; ctx.bare = false;
     if (place === 'end' && i === L - 1) { put('; ', false); stdOwnRuns(own, ctx, put, false); put(seg, false); return; }
-    if (!stdCiteLike(seg)) { stdSegRuns(seg, ctx, put, false, false); return; }
+    if (!stdCiteLike(seg)) {
+      // "decisions in Daubert, 509 U.S. 579 (1993), and Kumho Tire ..." as short names: "decisions in Daubert and Kumho
+      // Tire" (the comma closed the full citation; a series of three keeps it).
+      const cut = bare && typeof seg === 'string' && /^, (?:and|or) /.test(seg) && !(i >= 3 && segs[i - 2] === ', ' && stdCiteLike(segs[i - 3]));
+      stdSegRuns(cut ? seg.slice(1) : seg, ctx, put, false, false); return;
+    }
     const idxs = groups[gid.get(i)]; const first = idxs[0] === i;
     const [before, atStart] = stdTextBefore(segs, idxs[0]);
     const starts = (atStart && !before.trim()) || STD_SENT_RE.test(before.trimEnd());
@@ -232,8 +242,10 @@ function stdUnitRuns(U, ctx, own) {
 }
 // Which of the judge's rulings a unit cites: for the moving party the newest ruling that granted the motion, then one
 // that granted it in part; for the opposing party the newest that denied it, then in part; then the newest. The outcome
-// order comes first: a ruling already cited in the draft gives way only to one of the same tier that is not. None when
-// the unit's sources hold only `last`, the ruling of the draft's previous own cite (standards_cite.choose_own()).
+// order comes first: a ruling already cited in the draft gives way only to one of the same tier that is not. `last`,
+// the ruling of the draft's previous own cite, is never a candidate, so no two paragraphs in a row cite one ruling.
+// None when no other ruling holds the sentence: the paragraph carries no own cite, and that ends the run (the marker
+// null in `used`), so the ruling may return in the paragraph after (standards_cite.choose_own()).
 const STD_PREF = { move: [['granted', 'granted_leave'], ['partial']], oppose: [['denied', 'denied_wop'], ['partial']] };
 // The first day of the last three years before the newest ruling in the file ("2023-11-20" for Nov. 20, 2026), or ""
 // (standards_cite.recent_from()): stdChooseOwn() cites a ruling of those years before an older one.
@@ -244,8 +256,12 @@ function stdRecentFrom(rulings) {
 // A ruling's outcome on the standard `key`: ocs[key] where the file has one (the motions of that standard's kind the
 // ruling decided; "" when it decided none), else the ruling's own oc.
 function stdChooseOwn(src, rulings, side, used, key, last) {
-  const list = (src || []).filter((x) => Array.isArray(x) && rulings[x[0]]);
-  if (!list.length || (last != null && list.every((x) => x[0] === last))) return null;
+  let list = (src || []).filter((x) => Array.isArray(x) && rulings[x[0]]);
+  if (!list.length) return null;
+  if (used.has(null)) last = null;
+  if (last != null) list = list.filter((x) => x[0] !== last);
+  if (!list.length) { used.add(null); return null; }
+  used.delete(null);
   const oc = (r) => (key && r.ocs && Object.prototype.hasOwnProperty.call(r.ocs, key) ? r.ocs[key] : r.oc);
   const pref = STD_PREF[side] || STD_PREF.move; const cut = stdRecentFrom(rulings);
   const fresh = list.filter((x) => !cut || (rulings[x[0]].date || '') >= cut); const old = list.filter((x) => !fresh.includes(x));
@@ -668,7 +684,9 @@ function stdDrawDraft(page, F) {
     const R = F.rulings || []; const u0 = ((T.paras || [])[0] || {}).u || []; const src = ((u0[0] || {}).src || [])[0];
     const r = R[Array.isArray(src) ? src[0] : (T.recent || [])[0]];
     finding.push(' ', el('span', { className: 'ls-one', textContent: 'One ruling' }), infoPop([
-      `Judge ${name}'s sections on ${stdPhrase(key)} do not repeat sentences from one ruling to the next. The draft is one of the judge's three newest sections on the standard${r ? ', from ' + (r.short || r.name) + ' (' + fmtDate(r.date) + ')' : ''}: the one whose sentences the judge states most often in other rulings. The sentences specific to that case are left out.`,
+      `${T.one === 2
+        ? `Judge ${name}'s newest rulings on ${stdPhrase(key)} do not use the section that the judge's earlier rulings repeat${T.old ? ', last stated on ' + fmtDate(T.old) : ''}.`
+        : `Judge ${name}'s sections on ${stdPhrase(key)} do not repeat sentences from one ruling to the next.`} The draft is one of the judge's three newest sections on the standard${r ? ', from ' + (r.short || r.name) + ' (' + fmtDate(r.date) + ')' : ''}: the one whose sentences the judge states most often in other rulings. The sentences specific to that case are left out.`,
       el('a', { href: 'methodology.html#legal-standard', textContent: 'How the draft is built' })], { label: 'About a draft from one ruling' }));
   }
   // Rule 702: the draft quotes the rule as amended where the judge quotes the earlier text (cur); a sentence of the
