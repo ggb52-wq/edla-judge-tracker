@@ -1,5 +1,5 @@
 {
-"discovered":"2026-12-26T05:46:00+00:00",
+"discovered":"2026-12-26T06:01:00+00:00",
 "granules":{
 "USCOURTS-laed-2_00-cv-02854-0":{
 "date":"2024-09-27",
@@ -49526,7 +49526,7 @@
 ]
 },
 "USCOURTS-laed-2_20-cv-01133":{
-"checked":"2026-12-23",
+"checked":"2026-12-26",
 "granules":[
 "USCOURTS-laed-2_20-cv-01133-0",
 "USCOURTS-laed-2_20-cv-01133-1",
@@ -52091,7 +52091,7 @@
 ]
 },
 "USCOURTS-laed-2_21-cv-01325":{
-"checked":"2026-12-23",
+"checked":"2026-12-26",
 "granules":[
 "USCOURTS-laed-2_21-cv-01325-0",
 "USCOURTS-laed-2_21-cv-01325-1",
@@ -53465,7 +53465,7 @@
 ]
 },
 "USCOURTS-laed-2_21-cv-02147":{
-"checked":"2026-12-23",
+"checked":"2026-12-26",
 "granules":[
 "USCOURTS-laed-2_21-cv-02147-0"
 ]
