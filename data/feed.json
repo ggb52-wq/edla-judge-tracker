@@ -1,4 +1,5 @@
 [
+{"at":"2026-12-26T09:49-06:00","case":"2:25-cv-02025","doc":"49","event":"Writ of Garnishment","title":"Siemens Financial Services, Inc. v. Pontchartrain Partners, LLC","judge":""},
 {"at":"2026-12-25T00:05-06:00","case":"2:25-cv-01149","doc":"47","event":"Strike","title":"Johnson v. Omar et al","judge":"GGG"},
 {"at":"2026-12-24T18:55-06:00","case":"2:25-cv-00548","doc":"37","event":"Extension of Time to Amend","title":"Johnson et al v. CBA Homebuilders, LLC et al","judge":"NJB"},
 {"at":"2026-12-24T15:58-06:00","case":"2:26-cv-01227","doc":"17","event":"Response/Memorandum in Opposition to Motion","title":"Hamed v. Emergency Staffing Solutions, Inc. et al","judge":"BSL"},
@@ -2164,6 +2165,5 @@
 {"at":"2026-12-12T14:19-06:00","case":"2:24-cv-02528","doc":"178","event":"Seal Document","title":"George v. Hobby Lobby Stores, Inc.","judge":"BWA","src":"cl"},
 {"at":"2026-12-12T14:19-06:00","case":"2:24-cv-02528","doc":"177","event":"Miscellaneous Relief","title":"George v. Hobby Lobby Stores, Inc.","judge":"BWA","src":"cl"},
 {"at":"2026-12-12T13:48-06:00","case":"2:26-cv-02038","doc":"20","event":"Extension of Time to Answer","title":"Couvillion v. Smith","judge":"EEF","src":"cl"},
-{"at":"2026-12-12T11:21-06:00","case":"2:26-cv-01525","doc":"15","event":"Order of Sale","title":"HS Group, LLC v. Miss Doris M/V","judge":"DJP","src":"cl"},
-{"at":"2026-12-12T10:19-06:00","case":"2:26-cv-00772","doc":"15","event":"Attorney Fees","title":"Gehlbach v. Social Security Administration","judge":"LMA","src":"cl"}
+{"at":"2026-12-12T11:21-06:00","case":"2:26-cv-01525","doc":"15","event":"Order of Sale","title":"HS Group, LLC v. Miss Doris M/V","judge":"DJP","src":"cl"}
 ]
