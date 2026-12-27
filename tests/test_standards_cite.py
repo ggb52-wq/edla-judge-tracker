@@ -853,8 +853,18 @@ class NameChoiceTest(Base):
 
     def test_given_names_go(self):
         # Rule 10.2.1(g): an individual party's surname, though more chambers write the given names.
+        self.read([(ch, "Willard v. John A. Hayward, 741 F.3d 535, 537 (5th Cir. 2014).") for ch in ("LMA", "SSV", "EEF")]
+                  + [("BSL", "Willard v. Hayward, 741 F.3d 535, 537 (5th Cir. 2014).")])
+        self.assertEqual(sc.authority("741 F.3d 535")["n"], "Willard v. Hayward")
+        # Round 6 (LMA remand 2.3): a hyphenated given name that most of the court's citations keep stays, as the
+        # reporter's caption has it; where most citations drop it, the surname stands.
+        sc.reset()
         self.read([(ch, "Vantage Drilling Co. v. Hsin-Chi Su, 741 F.3d 535, 537 (5th Cir. 2014).") for ch in ("LMA", "SSV", "EEF")]
                   + [("BSL", "Vantage Drilling Co. v. Su, 741 F.3d 535, 537 (5th Cir. 2014).")])
+        self.assertEqual(sc.authority("741 F.3d 535")["n"], "Vantage Drilling Co. v. Hsin-Chi Su")
+        sc.reset()
+        self.read([(ch, "Vantage Drilling Co. v. Su, 741 F.3d 535, 537 (5th Cir. 2014).") for ch in ("LMA", "SSV", "EEF")]
+                  + [("BSL", "Vantage Drilling Co. v. Hsin-Chi Su, 741 F.3d 535, 537 (5th Cir. 2014).")])
         self.assertEqual(sc.authority("741 F.3d 535")["n"], "Vantage Drilling Co. v. Su")
         self.assertTrue(sc._given_names_of("Vantage Drilling Co. v. Hsin-Chi Su", "Vantage Drilling Co. v. Su"))
         self.assertTrue(sc._given_names_of("Willard v. John A. Hayward", "Willard v. Hayward"))
@@ -1102,6 +1112,17 @@ class ParentheticalOrderTest(Base):
         a = one(self, "“‘[D]etailed factual allegations’ are not required.” Ashcroft v. Iqbal, 556 U.S. 662, 663 (2009).")
         self.assertEqual(a["pin"], "678")
         self.assertEqual(one(self, "The Court said so. Ashcroft v. Iqbal, 556 U.S. 662, 663 (2009).")["pin"], "663")
+
+    def test_a_pin_list_loses_the_syllabus_page(self):
+        # Round 6, SM r12b6 1.5: "Iqbal, 556 U.S. at 663, 678 (citations omitted)"; the newest copies cite 678 alone.
+        a = one(self, "“[T]hreadbare recitals of the elements of a cause of action, supported by mere conclusory statements” are not "
+                      "sufficient. Ashcroft v. Iqbal, 556 U.S. 662, 663, 678 (2009) (citations omitted).")
+        self.assertEqual((a["pin"], a["tail"]), ("678", ["(citations omitted)"]))
+        a = one(self, "A claim must be “plausible on its face.” Bell Atl. Corp. v. Twombly, 550 U.S. 544, 547, 570 (2007).")
+        self.assertEqual(a["pin"], "570")
+        # a list without the passage's page, and a list of other pages, stay as written
+        self.assertEqual(one(self, "The Court said so. Ashcroft v. Iqbal, 556 U.S. 662, 663, 679 (2009).")["pin"], "663, 679")
+        self.assertEqual(one(self, "The Court said so. Ashcroft v. Iqbal, 556 U.S. 662, 678, 679 (2009).")["pin"], "678, 679")
         self.assertEqual(one(self, "Legal conclusions are not entitled to the assumption of truth. Ashcroft v. Iqbal, 556 U.S. 662, 679 (2009).")["pin"], "679")
 
 
@@ -1142,6 +1163,51 @@ class StringTailOrderTest(Base):
         h = {"rel": "aff'd", "c": [], "h": 1}
         self.assertEqual(sc.order_tails([i, "(emphasis added)", h]), [i, "(emphasis added)", h])
         self.assertEqual(sc.order_tails([]), [])
+
+    def test_an_omission_that_names_quotation_marks_follows_quoting(self):
+        # Round 6, ILRL r12b6 2.1: "(some internal citations and quotation marks omitted)" printed before "(quoting Iqbal,
+        # 556 U.S. at 678)"; every copy Judge Lemelle wrote puts it after. An omission parenthetical that names
+        # quotation marks or quotations, alone or with citations or alterations, stands after the last "quoting"
+        # parenthetical and before "citing" ones.
+        q, c = {"rel": "quoting", "c": []}, {"rel": "citing", "c": []}
+        for x in ("(some internal citations and quotation marks omitted)", "(internal citation and quotation marks omitted)",
+                  "(citation and internal quotations omitted)", "(internal citations, alterations, and quotation marks omitted)",
+                  "(footnote and quotations omitted)", "(alteration and quotation omitted)", "(quotation omitted)",
+                  "(internal quotation marks and citations omitted)", "(citations and some internal quotations omitted)"):
+            self.assertEqual(sc.order_tails([x, q, c]), [q, x, c], x)
+            self.assertEqual(sc.order_tails([q, c, x]), [q, x, c], x)
+            self.assertEqual(sc.order_tails([x, q]), [q, x], x)
+            self.assertEqual(sc.order_tails([x, c]), [x, c], x)
+            self.assertEqual(sc.order_tails([x]), [x], x)
+        # an omission that names no quotation stays ahead of "quoting"; a quotation in a parenthetical is no omission
+        for x in ("(citations omitted)", "(some internal citations omitted)", "(alterations omitted)", "(cleaned up)"):
+            self.assertEqual(sc.order_tails([q, x, c]), [x, q, c], x)
+        x = "(\u201cWe permit an adverse inference.\u201d (citation and internal quotation marks omitted))"
+        self.assertEqual(sc.order_tails([x, q]), [x, q])
+        a = one(self, "A claim must be plausible. Snow Ingredients, Inc. v. SnoWizard, Inc., 833 F.3d 512, 520 (5th Cir. 2016) (some internal "
+                      "citations and quotation marks omitted) (quoting Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009)).")
+        self.assertEqual([x if isinstance(x, str) else x["rel"] for x in a["tail"]],
+                         ["quoting", "(some internal citations and quotation marks omitted)"])
+
+    def test_the_bluebooks_words_in_a_mixed_omission(self):
+        # Round 6, WBV r12b6 2.3: "(per curiam) (internal quotations and citations omitted)".
+        for x, want in (("(internal quotations and citations omitted)", "(internal quotation marks and citations omitted)"),
+                        ("(internal quotation and citation omitted)", "(internal quotation marks and citation omitted)"),
+                        ("(citation and internal quotations omitted)", "(citation and internal quotation marks omitted)"),
+                        ("(citations and some internal quotations omitted)", "(citations and some internal quotation marks omitted)"),
+                        ("(internal citations and quotations omitted)", "(internal citations and quotation marks omitted)"),
+                        ("(internal quotes and brackets omitted)", "(internal quotation marks and brackets omitted)"),
+                        ("(internal quotations omitted, cleaned up)", "(internal quotation marks omitted, cleaned up)")):
+            self.assertEqual(sc.norm_tail(x), want, x)
+            self.assertEqual(sc.norm_tail(want), want, x)
+        # without "internal" the judge's word stands, and a word before "internal" names the quotation's source
+        for x in ("(quotations and citations omitted)", "(quotation omitted)", "(footnote and quotations omitted)",
+                  "(quotation and internal quotation marks omitted)", "(internal citations omitted)", "(citing the internal quotations)",
+                  "(\u201cWe permit it.\u201d (citation and internal quotations omitted))"):
+            self.assertEqual(sc.norm_tail(x), x)
+        a = one(self, "Leave is not automatic. Cutrer v. McMillan, 308 F. App'x 819, 820 (5th Cir. 2009) (per curiam) (internal quotations "
+                      "and citations omitted).")
+        self.assertEqual(a["tail"], ["(per curiam)", "(internal quotation marks and citations omitted)"])
 
     def test_the_bluebooks_words_for_internal_quotation_marks(self):
         # JTM r12b1, standing option: "(internal quotations omitted)".
@@ -1404,7 +1470,7 @@ class RealParagraphTest(Base):
             [("F", "556 U.S. 662", "678", "")],
             [("I", "556 U.S. 662", "678", "")],
             [("F", "252 F.3d 781", "786", "")],
-            [("S", "556 U.S. 662", "663, 678", "")]])
+            [("S", "556 U.S. 662", "678", "")]])       # round 6: the list loses Iqbal's syllabus page (663)
         self.assertEqual(cites(sm[1])[0]["tail"][0]["c"][0]["c"], "550 U.S. 544")
         self.assertEqual(cites(sm[3])[0]["n"], "S. Christian Leadership Conf. v. Sup. Ct. of the State of La.")
         cjb = self.read(self.CJB)
@@ -1420,7 +1486,9 @@ class RealParagraphTest(Base):
             segs = self.read(units)
             auth = {k: sc.authority(k) for u in segs for k in sc.keys_in(u)}
             out = sc.render([segs], auth)
-            self.assertEqual([sc.plain(u) for u in out[0]], [u.replace("FED. R. CIV. P.", "Fed. R. Civ. P.") for u in units])
+            # the one change of page: Iqbal's syllabus page (663) leaves a pin list that holds 678 (round 6)
+            self.assertEqual([sc.plain(u) for u in out[0]], [u.replace("FED. R. CIV. P.", "Fed. R. Civ. P.").replace("at 663, 678", "at 678")
+                                                             for u in units])
 
     def test_reversed_order(self):
         segs = self.read(self.CJB)
@@ -2534,10 +2602,6 @@ class ShortTailTest(unittest.TestCase):
             self.assertEqual(sc._short_tail(s, n), want, s)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # ------------------------------------------------------------------------------------------------ round-3 forms
 
 class DraftFormTest(Base):
@@ -2569,6 +2633,15 @@ class DraftFormTest(Base):
                          ["(quoting Fed. R. Civ. P. 54(b))"])
         # prose is left as written
         self.assertIn("Federal Rule of Civil Procedure 12(b)(6)", self.text("Under Federal Rule of Civil Procedure 12(b)(6), a court may act."))
+
+    def test_a_rules_first_subdivision_typed_in_capitals(self):
+        # Round 6: Judge Morgan's preliminary-injunction draft printed "Fed. R. Civ. P. 65(A)(2)" after "under Rule 65(a)(2)"
+        self.assertEqual(one(self, "The evidence need not be repeated at trial. FED. R. CIV. P. 65(A)(2).")["lit"], "Fed. R. Civ. P. 65(a)(2)")
+        self.assertEqual(sc.clean("FED. R. CIV. P. 26(B)(3)(A);"), "Fed. R. Civ. P. 26(b)(3)(A);")
+        self.assertEqual(sc.clean("FED. R. EVID. 702(A)"), "Fed. R. Evid. 702(a)")
+        # as typed in ordinary type, and in prose
+        self.assertEqual(sc.clean("Fed. R. Civ. P. 26(a)(2)(B)"), "Fed. R. Civ. P. 26(a)(2)(B)")
+        self.assertEqual(sc.clean("Rule 23(B)(3)"), "Rule 23(B)(3)")
 
     def test_an_ellipsis_in_rule_5_3_form(self):
         cases = {
@@ -2613,3 +2686,401 @@ class DraftFormTest(Base):
         self.assertEqual([c["tail"] for c in cs], [["(Brennan, J., dissenting)"], ["(Brennan, J., dissenting)"], []])
         s = one(self, "Z. Celotex Corp. v. Catrett, 477 U.S. 317, 332 (1986) (Brennan, J., dissenting).")
         self.assertEqual(s["tail"], ["(Brennan, J., dissenting)"])
+
+
+# ------------------------------------------------------------------------------------------------ round 6
+
+class UnclosedParentheticalTest(Base):
+    """Round 6, ILRL stayappeal 2.1: Von Derhaar v. Stalbert (2:21-cv-01653 doc 316) at 3 never closes its "(citing"."""
+
+    FIRST = ("“Under the collateral order doctrine, a small class of interlocutory orders are deemed ‘final’ for purposes of appeal.” "
+             "Cantu v. Rocha, 77 F.3d 795, 802 (5th Cir. 1996) (citing Puerto Rico Aqueduct & Sewer Authority v. Metcalf & Eddy, "
+             "Inc., 506 U.S. 139, 144, (1993); see also Doe v. Ferguson, 128 F.4th 727, 733 (5th Cir. 2025).")
+
+    def test_an_unclosed_citing_closes_before_a_signal(self):
+        segs, prev = tok(self.FIRST)
+        cs = cites(segs)
+        self.assertEqual([(c["c"], c["sig"]) for c in cs], [("77 F.3d 795", ""), ("128 F.4th 727", "See also")])
+        self.assertEqual([(t["rel"], [x["c"] for x in t["c"]]) for t in cs[0]["tail"]], [("citing", ["506 U.S. 139"])])
+        self.assertEqual(cs[0]["tail"][0]["c"][0]["pin"], "144")
+        self.assertEqual(segs[2], "; ")
+        self.assertEqual(segs[-1], ".")
+        self.assertEqual(cs[1]["tail"], [])
+        # the sentence the judge wrote cites Cantu, with one parenthetical: the Id. after it is Cantu
+        self.assertEqual(prev, "77 F.3d 795")
+
+    def test_the_ids_after_it_are_the_citing_authority(self):
+        tb = sc.Table()
+        segs, prev = tok(self.FIRST, tb)
+        for u in ("“Interlocutory appeal is the exception, not the rule.” Id.",
+                  "“Appeals are immediately appealable.” Id. (citing Mitchell v. Forsyth, 472 U.S. 511, 526 (1985); Hale v. Townley, "
+                  "45 F.3d 914, 918 (5th Cir.1995); Sorey v. Kellett, 849 F.2d 960 (5th Cir.1988)).",
+                  "“Orders must await final judgment.” Id. (some internal marks omitted)."):
+            segs, prev = tok(u, tb, prev)
+            c = cites(segs)[0]
+            self.assertEqual((c["c"], c["pin"], c["f"]), ("77 F.3d 795", "802", "I"), u)
+            self.assertEqual(prev, "77 F.3d 795")
+
+    def test_the_id_rule_holds_after_an_earlier_citation_sentence_and_only_for_the_first_citation(self):
+        # another citation sentence before it in the unit does not undo the rule
+        segs, prev = tok("One rule. Roe v. Wade, 410 U.S. 113, 120 (1973). " + self.FIRST)
+        self.assertEqual([c["c"] for c in cites(segs)], ["410 U.S. 113", "77 F.3d 795", "128 F.4th 727"])
+        self.assertEqual(prev, "77 F.3d 795")
+        # the parenthetical of a later citation of the sentence closed early: the sentence cites two authorities
+        segs, prev = tok("A rule. Roe v. Wade, 410 U.S. 113, 120 (1973); Cantu v. Rocha, 77 F.3d 795, 802 (5th Cir. 1996) (citing Puerto "
+                         "Rico Aqueduct & Sewer Authority v. Metcalf & Eddy, Inc., 506 U.S. 139, 144 (1993); see also Doe v. Ferguson, "
+                         "128 F.4th 727, 733 (5th Cir. 2025).")
+        self.assertEqual([c["c"] for c in cites(segs)], ["410 U.S. 113", "77 F.3d 795", "128 F.4th 727"])
+        self.assertEqual((str(prev), sorted(prev.many)), ("", ["128 F.4th 727", "410 U.S. 113", "77 F.3d 795"]))
+        # and the sentence after an early close is read as before
+        segs, prev = tok(self.FIRST + " Another rule. Roe v. Wade, 410 U.S. 113, 120 (1973); Doe v. Bolton, 410 U.S. 179, 181 (1973).")
+        self.assertEqual((str(prev), sorted(prev.many)), ("", ["410 U.S. 113", "410 U.S. 179"]))
+
+    def test_it_never_closes_around_a_later_decision(self):
+        segs, prev = tok("A rule. Smith v. Jones, 10 F.3d 100, 105 (5th Cir. 1996) (citing Roe v. Wade, 410 U.S. 113, 120 (1973); "
+                         "Doe v. Ferguson, 128 F.4th 727, 733 (5th Cir. 2025).")
+        cs = cites(segs)
+        self.assertEqual([c["c"] for c in cs], ["10 F.3d 100", "128 F.4th 727"])
+        self.assertEqual([x["c"] for x in cs[0]["tail"][0]["c"]], ["410 U.S. 113"])
+        self.assertEqual(prev, "10 F.3d 100")
+
+    def test_without_a_signal_or_a_later_decision_it_closes_at_the_end(self):
+        segs, prev = tok("A rule. Smith v. Jones, 10 F.3d 100, 105 (5th Cir. 1996) (citing Roe v. Wade, 410 U.S. 113, 120 (1973); "
+                         "Doe v. Bolton, 410 U.S. 179 (1973).")
+        cs = cites(segs)
+        self.assertEqual([c["c"] for c in cs], ["10 F.3d 100"])
+        self.assertEqual([x["c"] for x in cs[0]["tail"][0]["c"]], ["410 U.S. 113", "410 U.S. 179"])
+        # a parenthetical the judge closes is read as written, signal and all
+        segs, prev = tok("A rule. Smith v. Jones, 10 F.3d 100, 105 (5th Cir. 1996) (citing Roe v. Wade, 410 U.S. 113, 120 (1973); "
+                         "see also Doe v. Bolton, 410 U.S. 179 (1973)).")
+        cs = cites(segs)
+        self.assertEqual([c["c"] for c in cs], ["10 F.3d 100"])
+        self.assertEqual([x["c"] for x in cs[0]["tail"][0]["c"]], ["410 U.S. 113", "410 U.S. 179"])
+        self.assertNotEqual(prev, None)
+
+    def test_puerto_rico_in_table_t10(self):
+        self.assertEqual(sc.bluebook_cited("Puerto Rico Aqueduct & Sewer Authority v. Metcalf & Eddy, Inc."),
+                         "P.R. Aqueduct & Sewer Auth. v. Metcalf & Eddy, Inc.")
+        self.assertEqual(sc.bluebook_cited("Puerto Rico v. Sanchez Valle"), "Puerto Rico v. Sanchez Valle")     # the whole party
+
+
+class StatuteInTextTest(unittest.TestCase):
+    """Round 6: a statute or rule named in the text of a sentence (SM remand 1.2 and its alternative section; two
+    optional paragraphs of ILRL remand)."""
+
+    S1441 = {"lit": "28 U.S.C. § 1441", "sig": ""}
+
+    def test_a_full_citation_after_a_textual_mention_stays_full(self):
+        s = self.S1441
+        out = sc.render([[["A rule. ", c(IQ, "678"), "; ", c(TW, "570"), "."],
+                          ["Under ", dict(s), ", a defendant may remove an action. ", dict(s, sig="See"), "."]]], AUTH)
+        self.assertEqual(sc.plain(out[0][1]), "Under 28 U.S.C. § 1441, a defendant may remove an action. See 28 U.S.C. § 1441.")
+        g = {"lit": "28 U.S.C. § 1447(c)", "sig": ""}
+        out = sc.render([[["Motions to remand are governed by ", dict(g), ", which provides that: “the case shall be remanded.” ", dict(g), "."]]], AUTH)
+        self.assertEqual(text_of(out), "Motions to remand are governed by 28 U.S.C. § 1447(c), which provides that: “the case shall be remanded.” "
+                                       "28 U.S.C. § 1447(c).")
+        # in the next sentence too: the only mention before it is in a sentence's text
+        out = sc.render([[["The time for removal is set forth in ", dict(s), "."], ["It runs from service. ", dict(s), "."]]], AUTH)
+        self.assertEqual(text_of(out), "The time for removal is set forth in 28 U.S.C. § 1441. It runs from service. 28 U.S.C. § 1441.")
+
+    def test_the_judges_own_id_after_a_textual_mention_stays(self):
+        s = self.S1441
+        out = sc.render([[["Under ", dict(s), ", a defendant may remove an action. ", dict(s, f="I"), "."]]], AUTH)
+        self.assertEqual(text_of(out), "Under 28 U.S.C. § 1441, a defendant may remove an action. Id.")
+
+    def test_after_a_citation_sentence_of_the_statute_alone_it_is_id_as_before(self):
+        s = self.S1441
+        out = sc.render([[["Removal. ", dict(s), "."], ["Again. ", dict(s), "."], ["Once more. ", dict(s, sig="See"), "."]]], AUTH)
+        self.assertEqual(text_of(out), "Removal. 28 U.S.C. § 1441. Again. Id. Once more. See id.")
+
+    def test_the_judges_own_id_with_text_after_it_stays(self):
+        # NJB r9b: "... the required state of mind.” Id. at § 78u-4(b)(2)." (the reader keeps "at § ..." as text)
+        s = {"lit": "15 U.S.C. § 78u-4(b)(1)(B)", "sig": ""}
+        out = sc.render([[["The complaint must specify each statement. ", dict(s), "."],
+                          ["It must “state with particularity facts.” ", dict(s, f="I"), " at § 78u-4(b)(2)."]]], AUTH)
+        self.assertEqual(text_of(out), "The complaint must specify each statement. 15 U.S.C. § 78u-4(b)(1)(B). It must “state with "
+                                       "particularity facts.” Id. at § 78u-4(b)(2).")
+
+    def test_a_statute_with_a_pin_after_it_or_with_a_signal_is_a_citation(self):
+        # As the reader gives them: NJB r9b's "Id. at § 78u-4(b)(2)." is the statute without a form mark, the pin kept
+        # as text; GGG arbitration's "..., see id." follows a comma.
+        s = {"lit": "15 U.S.C. § 78u-4(b)(1)(B)", "sig": ""}
+        out = sc.render([[["The complaint must specify each statement. ", dict(s), "."],
+                          ["It must “state with particularity facts.” ", dict(s), " at § 78u-4(b)(2)."]]], AUTH)
+        self.assertEqual(text_of(out), "The complaint must specify each statement. 15 U.S.C. § 78u-4(b)(1)(B). It must “state with "
+                                       "particularity facts.” Id. at § 78u-4(b)(2).")
+        g = {"lit": "9 U.S.C. § 4", "sig": ""}
+        out = sc.render([[["A party may petition for an order. ", dict(g), "."],
+                          ["However, district courts may appoint an arbitrator, ", dict(g, sig="See"), "."]]], AUTH)
+        self.assertEqual(text_of(out), "A party may petition for an order. 9 U.S.C. § 4. However, district courts may appoint an arbitrator, "
+                                       "see id.")
+
+    def test_a_statute_that_is_the_subject_of_a_sentence_is_never_id(self):
+        s = {"lit": "28 U.S.C. § 1441(a)", "sig": ""}
+        out = sc.render([[["Federal law allows removal. ", dict(s), ". ", dict(s), ", as amended, currently states: “Except as otherwise provided.”"]]], AUTH)
+        self.assertEqual(text_of(out), "Federal law allows removal. 28 U.S.C. § 1441(a). 28 U.S.C. § 1441(a), as amended, currently states: "
+                                       "“Except as otherwise provided.”")
+        out = sc.render([[["Federal law allows removal. ", dict(s), "."], [dict(s), ", as amended, allows removal."],
+                          ["It is strictly construed. ", dict(s), "."]]], AUTH)
+        self.assertEqual(text_of(out), "Federal law allows removal. 28 U.S.C. § 1441(a). 28 U.S.C. § 1441(a), as amended, allows removal. "
+                                       "It is strictly construed. 28 U.S.C. § 1441(a).")
+
+
+class ShortFormHistoryTest(unittest.TestCase):
+    """Round 6, DJP qi ("Section of another recent ruling"): "Crane, 50 F.4th at 463, abrogated on other grounds by Tuttle,
+    180 F.4th 209." A short form carries no subsequent history (rule 10.9); the full citation keeps it. The court and
+    year of the second decision below are made up."""
+
+    AUTH2 = dict(AUTH, **{"50 F.4th 453": {"k": "50 F.4th 453", "n": "Crane v. City of Arlington", "s": "Crane", "p": "5th Cir. 2022", "d": ""},
+                          "180 F.4th 209": {"k": "180 F.4th 209", "n": "Tuttle v. Sepolio", "s": "Tuttle", "p": "5th Cir. 2026", "d": ""}})
+
+    def hist(self):
+        return {"rel": "abrogated on other grounds by", "c": [c("180 F.4th 209")], "h": 1}
+
+    def test_the_full_citation_keeps_the_history_and_the_short_forms_drop_it(self):
+        out = sc.render([[["A rule. ", c("50 F.4th 453", "463", tail=[self.hist()]), "."], ["B. ", c(IQ, "678"), "."],
+                          ["Again. ", c("50 F.4th 453", "464", tail=[self.hist()]), "."],
+                          ["Once more. ", c("50 F.4th 453", "465", tail=[self.hist(), "(citation omitted)"]), "."],
+                          ["Then. ", c("180 F.4th 209", "215"), "."]]], self.AUTH2)
+        self.assertEqual(text_of(out), "A rule. Crane v. City of Arlington, 50 F.4th 453, 463 (5th Cir. 2022), abrogated on other grounds by "
+                                       "Tuttle v. Sepolio, 180 F.4th 209 (5th Cir. 2026). B. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009). "
+                                       "Again. Crane, 50 F.4th at 464. Once more. Id. at 465 (citation omitted). Then. Tuttle, 180 F.4th at 215.")
+
+    def test_a_link_of_a_full_citations_chain_of_history_keeps_what_follows_it(self):
+        # SM injunction: "..., aff'd on reh'g en banc sub nom. Unterweser, 446 F.2d 907, vacated on other grounds sub nom.
+        # M/S Bremen ..." where the draft cited the middle decision before: the chain is the full citation's history.
+        chain = {"rel": "aff'd sub nom.", "h": 1, "c": [c("50 F.4th 453", tail=[self.hist()])]}
+        out = sc.render([[["First. ", c("50 F.4th 453", "463"), "."], ["A rule. ", c(IQ, "678", tail=[chain]), "."]]], self.AUTH2)
+        self.assertEqual(sc.plain(out[0][1]), "A rule. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009), aff’d sub nom. Crane, 50 F.4th 453, "
+                                              "abrogated on other grounds by Tuttle v. Sepolio, 180 F.4th 209 (5th Cir. 2026).")
+
+    def test_a_link_the_text_writes_out_keeps_what_follows_it(self):
+        # SM injunction as the reader gives it: the chain's later link is a citation of its own after the words
+        # ", on reh'g en banc sub nom."; after other words a short form drops its history as before.
+        link = dict(c("50 F.4th 453", tail=[self.hist()]), **{"in": 1})
+        out = sc.render([[["First. ", c("50 F.4th 453", "463"), "."],
+                          ["A rule. ", dict(c(IQ, "678"), **{"in": 1}), ", on reh’g en banc sub nom. ", dict(link), "."]]], self.AUTH2)
+        self.assertIn("Crane, 50 F.4th 453, abrogated on other grounds by Tuttle v. Sepolio, 180 F.4th 209 (5th Cir. 2026).", sc.plain(out[0][1]))
+        out = sc.render([[["First. ", c("50 F.4th 453", "463"), "."],
+                          ["A rule. ", dict(c(IQ, "678"), **{"in": 1}), ", which followed ", dict(link), "."]]], self.AUTH2)
+        self.assertNotIn("abrogated", sc.plain(out[0][1]))
+
+    def test_a_decision_named_only_in_dropped_history_is_cited_in_full_later(self):
+        out = sc.render([[["A rule. ", c("50 F.4th 453", "463"), "."], ["B. ", c(IQ, "678"), "."],
+                          ["Again. ", c("50 F.4th 453", "464", tail=[self.hist()]), "."], ["Then. ", c("180 F.4th 209", "215"), "."]]], self.AUTH2)
+        self.assertEqual(text_of(out), "A rule. Crane v. City of Arlington, 50 F.4th 453, 463 (5th Cir. 2022). B. Ashcroft v. Iqbal, 556 U.S. 662, "
+                                       "678 (2009). Again. Crane, 50 F.4th at 464. Then. Tuttle v. Sepolio, 180 F.4th 209, 215 (5th Cir. 2026).")
+
+
+class EmptyBracketTest(unittest.TestCase):
+    """Round 6, ILRL r12b6 2.2: "nudge [ ] their claims" where the newest copies read "nudge[]"."""
+
+    def test_letters_omitted_from_a_word_close_up(self):
+        for raw in ("Plaintiffs must “nudge [] their claims across the line from conceivable to plausible.”",
+                    "Plaintiffs must “nudge [ ] their claims across the line from conceivable to plausible.”",
+                    "Plaintiffs must “nudge[] their claims across the line from conceivable to plausible.”"):
+            self.assertEqual(sc.clean(raw), "Plaintiffs must “nudge[ ] their claims across the line from conceivable to plausible.”")
+        self.assertEqual(sc.clean("The court must “accept [] all well-pleaded facts as true.”"), "The court must “accept[ ] all well-pleaded facts as true.”")
+
+    def test_a_bracket_for_an_omitted_word_keeps_its_spaces(self):
+        self.assertEqual(sc.clean("the “grounds of [] entitlement to relief”"), "the “grounds of [ ] entitlement to relief”")
+        self.assertEqual(sc.clean("requires the district court [] to consider"), "requires the district court [ ] to consider")
+        self.assertEqual(sc.clean("renudge [] their claims"), "renudge [ ] their claims")
+
+
+class NamesRound6Test(Base):
+    def test_a_one_letter_abbreviation_before_a_railroad_stays_apart(self):
+        # BWA injunction 2.1: the judge's "Fort Worth & W. R.R. Co." had printed "W.R.R. Co."
+        self.assertEqual(sc._repair_name("PCI Transp., Inc. v. Fort Worth & W. R.R. Co."), "PCI Transp., Inc. v. Fort Worth & W. R.R. Co.")
+        self.assertEqual(sc.bluebook_cited(sc._repair_name(sc.fix_name("PCI Transp., Inc. v. Fort Worth & W. R.R. Co."))),
+                         "PCI Transp., Inc. v. Fort Worth & W. R.R. Co.")
+        # the join the rule was written for
+        self.assertEqual(sc._repair_name("Smith v. Acme, L.L .C."), "Smith v. Acme, L.L.C.")
+        self.assertEqual(sc._repair_name("Smith v. Acme, L. L.C."), "Smith v. Acme, L.L.C.")
+
+    def test_the_reporters_caption_for_us_unwired(self):
+        # ILRL r12b6 3.2: most of the corpus writes "U.S. Unwired"; the company is "US Unwired".
+        for _ in range(3):
+            tok("Lormand v. U.S. Unwired, Inc., 565 F.3d 228, 232 (5th Cir. 2009).")
+        tok("Lormand v. US Unwired, Inc., 565 F.3d 228, 232 (5th Cir. 2009).")
+        self.assertEqual(sc.authority("565 F.3d 228")["n"], "Lormand v. US Unwired, Inc.")
+        self.assertEqual(sc._caption("556 U.S. 662", "U.S. Unwired v. Doe"), "U.S. Unwired v. Doe")
+
+    def test_a_name_the_scan_could_not_read_is_not_printed_beside_the_authoritys(self):
+        # LMA remand, "Federal question jurisdiction" option (2:23-cv-05067 doc 31 at 5): the PDF splits "C ali."
+        for _ in range(2):
+            tok("Franchise Tax Bd. v. Constr. Laborers Vacation Trust, 463 U.S. 1, 10 (1983).")
+        segs, _ = tok("“A rule.” Gutierrez v. Flores, 543 F.3d 248, 252 (5th Cir. 2008). “Federal question jurisdiction is lacking.” Id. at 244 "
+                      "(citing Franchise Tax Bd. of the State of C ali. v. Constr. Laborers Vacation Trust for S. Cali., 463 U.S. 1, 10, (1983)).")
+        tl = cites(segs)[-1]["tail"]
+        self.assertEqual([(x["rel"], [(y["c"], y["pin"]) for y in x["c"]]) for x in tl], [("citing", [("463 U.S. 1", "10")])])
+        # words before the citation that are not its name stay as text
+        segs, _ = tok("“A rule.” Gutierrez v. Flores, 543 F.3d 248, 252 (5th Cir. 2008) (citing the reasoning of Smith v. Jones in, 463 U.S. 1, "
+                      "10 (1983)).")
+        self.assertIn("x", cites(segs)[-1]["tail"][0])
+
+
+class ReporterTextTest(unittest.TestCase):
+    def test_the_federal_supplement_in_a_parenthetical_kept_as_text(self):
+        # Round 6, WBV daubert (alternative section): "(citing ... In re Vioxx, 401 F. Supp 2d at 573)".
+        for raw in ("In re Vioxx, 401 F. Supp 2d at 573", "In re Vioxx, 401 F.Supp.2d at 573", "In re Vioxx, 401 F. Supp.2d at 573",
+                    "In re Vioxx, 401 F. Supp. 2d at 573"):
+            self.assertEqual(sc.norm_reporters(raw), "In re Vioxx, 401 F. Supp. 2d at 573")
+        self.assertEqual(sc.norm_reporters("Doe, 10 F.Supp 3d 5"), "Doe, 10 F. Supp. 3d 5")
+        self.assertEqual(sc.norm_tail("(citing Doe, 10 F. Supp 2d at 5)"), "(citing Doe, 10 F. Supp. 2d at 5)")
+        for same in ("(citations omitted)", "Smith, 5 F.3d 1", "a supplement to the record", "Doe, 10 F. Supp. 5"):
+            self.assertEqual(sc.norm_reporters(same), same)
+
+
+class Round6MergeTest(unittest.TestCase):
+    """Faults found while the round-6 fixes were merged."""
+
+    def test_a_lower_case_word_after_n_apostrophe_is_part_of_the_name(self):
+        # "Luv N’ care, Ltd. v. Insta-Mix, Inc." had left "Luv N’ care," in the sentence, and the citation printed the
+        # name again ("Luv N’ care, Luv N’ Care, Ltd. v. Insta-Mix, Inc.")
+        t = "contacts with the forum.\u201d Luv N\u2019 care, Ltd. v. Insta-Mix, Inc., 438 F.3d 465, 469 (5th Cir. 2006)."
+        j = t.index(", 438")
+        self.assertEqual(t[sc.name_start(t, 0, j):j], "Luv N\u2019 care, Ltd. v. Insta-Mix, Inc.")
+        t = "is unnecessary. Luv N\u2019 care, 438 F.3d at 469."
+        j = t.index(", 438")
+        self.assertEqual(t[sc.name_start(t, 0, j):j], "Luv N\u2019 care")
+        # an ordinary lower-case word before a name still ends the scan
+        t = "the court relied on Smith v. Jones, 1 F.3d 2, 3 (5th Cir. 1999)."
+        j = t.index(", 1 F.3d")
+        self.assertEqual(t[sc.name_start(t, 0, j):j], "Smith v. Jones")
+
+    def test_a_name_without_its_comma_and_an_abbreviation_the_tables_lack(self):
+        # the name had stayed in the sentence and the citation printed it again: "Batson v. Neal Spelce Assocs., Inc.
+        # Batson v. Neal Spelce Assocs., Inc., 765 F.2d 511" (Judge Milazzo's Rule 37(b) draft)
+        def cites(t):
+            return [s for s in sc.tokenize(t)[0] if isinstance(s, dict)], [s for s in sc.tokenize(t)[0] if isinstance(s, str)]
+        c, text = cites("less drastic sanctions.\u201d Batson v. Neal Spelce Assocs., Inc. 765 F.2d 511, 514 (5th Cir. 1985).")
+        self.assertEqual((c[0]["c"], c[0]["n"], c[0]["pin"]), ("765 F.2d 511", "Batson v. Neal Spelce Assocs., Inc.", "514"))
+        self.assertEqual(text[0], "less drastic sanctions.\u201d ")
+        c, text = cites("the sanctioned party. See Thomas v. Capital Sec. Serv., Inc. 836 F.2d 866, 879 (5th Cir. 1988) (en banc).")
+        self.assertEqual((c[0]["n"], c[0]["sig"]), ("Thomas v. Capital Sec. Serv., Inc.", "See"))
+        self.assertEqual(text[0], "the sanctioned party. ")
+        # a company at a sentence's end before a citation without a name is no case name
+        c, text = cites("The plaintiff worked for Acme Co. 500 U.S. 1, 5 (1990).")
+        self.assertEqual(text[0], "The plaintiff worked for Acme Co. ")
+        self.assertFalse(c[0].get("n"))
+        # an abbreviation the tables lack, last in the name, before the comma
+        c, text = cites("but rare. In re Cobalt Int\u2019l Energy, Inc. Sec. Lit., No. H-14-3428, 2017 WL 3620590, at *4 (S.D. Tex. Aug. 23, 2017).")
+        self.assertEqual((c[0]["c"], c[0]["n"]), ("2017 WL 3620590", "In re Cobalt Int\u2019l Energy, Inc. Sec. Lit."))
+        self.assertEqual(text[0], "but rare. ")
+        c, text = cites("sufficient notice. Dubuque Barge & Fleeting Service, Inc., v. Plaquemines Parish Gov., No. 10-0516, "
+                        "2010 WL 1710372, at *2 (E.D. La. Apr. 23, 2010).")
+        self.assertEqual(c[0]["n"], "Dubuque Barge & Fleeting Service, Inc. v. Plaquemines Parish Gov.")
+        self.assertEqual(text[0], "sufficient notice. ")
+        # without two parties the abbreviation ends a sentence's clause, as before
+        c, text = cites("This is the rule in the Fifth Cir., 5 F.3d 1, 2 (5th Cir. 1993).")
+        self.assertEqual(text[0], "This is the rule in the Fifth Cir., ")
+
+    def test_a_parallel_citation_after_an_id_pin(self):
+        # "Id. at 592, 113 S.Ct. 2786." had read the pin "592, 113" and left "S.Ct. 2786" in the sentence
+        segs, _ = sc.tokenize("issue.\u201d Smith v. Jones, 509 U.S. 579, 590 (1993). The rule is clear. Id. at 592, 113 S.Ct. 2786. This requires")
+        c = [s for s in segs if isinstance(s, dict)]
+        self.assertEqual([(x["c"], x["pin"]) for x in c], [("509 U.S. 579", "590"), ("509 U.S. 579", "592")])
+        self.assertEqual(segs[-1], ". This requires")
+        segs, _ = sc.tokenize("Smith v. Jones, 509 U.S. 579, 590 (1993). Id. at 592, 595. Next")
+        self.assertEqual([x["pin"] for x in segs if isinstance(x, dict)], ["590", "592, 595"])
+        segs, _ = sc.tokenize("Smith v. Jones, 509 U.S. 579, 590 (1993). Id. at 592, 113 S. Ct. at 2796\u201397. Next")
+        self.assertEqual([x["pin"] for x in segs if isinstance(x, dict)], ["590", "592"])
+        self.assertEqual(segs[-1], ". Next")
+
+    def test_a_court_and_date_never_closed(self):
+        # "(E.D. La. Feb. 14, 2020." at a footnote's end had become a parenthetical after the record's court and date:
+        # "at *22 (E.D. La. Feb. 14, 2020) (E.D. La. Feb. 14, 2020)" (Judge Guidry's stay section)
+        segs, _ = sc.tokenize("a stay.\u2019\u201d Treece v. Perrier Condominium Owners Association, Inc., 2020 WL 759567 * 22 (E.D. La. Feb. 14, 2020.")
+        c = [s for s in segs if isinstance(s, dict)][0]
+        self.assertEqual((c["c"], c["pin"], c.get("p"), c.get("tail") or []), ("2020 WL 759567", "*22", "E.D. La. Feb. 14, 2020", []))
+        self.assertEqual(segs[-1], ".")
+        # an explanatory parenthetical left open is still one
+        segs, _ = sc.tokenize("a stay.\u2019\u201d Treece v. Perrier Condo. Owners Ass\u2019n, 2020 WL 759567, at *22 (holding that the stay was proper in 2020.")
+        c = [s for s in segs if isinstance(s, dict)][0]
+        self.assertEqual(c["tail"], ["(holding that the stay was proper in 2020)"])
+
+    def test_a_first_page_mistyped_by_a_digit(self):
+        self.assertTrue(sc._digit_slip(262, 462))
+        self.assertTrue(sc._digit_slip(759, 579))
+        self.assertFalse(sc._digit_slip(12, 123))
+        self.assertFalse(sc._digit_slip(262, 463))
+        self.assertFalse(sc._digit_slip(462, 462))
+        self.assertTrue(sc._same_caption("Burger King Corp. v. Rudzewicz", "Burger King Corp. v. Rudzewicz"))
+        self.assertTrue(sc._same_caption("Daubert v. Merrell Dow Pharmacies, Inc.", "Daubert v. Merrell Dow Pharmaceuticals, Inc."))
+        self.assertFalse(sc._same_caption("Corpus Christi Oil & Gas Co. v. Zapata Gulf Marine Corp.", "Vodusek v. Bayliner Marine Corp."))
+        self.assertFalse(sc._same_caption("United States v. Guest", "United Mine Workers of Am. v. Gibbs"))
+        self.assertFalse(sc._same_caption("In re Cooper/T. Smith", "Cooper v. Sheriff, Lubbock County, Tex."))
+        saved_reg, saved_alias = dict(sc._REG), dict(sc._ALIAS)
+        try:
+            sc._REG.clear()
+            sc._ALIAS.clear()
+            sc._reg("471 U.S. 462")["n"]["Burger King Corp. v. Rudzewicz"] += 140
+            sc._reg("471 U.S. 262")["n"]["Burger King Corp. v. Rudzewicz"] += 6      # Judge Milazzo's "471 U.S. 262, 472"
+            sc._reg("71 F.3d 148")["n"]["Vodusek v. Bayliner Marine Corp."] += 222
+            sc._reg("71 F.3d 198")["n"]["Corpus Christi Oil & Gas Co. v. Zapata Gulf Marine Corp."] += 5   # another case
+            sc._reg("509 U.S. 579")["n"]["Daubert v. Merrell Dow Pharmaceuticals, Inc."] += 1000
+            sc._reg("509 U.S. 759")["n"]["Daubert v. Merrell Dow Pharmacies, Inc."] += 2
+            sc._reg("6 F.3d 350")["n"]["Edward H. Bohlin Co. v. Banning Co."] += 50
+            sc._reg("6 F.3d 330")["n"]["Edward H. Bohlin Co. v. Banning Co."] += 6        # not ten times as often
+            sc._typo_aliases()
+            self.assertEqual(sc.canon_key("471 U.S. 262"), "471 U.S. 462")
+            self.assertEqual(sc.canon_key("509 U.S. 759"), "509 U.S. 579")
+            self.assertEqual(sc.canon_key("71 F.3d 198"), "71 F.3d 198")
+            self.assertEqual(sc.canon_key("6 F.3d 330"), "6 F.3d 330")
+            self.assertEqual(sc.canon_key("471 U.S. 462"), "471 U.S. 462")
+        finally:
+            sc._REG.clear()
+            sc._REG.update(saved_reg)
+            sc._ALIAS.clear()
+            sc._ALIAS.update(saved_alias)
+
+
+class Round6SweepNames(unittest.TestCase):
+    """Names found by reading drafts no reviewer had read (the second sweep of round 6)."""
+
+    FRANCHISE = "Franchise Tax Bd. v. Constr. Laborers Vacation Tr."
+    LONG = "Franchise Tax Bd. of the State of Cal. v. Constr. Laborers Vacation Tr. for S. Cal."
+
+    def test_a_phrase_of_place_is_no_added_word(self):
+        # Judge Africk writes the name in full; rule 10.2.1(f) leaves a phrase of place out, so the long form does not
+        # replace the corpus's (the option had printed "Franchise Tax Bd. of the State of Cali. v. ... for S. Cali.")
+        self.assertFalse(sc._word_superset(self.LONG, self.FRANCHISE))
+        self.assertFalse(sc._adds_words(self.LONG, self.FRANCHISE))
+        self.assertFalse(sc._word_superset("Dep\u2019t of Transp. of La. v. Smith", "Dep\u2019t of Transp. v. Smith"))
+        # words that are no phrase of place still count
+        self.assertTrue(sc._adds_words("Golden Rule Ins. Co. v. Lease", "Golden Rule Ins. v. Lease"))
+        self.assertTrue(sc._word_superset("S. Christian Leadership Conf. v. Sup. Ct. of the State of La.",
+                                          "S. Christian Leadership Conf. v. Sup. Ct. of State of La."))
+        self.assertTrue(sc._word_superset("Atchafalaya Basinkeeper v. Bostick", "Basinkeeper v. Bostick"))
+        self.assertTrue(sc._word_superset("Bd. of Comm\u2019rs of the Se. La. Flood Prot. Auth.-E. v. Tenn. Gas Pipeline Co.",
+                                          "Bd. of Comm\u2019rs v. Tenn. Gas Pipeline Co."))
+        self.assertTrue(sc._word_superset("Bank of Am., N.A. v. Smith", "Bank v. Smith"))
+        self.assertTrue(sc._word_superset("City of New Orleans v. Smith", "New Orleans v. Smith"))
+
+    def test_litigation_abbreviated_as_lit(self):
+        self.assertEqual(sc.bluebook_cited("In re Cobalt Int\u2019l Energy, Inc. Sec. Lit."),
+                         "In re Cobalt Int\u2019l Energy, Inc. Sec. Litig.")
+        self.assertEqual(sc.bluebook_cited("In re Katrina Canal Breaches Litigation"), "In re Katrina Canal Breaches Litig.")
+
+    def test_a_plus_sign_inside_a_name(self):
+        # Judge Brown, Nichols v. Whitney Oil & Gas (2:25-cv-00533 doc 28): the draft had printed "Gober v. Terra +
+        # In re Gober, 100 F.3d 1195", the name's first words left in the sentence
+        t = "some of the requirements are met. Gober v. Terra + Corp. (In re Gober), 100 F.3d 1195, 1206 (5th Cir. 1996)."
+        j = t.index(", 100")
+        self.assertEqual(t[sc.name_start(t, 0, j):j], "Gober v. Terra + Corp. (In re Gober)")
+        t = "The total is 2 + Corp. (In re Gober), 100 F.3d 1195, 1206 (5th Cir. 1996)."
+        j = t.index(", 100")
+        self.assertEqual(t[sc.name_start(t, 0, j):j], "Corp. (In re Gober)")
+
+    def test_intern_for_international_in_a_short_form(self):
+        # Judge Fallon, Gasology v. Dinges (2:25-cv-01328 doc 26): the draft had printed "ITL Intern., ITL Int’l, 669 F.3d
+        # at 498", the judge's short name left in the sentence beside the citation's own
+        t = "be fair and reasonable.” ITL Intern., 669 F.3d at 498. Once a plaintiff establishes the first two requirements"
+        j = t.index(", 669")
+        self.assertEqual(t[sc.name_start(t, 0, j):j], "ITL Intern.")
+        self.assertEqual(sc.bluebook_cited("ITL Intern., Inc. v. Constenla, S.A."), "ITL Int’l, Inc. v. Constenla, S.A.")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -38,7 +38,7 @@ const NAMES = ['STD_CITES', 'stdEmpty', 'stdFromParams', 'stdToParams', 'STD_T12
   'stdCiteLike', 'stdPush', 'stdSigRuns', 'stdFullRuns', 'stdShortRuns', 'STD_WEIGHT', 'stdTailRuns', 'stdItems', 'stdSegRuns', 'stdDocketNo', 'stdOwnCiteRuns', 'stdOwnRuns', 'stdGroups', 'stdTextBefore',
   'stdOwnPlace', 'stdUnitRuns', 'STD_PREF', 'stdRecentFrom', 'stdChooseOwn', 'stdParas', 'stdRender', 'stdParaRuns', 'stdPlain', 'STD_ESC', 'stdEsc', 'stdHtml', 'stdXml', 'stdDocxXml', 'STD_CRC', 'stdCrc32', 'stdZip',
   'STD_TYPES', 'STD_RELS', 'stdDocx', 'stdSlug', 'stdFileName', 'STD_WORDS', 'STD_SKIP', 'stdWordKey', 'stdForMotion', 'stdKeyForMo', 'STD_ASK_RE', 'STD_ASK_ALL', 'stdQuery', 'stdAuthHref',
-  'stdTrimRuns', 'stdBlockParts', 'stdParaParts', 'STD_NOUN', 'STD_PHRASE', 'STD_LABELS', 'stdCutNote'];
+  'stdTrimRuns', 'stdBlockParts', 'stdParaParts', 'STD_NOUN', 'STD_PHRASE', 'STD_LABELS', 'stdCutNote', 'stdLcNote', 'stdPnNote'];
 const CL = 'https://www.courtlistener.com/';
 const H = new Function('CL', NAMES.map(lift).join('\n') + `\nreturn { ${NAMES.join(', ')} };`)(CL);
 
@@ -147,6 +147,50 @@ D = draft([{ u: [U(['Diversity. ', S1332, '.']), U(['Under ', { ...S1332, in: 1 
 assert.equal(text(D), 'Diversity. 28 U.S.C. § 1332(a)(1). Under 28 U.S.C. § 1332(a)(1), the parties must be diverse.');
 D = draft([{ u: [U(['Diversity. ', S1332, '.']), U(['Removal. ', { lit: '28 U.S.C. § 1441(a)', sig: '' }, '.']), U(['Again. ', { ...S1332 }, '.'])] }]);
 assert.equal(text(D), 'Diversity. 28 U.S.C. § 1332(a)(1). Removal. 28 U.S.C. § 1441(a). Again. 28 U.S.C. § 1332(a)(1).');
+// Round 6: a short form carries no subsequent history (rule 10.9); the full citation keeps it (standards_cite:
+// ShortFormHistoryTest). An authority named only in history that was left out is cited in full later.
+const HIST = () => ({ rel: 'abrogated on other grounds by', h: 1, c: [c(1)] });
+D = draft([{ u: [U(['A rule. ', c(0, '678', '', { tail: [HIST()] }), '.']), U(['B. ', c(3, '322'), '.']), U(['Again. ', c(0, '679', '', { tail: [HIST()] }), '.']),
+  U(['Once more. ', c(0, '680', '', { tail: [HIST(), '(citation omitted)'] }), '.']), U(['Then. ', c(1, '570'), '.'])] }]);
+assert.equal(unitText(D, 0, 0), 'A rule. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009), abrogated on other grounds by Bell Atl. Corp. v. Twombly, 550 U.S. 544 (2007).');
+assert.equal(unitText(D, 0, 2), 'Again. Iqbal, 556 U.S. at 679.');
+assert.equal(unitText(D, 0, 3), 'Once more. Id. at 680 (citation omitted).');
+assert.equal(unitText(D, 0, 4), 'Then. Twombly, 550 U.S. at 570.');
+D = draft([{ u: [U(['A rule. ', c(0, '678'), '.']), U(['B. ', c(3, '322'), '.']), U(['Again. ', c(0, '679', '', { tail: [HIST()] }), '.']), U(['Then. ', c(1, '570'), '.'])] }]);
+assert.equal(unitText(D, 0, 2), 'Again. Iqbal, 556 U.S. at 679.');
+assert.equal(unitText(D, 0, 3), 'Then. Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007).');
+// Round 6: a statute named in the text of a sentence. A full citation after it stays full (SM remand 1.2 had "See id."),
+// the judge's own Id. stays, and a statute that is the subject of a sentence is never Id. (standards_cite:
+// StatuteInTextTest).
+const S1441 = { lit: '28 U.S.C. § 1441', sig: '' };
+D = draft([{ u: [U(['A rule. ', c(0, '678'), '; ', c(1, '570'), '.']), U(['Under ', { ...S1441 }, ', a defendant may remove an action. ', { ...S1441, sig: 'See' }, '.'])] }]);
+assert.ok(text(D).endsWith('Under 28 U.S.C. § 1441, a defendant may remove an action. See 28 U.S.C. § 1441.'), text(D));
+D = draft([{ u: [U(['The time for removal is set forth in ', { ...S1441 }, '.']), U(['It runs from service. ', { ...S1441 }, '.'])] }]);
+assert.equal(text(D), 'The time for removal is set forth in 28 U.S.C. § 1441. It runs from service. 28 U.S.C. § 1441.');
+D = draft([{ u: [U(['Under ', { ...S1441 }, ', a defendant may remove an action. ', { ...S1441, f: 'I' }, '.'])] }]);
+assert.equal(text(D), 'Under 28 U.S.C. § 1441, a defendant may remove an action. Id.');
+D = draft([{ u: [U(['Removal. ', { ...S1441 }, '.']), U(['Again. ', { ...S1441 }, '.']), U(['Once more. ', { ...S1441, sig: 'See' }, '.'])] }]);
+assert.equal(text(D), 'Removal. 28 U.S.C. § 1441. Again. Id. Once more. See id.');
+D = draft([{ u: [U(['Federal law allows removal. ', { ...S1441 }, '. ', { ...S1441 }, ', as amended, currently states: “Except as otherwise provided.”'])] }]);
+assert.equal(text(D), 'Federal law allows removal. 28 U.S.C. § 1441. 28 U.S.C. § 1441, as amended, currently states: “Except as otherwise provided.”');
+D = draft([{ u: [U(['Federal law allows removal. ', { ...S1441 }, '.']), U([{ ...S1441 }, ', as amended, allows removal.']), U(['It is strictly construed. ', { ...S1441 }, '.'])] }]);
+assert.equal(text(D), 'Federal law allows removal. 28 U.S.C. § 1441. 28 U.S.C. § 1441, as amended, allows removal. It is strictly construed. 28 U.S.C. § 1441.');
+// the judge's own Id. with text after it stays ("Id. at § 78u-4(b)(2).")
+D = draft([{ u: [U(['Removal. ', { ...S1441 }, '.']), U(['“Quoted.” ', { ...S1441, f: 'I' }, ' at § 1441(b).'])] }]);
+assert.equal(text(D), 'Removal. 28 U.S.C. § 1441. “Quoted.” Id. at § 1441(b).');
+// a link of a full citation's own chain of history keeps what follows it, whatever its form
+D = draft([{ u: [U(['First. ', c(0, '678'), '.']), U(['A rule. ', c(3, '322', '', { tail: [{ rel: "aff'd sub nom.", h: 1, c: [c(0, '', '', { tail: [HIST()] })] }] }), '.'])] }]);
+assert.equal(unitText(D, 0, 1), 'A rule. Celotex Corp. v. Catrett, 477 U.S. 317, 322 (1986), aff’d sub nom. Iqbal, 556 U.S. 662, abrogated on other grounds by Bell Atl. Corp. v. Twombly, 550 U.S. 544 (2007).');
+// a statute with a pin after it or with a signal is a citation, as the reader gives them (NJB r9b, GGG arbitration)
+D = draft([{ u: [U(['Removal. ', { ...S1441 }, '.']), U(['“Quoted.” ', { ...S1441 }, ' at § 1441(b).'])] }]);
+assert.equal(text(D), 'Removal. 28 U.S.C. § 1441. “Quoted.” Id. at § 1441(b).');
+D = draft([{ u: [U(['Removal. ', { ...S1441 }, '.']), U(['However, courts may remand, ', { ...S1441, sig: 'See' }, '.'])] }]);
+assert.equal(text(D), 'Removal. 28 U.S.C. § 1441. However, courts may remand, see id.');
+// a link the text writes out (", on reh'g en banc sub nom.") keeps what follows it; after other words a short form drops it
+D = draft([{ u: [U(['First. ', c(0, '678'), '.']), U(['A rule. ', c(3, '322', '', { in: 1 }), ', on reh’g en banc sub nom. ', c(0, '', '', { in: 1, tail: [HIST()] }), '.'])] }]);
+assert.ok(unitText(D, 0, 1).includes('Iqbal, 556 U.S. 662, abrogated on other grounds by Bell Atl. Corp. v. Twombly, 550 U.S. 544 (2007).'), unitText(D, 0, 1));
+D = draft([{ u: [U(['First. ', c(0, '678'), '.']), U(['A rule. ', c(3, '322', '', { in: 1 }), ', which followed ', c(0, '', '', { in: 1, tail: [HIST()] }), '.'])] }]);
+assert.ok(!unitText(D, 0, 1).includes('abrogated'), unitText(D, 0, 1));
 // History written as words between two citations: one citation sentence, and the judge's ruling joins it.
 D = draft([{ u: [U(['Officers may remove. ', c(0, '678', '', { in: 1 }), ', superseded in part by statutory amendment as indicated in ', c(1, '570', '', { in: 1 }), '.'], { own: 1, src: [[0, 3]] })] }]);
 assert.equal(unitText(D, 0, 0), 'Officers may remove. Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009), superseded in part by statutory amendment as indicated in Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007); '
@@ -534,6 +578,24 @@ for (const s of BIG) {
 assert.equal(H.stdCutNote(1), 'The draft leaves out an aside about the case then before the court that one of these rulings adds to the sentence.');
 assert.equal(H.stdCutNote(3), 'The draft leaves out an aside about the case then before the court that 3 of these rulings add to the sentence.');
 assert.equal(H.stdCutNote(undefined), H.stdCutNote(1));
+
+// Round 6: the card states a leading connective the draft leaves out (a unit's "lc") and the pronouns the judge fits to
+// the party of each case (a unit's "pn").
+assert.equal(H.stdLcNote('However'), 'The judge\'s rulings open this sentence with “However,” after a sentence that does not come before this one in the draft, so the draft leaves the word out.');
+assert.equal(H.stdLcNote('In addition'), 'The judge\'s rulings open this sentence with “In addition,” after a sentence that does not come before this one in the draft, so the draft leaves the word out.');
+assert.equal(H.stdLcNote('Second'), 'The judge\'s rulings open this sentence with “Second,” in a numbered list that the draft does not hold whole, so the draft leaves the word out.');
+assert.equal(H.stdLcNote('Finally'), 'The judge\'s rulings open this sentence with “Finally,” at the close of a list. The draft places the sentence elsewhere and leaves the word out.');
+assert.equal(H.stdPnNote(['his', 'him']), 'Across the judge\'s rulings, “his” and “him” change with the party of the case.');
+assert.equal(H.stdPnNote(['he']), 'Across the judge\'s rulings, “he” changes with the party of the case.');
+assert.equal(H.stdPnNote(['his', 'him', 'he']), 'Across the judge\'s rulings, “his”, “him” and “he” change with the party of the case.');
+assert.equal(H.stdPnNote(undefined), '');
+assert.equal(H.stdPnNote(['<b>']), 'Across the judge\'s rulings, “b” changes with the party of the case.');
+// the marks do not change a sentence's text
+{
+  const F = file([{ u: [{ s: ['A plaintiff must plead facts in support of his claim that would entitle him to relief. ', c(0, '678'), '.'], n: 40, src: [[0, 3]], pn: ['his', 'him'], lc: 'However' }] }]);
+  const G = file([{ u: [{ s: ['A plaintiff must plead facts in support of his claim that would entitle him to relief. ', c(0, '678'), '.'], n: 40, src: [[0, 3]] }] }]);
+  assert.equal(H.stdPlain(H.stdRender(F, 't', { own: false })), H.stdPlain(H.stdRender(G, 't', { own: false })));
+}
 
 // Round 5: a textual reference, without a pin, to an authority the draft has cited in full is the short name alone
 // (DJP remand 2.2 had "in Home Depot, 587 U.S. 435, distinguished"); the comma that closed a full citation before "and"

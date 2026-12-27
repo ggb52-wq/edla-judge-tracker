@@ -77,14 +77,17 @@ function stdShortRuns(a, pin, put) {
 // Tails in order: "(per curiam)" as written; {rel, c} as " (quoting A; B)"; {x} an explanatory parenthetical; {h}
 // subsequent history after a comma, the phrase in italics.
 // A citation's parentheticals and history. full: the citation is in its full form, the only form that carries the
-// weight parentheticals ("(en banc)", rule 10.6.1).
+// weight parentheticals ("(en banc)", rule 10.6.1) and subsequent history (rule 10.9).
 const STD_WEIGHT = new Set(['(en banc)', '(per curiam)', '(plurality opinion)']);
 function stdTailRuns(tails, ctx, put, full = true) {
   (tails || []).forEach((tl) => {
     if (typeof tl === 'string') { if (full || !STD_WEIGHT.has(tl.toLowerCase())) put(' ' + tl, false); return; }
     if (!tl || typeof tl !== 'object') return;
     // Subsequent history (rule 10.7, T8): "aff’d, 834 F. App’x 124"; a phrase ending in "by", "in", or "sub nom." runs into the citation.
-    if (tl.h) { const rel = String(tl.rel || '').replace(/'/g, '\u2019'); put(', ', false); put(rel, true); put(/\b(?:by|in)$|\bsub nom\.$/.test(rel) ? ' ' : ', ', false); stdItems(tl.c, ctx, put, '; '); }
+    // A short form carries no subsequent history (rule 10.9); the full citation keeps it, and a link of a full citation's
+    // own chain of history keeps what follows it, whatever its form (ctx.hist).
+    if (tl.h && !full && !ctx.hist) return;
+    if (tl.h) { const rel = String(tl.rel || '').replace(/'/g, '\u2019'); put(', ', false); put(rel, true); put(/\b(?:by|in)$|\bsub nom\.$/.test(rel) ? ' ' : ', ', false); ctx.hist = (ctx.hist || 0) + 1; stdItems(tl.c, ctx, put, '; '); ctx.hist -= 1; }
     else if ('rel' in tl) { put(' (' + tl.rel + ' ', false); stdItems(tl.c, ctx, put, '; '); put(')', false); }
     else if ('x' in tl) { put(' (', false); (tl.x || []).forEach((it) => stdSegRuns(it, ctx, put, false, false)); put(')', false); }
   });
@@ -101,8 +104,10 @@ function stdSegRuns(seg, ctx, put, allowId, cap, sole = false) {
   if ('lit' in seg) {
     if (sig) { stdSigRuns(sig, cap, put); cap = false; }
     // Id. to a statute or rule, where the citation just before it in the draft is that one: the judge's Id., or a full
-    // citation of it standing alone in its citation sentence.
-    if (allowId && ctx.last === 'lit:' + seg.lit && (seg.f === 'I' || sole)) put(cap ? 'Id.' : 'id.', true); else put(String(seg.lit || ''), false);
+    // citation of it standing alone in its citation sentence. A full citation stays full when the only mention before
+    // it is in the text of a sentence (ctx.lastTx): "Under 28 U.S.C. § 1441, a defendant may remove ... See 28 U.S.C.
+    // § 1441."
+    if (allowId && ctx.last === 'lit:' + seg.lit && (seg.f === 'I' || (sole && !ctx.lastTx))) put(cap ? 'Id.' : 'id.', true); else put(String(seg.lit || ''), false);
     stdTailRuns(seg.tail, ctx, put); return;
   }
   const c = seg.c; const a = c == null ? null : ctx.auth[c];
@@ -222,14 +227,24 @@ function stdUnitRuns(U, ctx, own) {
     }
     const nxt = typeof segs[i + 1] === 'string' ? segs[i + 1] : '';
     const sole = idxs.length === 1 && !before.trimEnd().endsWith(';') && !nxt.trimStart().startsWith(';');
-    ctx.add = seg.add && seg.c != null ? seg.c : undefined; stdSegRuns(seg, ctx, put, first && !seg.in, cap, sole); ctx.add = undefined;
+    // A statute or rule named in the text of a sentence (its subject, or after "Under"): text runs on after it, or no
+    // sentence ends before it. Written in full there, it is never turned into Id. ("28 U.S.C. § 1441(a), as amended,
+    // currently states:"); the judge's own Id. stays ("Id. at § 78u-4(b)(2).").
+    // A statute with a signal ("..., see 9 U.S.C. § 4.") or with a pin after it ("Id. at § 78u-4(b)(2).") is a citation.
+    const nx = nxt.trimStart();
+    const textual = 'lit' in seg && !seg.sig && !(starts && (['', '.', ';'].includes(nx.charAt(0)) || nx.startsWith('at ')));
+    // A citation the text gives as a link of a chain of history (", on reh'g en banc sub nom. ...") keeps what follows it.
+    const chain = 'c' in seg && /,\s*(?:on reh[’']g|aff[’']d|rev[’']d|vacated|modified|cert\. (?:denied|granted)|overruled|abrogated|superseded)\b[^;]{0,60}$/.test(typeof segs[i - 1] === 'string' ? segs[i - 1] : '');
+    if (chain) ctx.hist = (ctx.hist || 0) + 1;
+    ctx.add = seg.add && seg.c != null ? seg.c : undefined; stdSegRuns(seg, ctx, put, first && !seg.in, cap, sole && !textual); ctx.add = undefined;
+    if (chain) ctx.hist -= 1;
     if (idxs[idxs.length - 1] === i) {
       const after = typeof segs[i + 1] === 'string' ? segs[i + 1] : '';
       const multi = idxs.length > 1 || before.trimEnd().endsWith(';') || after.trimStart().startsWith(';');
       const it = segs[idxs[0]];
       ctx.last = !multi && 'c' in it && it.c != null ? 'c:' + it.c : null;
       if (ctx.last) ctx.lastpin = it.pin || '';
-      else if (!multi && 'lit' in it) ctx.last = 'lit:' + it.lit;
+      else if (!multi && 'lit' in it) { ctx.last = 'lit:' + it.lit; ctx.lastTx = textual; }
     }
   });
   // A citation sentence of two authorities or more: no Id. after it.
@@ -715,13 +730,26 @@ function stdAddTitle(F, key, name, N, ai) {
   const row = (T.auth || []).find((r) => Array.isArray(r) && r[0] === ai);
   return (row ? `Judge ${name} cites ${a.n || a.s || a.k} in ${fmt.int(row[1])} of ${fmt.int(N)} rulings on ${stdNoun(key)}. ` : '') + 'The draft adds the citation here as “see also.”';
 }
+// The words of a sentence that the judge fits to the party of each case (a unit's pn: "his", "him"), each in a marked
+// span; the text is the same with or without the marks.
+function stdPnNodes(text, pn) {
+  const ws = (Array.isArray(pn) ? pn : []).map((w) => String(w).replace(/[^A-Za-z]/g, '')).filter(Boolean);
+  if (!ws.length) return document.createTextNode(text);
+  const rx = new RegExp('\\b(?:' + ws.join('|') + ')\\b', 'g'); const f = document.createDocumentFragment(); let k = 0; let m;
+  while ((m = rx.exec(text))) {
+    if (m.index > k) f.append(text.slice(k, m.index));
+    f.append(el('span', { className: 'ls-pn', textContent: m[0] })); k = m.index + m[0].length;
+  }
+  if (k < text.length) f.append(text.slice(k));
+  return f;
+}
 // A block quotation (a unit's block) is set apart and indented, without its quotation marks, and the citation and the
 // rest of the paragraph follow at the margin; its three pieces are one sentence for the rail and the card (parts).
 function stdPaperEl(D, F, key, name, N, toggleX) {
   const paper = el('article', { className: 'ls-paper' }); paper.setAttribute('aria-label', 'Draft of the legal standard section');
   paper.append(el('h2', { className: 'ls-ph', textContent: STD_HEAD }));
-  const runEls = (runs) => { const out = []; let k = 0;
-    const one = (r) => (r[1] ? el('i', { textContent: r[0] }) : document.createTextNode(r[0]));
+  const runEls = (runs, pn) => { const out = []; let k = 0;
+    const one = (r) => (r[1] ? el('i', { textContent: r[0] }) : stdPnNodes(r[0], pn));
     while (k < runs.length) {
       const ai = runs[k][2];
       if (ai === undefined) { out.push(one(runs[k])); k += 1; continue; }
@@ -734,7 +762,7 @@ function stdPaperEl(D, F, key, name, N, toggleX) {
     if (box.childNodes.length) box.append(' ');
     const span = el('span', { className: (head ? 'ls-u' : 'ls-u ls-u2') + (data.u && data.u.cur ? ' ls-cur' : data.u && data.u.stale ? ' ls-stale' : '') });
     if (head) { span.tabIndex = 0; span.setAttribute('aria-describedby', 'ls-card-t'); }
-    span.append(...runEls(runs)); STD_UNIT.set(span, data); box.append(span); return span;
+    span.append(...runEls(runs, data.u && data.u.pn)); STD_UNIT.set(span, data); box.append(span); return span;
   };
   D.paras.forEach((P) => {
     const units = P.units.filter((u) => u.runs.length); if (!units.length) return;
@@ -801,6 +829,21 @@ function stdCutNote(n) {
   n = Math.max(1, Number(n) || 1);
   return `The draft leaves out an aside about the case then before the court that ${n === 1 ? 'one of these rulings adds' : n + ' of these rulings add'} to the sentence.`;
 }
+// The sentence card's note for a unit marked "lc": the connective the judge's sentence opens with ("However",
+// "First", "Finally"), which the draft leaves out (strips() in scripts/legal_standard.py).
+function stdLcNote(w) {
+  const open = `The judge's rulings open this sentence with “${w},”`;
+  if (/^(?:First|Second|Third|Fourth|Fifth)$/.test(w)) return `${open} in a numbered list that the draft does not hold whole, so the draft leaves the word out.`;
+  if (/^(?:Finally|Lastly)$/.test(w)) return `${open} at the close of a list. The draft places the sentence elsewhere and leaves the word out.`;
+  return `${open} after a sentence that does not come before this one in the draft, so the draft leaves the word out.`;
+}
+// The note for a unit marked "pn": the pronouns the judge fits to the party of each case.
+function stdPnNote(pn) {
+  const ws = (Array.isArray(pn) ? pn : []).map((w) => String(w).replace(/[^A-Za-z]/g, '')).filter(Boolean).map((w) => `“${w}”`);
+  if (!ws.length) return '';
+  const list = ws.length > 1 ? ws.slice(0, -1).join(', ') + ' and ' + ws[ws.length - 1] : ws[0];
+  return `Across the judge's rulings, ${list} ${ws.length > 1 ? 'change' : 'changes'} with the party of the case.`;
+}
 function lsCardShow(span) {
   const at = span; span = stdHeadOf(span); const d = STD_UNIT.get(span); if (!d) return;
   const c = lsCardEl(); clearTimeout(lsHideT); clearTimeout(lsShowT);
@@ -821,6 +864,9 @@ function lsCardShow(span) {
     d.u.stale && !d.u.cur ? el('p', { className: 'ls-cstale', textContent: 'The sentence follows Rule 702 as it read before the amendment of Dec. 1, 2023.' }) : null,
     // an aside about the case then before the court, which the drafter leaves out of the judge's sentence (cut_asides)
     d.u.cut ? el('p', { className: 'ls-cstale', textContent: stdCutNote(d.u.cut) }) : null,
+    // a leading connective the draft leaves out, and pronouns the judge fits to the party
+    d.u.lc && !d.u.cur ? el('p', { className: 'ls-cstale', textContent: stdLcNote(String(d.u.lc)) }) : null,
+    stdPnNote(d.u.pn) ? el('p', { className: 'ls-cstale', textContent: stdPnNote(d.u.pn) }) : null,
     el('div', { className: 'ls-cbar' }, bar),
     lean ? el('span', { className: 'ls-lean ' + d.u.lean, textContent: lean }) : null,
     adds.length ? el('p', { className: 'ls-cadd' }, el('b', { textContent: 'Added “see also”' }),

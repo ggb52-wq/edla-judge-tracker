@@ -817,3 +817,289 @@ class ParagraphBefore(unittest.TestCase):
         rx = {k: r for k, _l, r in ls.subjects_for("remand")}["officer"]
         groups, _lead = ls.extra_run(st, 1, rx, [], {2}, set(), [2], set())
         self.assertEqual(groups, [1])
+
+
+# ---- Round 6: alternative sections (alt_paragraph(), alt_current(), states_standard())
+
+def plain_unit(text, para=0, keys=()):
+    segs = [text]
+    t = ls.prop_text(segs)
+    return {"text": text, "page": 1, "para": para, "segs": segs, "keys": list(keys), "rec": False, "amb": False,
+            "specific": False, "sh": ls.shingles(t), "words": len(ls.WORD_RE.findall(t.lower())), "block": False}
+
+
+def plain_block(rid, date, texts, topic="remand", paras=None, keys=None):
+    paras = paras or [0] * len(texts)
+    keys = keys or [()] * len(texts)
+    return {"rid": rid, "date": date, "topic": topic, "units": [plain_unit(t, p, k) for t, p, k in zip(texts, paras, keys)]}
+
+
+RX = ["Removal statutes are construed against removal and doubts are resolved toward remand to state court.",
+      "A federal district court must remand whenever it appears that subject matter jurisdiction is lacking.",
+      "Jurisdiction is measured by the pleadings on file when the notice of removal was filed in that court."]
+RY = ["Federal courts possess only the power that Congress has conferred by statute and the Constitution.",
+      "Any civil action within the original jurisdiction of district courts may be taken to federal court.",
+      "The party invoking removal jurisdiction carries the burden of establishing that jurisdiction exists."]
+
+
+def two_versions(old_year, paras=None):
+    """Four rulings of 2026 state version RY (the draft) and two older rulings state version RX."""
+    blocks = [plain_block(f"2:26-cv-0000{i}|1", f"2026-0{10 - i}-01", RY, paras=paras) for i in (1, 2, 3, 4)]
+    blocks += [plain_block(f"2:22-cv-0000{i}|1", f"{old_year}-0{i}-03", RX) for i in (8, 7)]
+    return blocks
+
+
+class AlternativeSections(unittest.TestCase):
+    def alt(self, st):
+        paras, extras, *_ = ls.assemble(st)
+        return paras, [e for e in extras if e["key"] == "alt"], extras
+
+    def test_the_alternative_section_goes_after_the_last_paragraph(self):
+        st = ls.Standard("remand", two_versions(2025, paras=[0, 0, 1]))
+        paras, alt, extras = self.alt(st)
+        self.assertEqual(len(paras), 2)
+        self.assertEqual(len(alt), 1)
+        self.assertEqual(alt[0]["label"], ls.ALT_LABEL)
+        self.assertEqual(alt[0]["after"], len(paras) - 1)
+        self.assertIs(extras[-1], alt[0])
+
+    def test_a_second_version_the_judge_stopped_using_is_not_offered(self):
+        st = ls.Standard("remand", two_versions(2022))
+        self.assertIsNotNone(st.alt_template)
+        self.assertFalse(ls.alt_current(st, st.alt_template))
+        self.assertEqual(self.alt(st)[1], [])
+        st = ls.Standard("remand", two_versions(2024))
+        self.assertTrue(ls.alt_current(st, st.alt_template))
+        self.assertEqual(len(self.alt(st)[1]), 1)
+
+    RECON = ["A motion to reconsider an interlocutory order is governed by Rule 54(b) of the Federal Rules.",
+             "The district court may revise an interlocutory order at any time before it enters final judgment."]
+    SERVICE = ["Service of the summons must be completed within ninety days after the complaint is filed in the district court.",
+               "A district court extends the time for service when the serving party establishes good cause for the delay."]
+
+    def one_ruling(self, keys_new=None, keys_old=None):
+        return ls.Standard("recon", [
+            plain_block("2:26-cv-00001|9", "2026-10-01", self.RECON, topic="recon", keys=keys_new),
+            plain_block("2:25-cv-00002|9", "2025-10-01", self.SERVICE, topic="recon", keys=keys_old)])
+
+    def test_a_section_that_does_not_state_the_standard_is_not_offered(self):
+        st = self.one_ruling()
+        self.assertFalse(any(st.props[u["g"]] for u in st.blocks[1]["units"]))
+        self.assertFalse(ls.states_standard(st, "2:25-cv-00002|9"))
+        paras, alt, _extras = self.alt(st)
+        self.assertEqual([st.unit(st.version[g])["text"] for p in paras for g in p], self.RECON)
+        self.assertEqual(alt, [])
+
+    def test_a_section_citing_an_authority_of_another_ruling_is_offered(self):
+        st = self.one_ruling(keys_new=[("1 F.3d 1",), ()], keys_old=[(), ("1 F.3d 1",)])
+        self.assertTrue(ls.states_standard(st, "2:25-cv-00002|9"))
+        _paras, alt, _extras = self.alt(st)
+        self.assertEqual(len(alt), 1)
+        self.assertEqual(alt[0]["label"], ls.ONE_ALT_LABEL)
+        self.assertEqual([st.unit(st.version[g])["text"] for g in alt[0]["groups"]], self.SERVICE)
+
+
+class AlternativeSectionContents(unittest.TestCase):
+    """Round 6, fix 3: what an alternative section holds."""
+
+    A = ["A sentence on the first prong of the inquiry that the draft does not state at all.",
+         "The plaintiff carries the additional burden on the second prong of the inquiry.",
+         "The touchstone of this inquiry is the objective reasonableness of the conduct.",
+         "A sentence on a wholly different matter that the draft does not state either."]
+
+    def test_a_sentence_the_next_one_leans_on_is_kept(self):
+        full, kept = [10, 11, 12, 13], [10, 12, 13]
+        texts = dict(zip(full, self.A))
+
+        class View:
+            version = {g: (0, g) for g in full}
+
+            def unit(self, v):
+                return {"segs": [texts[v[1]]]}
+        before = lambda g: full[full.index(g) - 1] if full.index(g) else None  # noqa: E731
+        self.assertEqual(ls.lean_back(View(), full, kept, before), full)
+        # a sentence that does not lean leaves the one before it out
+        self.assertEqual(ls.lean_back(View(), full, [10, 13], before), [10, 13])
+        # a sentence in another paragraph is not the one before it
+        self.assertEqual(ls.lean_back(View(), full, kept, lambda g: None), kept)
+
+    Z = ["Federal courts hold only the power that the Constitution and Congress have conferred upon them.",
+         "The party who invokes removal jurisdiction bears the burden of establishing that jurisdiction exists.",
+         "Any civil action within the original jurisdiction of the district courts may be taken to federal court.",
+         "A notice of removal must be filed within thirty days after receipt of the initial pleading.",
+         "Removal is a statutory privilege that a defendant may waive by its conduct in the state court."]
+
+    def other_version(self, texts):
+        blocks = [plain_block(f"2:26-cv-0000{i}|1", f"2026-0{10 - i}-01", RY) for i in (1, 2, 3, 4)]
+        blocks += [plain_block(f"2:25-cv-0000{i}|1", f"2025-0{i}-03", texts) for i in (8, 7)]
+        st = ls.Standard("remand", blocks)
+        paras, extras, *_ = ls.assemble(st)
+        alt = [e for e in extras if e["key"] == "alt"]
+        return paras, [[e["view"].unit(e["view"].version[g])["text"] for g in e["groups"]] for e in alt]
+
+    def test_less_than_half_left_offers_the_version_whole(self):
+        # of the other version's five sentences the draft states two (one in other words) and "Other rules the judge
+        # states" holds a third: two of five are left, so the version is offered whole, in its own order
+        _paras, alt = self.other_version(self.Z)
+        self.assertEqual(alt, [self.Z])
+
+    def test_half_or_more_left_offers_what_is_left(self):
+        _paras, alt = self.other_version(self.Z[:1] + self.Z[2:])
+        self.assertEqual(alt, [[self.Z[0], self.Z[4]]])
+
+    def test_a_fragment_is_not_taken_back(self):
+        self.assertTrue(ls.ALT_FRAGMENT_RE.match("n.l (5th Cir. 2004)."))
+        self.assertFalse(ls.ALT_FRAGMENT_RE.match("“[A] court should compel arbitration.”"))
+        self.assertTrue(ls.ALT_GLUED_RE.search("District courts have wide discretion under Rules 401 and 402.36 A district court’s ruling is reviewed."))
+        self.assertFalse(ls.ALT_GLUED_RE.search("The amount in controversy must exceed $75,000. A court looks to the petition."))
+
+    def test_a_section_for_a_special_ground_is_no_alternative(self):
+        officer = ["Section 1442(a)(1) permits a federal officer to remove a suit brought against the officer in state court.",
+                   "The federal officer removal statute is construed broadly in favor of a federal forum for the officer."]
+        general = ["A defendant may remove a civil action of which the district courts have original jurisdiction.",
+                   "An untimely notice of removal is a procedural defect that requires remand to the state court."]
+        blocks = [plain_block("2:26-cv-00011|1", "2026-12-01", officer), plain_block("2:26-cv-00012|1", "2026-11-01", general)]
+        blocks += [plain_block(f"2:26-cv-0000{i}|1", f"2026-0{10 - i}-01", RY) for i in (1, 2, 3, 4)]
+        st = ls.Standard("remand", blocks)
+        self.assertTrue(ls.special_section(st, "2:26-cv-00011|1"))
+        self.assertFalse(ls.special_section(st, "2:26-cv-00012|1"))
+        _paras, extras, *_ = ls.assemble(st)
+        alt = [e for e in extras if e["key"] == "alt"]
+        self.assertEqual(len(alt), 1)
+        self.assertEqual(alt[0]["label"], ls.ONE_ALT_LABEL)
+        self.assertEqual([st.unit(st.version[g])["text"] for g in alt[0]["groups"]], general)
+
+
+class ThinNewestSection(unittest.TestCase):
+    """Round 6, reading: a newest section of a sentence or two gives way to the next ruling's section."""
+
+    THIN = ["Any ambiguities are construed against removal because the removal statute is strictly construed in favor of remand."]
+    GENERAL = ["A defendant may remove a civil action of which the district courts have original jurisdiction.",
+               "A motion to remand on the basis of a procedural defect must be made within thirty days of removal.",
+               "A federal court may not exercise supplemental jurisdiction over a claim that was never removed."]
+
+    def alt(self, newest, second=None):
+        blocks = [plain_block("2:26-cv-00011|1", "2026-12-01", newest)]
+        if second:
+            blocks.append(plain_block("2:26-cv-00012|1", "2026-11-01", second))
+        blocks += [plain_block(f"2:26-cv-0000{i}|1", f"2026-0{10 - i}-01", RY) for i in (1, 2, 3, 4)]
+        st = ls.Standard("remand", blocks)
+        _paras, extras, *_ = ls.assemble(st)
+        return st, [[st.unit(st.version[g])["text"] for g in e["groups"]] for e in extras if e["key"] == "alt"]
+
+    def test_a_thin_newest_section_gives_way_to_the_next_rulings(self):
+        # Judge Guidry's ruling of Mar. 27, 2026 (two usable sentences on arbitration) had hidden the section of Jan. 30
+        st, alt = self.alt(self.THIN, self.GENERAL)
+        self.assertTrue(ls.states_standard(st, "2:26-cv-00011|1"))
+        self.assertTrue(ls.states_standard(st, "2:26-cv-00012|1"))
+        self.assertLess(len(ls.section_groups(st, "2:26-cv-00011|1")), ls.THIN_SECTION)
+        self.assertEqual(alt, [self.GENERAL])
+
+    def test_a_newest_section_of_three_sentences_stays(self):
+        st, alt = self.alt(self.GENERAL, self.THIN + ["Removal jurisdiction is determined as of the time the case was removed."])
+        self.assertEqual(alt, [self.GENERAL])
+
+    def test_a_thin_newest_section_with_no_other_section_after_it_is_as_before(self):
+        # the next ruling is of the version the draft follows: one sentence is no alternative section
+        _st, alt = self.alt(self.THIN)
+        self.assertEqual(alt, [])
+
+
+class LeadSentences(unittest.TestCase):
+    """Round 6, fix 4: optional paragraphs that lean on a sentence they do not hold."""
+
+    K = "Federal courts are courts of limited jurisdiction and possess only the power that Congress confers."
+    W = ("While federal courts must presume that a suit lies outside this limited jurisdiction, they resolve factual "
+         "disputes in favor of the federal forum under the federal officer removal statute.")
+    O = "The federal officer removal statute is construed broadly in favor of a federal forum for the officer."
+
+    def standard(self, last=None):
+        texts = [self.K, self.W, self.O]
+        blocks = [plain_block("2:26-cv-00021|1", "2026-10-01", texts), plain_block("2:26-cv-00022|1", "2026-09-01", texts),
+                  plain_block("2:25-cv-00023|1", "2025-09-01", last or texts)]
+        st = ls.Standard("remand", blocks)
+        return st, blocks[0]["units"][0]["g"], blocks[0]["units"][1]["g"]
+
+    def test_the_paragraph_takes_the_sentence_its_first_sentence_points_to(self):
+        st, k, w = self.standard()
+        self.assertEqual(ls.lead_sentence(st, {"groups": [w]}, [], {k}), k)
+        # a sentence no other optional paragraph holds, or one the draft states, is left to the walk back
+        self.assertIsNone(ls.lead_sentence(st, {"groups": [w]}, [], set()))
+        self.assertIsNone(ls.lead_sentence(st, {"groups": [w]}, [k], {k}))
+
+    def test_not_when_a_ruling_states_the_first_sentence_without_it(self):
+        st, k, w = self.standard(last=[self.W, self.O])
+        self.assertIsNone(ls.lead_sentence(st, {"groups": [w]}, [], {k}))
+
+    def test_not_when_the_first_sentence_does_not_point_to_its_words(self):
+        st, k, _w = self.standard()
+        o = st.blocks[0]["units"][2]["g"]
+        self.assertFalse(any(ls.content_words(m.group(1)) <= st.words[k] and ls.content_words(m.group(1))
+                             for m in ls.LEAD_REF_RE.finditer(self.O)))
+        self.assertIsNone(ls.lead_sentence(st, {"groups": [o]}, [], {k}))
+
+    def test_half_of_the_rulings_hold_the_paragraph_before(self):
+        P = "In an earlier decision the Fifth Circuit summarized the framework for the amount in controversy."
+        Q = "The removing defendant bears the burden of proving that the amount in controversy exceeds $75,000."
+        Q2 = "A party who removes must prove by a preponderance that more than $75,000 is at stake in the suit."
+        F = "Post-removal affidavits may be considered only when the jurisdictional amount was ambiguous at removal."
+        blocks = [plain_block("2:26-cv-00031|1", "2026-10-01", [P, Q, F], paras=[0, 0, 1]),
+                  plain_block("2:26-cv-00032|1", "2026-09-01", [P, Q, F], paras=[0, 0, 1]),
+                  plain_block("2:25-cv-00033|1", "2025-09-01", [Q2, F], paras=[0, 1]),
+                  plain_block("2:25-cv-00034|1", "2025-08-01", [F])]
+        st = ls.Standard("remand", blocks)
+        q, f = blocks[0]["units"][1]["g"], blocks[0]["units"][2]["g"]
+        self.assertFalse(ls.stands_before(st, q, f))
+        self.assertTrue(ls.stands_before(st, q, f, share=ls.LEAD_SHARE))
+
+    D = ["Federal courts are courts of limited jurisdiction and possess only the power that Congress confers.",
+         "The party asserting jurisdiction bears the burden of proof on a Rule 12(b)(1) motion to dismiss.",
+         "A court may dismiss for lack of subject matter jurisdiction on the complaint alone or on the record."]
+    L = "A facial attack challenges only the sufficiency of the jurisdictional allegations of the complaint."
+    S = "In the case of a facial attack, the court accepts the allegations of the complaint as true."
+
+    def attack(self, lead):
+        def blk(rid, date, more):
+            return {"rid": rid, "date": date, "topic": "r12b1",
+                    "units": [cited_unit(t, f"{i + 1} F.3d {i + 1}") for i, t in enumerate(self.D)] + more}
+        blocks = [blk("2:26-cv-00041|1", "2026-10-01", [lead, cited_unit(self.S, "9 F.3d 9", para=1)]),
+                  blk("2:26-cv-00042|1", "2026-09-01", [cited_unit(self.S, "9 F.3d 9", para=1)]),
+                  blk("2:26-cv-00043|1", "2026-08-01", []), blk("2:26-cv-00044|1", "2026-07-01", []),
+                  blk("2:26-cv-00045|1", "2026-06-01", [])]
+        st = ls.Standard("r12b1", blocks)
+        _paras, extras, *_ = ls.assemble(st)
+        return [[st.unit(st.version[g])["text"] for g in e["groups"]] for e in extras if e["key"] == "attack"]
+
+    def test_a_cited_sentence_of_one_ruling_on_the_subject_stands_before_the_run(self):
+        self.assertEqual(self.attack(cited_unit(self.L, "8 F.3d 8", para=1)), [[self.L, self.S]])
+
+    def test_an_uncited_sentence_of_one_ruling_does_not(self):
+        self.assertEqual(self.attack(plain_unit(self.L, para=1)), [[self.S]])
+
+
+class DashSlip(unittest.TestCase):
+    def test_a_letter_for_a_dash(self):
+        self.assertTrue(ls.dash_slip("by setting forth the facts in controversy B preferably in the removal petition, but "
+                                     "sometimes by affidavit B that support a finding of the requisite amount"))
+        self.assertFalse(ls.dash_slip("Plan B was adopted after the hearing on the motion."))
+
+
+class OtherRulesPlace(unittest.TestCase):
+    """Round 6, fix 6: "Other rules the judge states" follows the paragraph of the draft sentence it follows."""
+
+    def test_the_draft_sentence_the_rulings_hold_right_before(self):
+        A, B, C, X = RY[0], RY[1], RY[2], "A notice of removal must be filed within thirty days after receipt of the initial pleading."
+        blocks = [plain_block("2:26-cv-00051|1", "2026-10-01", [A, X, B, C], paras=[0, 0, 1, 1]),
+                  plain_block("2:26-cv-00052|1", "2026-09-01", [A, X, B, C], paras=[0, 0, 1, 1]),
+                  plain_block("2:26-cv-00053|1", "2026-08-01", [A, B, C], paras=[0, 1, 1]),
+                  plain_block("2:26-cv-00054|1", "2026-07-01", [X, A, B, C], paras=[0, 1, 2, 2])]
+        st = ls.Standard("remand", blocks)
+        a, x = blocks[0]["units"][0]["g"], blocks[0]["units"][1]["g"]
+        flat = [u["g"] for u in blocks[2]["units"]]
+        self.assertEqual(ls.follows_draft(st, x, flat), a)
+        self.assertTrue(ls.closes_paragraph(st, x))
+        self.assertFalse(ls.closes_paragraph(st, blocks[0]["units"][2]["g"]))
+        # one ruling of three is not half of them with two at least
+        st2 = ls.Standard("remand", blocks[1:])
+        x2 = blocks[1]["units"][1]["g"]
+        self.assertIsNone(ls.follows_draft(st2, x2, [u["g"] for u in blocks[2]["units"]]))

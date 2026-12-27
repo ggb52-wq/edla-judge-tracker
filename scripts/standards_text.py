@@ -232,6 +232,8 @@ def _should_join(a: str, b: str, words: _Words) -> bool:
     if la in ("a", "i") or lb in ("a", "i"):
         if la == "i" and a == "i":       # a lowercase "i" is never a word in prose ("i s a Motion")
             return True
+        if la == "a" and b in _A_TAILS:  # "a nd", "a ll", "a ny": the two letters are no word after "a"
+            return True
         return min(fa, fb) * 4 < fj and min(fa, fb) < 50
     if len(a) == 1 or len(b) == 1:
         return True
@@ -241,6 +243,12 @@ def _should_join(a: str, b: str, words: _Words) -> bool:
 
 
 _A_BEFORE_RX = re.compile(r"(?:^|[^A-Za-z])[Aa] $")
+# the rest of "and", "all", "any" after a stray space ("(quotation a nd alteration omitted)", "examine[s] a ll factual
+# allegations"): after "a" the two letters are never a word of their own
+_A_TAILS = ("nd", "ll", "ny")
+# "a n order", "a n industrial": "an" before a word that begins with a vowel
+_AN_NEXT_RX = re.compile(r" [aeiou][a-z]{2,}")
+_LOWER_NEXT_RX = re.compile(r" [a-z]")
 
 
 def _joins(a: str, b: str, words: _Words, text: str, k: int) -> bool:
@@ -248,6 +256,10 @@ def _joins(a: str, b: str, words: _Words, text: str, k: int) -> bool:
     if len(b) == 1 and b in "pnv" and text[k + len(a) + 2: k + len(a) + 3] == ".":
         return False    # "at p. 68", "at n. 4": an abbreviation
     fj = words.get(a + b)
+    if a in ("a", "A") and b == "n":
+        return bool(_AN_NEXT_RX.match(text, k + 3))     # "a n order" is "an order"; "a n. 4" and "a n d" stay
+    if a == "A" and b in ("s", "t"):
+        return bool(_LOWER_NEXT_RX.match(text, k + 3))  # "A s a defense to § 1983 claims", "A t the hearing"
     if a.lower() == "th" and len(b) >= 2 and fj >= 200:
         return True     # "th at", "Th is": "th" is no word (the pair never starts after a digit, as in "5th")
     if a == "re" and len(b) >= 3 and fj >= 100 and not _A_BEFORE_RX.search(text[max(0, k - 3):k]):
@@ -269,6 +281,8 @@ _SPLIT_PAIR = re.compile(r"(?<![A-Za-z0-9.'’§])([A-Za-z]{1,20}) (?=([a-z]{1,2
 # a bracketed letter that opens a word and the rest of the word after a stray space ("“[t] he plain language"); not a
 # bracketed letter after a word ("require[s] from") or a bracketed article ("[a] party")
 _BRACKET_SPLIT = re.compile(r"(?<![A-Za-z\]])\[([A-Za-z])\] ([a-z]{1,20})(?![A-Za-z])")
+# a bracketed letter right before a run of letters: the first letter of that word ("[i]s")
+_BRACKET_HEAD = re.compile(r"\[([A-Za-z])\]$")
 
 
 def repair_words(text: str, words: _Words | None = None) -> str:
@@ -284,9 +298,13 @@ def repair_words(text: str, words: _Words | None = None) -> str:
         a, b = m.group(1), m.group(2)
         if m.start() < pos:
             continue
-        if _joins_next(a, b, words, text, m.end() + len(b)):
+        # The letters after a bracketed letter are the rest of its word: "[i]s an" is "is an", not "s an" ("san"),
+        # and "[t]o the" is not "othe"; "[T]h e" is still "The".
+        h = _BRACKET_HEAD.search(text, max(0, m.start() - 3), m.start()) if text[m.start() - 1:m.start()] == "]" else None
+        whole = h.group(1) + a if h else a
+        if _joins_next(whole, b, words, text, m.end() + len(b)):
             continue        # "the n onmoving": the stray letter begins the next word, not this one ("then")
-        if _joins(a, b, words, text, m.start()):
+        if _joins(whole, b, words, text, m.start() - (len(whole) - len(a))):
             out.append(text[pos:m.start()])
             out.append(a + b)
             pos = m.end() + len(b)
@@ -373,11 +391,35 @@ def _volume(m) -> str:
     return m.group(1) + m.group(2) if len(m.group(1)) + len(m.group(2)) <= 4 else m.group(0)
 
 
+def _wl_year(m) -> str:
+    """"No. 22-5410, WL 8283602, at *2 (E.D. La. Nov. 30, 2023)" -> "No. 22-5410, 2023 WL 8283602, at *2 (...)": a Westlaw
+    number the ruling gives without its year takes the year of the citation's own date."""
+    return m.group(1) + m.group(3) + " WL " + m.group(2)
+
+
+def _split_range(m) -> str:
+    """"556 U.S. 662, 67 7–78" -> "662, 677–78" and "466 U.S. at 41 4-16" -> "at 414-16": a pin range whose first number
+    the PDF split, joined when the range runs upward and, after a first page, begins on it or within 600 pages."""
+    first, a, rest = m.group(2), m.group(3), m.group(4)
+    b, c = re.split(r"[-–]", rest)
+    start = a + b
+    if len(start) > 4 or len(c) > len(start) or int(start[:len(start) - len(c)] + c) <= int(start):
+        return m.group(0)
+    if first and not int(first) <= int(start) <= int(first) + 600:
+        return m.group(0)
+    return m.group(1) + start + rest[len(b):]
+
+
 # Each repair is (pattern, replacement, trigger): it runs only when one of the trigger strings is in the text.
 # The text's spaces are normalized to single spaces first, so a pattern can begin with its literal space (a search
 # that starts with a literal or a rare character class skips through the text in C; one that starts with a
 # lookbehind or \b tries every position).
 _REPAIRS = [
+    # "(quoting 11 WRIGHT AND MILLER'S FEDERAL PRACTICE & PROCEDURE § 2803 (2d ed.)., aff'd sub nom.": the parenthetical's
+    # closing mark typed as a period
+    (re.compile(r"(\(\d+[a-z]{1,2} ed\.\))\.,(?= (?:aff|rev|cert|vacated|overruled|abrogated))"), r"\1),", ("ed.).,",)),
+    # "this rule “as sign[s] to the trial judge the task" (Daubert's "assign", split by the extraction)
+    (re.compile(r"as sign\[s\] to the trial judge"), "assign[s] to the trial judge", ("as sign[s]",)),
     (re.compile(r" (?=[,;:!?])(?<=[A-Za-z0-9.)\]”’\"'%] )"), "", (" ,", " ;", " :", " !", " ?")),      # "Iqbal ," -> "Iqbal,"
     (re.compile(r" \.(?! ?\.)(?<=[A-Za-z0-9)\]”’\"'%] \.)"), ".", (" .",)),                          # "alleged .”" -> "alleged.”" (not ". . .")
     (re.compile(r" (?=[)\]](?!\w))(?<=[A-Za-z0-9.,;:!?)\]] )"), "", (' )', ' ]')),                    # "Cir. 2016 )" -> "2016)"
@@ -417,6 +459,24 @@ _REPAIRS = [
      _small_caps, (" ED.", " IV.", " EV.", " TAT.", " VID.", " ROC.", " NN.", " ANKR.", " PP.", " RIM.", " ONST.", " RIGHT",
                    " ODE")),                                                                          # "F ED. R." -> "FED. R."
     (re.compile(r"(?<![A-Za-z.])L A\.(?= (?:CODE|CIV|REV|STAT|R\.|C\.C|ADMIN|CONST))"), "LA.", ("L A.",)),  # "L A. CODE" -> "LA. CODE"
+    (re.compile(r"§ (?=§)"), "§", ("§ §",)),                                                              # "§ § 1441(a) and 1332" -> "§§ 1441(a) and 1332"
+    (re.compile(r"(?<![A-Za-z.])FED (?=R\. ?(?:CIV|EVID|APP|CRIM|BANKR)\.)"), "FED. ", ("FED R.",)),      # "FED R. CIV. P. 23" -> "FED. R. CIV. P. 23"
+    (re.compile(r"\. (?=Cir\.)(?<=\d(?:st|nd|rd|th)\. )"), " ", ("st. Cir.", "nd. Cir.", "rd. Cir.", "th. Cir.")),  # "(5th. Cir. 2006)" -> "(5th Cir. 2006)"
+    # a dash the text layer gives as the letter B, in a pin range: "529 U.S. 362, 405B06 (2000)" -> "405–06"
+    (re.compile(r"B(?=\d{2,3}[ ,;.)])(?:(?<=, \d\dB)|(?<=, \d{3}B)|(?<=, \d{4}B))"), "–", tuple("B%d" % d for d in range(10))),
+    (re.compile(r"\)(?=[a-z]{3,}\b)(?<=\(\d\))"), ") ", (")",)),                                      # "(3)fraud" -> "(3) fraud"
+    (re.compile(r"§(?= ?\d)(?<=[a-z]{2}§)"), " §", ("§",)),                                             # "that§ 1334(c)(1)" -> "that § 1334(c)(1)"
+    (re.compile(r"“’(?=[\[A-Za-z])"), "“‘", ("“’",)),                                                  # "(“’[R]easonable’ does not" -> "(“‘[R]easonable’"
+    (re.compile(r"(, )WL (\d{5,8})(?=(?:,? ?at ?\*? ?\d{1,4}(?:[-–]\*?\d{1,4})?| ?\* ?\d{1,4}(?:[-–]\d{1,4})?)? ?"
+                r"\((?:[A-Z0-9][A-Za-z.]{0,7} ?){1,4}(?:[A-Z][a-z]{2,8}\.? \d{1,2}, )?((?:19|20)\d\d)\))"), _wl_year, (", WL ",)),
+    (re.compile(r"(\d ?nn?\.) ?l(?=[ ,;.)])"), r"\g<1>1", ("n.l", "n. l")),                              # "328 n.l (5th Cir. 2004)" -> "328 n.1"
+    # a period after a reporter's series: "957 F. Supp. 2d. 784" -> "957 F. Supp. 2d 784"
+    (re.compile(r"((?:F\.|Supp\. ?|So\. ?|P\.|A\.|S\.W\.|N\.W\.|S\.E\.|N\.E\.|Cal\. ?)(?:[23]d|4th))\.(?= \d{1,4}\b)"), r"\1", ("2d. ", "3d. ", "4th. ")),
+    # a pin range the PDF split, after a reporter's first page or its "at": "556 U.S. 662, 67 7–78 (2009)" -> "677–78",
+    # "466 U.S. at 41 4-16" -> "414-16" (a range only: the citation reader joins a single page, SPLIT_PIN_RE)
+    (re.compile(r"((?:\dd|\.|’x) (\d{1,5}), )(\d{1,3}) (\d{1,2}[-–]\d{1,3})(?=[ .;,)]|$)"), _split_range, (", ",)),
+    (re.compile(r"((?:\dd|\.|’x) at )()(\d{1,3}) (\d{1,2}[-–]\d{1,3})(?=[ .;,)]|$)"), _split_range, (" at ",)),
+    (re.compile(r"(at \*\d{1,4})[-–] ?(?=\()"), r"\1 ", ("at *",)),                                  # "at *3-(E.D. La. Aug. 11, 2020)" -> "at *3 (E.D. La. ...)"
     (re.compile(r"(?<!\d)((?:19|20)\d\d WL (\d{2,6})) (\d{1,6})(?!\w)"), _wl_number, (" WL ",)),          # "2016 WL 9412 669"
 ]
 
@@ -676,6 +736,15 @@ _RULE_DOT_END = re.compile(r"\bRules?\s+\d{1,3}\.$")
 # number after the period is a marker
 _PIN_DOT_END = re.compile(r"(?:\bat\s+\*?\d{1,5}(?:[-–]\*?\d{1,5})?|U\.\s?S\.\s?C\.?\s?§§?\s?\d{1,5}[a-z]?(?:\([a-zA-Z0-9]{1,4}\))*)\.$")
 _SEC_TAIL = re.compile(r"[:§]\s*\d*$")
+_NOTE_PIN_END = re.compile(r"\d\s?nn?\.\s?$")
+# a number a bracket supplies ("within [twenty-eight]30 days of the rendition of judgment"): the digits set against the
+# bracket are the marker, whatever follows them
+_BRACKET_NUM_END = re.compile(r"\[(?:\d{1,4}|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|eleven|twelve|thirteen|"
+                              r"fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|one|two|three|four|five|six|seven|eight|nine)"
+                              r"(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)\]$", re.I)
+# a Louisiana statute or code article takes no volume ("the McCarran-Ferguson Act,17 La. R.S. 22:868 is not preempted",
+# "the law.37 La. R.S. 9:2800.6"): a number set against the word or the punctuation before it is a marker
+_NO_VOLUME_NEXT = re.compile(r"^ ?La\. ?(?:R\. ?S\.|Rev\. ?Stat\.|Civ\. ?Code|Code ?Civ\.|C\. ?C\.)")
 
 
 def _marker_rx(n: int):
@@ -711,7 +780,13 @@ def _find_marker_from(text: str, n: int, start: int, tight: bool = False):
         before = text[max(0, b - 30): b]
         spaced = before.endswith(" ")
         after = text[e: e + 16]
-        if REPORTER_NEXT_RE.match(after) or _RANGE_NEXT_RE.match(after):
+        if _RANGE_NEXT_RE.match(after):
+            continue
+        if REPORTER_NEXT_RE.match(after) and not (not spaced and (_BRACKET_NUM_END.search(before) or _NO_VOLUME_NEXT.match(after))):
+            continue
+        # a footnote of the page cited ("372 F.3d 326, 328 n.1 (5th Cir. 2004)", "at *1 n.1") is no marker: the "1"
+        # had been cut from the citation, and the ruling's own marker 1 stayed in its sentence ("§ 9).1 Arbitration")
+        if _NOTE_PIN_END.search(before):
             continue
         if spaced:
             tail = before[:-1]
@@ -1671,6 +1746,10 @@ def _is_boundary(text: str, end: int) -> bool:
         return True
     if len(core) == 1 and core.isupper():
         return False          # an initial: "Lance M. Africk", "Fed. R. Civ. P. 56"
+    if core in ("v", "vs"):
+        return False          # a sentence never ends at "v.": "Collins v. A.B.C. Marine Towing", "Wright v. AT & T Mobility"
+    if "&" in core and core.isupper() and nword[:1].isupper():
+        return True           # "No party objected to the R&R. The Court thus reviews the R&R for clear error."
     if len(core) > 2 and core[-2] == "/" and core[-1].isupper():
         return False          # "In re Cooper/T. Smith"
     if nxt.isdigit():
@@ -1880,6 +1959,11 @@ _DIGIT_RX = re.compile(r"\d")
 _HISTORY_RX = re.compile(r",\s*(?:cert\.|aff['’]d|rev['’]d|vacated|abrogated|overruled|modified|opinion|reh['’]g|(?:as\s+)?amended|on\s+reh|"
                          r"R\.\s?&\s?R\.|(?:report\s+and\s+recommendation|recommendation)\s+adopted|adopted\b|"
                          r"appeal\s+dismissed|dismissed\b|superseded|withdrawn|writ\s+(?:denied|granted|not\s+considered))")
+# Words after "as amended" that make the clause a sentence about its source, not subsequent history: "28 U.S.C.
+# § 1441(a), as amended, currently states: “Except as otherwise ...”" (Judge Morgan's Dufrene v. Pinnacle Energy had
+# been read as a citation and joined to the sentence before it).
+_SOURCE_SAYS_RX = re.compile(r"\b(?:states|provides|reads|permits|requires|allows|authorizes|governs|prohibits|mandates|directs)\b"
+                             r"(?:\s*[:,“\"]|\s+(?:that|in\s+(?:relevant|pertinent)\s+part)\b)|\bas\s+follows\b")
 # "McGill v. BP, 830 Fed. App’x. 430, 433 (2020), citing Curtis v. M&S Petroleum, Inc., 174 F.3d 661": read only when the
 # words on both sides are citations ("In Smith, 1 F.3d at 5, quoting Doe, the court held ..." is a sentence)
 _CITING_RX = re.compile(r",\s*(?:citing|quoting)\s+")
@@ -1946,6 +2030,8 @@ def _cite_clause(c: str) -> str:
         return "auth"         # "Id. at (c)(5)": the pin is in parentheses
     c = _strip_parens(c)
     h = _HISTORY_RX.search(c)
+    if h and _SOURCE_SAYS_RX.search(c, h.end()):
+        h = None              # "28 U.S.C. § 1441(a), as amended, currently states: “...”": a sentence about the statute
     if h:
         got = _cite_body(_strip_parens(c[:h.start()].strip()))
         if got:
@@ -2319,7 +2405,7 @@ _CORP_END_RX = re.compile(r"(?:\b(?:Inc|Corp|Co|Ltd|L\.L\.C|LLC|LLP|L\.P|LP|P\.C
 _ACC_RULE = (r"[“\"]|(?:may|can)\s+(?:not\s+|only\s+|also\s+)?(?:consider|look|rely|review|take|dismiss\s+an?\s)|"
              r"reviews\b(?=[^.;]{0,60}?\b(?:conclusions?\s+of\s+law|legal\s+conclusions|findings\s+of\s+fact|"
              r"questions?\s+of\s+law))")
-_HERE_RX = re.compile(r"^(?:Here|Here,|In\s+this\s+case|(?:First|Second|Third|Next|Finally|Lastly),\s+the\s+Court\s+(?:considers|turns|addresses|finds|notes|examines|evaluates|"
+_HERE_RX = re.compile(r"^(?!Here,\s+Louisiana['’]s\s+long-arm\s+statute\b.{0,60}?\bextends\s+jurisdiction\b)(?:Here|Here,|In\s+this\s+case|(?:First|Second|Third|Next|Finally|Lastly),\s+the\s+Court\s+(?:considers|turns|addresses|finds|notes|examines|evaluates|"
                       r"analyzes|will|agrees|concludes|rejects|declines|is\s+(?:not\s+)?persuaded)\b|"
                       r"The\s+(?:issue|question|dispute)s?\s+(?:before|presented\s+to|for)\s+the\s+Court|This\s+(?:matter|motion)\b|Accordingly,?\s+(?:for\s+the|IT\s+IS|the\s+Court\s+(?!" + _ACC_RULE + r"))|For\s+(?:the|these)\s+(?:foregoing\s+)?reasons|This\s+(?:case|action|lawsuit|suit|dispute)\s|As\s+(?:noted|discussed|explained|stated|set\s+forth)\s+(?:above|earlier|previously|supra)|In\s+the\s+(?:instant|present)\s+(?:case|matter|action|motion)|In\s+this\s+"
                       r"(?:matter|action|lawsuit|instance)|In\s+(?:these|those|each\s+of\s+these|all\s+of\s+these)\s+(?:[\w-]+\s+){0,2}"
@@ -2334,11 +2420,12 @@ _HERE_RX = re.compile(r"^(?:Here|Here,|In\s+this\s+case|(?:First|Second|Third|Ne
                       r"\bthis\s+(?:case|action|lawsuit|litigation)\b|IT\s+IS\s+(?:HEREBY\s+|FURTHER\s+)?ORDERED|\bSO\s+ORDERED\b|"
                       r"this\s+lawsuit|(?-i:(?:[Tt]he|[Ii]ts|[Tt]heir|[Hh]is|[Hh]er)\s+(?:(?:First|Second|Third|Fourth|Original)\s+)?"
                       r"(?:(?:Supplemental\s+and\s+)?Amended\s+)?(?:Complaint|Petition))\b|"
-                      r"the\s+parties\s+(?:agree|dispute|do\s+not\s+dispute|stipulate|argue|contend|invoke|assert|raise|cite|rely|"
+                      r"the\s+parties\s+(?!(?:(?<=whether\sthe\sparties\s)|(?<=finds\sthe\sparties\s))agreed\s+to\s+arbitrate\b)(?:agree|dispute|do\s+not\s+dispute|stipulate|argue|contend|invoke|assert|raise|cite|rely|"
                       r"seek|ask|submit|disagree)|the\s+Court\s+(?:first|now|next|then)\s+(?:considers|examines|evaluates|"
                       r"analyzes|addresses|turns)\b|the\s+Court\s+begins\s+(?:its|it|the)\s+analysis|"
                       r"(?-i:\b[Tt]he\s+(?:[A-Z][a-z]+\s+){0,3}(?:Agreement|Contract|Subcontract|Policy|Policies|Lease|Guaranty|"
                       r"Charter|Vessel|Premises|Property|Project|Facility|Plan|Note|Settlement)\b)|"
+                      r"(?<!\bif\s)(?<!\bonce\s)(?<!\bwhen\s)(?<!\bunless\s)(?<!\bwhere\s)"
                       r"the\s+Court\s+(?:finds|found|concludes|concluded|agrees|disagrees|is\s+(?:not\s+)?persuaded|declines|"
                       r"need\s+not\s+(?:reach|address|decide|consider|determine)|"
                       r"will\s+(?:grant|deny|dismiss|address|consider\s+the)|will\s+not\s+(?:grant|allow|permit|dismiss)|"
@@ -2348,7 +2435,7 @@ _HERE_RX = re.compile(r"^(?:Here|Here,|In\s+this\s+case|(?:First|Second|Third|Ne
                       r"It\s+is\s+(?:therefore\s+|hereby\s+|further\s+)?(?:ORDERED|RECOMMENDED)\b|"
                       r"this\s+Court\s+(?:finds|found|concludes|concluded|holds|agrees|declines|is\s+(?:not\s+)?persuaded|"
                       r"will\s+(?:grant|deny|dismiss))\b|(?:issues?|questions?|dispute|matter|motions?)\s+(?:now\s+|presently\s+)?"
-                      r"(?:pending\s+)?before\s+the\s+Court\b|\b(?:inquiry|question|issue|dispute|analysis)\s+here\b|"
+                      r"(?:pending\s+)?before\s+the\s+(?-i:Court)\b|\b(?:inquiry|question|issue|dispute|analysis)\s+here\b|"
                       r"the\s+Court\s+(?:must|will|shall|should)\s+(?:now|next)\s+"
                       r"(?:consider|examine|evaluate|analyze|address|turn|determine)\b|"
                       r"(?-i:\b(?:[Tt]he|[Ii]ts|[Tt]his)\s+(?:\w+\s+)?Scheduling\s+Order\b)|"
@@ -2447,9 +2534,9 @@ _MET_HERE_RX = re.compile(r"(?:\A|(?<=[.!?]\s))\s*(?:[\w§'’.,-]+\s+){0,8}?(?:
 # "law,   the movant presents" once the numbers are out
 _ENUM_BEFORE_RX = re.compile(r"(?:[,;:]|\b(?:and|or))\s{2,}$")
 _PREP_BEFORE_RX = re.compile(r"\b(?:over|against|to|from|with|by|for|on|upon|of|toward|between|into|about)\s+$")
-# a relative clause naming a role inside a rule ("the threatened harm to the party whom the movant seeks to enjoin"):
-# the role is the rule's, not this case's party
-_REL_BEFORE_RX = re.compile(r"\bwhom\s+$")
+# a relative clause naming a role inside a rule ("the threatened harm to the party whom the movant seeks to enjoin",
+# "the threatened harm to the party the plaintiff seeks to enjoin"): the role is the rule's, not this case's party
+_REL_BEFORE_RX = re.compile(r"\b(?:whom|(?:the|a|any)\s+(?:party|parties|person|persons))\s+$")
 # a named party (or its counsel) arguing ("Jones does not assert a claim ...", "ACBL contends ...")
 _NAME_ACT_RX = re.compile(
     r"(?-i:(?<![\w.])(?!(?:The|This|That|These|Those|It|He|She|They|We|Court|Courts|Circuit|Congress|Legislature|Rule|"
@@ -2494,7 +2581,8 @@ _COUNT_FINDING_RX = re.compile(r"\A\s*(?:First|Second|Third|Fourth|Fifth|Finally
                                r"argument|arguments|claims?|complaint|allegations?|record|facts?|testimony|documents?|exhibits?|"
                                r"affidavits?|declarations?|reports?|petition|filing|request)\s+(?:is|are|was|were|does|do|did)\s+not\b")
 _SUPPOSE_RX = re.compile(r"\b[Ee]ven\s+(?:if|were|assuming|though|had)\s+(?:the|this)\s+Court\s+(?:(?:were|was|had)\s+)?(?:to\s+)?"
-                         r"(?:consider|considered|accept|accepted|assume|assumed|find|found|agree|agreed|credit|credited|"
+                         r"(?:consider|considered|accept|accepted|assume|assumed|finds?|found|agrees?|agreed|credit|credited|"
+                         r"concludes?|concluded|holds?|grants?|denies|"
                          r"grant|granted|construe|construed|treat|treated|read|reach|reached)\b")
 # what this case's magistrate judge did ("Magistrate Judge Dana Douglas issued a Report and Recommendation", "the
 # Magistrate Judge notes that plaintiff ..."); a standard writes of "a magistrate judge"
@@ -3877,6 +3965,13 @@ def _generic_head(text: str) -> bool:
 _FINDING_HEAD_RX = re.compile(r"(?i)(?:no|not)\s+(?![-–])\S")
 
 
+# a heading that names the standard's application ("Application of the Rule 12(c) Standard", whose paragraphs on claim
+# splitting and New York contract law had been read as Judge Guidry's Rule 12(c) section) or states a finding about the
+# standard ("The bankruptcy court applied the correct legal standard.") heads the analysis
+_APPLIED_HEAD_RX = re.compile(r"(?i)^\W*(?:[ivx\d]+[.)]\s*|[a-z][.)]\s+)?(?:application\s+of|applying)\b|"
+                              r"\bappl(?:ied|ies)\s+(?:the|a|an)\b")
+
+
 def _heading_kind(text: str) -> str:
     """'std' (names a standard), 'turn' (analysis), 'bg' (facts, arguments, conclusion), 'topic' (names a motion
     or rule), or 'issue'."""
@@ -3886,7 +3981,7 @@ def _heading_kind(text: str) -> str:
         return "end"
     if STD_HEAD_RX.search(t) or any(sq.startswith(k) or sq.endswith(k) for k in STD_SQUASH) or sq.endswith("STANDARD") or \
             sq.endswith("STANDARDS"):
-        return "std"
+        return "turn" if _APPLIED_HEAD_RX.search(t) else "std"
     if TURN_HEAD_RX.match(t) or sq in TURN_SQUASH:
         return "turn"
     if BG_HEAD_RX.search(t) and len(t) < 70:

@@ -118,6 +118,10 @@ def pages_of(text):
     return out
 
 
+HIST_LINK_RE = re.compile(r",\s*(?:on reh[’']g|aff[’']d|rev[’']d|vacated|modified|cert\. (?:denied|granted)|overruled|abrogated"
+                          r"|superseded)\b[^;]{0,60}$")      # the renderer's rule (standards_cite.HIST_LINK_RE)
+
+
 class Texts:
     """Ruling texts read once, with each page squeezed (CL.squeeze) for comparison."""
 
@@ -1650,8 +1654,10 @@ class Scorer:
             out.append((form, what, [(form, S[form])] + [(f, S[f]) for f in ("full", "short", "Id.") if f != form],
                         bool((a.get("n") and not noname) if form == "full" else a.get("s") if form == "short" else True)))
 
-        def tails(seg):
+        def tails(seg, full=True):
             for t in seg.get("tail") or []:
+                if isinstance(t, dict) and t.get("h") and not full:
+                    continue          # a short form carries no subsequent history (rule 10.9): the renderer leaves it out
                 if isinstance(t, dict):
                     for c in (t.get("c") or []) + (t.get("x") or []):
                         if isinstance(c, dict) and c.get("c") is not None and self.auth(c.get("c")):
@@ -1659,7 +1665,7 @@ class Scorer:
                             form = "short" if c["c"] in st["full"] else "full"
                             st["full"].add(c["c"])
                             add(a, c.get("pin") or "", form, False, a.get("s") or a.get("k"), noname=bool(c.get("nn")))
-                            tails(c)
+                            tails(c, form == "full" or bool(t.get("h")))      # a link of a printed chain of history keeps what follows it
 
         SCm = getattr(self, "_SC", None)
         if pick and SCm is not None and hasattr(SCm, "own_place"):
@@ -1726,7 +1732,7 @@ class Scorer:
                     st["full"].add(c)
                 add(a, seg.get("pin") or "", form, cap, a.get("s") or a.get("k"), same, textual=bool(seg.get("tx")),
                     bare=bool(form == "short" and (seg.get("in") or seg.get("tx")) and not seg.get("pin") and a.get("s") and not seg.get("tail")))
-                tails(seg)
+                tails(seg, form == "full" or bool(i > 0 and isinstance(segs[i - 1], str) and HIST_LINK_RE.search(segs[i - 1])))     # a link of a chain the text writes out
             if idxs[-1] == i:
                 after = "".join(x for x in segs[i + 1:i + 2] if isinstance(x, str))
                 multi = len(idxs) > 1 or before.rstrip().endswith(";") or after.lstrip().startswith(";")

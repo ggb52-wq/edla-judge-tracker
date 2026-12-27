@@ -117,10 +117,6 @@ class PublishedFiles(unittest.TestCase):
                     self.assertTrue(0 <= ri < nr, (code, key))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # ------------------------------------------------------------------------------------------------ round-3 citation forms
 
 import collections  # noqa: E402
@@ -380,6 +376,27 @@ class FormsRound4Test(unittest.TestCase):
         finally:
             ls.sc.reset()
 
+    def test_authority_table_order_among_equals(self):
+        # Round 6: among authorities cited in as many rulings, those the draft cites come first, then the larger share of
+        # the court's rulings (the 30-row limit had cut Alvarez, Doe, and Holmes, which Judge Africk's fee draft cites)
+        ls.sc.reset()
+        many = [(f"{100 + i} F.3d {i + 1}", f"Party{chr(65 + i % 26)}{i} v. Other{i}", "5th Cir.", "2010") for i in range(ls.AUTH_LIST + 4)]
+        ls.sc.set_citations(many)
+        try:
+            w = ls.Writer("LMA", "Lance M. Africk", {}, {}, {})
+            keys = [k for k, *_ in many]
+            last = max(keys)
+            share = {keys[3]: 0.9, keys[5]: 0.6}
+            rows = ls.auth_rows(w, {k: 1 for k in keys}, {last}, {}, 12, lambda k: share.get(k, 0.1))
+            got = [w.auth[i]["k"] for i, *_ in rows]
+            self.assertEqual(len(got), ls.AUTH_LIST)
+            self.assertEqual(got[:3], [last, keys[3], keys[5]])
+            # more rulings still come first
+            rows = ls.auth_rows(w, {**{k: 1 for k in keys}, keys[7]: 2}, {last}, {}, 12, lambda k: share.get(k, 0.1))
+            self.assertEqual([w.auth[i]["k"] for i, *_ in rows][:2], [keys[7], last])
+        finally:
+            ls.sc.reset()
+
     def test_parentheticals_in_the_file(self):
         # Round 5: rule 1.5(b)'s order at the time of writing (a cached reading holds the order of the code that read
         # it; WBV r56 1.5), the Bluebook's words for the omission (JTM r12b1), and the apostrophe the sentences print
@@ -584,3 +601,66 @@ class AddedAuthorities(unittest.TestCase):
         self.assertEqual(ls.own_rule_pin(st, k, words), "587")
         # no sentence of the judge's that cites it states the rule: the court-wide vote decides (None here)
         self.assertIsNone(ls.own_rule_pin(st, k, ls.content_words("A court may take judicial notice of public records.")))
+
+
+class CitedNumbers(unittest.TestCase):
+    """The authority table marks an authority as cited in the draft only when a printed sentence cites it."""
+
+    def test_numbers_of_the_printed_citations(self):
+        units = [{"s": ["A. ", {"c": 3, "pin": "1", "sig": "", "tail": [{"rel": "quoting", "c": [{"c": 7, "pin": "", "sig": ""}]},
+                                                                      {"x": ["see ", {"c": 9, "pin": "", "sig": ""}]}]}, ".",
+                        {"c": None, "amb": True, "raw": "x"}, {"lit": "Fed. R. Civ. P. 8", "sig": ""}]},
+                 {"s": ["B. ", {"c": 0, "pin": "", "sig": "See"}]}]
+        self.assertEqual(ls.cited_numbers(units), {0, 3, 7, 9})
+        self.assertEqual(ls.cited_numbers([{"s": ["No citation."]}, {}]), set())
+
+
+class CutTitles(unittest.TestCase):
+    """A PACER title cut at 70 characters, completed from the ruling's caption (round 6, second sweep)."""
+
+    HEAD = ["UNITED STATES DISTRICT COURT", "EASTERN DISTRICT OF LOUISIANA"]
+
+    def test_united_states_and_us_are_one_spelling(self):
+        cap = self.HEAD + ["TERREBONNE PARISH", "CONSOLIDATED GOVERNMENT", "CIVIL ACTION", "VERSUS", "NO. 21-701",
+                           "U.S. DEPARTMENT OF", "TRANSPORTATION, ET AL.", "SECTION \u201cR\u201d (2)"]
+        self.assertEqual(ls.named("Terrebonne Parish Consolidated Government v. United States Department ", cap),
+                         ("Terrebonne Parish Consolidated Government v. U.S. Department of Transportation", True))
+        self.assertEqual(ls._us_words(["united", "states", "department"]), ["u", "s", "department"])
+        self.assertEqual(ls._us_words(["states", "united"]), ["states", "united"])
+
+    def test_the_titles_party_inside_the_captions(self):
+        # the caption names the official first; the magistrate judge's name, written without the middle initial,
+        # is no part of the party ("MAGISTRATE JUDGE MICHAEL" / "NORTH")
+        cap = self.HEAD + ["GULF STATES REGIONAL CENTER, LLC CIVIL ACTION NO: 23-CV-1354", "VERSUS      JUDGE DARREL JAMES PAPILLION",
+                           "UR JADDOU, DIRECTOR OF MAGISTRATE JUDGE MICHAEL", "UNITED STATES CITIZENSHIP   NORTH",
+                           "AND IMMIGRATION SERVICES"]
+        self.assertEqual(ls.caption_parties(cap)[1], "UR JADDOU, DIRECTOR OF UNITED STATES CITIZENSHIP AND IMMIGRATION SERVICES")
+        self.assertEqual(ls.named("Gulf States Regional Center, LLC v. United States Citizenship and Immi", cap),
+                         ("Gulf States Regional Center, LLC v. United States Citizenship and Immigration Services", True))
+        self.assertEqual(ls.inner_party("United States Citizenship and Immi",
+                                        "UR JADDOU, DIRECTOR OF UNITED STATES CITIZENSHIP AND IMMIGRATION SERVICES, ET AL."),
+                         "UNITED STATES CITIZENSHIP AND IMMIGRATION SERVICES")
+        self.assertEqual(ls.inner_party("Bureau of Alcohol", "UNITED STATES OF AMERICA"), "")
+        self.assertEqual(ls.inner_party("United States", "THE UNITED STATES OF AMERICA"), "")       # two words: no
+
+    def test_a_title_cut_inside_a_word_takes_the_captions_defendant(self):
+        cap = self.HEAD + ["LAVELL HAMMOND, ET AL. CIVIL ACTION", "VERSUS NO. 23-986", "UNITED STATES OF AMERICA SECTION \u201cO\u201d"]
+        self.assertEqual(ls.named("Hammond et al v. U.S. Bureau of Alcohol, Tobacco, Firearms And Explosi", cap)[0],
+                         "Hammond et al v. United States of America")
+        # a title that ends on a whole word stays, whatever the caption's defendant
+        cap = self.HEAD + ["NIA GATES, ET AL. CIVIL ACTION NO: 22-CV-1727", "VERSUS JUDGE DARREL JAMES PAPILLION",
+                           "AUTOLIV ASP, INC., ET AL. MAGISTRATE JUDGE KAREN", "WELLS ROBY"]
+        title = "Gates et al v. Volkswagen Group of America, Chattanooga Operations LLC"
+        self.assertEqual(ls.named(title, cap), (title, False))
+
+    def test_a_judges_name_in_the_party_is_no_party(self):
+        self.assertTrue(ls.judge_in("ALLIED TRUST INSURANCE COMPANY EVA J. DOSSIER"))
+        self.assertTrue(ls.judge_in("AMERICAN BANKERS INSURANCE COMPANY OF FLORIDA MEERVELD"))
+        self.assertFalse(ls.judge_in("UNITED STATES OF AMERICA"))
+        cap = self.HEAD + ["JAMES LUMAR CIVIL ACTION", "VERSUS NO. 25-1264", "ALLIED TRUST INSURANCE COMPANY EVA J. DOSSIER"]
+        title = "Lumar v. Certain Underwriters at Lloyds London Subscribing to Policy No"
+        self.assertEqual(ls.named(title + "s", cap)[0], title + "s")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1813,10 +1813,6 @@ class ThirdReviewTest(unittest.TestCase):
         self.assertNotIn("therefore unavailable", txt)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OrHereAsideRound5(unittest.TestCase):
     def test_an_aside_that_opens_or_here_between_dashes_is_cut(self):
         t = ("Thus, a counterclaim\u2014or, here, a third-party petition\u2014\u201cis irrelevant to whether the court [would have] "
@@ -1827,3 +1823,270 @@ class OrHereAsideRound5(unittest.TestCase):
                          "the civil action.\u201d")
         # a dash pair without "here" stays
         self.assertEqual(st.case_asides("A counterclaim\u2014or a third-party petition\u2014is irrelevant in this case."), [])
+
+
+class Round6ReaderTest(unittest.TestCase):
+    """Reader slips found in the round-6 review."""
+
+    def test_letters_after_a_bracketed_letter_are_the_rest_of_its_word(self):
+        # "[i]s an" had been joined as "[i]san" (Judge Milazzo's Rule 59(e) draft): "s an" read as a split "san"
+        w = FixedWords(dict(REPAIR_WORDS, san=400, an=90000, the=900000, to=800000, othe=0, tothe=0, nor=5000, on=300000, fit=900,
+                            tall=300, at=400000, all=200000, without=30000, witho=0, ut=3, th=40, e=500, he=90000))
+        for kept in ("under Rule 59(e) \u201c[i]s an extraordinary remedy", "\u201c[t]o the extent", "\u201c[o]n or before",
+                     "\u201c[i]f it appears", "\u201c[a]t all times"):
+            self.assertEqual(st.repair_words(kept, w), kept)
+        for raw, fixed in [("\u201c[T]h e Court", "\u201c[T]he Court"), ("\u201c[w]itho ut regard", "\u201c[w]ithout regard")]:
+            self.assertEqual(st.repair_words(raw, w), fixed)
+
+    def test_two_section_signs_and_small_capitals_without_the_period(self):
+        self.assertEqual(st.clean_text("28 U.S.C. \u00a7 \u00a7 1441(a) and 1332."), "28 U.S.C. \u00a7\u00a7 1441(a) and 1332.")
+        self.assertEqual(st.clean_text("FED R. CIV. P. 23(b)(3)."), "FED. R. CIV. P. 23(b)(3).")
+        self.assertEqual(st.clean_text("FED R. EVID. 401."), "FED. R. EVID. 401.")
+        self.assertEqual(st.clean_text("FED. R. CIV. P. 8(a)."), "FED. R. CIV. P. 8(a).")
+        self.assertEqual(st.clean_text("THE FED R. CIV. P. 8(a)."), "THE FED. R. CIV. P. 8(a).")
+        self.assertEqual(st.cite_kind(st.clean_text("FED R. CIV. P. 23(b)(3).")), "auth")
+        # the citation joins its sentence
+        units = st.split_units(st.clean_text(
+            "\u201cA civil action may be removed on the basis of diversity.\u201d Int\u2019l Energy Ventures Mgmt., L.L.C. v. United "
+            "Energy Grp., Ltd., 818 F.3d 193, 199 (5th Cir. 2016); 28 U.S.C. \u00a7 \u00a7 1441(a) and 1332."))
+        self.assertEqual(len(units), 1)
+
+    def test_slips_of_one_or_two_characters(self):
+        self.assertEqual(st.clean_text("Saizan v. Delta Concrete Products Co. Inc., 448 F.3d 975 (5th. Cir. 2006)."),
+                         "Saizan v. Delta Concrete Products Co. Inc., 448 F.3d 975 (5th Cir. 2006).")
+        self.assertEqual(st.clean_text("146 So. 3d 758 (La. App. 4th. Cir. 2014)."), "146 So. 3d 758 (La. App. 4th Cir. 2014).")
+        self.assertEqual(st.clean_text("the Fifth. Cir. held"), "the Fifth. Cir. held")
+        # a dash the text layer gives as the letter B, in a pin range only
+        self.assertEqual(st.clean_text("Williams v. Taylor, 529 U.S. 362, 405B06 (2000)."), "Williams v. Taylor, 529 U.S. 362, 405\u201306 (2000).")
+        self.assertEqual(st.clean_text("Murphree, 326 U.S. 438, 444B45 (1946)."), "Murphree, 326 U.S. 438, 444\u201345 (1946).")
+        for kept in ("U.S.S.G. \u00a7 2B1.1(b)(1).", "Exhibit 12B3 shows", "Form 10B5, at 3.", "La. R.S. 9:2800B."):
+            self.assertEqual(st.clean_text(kept), kept)
+        self.assertEqual(st.clean_text("(2) newly discovered evidence; (3)fraud (whether previously called intrinsic)"),
+                         "(2) newly discovered evidence; (3) fraud (whether previously called intrinsic)")
+        for kept in ("Rule 12(b)(6) motion", "28 U.S.C. \u00a7 1915(e)(2)(B)(ii).", "Rule 23(b)(3)\u2019s test", "\u00a7 1332(d)(2)(A)"):
+            self.assertEqual(st.clean_text(kept), kept)
+        self.assertEqual(st.clean_text("(explaining that\u00a7 1334(c)(1) is a statute"), "(explaining that \u00a7 1334(c)(1) is a statute")
+        self.assertEqual(st.clean_text("28 U.S.C. \u00a7\u00a7 1441(a) and 1332."), "28 U.S.C. \u00a7\u00a7 1441(a) and 1332.")
+
+    def test_pins_the_pdf_split_and_other_slips_in_citations(self):
+        for raw, fixed in [
+                ("relief.\u201d Ashcroft v. Iqbal, 556 U.S. 662, 67 7\u201378 (2009) (quoting Twombly).",
+                 "relief.\u201d Ashcroft v. Iqbal, 556 U.S. 662, 677\u201378 (2009) (quoting Twombly)."),
+                ("Helicopteros, 466 U.S. at 41 4-16 (1984).", "Helicopteros, 466 U.S. at 414-16 (1984)."),
+                ("Allstate Ins. Co., 668 F. Supp. 2d 780, 81 3\u201314 (E.D. La. 2009).", "Allstate Ins. Co., 668 F. Supp. 2d 780, 813\u201314 (E.D. La. 2009)."),
+                ("Cole, 599 So. 2d at 10 77-80.", "Cole, 599 So. 2d at 1077-80."),
+                ("Hendy, 555 F. App\u2019x at 22 5-27; Gilmore", "Hendy, 555 F. App\u2019x at 225-27; Gilmore"),
+                ("Big Lots Stores, Inc., 251 F.R.D. 213, 2 15-216 (E.D. La. 2008).", "Big Lots Stores, Inc., 251 F.R.D. 213, 215-216 (E.D. La. 2008)."),
+                ("Doe v. Archdiocese, 2020 WL 4593443, at *3-(E.D. La. Aug. 11, 2020).", "Doe v. Archdiocese, 2020 WL 4593443, at *3 (E.D. La. Aug. 11, 2020)."),
+                ("Shepherd v. Int\u2019l Paper Co., 372 F.3d 326, 328 n.l (5th Cir. 2004).", "Shepherd v. Int\u2019l Paper Co., 372 F.3d 326, 328 n.1 (5th Cir. 2004)."),
+                ("Fagan v. Lawrence Nathan Assocs., Inc., 957 F. Supp. 2d. 784, 796 (E.D. La. 2013).",
+                 "Fagan v. Lawrence Nathan Assocs., Inc., 957 F. Supp. 2d 784, 796 (E.D. La. 2013)."),
+                ("State v. Smith, 5 So. 3d. 795 (La. 2009).", "State v. Smith, 5 So. 3d 795 (La. 2009).")]:
+            self.assertEqual(st.clean_text(raw), fixed)
+        # no reporter's page before the numbers, a range that runs down, or a page far from the first page: left alone
+        for kept in ("see Exhibits 1, 2 3-4 and", "Smith, 5 F.3d 100, 12 5-3 (1990)", "on June 5, 20 22-23 the", "Rule 4, 12 5-6.",
+                     "Smith, 5 F.3d 100, 9 5-96 (1990)", "28 U.S.C. \u00a7 1332, 13 4-5.", "R. Doc. 423 at 1 3-14.", "a channel. 12 boats"):
+            self.assertEqual(st.clean_text(kept), kept)
+
+    def test_a_footnote_of_the_page_cited_is_no_marker(self):
+        # "at *1 n.1" had been read as the ruling's footnote marker 1; the marker itself stayed in its sentence
+        # ("(citing 9 U.S.C. § 9).1 Arbitration is", Judge Lemelle's arbitration paragraph) and the "1" of another
+        # ruling's "328 n.1 (5th Cir. 2004)" was cut (Judge Guidry's Rule 59(e) section)
+        txt = ("Larpenter, No. 16-15778, 2017 WL 2773662, at *1 n.1 (E.D. La. May 3, 2017). The Act provides jurisdiction.\u201d "
+               "Warren v. Geller, 386 F. Supp. 3d 744, 754 (E.D. La. 2019) (citing 9 U.S.C. \u00a7 9).1 Arbitration is")
+        b, e = st._find_marker(txt, 1, 0)
+        self.assertEqual(txt[b - 3:e + 12], "9).1 Arbitration")
+        txt = "See Shepherd v. Int\u2019l Paper Co., 372 F.3d 326, 328 n.1 (5th Cir. 2004). A party must file."
+        self.assertIsNone(st._find_marker(txt, 1, 0))
+        txt = "See Shepherd, 372 F.3d at 328 nn. 1 & 2. A party must file.1 The rule"
+        b, e = st._find_marker(txt, 1, 0)
+        self.assertEqual(txt[b - 5:e], "file.1")
+
+    def test_a_sentence_about_a_statute_as_amended_is_no_citation(self):
+        # Judge Morgan's Dufrene v. Pinnacle Energy: ", as amended" had been read as subsequent history, and the
+        # sentence joined to the sentence before it
+        s = ("28 U.S.C. \u00a7 1441(a), as amended, currently states: \u201cExcept as otherwise expressly provided by Act of "
+             "Congress, any civil action may be removed.\u201d")
+        self.assertEqual(st.cite_kind(s), "")
+        self.assertEqual(st.cite_kind("28 U.S.C. \u00a7 1441(a), as amended, provides that a defendant may remove."), "")
+        self.assertEqual(st.cite_kind("Smith v. Jones, 1 F.3d 2, 3 (5th Cir. 1999), as amended (Jan. 2, 2000)."), "auth")
+        self.assertEqual(st.cite_kind("28 U.S.C. \u00a7 1441(a), as amended."), "auth")
+        units = st.split_units("Federal law allows for state civil suits to be removed to federal courts in certain instances. "
+                               "28 U.S.C. \u00a7 1441(a). " + s)
+        self.assertEqual(len(units), 2)
+        self.assertTrue(units[1].startswith("28 U.S.C. \u00a7 1441(a), as amended, currently states:"))
+
+
+class Round6SweepTest(unittest.TestCase):
+    """Slips found by reading drafts no reviewer had read (the second sweep of round 6)."""
+
+    def test_and_all_any_after_a_stray_space(self):
+        w = FixedWords(dict(REPAIR_WORDS, **{"and": 300000, "all": 200000, "any": 90000, "nd": 300, "ll": 40, "ny": 500,
+                                             "an": 90000, "order": 60000, "n": 9000, "norder": 0, "d": 4000, "part": 30000,
+                                             "apart": 900, "way": 20000, "away": 700, "no": 90000, "ano": 0}))
+        for raw, fixed in [("(quotation a nd alteration omitted)", "(quotation and alteration omitted)"),
+                           ("examine[s] a ll factual allegations", "examine[s] all factual allegations"),
+                           ("without a ny showing of need", "without any showing of need"),
+                           ("may issue a n order compelling discovery", "may issue an order compelling discovery")]:
+            self.assertEqual(st.repair_words(raw, w), fixed)
+        for kept in ("see a n. 4 below", "is a part of the record", "is a way to test the pleading", "a no-fault rule"):
+            self.assertEqual(st.repair_words(kept, w), kept)
+
+    def test_a_capital_a_and_the_rest_of_as_or_at(self):
+        # "A s a defense to § 1983 claims, government officials may invoke qualified immunity" (Judge Vitter)
+        w = FixedWords(dict(REPAIR_WORDS, **{"as": 200000, "s": 30000, "t": 9000, "trial": 30000, "rial": 0, "atrial": 0,
+                                             "an": 90000, "n": 9000, "initial": 9000, "party": 31720}))
+        self.assertEqual(st.repair_words("A s a defense to \u00a7 1983 claims, government officials may invoke", w),
+                         "As a defense to \u00a7 1983 claims, government officials may invoke")
+        self.assertEqual(st.repair_words("A t the hearing, the court ruled", w), "At the hearing, the court ruled")
+        self.assertEqual(st.repair_words("A trial court may exclude the evidence", w), "A trial court may exclude the evidence")
+        self.assertEqual(st.repair_words("Exhibit A s 4 and 5", w), "Exhibit A s 4 and 5")
+        self.assertEqual(st.repair_words("Schedule A t. 3", w), "Schedule A t. 3")
+
+    def test_a_footnote_number_set_against_a_bracketed_number(self):
+        # "within [twenty-eight]30 days" (Judge Lemelle's Rule 59(e) section): 30 is the footnote; a reporter-like
+        # word after the number ("days") had kept the reader from taking it
+        txt = "must be filed within [twenty-eight]30 days after the entry of judgment.31 Rule 59(e) serves"
+        b, e = st._find_marker(txt, 30, 0)
+        self.assertEqual(txt[b - 14:e], "[twenty-eight]30")
+        self.assertIsNone(st._find_marker("the party waited 30 days after the entry of judgment.", 30, 0))
+        self.assertIsNone(st._find_marker("See Smith v. Jones, 30 F.3d 100, 102 (5th Cir. 1994).", 30, 0))
+
+    def test_a_footnote_number_before_a_louisiana_statute(self):
+        # "the McCarran-Ferguson Act,17 La. R.S. 22:868" (Judge Morgan): "17 La." read as a volume and reporter
+        txt = "reverse-preempted under the McCarran-Ferguson Act,17 La. R.S. 22:868 provides that no insurance contract"
+        b, e = st._find_marker(txt, 17, 0)
+        self.assertEqual(txt[b - 4:e], "Act,17")
+        txt = "the merchant is liable under the law.37 La. R.S. 9:2800.6 governs a claim against a merchant."
+        b, e = st._find_marker(txt, 37, 0)
+        self.assertEqual(txt[b - 4:e], "law.37")
+        # a real volume keeps its number: a space before it, or a federal code after it
+        self.assertIsNone(st._find_marker("Under the Act, 17 La. R.S. 22:868 controls.", 17, 0))
+        self.assertIsNone(st._find_marker("under the Copyright Act,17 U.S.C. \u00a7 101, a work is protected.", 17, 0))
+        self.assertIsNone(st._find_marker("See State v. Smith,17 La. 100 (1841).", 17, 0))
+
+    def test_a_westlaw_number_without_its_year_takes_the_year_of_the_date(self):
+        # Judge Lemelle's reconsideration section: "AIG Specialty Ins. Co. v. Agee, No. 22-5410, WL 8283602, at *2
+        # (E.D. La. Nov. 30, 2023)" was not read as a citation, and the "see also" citation after it took its place
+        for raw, fixed in [
+                ("AIG Specialty Ins. Co. v. Agee, No. 22-5410, WL 8283602, at *2 (E.D. La. Nov. 30, 2023).",
+                 "AIG Specialty Ins. Co. v. Agee, No. 22-5410, 2023 WL 8283602, at *2 (E.D. La. Nov. 30, 2023)."),
+                ("Smith v. Jones, No. 18-100, WL 1642136 * 2-3 (E.D. La. May 1, 2019).",
+                 "Smith v. Jones, No. 18-100, 2019 WL 1642136 * 2-3 (E.D. La. May 1, 2019)."),
+                ("Doe v. Roe, No. 20-30001, WL 1234567 (5th Cir. 2021).", "Doe v. Roe, No. 20-30001, 2021 WL 1234567 (5th Cir. 2021).")]:
+            self.assertIn(fixed.split(", No.")[1].split(" (")[0], st.clean_text(raw))
+            self.assertIn(" WL ", st.clean_text(raw))
+        for kept in ("See id., WL 8283602, at *2.", "Smith v. Jones, No. 18-100, 2019 WL 1642136, at *2 (E.D. La. May 1, 2019).",
+                     "available on Westlaw, WL 123, as the parties note (see the record)."):
+            self.assertEqual(st.clean_text(kept), kept)
+
+    def test_an_opening_single_mark_typed_as_a_closing_one(self):
+        self.assertEqual(st.clean_text("(\u201c\u2019[R]easonable\u2019 fees are those that are adequate.\u201d)"),
+                         "(\u201c\u2018[R]easonable\u2019 fees are those that are adequate.\u201d)")
+        self.assertEqual(st.clean_text("\u201c\u2019The burden is on the movant.\u2019\u201d"),
+                         "\u201c\u2018The burden is on the movant.\u2019\u201d")
+        # a closing single mark and a closing double mark stay
+        self.assertEqual(st.clean_text("held that \u2018the claim fails.\u2019\u201d Id."), "held that \u2018the claim fails.\u2019\u201d Id.")
+
+    def test_the_first_step_of_the_arbitration_test_is_a_rule(self):
+        # "whether the parties agreed to arbitrate" is the test's own question, in eight wordings by seven judges; the
+        # drafts of Judges Barbier, Milazzo, and Vance had gone from "a two-step inquiry" straight to "This determination
+        # involves two separate inquiries", the first step's sentence left out as a statement about the parties
+        for general in ("The Court must first determine whether the parties agreed to arbitrate the dispute. Id.",
+                        "First, the Court must determine whether the parties agreed to arbitrate the disputes in question. Id.",
+                        "First, a court determines whether the parties agreed to arbitrate. Id.",
+                        "The Court first inquires whether the parties agreed to arbitrate the dispute at issue. Id.",
+                        "During the first step, the court evaluates whether the parties agreed to arbitrate the dispute. Id."):
+            self.assertFalse(st.is_specific(general, set()), general)
+        for about_the_case in ("The parties agreed to arbitrate any dispute arising under the contract. Id.",
+                               "The question is whether the parties agree that the clause applies.",
+                               "Here, the parties agreed to arbitrate their dispute."):
+            self.assertTrue(st.is_specific(about_the_case, set()), about_the_case)
+
+    def test_a_sentence_never_ends_at_v(self):
+        # "Id. (citing Collins v)." had closed a sentence of Judge Guidry's Rule 12(c) draft
+        for t in ("The Court can dismiss a claim under Rule 12(c) when the Plaintiff can prove no set of facts. Id. (citing "
+                  "Collins v. A.B.C. Marine Towing, L.L.C., U.S. Dist. LEXIS 86515, at *6 (E.D. La. June 30, 2015)).",
+                  "In Wright v. AT & T Mobility, LLC, another judge of the Eastern District remanded the case.",
+                  "In RSUI Indemnity Co. v. The Lynd Co., the Texas Supreme Court provided general norms."):
+            self.assertFalse([s for s in st.sentences(t) if s.rstrip().endswith(" v.")], st.sentences(t))
+        self.assertEqual(len(st.sentences("See Smith v. Jones, 1 F.3d 2, 3 (5th Cir. 1999). The rule is settled.")), 2)
+
+    def test_a_heading_that_names_the_standards_application_heads_the_analysis(self):
+        # "Application of the Rule 12(c) Standard": its paragraphs on claim splitting were read as the Rule 12(c) section
+        for h in ("Application of the Rule 12(c) Standard", "B. Application of the Rule 12(c) Standard",
+                  "Applying the Rule 12(b)(6) Standard", "The bankruptcy court applied the correct legal standard."):
+            self.assertEqual(st._heading_kind(h), "turn", h)
+        for h in ("Legal Standard", "Applicable Law", "APPLICABLE LEGAL STANDARD", "Rule 12(c) Standard", "Standard of Review",
+                  "Standards Applicable to a Motion to Dismiss", "Standard Applied to Motions to Dismiss"):
+            self.assertEqual(st._heading_kind(h), "std", h)
+
+    def test_the_forums_long_arm_statute_and_a_question_before_a_court(self):
+        # Judge Fallon's personal-jurisdiction section, the same words in three dockets: without them the draft's "As
+        # such, the two inquiries fold into one" and "These contacts, ties, and relations" had nothing to refer to
+        for general in ("Here, Louisiana\u2019s long-arm statute, La. R.S. 13:3201, extends jurisdiction to the constitutional "
+                        "limit, providing that a court \u201cmay exercise personal jurisdiction over a nonresident on any basis "
+                        "consistent with . . . the Constitution of the United States.\u201d La. R.S. 13:3201(B).",
+                        "The sole question before the court, then, is whether the defendant has meaningful \u201ccontacts, "
+                        "ties, or relations\u201d with Louisiana, such that the exercise of jurisdiction over the defendant "
+                        "would not offend constitutional due process. Int\u2019l Shoe Co. v. Washington, 326 U.S. 310, 319 (1945)."):
+            self.assertFalse(st.is_specific(general, set()), general)
+        for about_the_case in ("The sole question before the Court is whether the removal was timely.",
+                               "Here, the long-arm statute does not reach the defendant.",
+                               "Here, Louisiana\u2019s long-arm statute does not reach the insurer.",
+                               "Here, the contract was signed in Texas."):
+            self.assertTrue(st.is_specific(about_the_case, set()), about_the_case)
+
+    def test_what_follows_if_the_court_finds_is_a_rule(self):
+        # the second step of the same test and its like: a condition, not a finding (12 sentences of four judges)
+        for general in ("If the Court finds the parties agreed to arbitrate, it must then proceed to the second step of the "
+                        "analysis and consider whether any federal statute or policy renders the claims non-arbitrable. Id.",
+                        "If the Court concludes that it is appropriate to enter a default judgment, it must then \u201cfix the "
+                        "amount which the plaintiff is lawfully entitled to recover and give judgment accordingly.\u201d Id.",
+                        "Both motions must be denied if the court finds that there is a genuine dispute of material fact.",
+                        "If the Court finds that the dispute is subject to arbitration, and a party has requested a stay "
+                        "pending arbitration, the Court must issue a stay rather than dismiss the case. Id."):
+            self.assertFalse(st.is_specific(general, set()), general)
+        for about_the_case in ("The Court finds that the parties agreed to arbitrate.",
+                               "Accordingly, the Court concludes that remand is required.",
+                               "Because the Court finds no error, the motion fails.",
+                               "Even if the Court finds that the clause applies, the defense was waived by the delay.",
+                               "Here, the Court finds the first factor met."):
+            self.assertTrue(st.is_specific(about_the_case, set()), about_the_case)
+
+    def test_a_sentence_ends_at_a_short_form_with_an_ampersand(self):
+        # "R&R." had read as an abbreviation: the two sentences of Judge Vance's orders on a report were one
+        self.assertEqual(st.sentences("No party objected to the R&R. The Court thus reviews the R&R for clear error."),
+                         ["No party objected to the R&R.", "The Court thus reviews the R&R for clear error."])
+        self.assertEqual(len(st.sentences("Plaintiffs never requested any discovery from D&L. Id. at 2.")), 2)
+        self.assertEqual(len(st.sentences("The objections do not address the R&R. See Rec. Doc. 14.")), 2)
+        # a name goes on
+        self.assertEqual(len(st.sentences("In Wright v. AT&T Mobility, LLC, another judge remanded the case.")), 1)
+
+    def test_a_closing_parenthesis_typed_as_a_period(self):
+        raw = ("Turner v. Avery, 198 B.R. 192, 196 (E.D. La. 1996) (quoting 11 WRIGHT AND MILLER\u2019S FEDERAL PRACTICE & "
+               "PROCEDURE \u00a7 2803 (2d ed.)., aff'd sub nom. Matter of Avery, 109 F.3d 765 (5th Cir. 1997).")
+        self.assertIn("\u00a7 2803 (2d ed.)), aff'd sub nom.", st.clean_text(raw))
+        kept = "See 11 Wright & Miller, Federal Practice & Procedure \u00a7 2803 (2d ed.). The rule is settled."
+        self.assertEqual(st.clean_text(kept), kept)
+
+    def test_assign_split_by_the_extraction(self):
+        self.assertIn("this rule \u201cassign[s] to the trial judge the task",
+                      st.clean_text("As the Supreme Court has explained, this rule \u201cas sign[s] to the trial judge the task of "
+                                    "ensuring that an expert\u2019s testimony both rests on a reliable foundation.\u201d"))
+
+    def test_a_role_in_a_relative_clause_of_the_rule(self):
+        # Judge Morgan's preliminary-injunction section had lost its four-part test: "the party the plaintiff seeks to enjoin"
+        test = ("A plaintiff seeking a preliminary injunction must establish (1) a substantial likelihood of success on the "
+                "merits; (2) a substantial threat of irreparable injury if the injunction is not granted; (3) that the "
+                "plaintiff\u2019s threatened injury outweighs the threatened harm to the party the plaintiff seeks to enjoin; "
+                "and (4) that granting the preliminary injunction will not disserve the public interest.")
+        self.assertFalse(st.is_specific(test, set()))
+        self.assertFalse(st.is_specific(test.replace("the party the plaintiff seeks", "the party whom the plaintiff seeks"), set()))
+        for about_the_case in ("The plaintiff seeks to enjoin the enforcement of the ordinance.",
+                               "In this motion the plaintiff seeks a preliminary injunction against the parish."):
+            self.assertTrue(st.is_specific(about_the_case, set()), about_the_case)
+
+
+if __name__ == "__main__":
+    unittest.main()

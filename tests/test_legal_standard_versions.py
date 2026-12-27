@@ -542,10 +542,6 @@ class SameRule(unittest.TestCase):
         self.assertEqual(ls.DUP_WORDS, 0.6)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 Z = "The Fifth Circuit has held that the notice and the opportunity to correct before a sanctions motion is filed are mandatory."
 
 
@@ -848,3 +844,482 @@ class CaseSentencesRound5(unittest.TestCase):
         self.assertTrue(ls.BACKREF_RE.search(t))
         self.assertFalse(ls.usable(unit(t)))
         self.assertFalse(ls.BACKREF_RE.search("The standard set forth in Twombly applies to every complaint."))
+
+
+class DroppedConnective(unittest.TestCase):
+    """Round 6, fix 1: a unit whose leading connective the draft leaves out carries the words in "lc"."""
+    HOWEVER = "However, courts should use caution because the exclusion of expert testimony is the exception."
+
+    def drafted(self, strip):
+        blocks = [block("2:26-cv-%05d|1" % i, "2026-0%d-01" % i, [S1, self.HOWEVER, S2]) for i in (3, 2, 1)]
+        st = ls.Standard("daubert", blocks)
+        return ls.unit_json(FakeWriter(), st, blocks[0]["units"][1]["g"], strip=strip)
+
+    def test_the_words_left_out_are_marked_and_the_sentence_is_the_judges(self):
+        d = self.drafted(True)
+        self.assertEqual(d.get("lc"), "However")
+        self.assertTrue(d["s"][0].startswith("Courts should use caution because"))
+        # put back, the mark gives the judge's sentence
+        self.assertEqual(d["lc"] + ", " + d["s"][0][0].lower() + d["s"][0][1:], self.HOWEVER)
+
+    def test_a_connective_that_stays_is_not_marked(self):
+        d = self.drafted(False)
+        self.assertNotIn("lc", d)
+        self.assertTrue(d["s"][0].startswith("However, courts"))
+
+    def test_the_words_as_the_judge_wrote_them_without_the_comma(self):
+        self.assertEqual(ls.dropped_connective(["In addition, the court may consider documents."]), "In addition")
+        self.assertEqual(ls.dropped_connective(["First, the movant must show a likelihood of success."]), "First")
+        self.assertEqual(ls.dropped_connective(["Thus \u201c[t]he court must accept the facts.\u201d"]), "Thus")
+        self.assertEqual(ls.dropped_connective(["The court must accept the facts as true."]), "")
+        self.assertEqual(ls.dropped_connective([{"c": 1}, "."]), "")
+        # the mark is set exactly when strip_connective() changes the sentence
+        for t in ("However, the court may not weigh evidence.", "Furthermore, \u201ca court\u201d may not.", "The court may."):
+            self.assertEqual(bool(ls.dropped_connective([t])), ls.strip_connective([t]) != [t])
+
+
+IS_LAW = ("Rule 72(a) provides that a district judge may modify or set aside any part of the order that is clearly "
+          "erroneous or is contrary to law.")
+OR_LAW = ("Rule 72(a) provides that a district judge may modify or set aside any part of the order that is clearly "
+          "erroneous or contrary to law.")
+SLIP_LAW = ("Rule 72(a) provides that a district judge may \u201cmodify or set aside any part of the order that is clearly "
+            "erroneous or is contrary to the law.")
+
+
+class StaleCopies(unittest.TestCase):
+    """Round 6, fix 2: a copy more than VOTE_YEARS older than the sentence's newest copy does not vote on its wording."""
+
+    def standard(self, copies):
+        blocks = [block("2:%s-cv-%05d|1" % (d[2:4], i + 1), d, [S1, w]) for i, (d, w) in enumerate(copies)]
+        st = ls.Standard("mjreview", blocks)
+        g = blocks[0]["units"][1]["g"]
+        self.assertTrue(all(b["units"][1]["g"] == g for b in blocks))
+        return st, g
+
+    def printed(self, copies):
+        st, g = self.standard(copies)
+        return st.unit(st.version[g])["text"]
+
+    def test_the_copies_that_vote(self):
+        self.assertEqual(ls.fresh_copies({"a": "2026-11-16", "b": "2023-07-28", "c": "2023-07-17"}), {"a"})
+        self.assertEqual(ls.fresh_copies({"a": "2026-11-16", "b": "2023-11-17"}), {"a", "b"})
+        # the sentence's newest copy may be one the draft cannot print (Hampton, Feb. 11, 2026, its citation split off)
+        self.assertEqual(ls.fresh_copies({"a": "2025-08-18", "b": "2022-12-08"}, "2026-02-11"), {"a"})
+        # no copy is that new: every copy votes
+        self.assertEqual(ls.fresh_copies({"a": "2022-08-03", "b": "2022-03-15"}, "2026-08-06"), {"a", "b"})
+
+    def test_two_copies_more_than_three_years_older_do_not_outvote_the_newest(self):
+        self.assertEqual(self.printed([("2026-11-16", IS_LAW), ("2023-07-28", OR_LAW), ("2023-07-17", OR_LAW)]), IS_LAW)
+
+    def test_two_copies_within_three_years_still_outvote_it(self):
+        self.assertEqual(self.printed([("2026-11-16", IS_LAW), ("2025-07-28", OR_LAW), ("2024-07-17", OR_LAW)]), OR_LAW)
+
+    def test_a_slip_in_the_one_new_copy_leaves_the_vote_to_the_clean_copies(self):
+        # the newest copy carries a slip (a quotation never closed); the clean copies are all too old to vote, so all
+        # of them vote: two of one wording outvote the newest clean copy
+        st, g = self.standard([("2026-08-06", SLIP_LAW), ("2022-08-03", IS_LAW), ("2022-06-17", OR_LAW),
+                               ("2022-03-15", OR_LAW)])
+        st.current, st.recent = set(), set(st.reps)
+        self.assertEqual(st.unit(st._version(g))["text"], OR_LAW)
+
+    def alternatives(self, days, middle):
+        blocks = [block("2:26-cv-%05d|1" % (i + 1), d, [S1, w, S2]) for i, (d, w) in enumerate(zip(days, middle))]
+        st = ls.Standard("r56", blocks)
+        return st, blocks[middle.index(W1)]["units"][1]["g"], blocks[middle.index(W2)]["units"][1]["g"]
+
+    def test_old_rulings_do_not_vote_for_another_wording(self):
+        st, g1, g2 = self.alternatives(["2026-11-16", "2023-07-28", "2023-07-17"], [W1, W2, W2])
+        self.assertNotEqual(g1, g2)
+        vote = ls.recency_vote(st, [g1, g2])
+        self.assertAlmostEqual(vote[g1], 1.0)
+        self.assertAlmostEqual(vote[g2], 0.0)       # 0.7 + 0.49 before the bound
+
+    def test_an_old_ruling_still_counts_for_the_newest_rulings_wording(self):
+        st, g1, g2 = self.alternatives(["2026-12-03", "2025-11-14", "2024-03-21", "2023-06-29"], [W1, W2, W2, W1])
+        vote = ls.recency_vote(st, [g1, g2])
+        self.assertAlmostEqual(vote[g1], 1 + 0.7 ** 3)
+        self.assertAlmostEqual(vote[g2], 0.7 + 0.49)
+        self.assertEqual(ls.fresh_reps(st, [g1, g2])[g1], st.groups[g1]["reps"])
+
+    def test_the_newest_wording_of_a_sentence_two_rulings_state_recurs(self):
+        import types
+        st = types.SimpleNamespace(sup=[1, 2, 1], joined={0: [0, 1]})
+        self.assertTrue(ls.recurs(st, 0))           # drafted in the newest ruling's wording; another wording stands in two
+        self.assertTrue(ls.recurs(st, 1))
+        self.assertFalse(ls.recurs(st, 2))
+
+    def test_a_hyphen_the_pdf_set_apart_is_a_slip(self):
+        self.assertTrue(ls.flawed(unit("First, a court may conduct a Rule 12(b)(6) -type analysis of the complaint.")))
+        self.assertFalse(ls.flawed(unit("First, a court may conduct a Rule 12(b)(6)-type analysis of the complaint.")))
+        self.assertFalse(ls.flawed(unit("The court weighs pre- and post-judgment interest - both of them - in the award.")))
+
+
+
+
+class CaseSentencesRound6(unittest.TestCase):
+    """Round 6, fix 3: a filing of the case as the subject, and what the court has done in the case."""
+
+    def test_a_filing_of_the_case_that_says_or_fails_to_say(self):
+        for t in ("The Notice of Removal sets forth no facts in controversy to support a finding that the jurisdictional "
+                  "amount for federal subject matter jurisdiction is satisfied.",
+                  "The Complaint does not allege the citizenship of each member of the limited liability company.",
+                  "However, the Petition is silent as to the amount of damages sought by the three claimants.",
+                  "The Amended Complaint alleges that the vessel was unseaworthy when it left the dock that morning.",
+                  "The motion seeks reconsideration of the order that dismissed the claims against the insurer."):
+            self.assertFalse(ls.usable(unit(t)), t)
+
+    def test_a_rule_about_a_filing_stays(self):
+        for t in ("The complaint must contain sufficient factual matter, accepted as true, to state a claim to relief.",
+                  "The complaint need not contain detailed factual allegations to survive a motion to dismiss.",
+                  "The motion raises a factual attack if \u201cthe defendant submits affidavits, testimony, or other evidentiary materials.\u201d",
+                  "A motion to dismiss raises a facial attack if defendant\u2019s motion attacks the ability of the complaint itself "
+                  "to establish subject matter jurisdiction.",
+                  "If the party seeking arbitration argues there is a delegation clause, \u201cthe only question, after finding that "
+                  "there is in fact a valid agreement, is whether the purported delegation clause is in fact a delegation clause.\u201d",
+                  "Where the complaint alleges fraud, the plaintiff must plead the circumstances with particularity."):
+            self.assertTrue(ls.usable(unit(t)), t)
+
+    def test_what_the_court_has_done_in_the_case(self):
+        for t in ("This Court has already issued a scheduling order in accordance with Rule 16(b).",
+                  "However, a stay pursuant to \u00a7 1892.2 would force the Court to modify the scheduling order notwithstanding "
+                  "Rule 16(b)\u2019s requirement of good cause.",
+                  "The Court has already considered several Johnson factors in its initial lodestar calculation."):
+            self.assertFalse(ls.usable(unit(t)), t)
+        self.assertTrue(ls.usable(unit("The Supreme Court has previously held that a district court has broad discretion.")))
+        self.assertTrue(ls.usable(unit("The court has broad discretion to control its docket and to modify a schedule.")))
+
+
+class OtherProcedure(unittest.TestCase):
+    """Round 6, fix 4: a wording that names a rule of another procedure gives way to a general wording of its place."""
+    RULE_F = ("\u201cAs is the case with \u00a7 1404, district courts enjoy broad discretion in deciding whether to order a "
+              "[venue] transfer under Rule F(9).\u201d")
+    GENERAL = "District courts have broad discretion in deciding whether to transfer venue under the statute."
+
+    def view(self, texts):
+        import types
+        units = [unit(t) for t in texts]
+        return types.SimpleNamespace(version=[(0, i) for i in range(len(units))], unit=lambda nu: units[nu[1]])
+
+    def test_the_general_wording_of_the_place_stays(self):
+        st = self.view([self.RULE_F, self.GENERAL])
+        self.assertEqual(ls.general_wordings(st, [0, 1]), [1])
+
+    def test_without_a_general_wording_the_sentence_stays(self):
+        st = self.view([self.RULE_F, "In a limitation action the court weighs the same factors as under the statute."])
+        self.assertEqual(ls.general_wordings(st, [0, 1]), [0, 1])
+        self.assertEqual(ls.general_wordings(self.view([self.GENERAL, S1]), [0, 1]), [0, 1])
+
+
+class PronounMarks(unittest.TestCase):
+    """Round 6, fix 6: the pronouns the judge fits to the party are listed in the unit's "pn"."""
+
+    def test_pronouns_other_copies_write_otherwise_are_marked(self):
+        blocks = [block("2:26-cv-00001|1", "2026-11-25", [S1, HIS]), block("2:26-cv-00002|1", "2026-10-01", [S1, HER]),
+                  block("2:25-cv-00003|1", "2025-06-01", [S1, HIS])]
+        st = ls.Standard("r12b6", blocks)
+        g = blocks[0]["units"][1]["g"]
+        self.assertEqual(st.unit(st.version[g])["text"], HIS)
+        d = ls.unit_json(FakeWriter(), st, g)
+        self.assertEqual(d.get("pn"), ["his", "him"])
+        self.assertEqual("".join(x for x in d["s"] if isinstance(x, str)), HIS)      # no sentence changes
+        # a sentence every copy writes alike carries no mark
+        self.assertNotIn("pn", ls.unit_json(FakeWriter(), st, blocks[0]["units"][0]["g"]))
+
+    def test_copies_that_agree_carry_no_mark(self):
+        blocks = [block("2:26-cv-00001|1", "2026-11-25", [S1, HIS]), block("2:25-cv-00003|1", "2025-06-01", [S1, HIS])]
+        st = ls.Standard("r12b6", blocks)
+        self.assertEqual(ls.pronoun_marks(st, blocks[0]["units"][1]["g"]), [])
+
+
+class CaseSentencesSweep(unittest.TestCase):
+    """Round 6, second sweep: sentences about the case that whole one-ruling sections carried into drafts."""
+
+    FOUND = (
+        # Judge Morgan, arbitration under the Convention
+        "The agreement provides for arbitration in a Convention signatory nation.",
+        "Second, the agreement provides for arbitration in a Convention signatory nation.",
+        "The second criterion is fulfilled, as Tennessee is located in the United States, a signatory nation to the Convention.",
+        "The agreement also satisfies the third prong, as it \u201carises out of a commercial legal relationship\u201d\u2014a "
+        "contract for insurance coverage.",
+        # Judge Brown, permissive abstention
+        "The fifth factor weighs against abstention because there will not be duplicative litigation if the case remains in "
+        "this Court.",
+        "Finally, the eighth factor weighs against abstention because there is not the possibility of an inconsistent result "
+        "if all matters are litigated in this Court.",
+        "Therefore, each of the eight factors is either neutral or weighs against abstention.",
+        # Judge Lemelle, Brillhart abstention
+        "The Court also possesses authority to grant declaratory relief, meeting the second prong of Orix.",
+        "The fourth factor does not weigh in favor of dismissal.",
+        "The fifth factor of convenience again does not weigh in favor of dismissal.",
+        # Judge Vance
+        "The second factor, whether the plaintiff filed suit in anticipation of a lawsuit filed by the defendant, weighs "
+        "against abstention.",
+    )
+    GENERAL = (
+        "If all four requirements are met, the court must order arbitration unless the agreement is \u201cnull and void, "
+        "inoperative or incapable of being performed.\u201d",
+        "If these four criteria are satisfied, \u201c[c]ourts are required to \u2018rigorously enforce arbitration agreements "
+        "according to their terms.\u2019\u201d",
+        "When the four factors required for the Convention are satisfied, \u201cthe Court is required to compel arbitration.\u201d",
+        "When a district court dismisses with prejudice all claims against a defendant, that defendant is no longer a party "
+        "to the litigation and thus meets the first requirement of Rule 54(b).",
+        "A court may abstain from exercising jurisdiction if any of these prongs are satisfied.",
+        "Dismissal of claims is the most severe sanction and is appropriate only if several factors are met.",
+        "The \u201cfair notice\u201d pleading requirement is met \u201cif the defendant sufficiently articulated the defense so "
+        "that the plaintiff was not a victim of unfair surprise.\u201d",
+        "When the cause of action relates to the defendant\u2019s purposeful contact with the forum, the \u201cminimum "
+        "contacts\u201d requirement is met.",
+        "The first factor is satisfied when the movant shows a substantial case on the merits.",
+        "Accordingly, when the other factors weigh strongly in favor of an injunction, \u201ca showing of some likelihood of "
+        "success on the merits will justify temporary injunctive relief.\u201d",
+        "The party seeking class certification bears the burden of demonstrating that the requirements of Rule 23 have been "
+        "satisfied.",
+        "An agreement in writing includes an arbitral clause in a contract signed by the parties.",
+    )
+
+    def test_a_part_of_a_test_found_met_and_a_factor_weighed(self):
+        for t in self.FOUND:
+            self.assertTrue(ls.applied(ls.outside_quotes(t)), t)
+            self.assertFalse(ls.usable(unit(t)), t)
+
+    def test_a_rule_about_a_part_of_a_test_stays(self):
+        for t in self.GENERAL:
+            self.assertFalse(ls.applied(ls.outside_quotes(t)), t)
+            self.assertTrue(ls.usable(unit(t)), t)
+
+    def test_this_is_a_case_of_some_kind(self):
+        for t in ("Although this is a diversity of citizenship case in which Louisiana law provides the substantive law, "
+                  "\u201cthe Federal Rules of Evidence govern the admissibility of evidence in the federal courts.\u201d",
+                  "This is a maritime personal injury case.", "This is an action for damages under the Jones Act."):
+            self.assertFalse(ls.usable(unit(t)), t)
+        for t in ("This is a case-by-case inquiry that turns on the facts.", "This is a heavy burden.",
+                  "This is a question of law for the court to decide."):
+            self.assertTrue(ls.usable(unit(t)), t)
+
+    def test_the_rulings_plan_and_what_the_parties_accept(self):
+        for t in ("The Court considers each of these steps in turn.", "The Court will address each factor in turn.",
+                  "As both parties acknowledge, the first three Trejo factors do not apply.",
+                  "The parties do not dispute that the agreement is in writing."):
+            self.assertFalse(ls.usable(unit(t)), t)
+        for t in ("A motion is decided on the papers unless the parties agree otherwise.",
+                  "The court considers each factor in turn when deciding whether to stay the action."):
+            self.assertTrue(ls.usable(unit(t)), t)
+
+    def test_the_tail_of_a_citation_and_a_heading_are_no_sentences(self):
+        for t in ("L. Rev. 954, 955 (1933)).", "552, 554 (1872)).", "July 24, 1998).", "I, \u00a7 2).",
+                  "Cir. 2024); Bolden v. City of Topeka, Kan., 441 F.3d 1129, 1148-49 (10th Cir. 2006)."):
+            self.assertTrue(ls.citation_fragment(unit(t)), t)
+            self.assertFalse(ls.usable(unit(t)), t)
+        # a sentence whose own citation closes one parenthesis too many, and a list numbered "1)", are sentences
+        for t in ("Rule 404(b) bars such evidence (with exceptions).", "The court may do so (and often does).",
+                  "See Fed. R. Evid. 404(b)(2).",
+                  "Legal conclusions must be supported by factual allegations. Id. (quoting Iqbal, 556 U.S. at 679)).",
+                  "Step 5: does the impairment prevent the claimant from performing any other work? See Wren, 925 F.2d at 125 "
+                  "(summarizing 20 C.F.R. \u00a7 404.1520(b)\u2013(f)) (2019)).",
+                  "The factors are: 1) the prejudice to the opposing party; 2) the length of the delay.",
+                  "The court weighs a) the importance of the testimony and b) the prejudice to the opposing party."):
+            self.assertFalse(ls.citation_fragment(unit(t)), t)
+        for t in ("B. \u00a7 1983 and the Qualified Immunity Claim.", "A. Motion to Dismiss Under Rule 12(b)(1).", "II. Legal Standard."):
+            self.assertTrue(ls.heading_unit(unit(t)), t)
+            self.assertFalse(ls.usable(unit(t)), t)
+        for t in ("A. No insurance contract delivered or issued for delivery in this state shall contain any condition "
+                  "depriving the courts of this state of jurisdiction.",
+                  "D. The provisions of Subsection A of this Section shall not prohibit a forum or venue selection clause "
+                  "in a policy form that is not subject to approval.",
+                  "Rule 56 governs summary judgment."):
+            self.assertFalse(ls.heading_unit(unit(t)), t)
+
+    def test_an_opening_clause_that_leans_on_the_sentence_before(self):
+        for t in ("If they are, the Court can \u201cdisregard\u201d their Louisiana citizenship in its jurisdictional analysis.",
+                  "If so, then the second inquiry is whether any federal statute or policy renders the claim non-arbitrable.",
+                  "When filed after, the motion falls under Rule 60(b).", "If not, the inquiry ends."):
+            self.assertTrue(ls.dangles(t), t)
+        for t in ("If the motion is filed within twenty-eight days of the judgment, the motion falls under Rule 59(e).",
+                  "If it is facially apparent that the claims exceed $75,000, the removal is proper.",
+                  "When a party moves for summary judgment, the court views the evidence in the light most favorable to the nonmovant.",
+                  "Once a scheduling order\u2019s deadline has passed, Rule 16(b) governs amendment of the pleadings."):
+            self.assertFalse(ls.dangles(t), t)
+
+
+class Round6Reading(unittest.TestCase):
+    """Faults found by reading the last builds of round 6 against the rulings."""
+
+    ANSWER = "If they are, the Court can disregard their Louisiana citizenship in its jurisdictional analysis of the case."
+    Q1 = "Both requirements turn on one question: whether the nondiverse defendants, Carey and Bazinet, are improperly joined."
+    Q2 = "The motion to remand turns on whether the forum defendant, a Louisiana pharmacy, was improperly joined in the suit."
+    FIRST = "The first inquiry is whether the party has agreed to arbitrate the dispute that the complaint raises."
+    THEN = "If so, then the second inquiry is whether any federal statute or policy renders the claim nonarbitrable."
+
+    def test_an_answer_stays_out_without_the_sentence_it_answers(self):
+        # Judge Long's improper-joinder draft had opened "If they are, the Court can “disregard” their Louisiana
+        # citizenship": each ruling asks its own question about its own defendants first
+        blocks = [block("2:25-cv-01807|18", "2026-07-24", [self.Q1, self.ANSWER, S1, S2]),
+                  block("2:24-cv-02304|27", "2025-06-17", [self.Q2, self.ANSWER, S1, S2])]
+        got = drafted(ls.Standard("joinder", blocks))
+        self.assertNotIn(self.ANSWER, got)
+        self.assertEqual(got, [S1, S2])
+
+    def test_an_answer_stays_after_the_sentence_it_answers(self):
+        blocks = [block("2:26-cv-00685|13", "2026-07-28", [S1, self.FIRST, self.THEN, S2]),
+                  block("2:25-cv-00100|20", "2025-06-17", [S1, self.FIRST, self.THEN, S2])]
+        st = ls.Standard("arbitration", blocks)
+        self.assertEqual(drafted(st), [S1, self.FIRST, self.THEN, S2])
+        gs = [u["g"] for u in blocks[0]["units"]]
+        # ... and goes when the draft does not hold that sentence right before it
+        self.assertEqual(ls.answered(st, [gs[0], gs[2], gs[3]]), [gs[0], gs[3]])
+        self.assertEqual(ls.answered(st, gs), gs)
+        for t in ("If it is clear from the record, the court may dismiss.", "If the movant carries its burden, the burden shifts.",
+                  "When they are properly joined, the Court considers their citizenship.", "If so ordered, the party must respond."):
+            self.assertFalse(ls.ANSWER_OPEN_RE.match(t), t)
+        for t in ("If it does not, the motion must be denied.", "“If not, the inquiry ends.”",
+                  "When filed after, the motion falls under Rule 60(b)."):
+            self.assertTrue(ls.ANSWER_OPEN_RE.match(t), t)
+
+    def test_a_paragraph_starts_where_the_rulings_next_section_starts(self):
+        # one ruling, two sections on the standard; the second opens with a sentence about the case, which the draft
+        # leaves out: the next sentence starts a paragraph (Judge Lemelle's abstention draft had run the two together)
+        about = "Here, the trustee filed the adversary proceeding two years after the plan was confirmed by the court."
+        first = block("2:25-cv-00533|28", "2025-10-10", [S1, S2])
+        second = block("2:25-cv-00533|28", "2025-10-10", [about, S3, X])
+        second["units"][0]["specific"] = True
+        st = ls.Standard("abstain", [first, second])
+        order = [u["g"] for u in first["units"]] + [u["g"] for u in second["units"][1:]]
+        self.assertEqual(st.breaks(order), [False, False, True, False])
+        # a draft sentence before it in its paragraph: no break
+        second2 = block("2:25-cv-00533|28", "2025-10-10", [W1, S3, X])
+        st = ls.Standard("abstain", [block("2:25-cv-00533|28", "2025-10-10", [S1, S2]), second2])
+        order = [u["g"] for u in st.blocks[0]["units"]] + [u["g"] for u in second2["units"]]
+        self.assertEqual(st.breaks(order), [False, False, True, False, False])
+        # two rulings, neither holding both sentences: the wording's own place decides, as before
+        a = block("2:26-cv-00001|1", "2026-09-01", [S1, S2])
+        b = block("2:25-cv-00002|1", "2025-09-01", [about, S3])
+        b["units"][0]["specific"] = True
+        st = ls.Standard("abstain", [a, b])
+        order = [u["g"] for u in a["units"]] + [b["units"][1]["g"]]
+        self.assertEqual(st.breaks(order), [False, False, False])
+
+    def test_a_condition_on_what_the_court_finds_is_a_rule(self):
+        for t in ("If the Court finds the parties agreed to arbitrate, it must then proceed to the second step of the analysis.",
+                  "Once the Court finds that a valid agreement exists, the burden shifts to the party opposing arbitration.",
+                  "Both motions must be denied if the Court finds that there is a genuine dispute of material fact."):
+            self.assertFalse(ls.FINDING_RE.search(t), t)
+            self.assertTrue(ls.usable(unit(t)), t)
+        for t in ("The Court finds that the parties agreed to arbitrate.", "Because the Court finds no error, the motion fails.",
+                  "Even if the Court finds that the clause applies, the defense was waived by the delay of two years."):
+            self.assertTrue(ls.FINDING_RE.search(t), t)
+            self.assertFalse(ls.usable(unit(t)), t)
+
+    def test_the_forums_long_arm_statute_is_no_word_of_the_case(self):
+        t = ("Here, Louisiana\u2019s long-arm statute extends jurisdiction to the constitutional limit, providing that a court "
+             "\u201cmay exercise personal jurisdiction over a nonresident on any basis consistent with . . . the Constitution.\u201d")
+        self.assertFalse(ls.HERE_RE.search(ls.outside_quotes(t)))
+        self.assertTrue(ls.usable(unit(t)))
+        for about in ("Here, Louisiana\u2019s long-arm statute does not reach the insurer.", "Here, the clause is mandatory.",
+                      "The clause here is mandatory."):
+            self.assertTrue(ls.HERE_RE.search(ls.outside_quotes(about)), about)
+
+    RULE = "Rule 41(b) provides that a defendant may move to dismiss the action if the plaintiff fails to prosecute it."
+    AUTH = "This authority is based on the power of district courts to manage their own affairs and their dockets."
+    WITH = "A dismissal is with prejudice if the statute of limitations may prevent the party from refiling the suit."
+
+    def lean_blocks(self, newest, newest_paras=None):
+        return [block("2:23-cv-02951|22", "2025-01-06", newest, paras=newest_paras),
+                block("2:22-cv-05038|26", "2024-05-01", [self.RULE, self.WITH, S1, S2], paras=[0, 1, 1, 1]),
+                block("2:22-cv-03277|23", "2023-05-09", [self.RULE, self.WITH, S1, S2], paras=[0, 1, 1, 1])]
+
+    def test_a_leaning_sentence_stays_next_to_the_sentence_it_follows(self):
+        # Judge Fallon's Rule 41(b) draft had "A dismissal is with prejudice ..." between the rule's words and "This
+        # authority is based on ...", which the newest ruling writes right after the rule
+        blocks = self.lean_blocks([self.RULE, self.AUTH, S1, S2])
+        st = ls.Standard("r41b", blocks)
+        g = {u["text"]: u["g"] for b in blocks for u in b["units"]}
+        apart = [g[self.RULE], g[self.WITH], g[self.AUTH], g[S1], g[S2]]
+        self.assertEqual(ls.lean_close(st, apart), [g[self.RULE], g[self.AUTH], g[self.WITH], g[S1], g[S2]])
+        # a sentence that does not lean stays where the order puts it
+        self.assertEqual(ls.lean_close(st, [g[self.RULE], g[self.WITH], g[S1], g[S2]]), [g[self.RULE], g[self.WITH], g[S1], g[S2]])
+
+    def test_a_leaning_sentence_stays_where_a_ruling_states_it(self):
+        # a ruling states it after the sentence the order puts before it
+        blocks = self.lean_blocks([self.RULE, self.AUTH, S1, S2])
+        blocks.append(block("2:21-cv-00009|9", "2021-03-01", [self.RULE, self.WITH, self.AUTH, S1]))
+        st = ls.Standard("r41b", blocks)
+        g = {u["text"]: u["g"] for b in blocks for u in b["units"]}
+        apart = [g[self.RULE], g[self.WITH], g[self.AUTH], g[S1], g[S2]]
+        self.assertEqual(ls.lean_close(st, apart), apart)
+        # the judge starts a paragraph between the two
+        blocks = self.lean_blocks([self.RULE, self.AUTH, S1, S2], [0, 1, 1, 1])
+        st = ls.Standard("r41b", blocks)
+        g = {u["text"]: u["g"] for b in blocks for u in b["units"]}
+        apart = [g[self.RULE], g[self.WITH], g[self.AUTH], g[S1], g[S2]]
+        self.assertEqual(ls.lean_close(st, apart), apart)
+
+    def test_the_order_on_a_report_is_no_standard(self):
+        # Judge Vance's draft on review of a report had been the two sentences of the orders adopting one: "No party
+        # objected to the R&R. ... The Court adopts the R&R as its opinion."
+        for about in ("No party objected to the R&R.", "No objection was filed.", "No objections have been filed.",
+                      "No party has filed an objection to the report.", "Therefore, the Court adopts the R&R as its opinion.",
+                      "Therefore, the Court adopts Magistrate Judge North\u2019s R&R as its opinion.",
+                      "The Court hereby approves and adopts the Report and Recommendation."):
+            self.assertTrue(ls.FINDING_RE.search(about), about)
+            self.assertFalse(ls.usable(unit(about)), about)
+        for rule in ("When no timely objection is filed, the court need only satisfy itself that there is no clear error on "
+                     "the face of the record.",
+                     "The Court applies de novo review to the parts of the R&R to which the parties objected.",
+                     "The Court is limited to plain-error review of any part of the R&R not subject to a proper objection.",
+                     "A district court may adopt the report and recommendation when no party objects to it."):
+            self.assertFalse(ls.FINDING_RE.search(rule), rule)
+            self.assertTrue(ls.usable(unit(rule)), rule)
+
+    def test_the_courts_plan_and_a_party_named_after_that(self):
+        # the last sentence of Judge Morgan's preliminary-injunction section, once that section became the draft
+        plan = ("Although the Court notes that Plaintiff\u2019s failure to demonstrate a substantial likelihood of success on "
+                "the merits precludes the issuance of a preliminary injunction, the Court will nonetheless briefly address "
+                "the remaining requirements for a preliminary injunction.")
+        self.assertTrue(ls.FINDING_RE.search(plan))
+        self.assertTrue(ls.ROLE_NAME_RE.search(plan))
+        for about in (plan, "The Court will therefore consider the requirements together.",
+                      "Further, the Court notes that Plaintiff has already filed an Amended Complaint.",
+                      "The record does not reflect that Defendants complied with this procedural prerequisite."):
+            self.assertFalse(ls.usable(unit(about)), about)
+        for rule in ("The Court will not \u201cpre-try\u201d the case, but the Court may, in its discretion, \u201cpierce the "
+                     "pleadings\u201d and consider summary judgment type evidence.",
+                     "If the movant makes a prima facie showing, the Court will then assess six factors to determine the "
+                     "necessity of the default judgment.",
+                     "The rule requires that a plaintiff plead facts that state a claim to relief that is plausible."):
+            self.assertTrue(ls.usable(unit(rule)), rule)
+
+    BK = ["Federal Rule of Civil Procedure 59(a)(1)(B), made applicable to bankruptcies via Federal Rule of Bankruptcy "
+          "Procedure 9023, permits a court to grant a new trial after a nonjury trial for any reason recognized in equity.",
+          "A motion for a new trial in a nonjury case must be based on a manifest error of law or a mistake of fact."]
+    GEN = ["Rule 59(a)(1)(A) provides that a new trial may be granted after a jury trial for any reason recognized at law.",
+           "A district court has discretion to grant a new trial when it is necessary to prevent an injustice to a party."]
+
+    def new_trial(self, newest):
+        blocks = [block("2:26-cv-00765|11", "2026-10-16", newest), block("2:23-cv-04129|189", "2026-05-08", self.GEN)]
+        for b in blocks:
+            b["topic"] = "newtrial"
+        return ls.Standard("newtrial", blocks)
+
+    def test_a_section_for_another_procedure_comes_after_the_general_one(self):
+        # Judge Morgan's new-trial draft had been the section of a bankruptcy appeal (In re Coupel), the newest ruling
+        st = self.new_trial(self.BK)
+        self.assertEqual(drafted(st), self.GEN)
+        self.assertEqual([rid for rid, _gs in st.fb_rank], ["2:23-cv-04129|189", "2:26-cv-00765|11"])
+        gs = {rid: g for rid, g in st.fb_rank}
+        self.assertTrue(ls.other_procedure(st, gs["2:26-cv-00765|11"]))
+        self.assertFalse(ls.other_procedure(st, gs["2:23-cv-04129|189"]))
+        # without the words of another procedure the newest of two like sections stays first
+        plain = ["Rule 59 permits a court to grant a new trial after a nonjury trial for any reason recognized in equity.",
+                 self.BK[1]]
+        st = self.new_trial(plain)
+        self.assertEqual(drafted(st), plain)
+        for t in ("made applicable to bankruptcies via Federal Rule of Bankruptcy Procedure 9023",
+                  "applicable in adversary proceedings", "Bankruptcy Rule 7056 incorporates Rule 56",
+                  "under Supplemental Rule F(9)", "in a limitation action"):
+            self.assertTrue(ls.OTHER_PROCEDURE_RE.search(t), t)
+        for t in ("the law applicable to the claim", "a rule applicable to all civil actions"):
+            self.assertFalse(ls.OTHER_PROCEDURE_RE.search(t), t)
+
+
+if __name__ == "__main__":
+    unittest.main()
