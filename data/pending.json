@@ -1,4 +1,4 @@
-{"v":1,"built":"2026-12-26","as_of":"2026-09-30","fjc_modified":"Tue, 24 Nov 2026 13:05:21 GMT","fjc_pending":1859,"top":"2:26-cv-02214","cases":[
+{"v":1,"built":"2026-12-27","as_of":"2026-09-30","fjc_modified":"Tue, 24 Nov 2026 13:05:21 GMT","fjc_pending":1859,"top":"2:26-cv-02214","cases":[
 ["2:16-cv-00459","NJB","Bukaske et al v. Norman et al","2026-02-27",440,"f"],
 ["2:16-cv-14197","JTM","Klock v. Sanofi S.a., Et Al","2016-08-26",367,"f"],
 ["2:16-cv-16938","JTM","Couvillier v. Sanofi S.a., Et Al","2016-12-07",367,"f"],
@@ -1269,7 +1269,6 @@
 ["2:26-cv-01596","WBV","Massey v. USA","2026-07-20",510,"f"],
 ["2:26-cv-01598","NJB","Lucineo v. Gretna Village Investments, LLC","2026-07-21",446,"f"],
 ["2:26-cv-01599","LMA","Ambo v. Van Halen et al","2026-07-20",555,"f"],
-["2:26-cv-01600","BWA","Roussell v. National Consumer Telecommunications and Utility Exchange, Inc et al","2026-07-20",480,"f"],
 ["2:26-cv-01601","BSL","Roussell v. CHEX Systems, Inc et al","2026-07-20",480,"f"],
 ["2:26-cv-01602","WBV","Giles et al v. Tregre et al","2026-07-20",440,"f"],
 ["2:26-cv-01603","BWA","Craig v. Gegenheimer et al","2026-07-20",440,"f"],
@@ -2176,6 +2175,7 @@
 ["2:26-cv-01443","2026-10-26","Case Transferred Out - District AND Order Adopting Report and Recommendations","SSV"],
 ["2:25-cv-01697","2026-10-27","Order Dismissing Case","BWA"],
 ["2:25-cv-02389","2026-10-27","Judgment AND ~Util - Terminate Motions","BSL"],
+["2:26-cv-01600","2026-10-27","Notice of Voluntary Dismissal","BWA"],
 ["2:25-cv-01758","2026-10-28","Order on Motion in Limine AND Pretrial Conference AND ~Util - Terminate Civil Case","ILRL"],
 ["2:25-cv-01271","2026-10-29","Order Dismissing Case","EEF"],
 ["2:25-cv-02080","2026-10-29","Terminated (CourtListener)","CJB"],
