@@ -813,7 +813,6 @@
 ["2:26-cv-00444","NJB","Labat et al v. Anco Insulations, Inc. et al","2026-03-02",368,"f"],
 ["2:26-cv-00446","BSL","Hammonds v. General Motors, LLC","2026-03-02",190,"f"],
 ["2:26-cv-00459","ASJ","Sanders v. Smith et al","2026-03-02",440,"f"],
-["2:26-cv-00465","GGG","Gibson v. Women with a Vision et al","2026-03-02",445,"f"],
 ["2:26-cv-00468","NJB","Kudr v. Zenith Logistics LLC, et al","2026-03-04",365,"f"],
 ["2:26-cv-00470","JTM","Boudion v. United States of America et al","2026-03-04",350,"f"],
 ["2:26-cv-00471","ILRL","Alack et al v. Lieu et al","2026-03-04",350,"f"],
@@ -2350,7 +2349,8 @@
 ["2:26-cv-00753","2026-12-23","Case Transferred Out - District","JCZ"],
 ["2:16-cv-17495","2026-12-28","Stipulation and Order of Dismissal","JTM"],
 ["2:25-cv-02039","2026-12-28","Order Dismissing Case","SM"],
-["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"]
+["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"],
+["2:26-cv-00465","2026-12-28","Order Dismissing Case","GGG"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2726,5 +2726,7 @@
 ["2:21-cv-00716","2026-12-28","p","Stipulation of Dismissal","11"],
 ["2:25-cv-02039","2026-12-28","c","Order Dismissing Case","41"],
 ["2:25-cv-02234","2026-12-28","c","Order Dismissing Case","54"],
+["2:26-cv-00465","2026-12-28","c","Order Dismissing Case","35"],
+["2:26-cv-02096","2026-12-28","r","Order Reopening Case","29"],
 ["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"]
 ]}
