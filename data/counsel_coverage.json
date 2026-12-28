@@ -1,17 +1,17 @@
 {
  "v": 1,
- "updated": "2026-12-27T20:27-06:00",
+ "updated": "2026-12-27T20:42-06:00",
  "tracked": {
   "total": 7920,
   "with_attorney": 5879,
   "with_plaintiff_counsel": 5233,
   "with_defense_counsel": 4608,
   "with_both": 3980,
-  "with_firm": 1449,
+  "with_firm": 1450,
   "pro_se_cases": 94,
   "by_method": {
    "docket_text": 694,
-   "courtlistener_parties": 34,
+   "courtlistener_parties": 35,
    "ia_docket_json": 0,
    "document_signature": 700,
    "civil_cover_sheet": 9,
@@ -27,7 +27,7 @@
     "cases": 341
    },
    "courtlistener_parties": {
-    "relationships": 680,
+    "relationships": 684,
     "cases": 1
    },
    "ia_docket_json": {
@@ -59,7 +59,7 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 29026,
+    "relationships": 29010,
     "cases": 3892
    }
   },
@@ -70,7 +70,7 @@
   "pro_se_only": 35,
   "no_information": 0,
   "awaiting": 2006,
-  "relationships": 37982,
+  "relationships": 37991,
   "relationships_low": 357
  },
  "all": {
@@ -79,11 +79,11 @@
   "with_plaintiff_counsel": 5460,
   "with_defense_counsel": 4765,
   "with_both": 4094,
-  "with_firm": 1696,
+  "with_firm": 1697,
   "pro_se_cases": 108,
   "by_method": {
    "docket_text": 803,
-   "courtlistener_parties": 40,
+   "courtlistener_parties": 41,
    "ia_docket_json": 107,
    "document_signature": 922,
    "civil_cover_sheet": 10,
@@ -99,7 +99,7 @@
     "cases": 343
    },
    "courtlistener_parties": {
-    "relationships": 759,
+    "relationships": 763,
     "cases": 2
    },
    "ia_docket_json": {
@@ -131,7 +131,7 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 29026,
+    "relationships": 29010,
     "cases": 3892
    }
   },
@@ -142,7 +142,7 @@
   "pro_se_only": 41,
   "no_information": 1117,
   "awaiting": 2017,
-  "relationships": 42936,
+  "relationships": 42945,
   "relationships_low": 846
  },
  "sweeps": {
@@ -191,5 +191,5 @@
   "new_items": "2026-12-27"
  },
  "opinion_texts_read": 8740,
- "cl_calls_24h": 22
+ "cl_calls_24h": 17
 }
