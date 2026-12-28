@@ -612,7 +612,6 @@
 ["2:25-cv-02220","EEF","Blackman v. Mamco Harvey LLC et al","2025-10-29",190,"f"],
 ["2:25-cv-02225","ILRL","Sporl v. Harrell et al","2025-10-30",110,"f"],
 ["2:25-cv-02233","DJP","Schneider v. Taylor Seidenbach et al","2025-10-31",368,"f"],
-["2:25-cv-02234","EEF","Volter v. James Marine Hahnville, LLC et al","2025-10-31",340,"f"],
 ["2:25-cv-02238","BSL","Gly-Tech Services, Inc. v. BH Energy Services, LLC et al","2025-10-31",880,"f"],
 ["2:25-cv-02239","DJP","Taylor v. Treasure Chest Casino, L.L.C.","2025-10-31",360,"f"],
 ["2:25-cv-02250","DJP","Smith v. Hancock Whitney Bank","2025-10-31",890,"f"],
@@ -1885,7 +1884,6 @@
 ["2:26-cv-02625","BSL","Scottsdale Insurance Company v. NOLA Sprays, LLC, et al","2026-11-16","","n"],
 ["2:26-cv-02628","EEF","LabMar Inland, LLC v. Genesis Marine, LLC of Delaware","2026-11-17","","n"],
 ["2:26-cv-02631","","Fricke v. Lopinto","2026-11-17","","n"],
-["2:26-cv-02632","LMA","Sampson et al v. State Farm Fire and Casualty Company","2026-11-17","","n"],
 ["2:26-cv-02635","GGG","Hills v. The Coca-Cola Company","2026-11-17","","n"],
 ["2:26-cv-02636","NJB","Lumumba v. Malleus Maleficarum and Alabama Human Life Protection Act 2019","2026-11-16","","n"],
 ["2:26-cv-02637","LMA","Jones v. Reese","2026-11-17","","n"],
@@ -2349,7 +2347,8 @@
 ["2:25-cv-01042","2026-12-22","Judgment","BWA"],
 ["2:26-cv-00272","2026-12-22","Order Dismissing Case","WJC"],
 ["2:25-cv-00922","2026-12-23","Order Dismissing Case","GGG"],
-["2:26-cv-00753","2026-12-23","Case Transferred Out - District","JCZ"]
+["2:26-cv-00753","2026-12-23","Case Transferred Out - District","JCZ"],
+["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2721,5 +2720,7 @@
 ["2:26-cv-01123","2026-12-23","p","Stipulation of Dismissal","15"],
 ["2:26-cv-02632","2026-12-23","p","Stipulation of Dismissal","6"],
 ["2:26-cv-02635","2026-12-23","p","Notice of Voluntary Dismissal","5"],
-["2:21-cv-00716","2026-12-28","p","Stipulation of Dismissal","11"]
+["2:21-cv-00716","2026-12-28","p","Stipulation of Dismissal","11"],
+["2:25-cv-02234","2026-12-28","c","Order Dismissing Case","54"],
+["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"]
 ]}
