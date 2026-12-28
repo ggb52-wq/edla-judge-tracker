@@ -567,7 +567,6 @@
 ["2:25-cv-02028","GGG","United States of America v. Bridges","2025-09-29",190,"f"],
 ["2:25-cv-02031","JTM","Kelley v. Rogow et al","2025-09-29",360,"f"],
 ["2:25-cv-02032","NJB","U.S. Equal Employment Opportunity Commission v. Coca-Cola Bottling Company United, Inc.","2025-11-21",445,"f"],
-["2:25-cv-02039","SM","3612 Edenborn, LLC v. Chaucer Insurance Company DAC","2025-09-30",110,"f"],
 ["2:25-cv-02040","BWA","United States of America v. Paige et al","2025-09-30",870,"f"],
 ["2:25-cv-02042","JCZ","Price v. Evolve Bancorp Inc. et al","2025-09-30",440,"f"],
 ["2:25-cv-02043","JTM","Johnson v. National Railroad Passenger Corporation (Amtrak)","2025-09-30",330,"f"],
@@ -2082,6 +2081,8 @@
 ["2:26-cv-02920","","King George Estates Homeowners Association, Inc. et al","","","n"],
 ["2:26-cv-02922","","Sylve v. Lopinto","","","n"],
 ["2:26-cv-02925","","Hornsby v. General Motors, LLC","","","n"],
+["2:26-cv-02927","","Tenth Wheel, LLC v. Vaughn et al","","","n"],
+["2:26-cv-02928","","Wuerch v. Doordash, Inc. et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2348,6 +2349,7 @@
 ["2:25-cv-00922","2026-12-23","Order Dismissing Case","GGG"],
 ["2:26-cv-00753","2026-12-23","Case Transferred Out - District","JCZ"],
 ["2:16-cv-17495","2026-12-28","Stipulation and Order of Dismissal","JTM"],
+["2:25-cv-02039","2026-12-28","Order Dismissing Case","SM"],
 ["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
@@ -2722,6 +2724,7 @@
 ["2:26-cv-02635","2026-12-23","p","Notice of Voluntary Dismissal","5"],
 ["2:16-cv-17495","2026-12-28","c","Stipulation and Order of Dismissal","9"],
 ["2:21-cv-00716","2026-12-28","p","Stipulation of Dismissal","11"],
+["2:25-cv-02039","2026-12-28","c","Order Dismissing Case","41"],
 ["2:25-cv-02234","2026-12-28","c","Order Dismissing Case","54"],
 ["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"]
 ]}
