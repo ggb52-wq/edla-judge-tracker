@@ -2136,11 +2136,5 @@
 {"at":"2026-12-15T11:20-06:00","case":"2:26-cv-01734","doc":"5","event":"Docket Call","title":"Jones v. Larry et al","judge":"LMA"},
 {"at":"2026-12-15T11:16-06:00","case":"2:26-cv-02491","doc":"55","event":"Answer to Crossclaim","title":"Pitre et al v. Huntington Ingalls Incorporated, et al","judge":"EEF"},
 {"at":"2026-12-15T11:16-06:00","case":"2:26-cv-00772","doc":"16","event":"Order Referring Motion","title":"Gehlbach v. Social Security Administration","judge":"LMA"},
-{"at":"2026-12-15T11:06-06:00","case":"2:26-cv-01310","doc":"12","event":"Order on Motion to Enroll as Counsel of Record","title":"Woods v. Nordstrom, Inc.","judge":"NJB"},
-{"at":"2026-12-15T10:59-06:00","case":"2:25-cv-00533","doc":"71","event":"Dismiss Party","title":"Nichols et al v. Whitney Oil & Gas, LLC et al","judge":"NJB"},
-{"at":"2026-12-15T10:53-06:00","case":"2:26-cv-02843","doc":"","event":"Initial Case Assignment","title":"Ross et al v. Jefferson et al","judge":""},
-{"at":"2026-12-15T10:53-06:00","case":"2:21-cv-01788","doc":"69","event":"Order on Motion for Miscellaneous Relief","title":"Banks  v. Hooper et al","judge":"ILRL"},
-{"at":"2026-12-15T10:52-06:00","case":"2:26-cv-01850","doc":"31","event":"Response/Memorandum in Opposition to Motion","title":"Kavanaugh v. Pool Warehouse, LLC","judge":"LMA"},
-{"at":"2026-12-15T10:50-06:00","case":"2:26-cv-02129","doc":"33","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Hambrick v. Walgreen Co.","judge":"BWA"},
-{"at":"2026-12-15T10:50-06:00","case":"2:26-cv-02129","doc":"33","event":"Order","title":"Hambrick v. Walgreen Co.","judge":"BWA"}
+{"at":"2026-12-15T11:06-06:00","case":"2:26-cv-01310","doc":"12","event":"Order on Motion to Enroll as Counsel of Record","title":"Woods v. Nordstrom, Inc.","judge":"NJB"}
 ]
