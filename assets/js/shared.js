@@ -96,9 +96,9 @@ const opinionLink = (o, kind) => (kind === 'pdf' ? o.pdf : kind === 'page' ? o.u
 const recordLink = (o) => REPO + '/issues/new?template=outcome.yml&title=' + encodeURIComponent('Outcome: ' + o.case + ' doc ' + o.doc)
   + '&case=' + encodeURIComponent(o.case) + '&doc=' + encodeURIComponent(o.doc);
 
-const PAGES = ['today', 'library', 'kit', 'judges', 'judge', 'compare', 'cases', 'case', 'notices', 'activity', 'calendar', 'opinions', 'motions', 'trials', 'counsel', 'magistrates', 'magistrate', 'log', 'standard', 'citations'];
+const PAGES = ['today', 'library', 'kit', 'judges', 'judge', 'compare', 'cases', 'case', 'notices', 'activity', 'calendar', 'opinions', 'motions', 'trials', 'counsel', 'magistrates', 'magistrate', 'log', 'standard', 'citations', 'splits'];
 // The menu: Today, Judges, Counsel, My cases, Motions, and Library, which holds the reference pages.
-const NAV = { today: 'today', judges: 'judges', judge: 'judges', compare: 'judges', cases: 'cases', case: 'cases', counsel: 'counsel', motions: 'motions', library: 'library', kit: 'library', notices: 'library', activity: 'library', calendar: 'library', opinions: 'library', trials: 'library', magistrates: 'library', magistrate: 'library', log: 'library', standard: 'library', citations: 'judges' };
+const NAV = { today: 'today', judges: 'judges', judge: 'judges', compare: 'judges', cases: 'cases', case: 'cases', counsel: 'counsel', motions: 'motions', library: 'library', kit: 'library', notices: 'library', activity: 'library', calendar: 'library', opinions: 'library', trials: 'library', magistrates: 'library', magistrate: 'library', log: 'library', standard: 'library', citations: 'judges', splits: 'library' };
 const VIEWS = [['orders', 'Civil orders'], ['opinions', 'Written opinions'], ['outcomes', 'Motion rulings'], ['ranked', 'Judges in order'], ['pending', 'Pending cases'], ['appeals', 'Fifth Circuit'], ['weekdays', 'Orders by weekday'], ['hours', 'Orders by hour']];
 // Addresses from the earlier, tabbed layout still open the matching page.
 // The Requirements and Trade secrets pages were removed Nov. 6, 2026; their addresses open Home.
@@ -133,9 +133,22 @@ function citToParams(c, p) {
   else { if (c.measure && c.measure !== 'fre') p.set('measure', c.measure); if (c.year) p.set('year', c.year); }
   return p;
 }
+// #splits?judge=BSL&area=Insurance&motion=r56&status=conflict&q=LIGA&id=liga-substitution: questions on which the
+// court's judges have disagreed (assets/js/splits.js, data/splits.json).
+const SP_STATUS = { conflict: 'Direct conflict', approach: 'Difference in approach', resolved: 'Resolved' };
+const spEmpty = () => ({ judge: '', area: '', motion: '', status: '', q: '', id: '' });
+function spFromParams(p) {
+  const j = p.get('judge') || ''; const st = p.get('status') || ''; const id = p.get('id') || '';
+  return { judge: /^[A-Z]{2,5}$/.test(j) ? j : '', area: (p.get('area') || '').slice(0, 60), motion: /^[a-z0-9]{2,20}$/.test(p.get('motion') || '') ? p.get('motion') : '',
+    status: Object.hasOwn(SP_STATUS, st) ? st : '', q: (p.get('q') || '').slice(0, 120), id: /^[a-z0-9-]{1,80}$/.test(id) ? id : '' };
+}
+function spToParams(c, p) {
+  ['judge', 'area', 'motion', 'status', 'q', 'id'].forEach((k) => { if (c[k]) p.set(k, c[k]); });
+  return p;
+}
 const state = { page: 'today', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
   mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
-  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300, date: '' }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, std: stdEmpty(), cit: citEmpty(), editor: false, data: null, stats: null, cases: [], pages: {} };
+  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300, date: '' }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, std: stdEmpty(), cit: citEmpty(), sp: spEmpty(), editor: false, data: null, stats: null, cases: [], pages: {} };
 const editorParam = new URLSearchParams(location.search).get('editor');
 if (editorParam === '1' || editorParam === '0') store.set('edla-editor', editorParam);
 state.editor = store.get('edla-editor') === '1';
@@ -422,6 +435,7 @@ function readHash() {
   if (page === 'magistrate') { const m = magCode(parts[1]); if (m !== state.mag) { state.mag = m; state.mtab = ''; state.mgLimit = 25; state.mgAll = false; } }
   if (page === 'standard') state.std = stdFromParams(p, judgeCode);
   if (page === 'citations') state.cit = citFromParams(p);
+  if (page === 'splits') state.sp = spFromParams(p);
   // #motions/r56?judge=BSL&motion=partial&cases=insurance&decided=2025 is one kind of motion; #motions/pending is the
   // list of motions awaiting a ruling (the page's earlier form, which an address with view= still opens).
   if (page === 'motions') {
@@ -448,6 +462,7 @@ function hashFor(page, o = {}) {
     if (c.view && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); if ((c.atty || c.firm) && c.vs) p.set('vs', c.vs); }
   if (page === 'standard' && o.std) stdToParams(o.std, p);
   if (page === 'citations' && o.cit) citToParams(o.cit, p);
+  if (page === 'splits' && o.sp) spToParams(o.sp, p);
   if (page === 'trials' && o.tr) { if (o.tr.q) p.set('q', o.tr.q); if (o.tr.judge) p.set('judge', o.tr.judge); if (o.tr.view && o.tr.view !== 'closed') p.set('view', o.tr.view); }
   if (page === 'motions') {
     const m = o.mo || { type: 'r12' }; path += '/' + (m.type || 'r12');
@@ -457,7 +472,7 @@ function hashFor(page, o = {}) {
   if (state.period) p.set('period', state.period);
   return '#' + path + (p.toString() ? '?' + p : '');
 }
-const currentHash = () => hashFor(state.page, { caseId: state.caseId, mag: state.mag, judge: state.judge, cmp: state.cmp, view: state.view === 'orders' ? '' : state.view, rankBy: state.rankBy, f: state.f, mt: state.mt, mo: state.mo, act: state.act, cal: state.cal, tr: state.tr, cn: state.cn, std: state.std, cit: state.cit,
+const currentHash = () => hashFor(state.page, { caseId: state.caseId, mag: state.mag, judge: state.judge, cmp: state.cmp, view: state.view === 'orders' ? '' : state.view, rankBy: state.rankBy, f: state.f, mt: state.mt, mo: state.mo, act: state.act, cal: state.cal, tr: state.tr, cn: state.cn, std: state.std, cit: state.cit, sp: state.sp,
   jtab: state.page === 'judge' ? state.jtab : '', tab: state.page === 'judge' && state.jtab === 'requirements' && (state.pages[state.judge] || { sections: [] }).sections.some((x) => slug(x.title) === state.rtab) ? state.rtab : '' });
 const slug = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const judgeHref = (code) => hashFor('judge', { judge: code });
@@ -1028,4 +1043,4 @@ const RAW = /\.github\.io$/.test(location.hostname) ? 'https://raw.githubusercon
 
 // A page's own style sheet goes in before the design system's sheet (assets/system.css, #sys-css), which governs last.
 const cssIn = (link) => { const sys = document.getElementById('sys-css'); if (sys) sys.before(link); else document.head.append(link); return link; };
-export { $, cssIn, STD_CITES, stdEmpty, stdFromParams, stdToParams, ACTIVE_DAYS, ACT_KINDS, CASE_GROUPS, CATS, CL, CL_PDF, CN_SIDE_CODE, DAYS_LONG, FEW, GOV_PDF, GROUPS, JRANKS, JUDGE_LIST, KNOWN, LEGACY, LOCAL_RULES, MCATS, MCAT_LONG, MON, MO_SUBS, NAV, OC_SEGS, OUTCOMES, PAGES, PAGE_BINS, RAW, RELIEF_RE, SAFE_URL, SUBMIT_LEAD_DAYS, TABLES, VIEWS, activeByJudge, addDays, axisStyle, blockEl, buildCases, cap, catLabel, category, compute, css, ctToday, dayColumns, daysBetween, docKind, drawRules, drawTable, el, emptyChart, emptyFinder, fact, family, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, inkOn, isDate, isFresh, isMotion, isWorkday, iso, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, medFoot, median, meritsOf, monthColumns, motionCategory, motionKind, normCase, nowStamp, numLink, ocBar, ocColor, ocMatch, ocVar, opinionLink, ord, outcomePill, pageCount, pctOf, placeText, plural, readHash, readJson, recordLink, saveWatch, sectionOf, segBars, segText, setHead, sinceWhen, slug, sparkline, splitEvents, state, store, strip, sumFoot, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, watchList, wireTable, wordPattern, words, writeHash, zeroCats };
+export { $, cssIn, SP_STATUS, spEmpty, STD_CITES, stdEmpty, stdFromParams, stdToParams, ACTIVE_DAYS, ACT_KINDS, CASE_GROUPS, CATS, CL, CL_PDF, CN_SIDE_CODE, DAYS_LONG, FEW, GOV_PDF, GROUPS, JRANKS, JUDGE_LIST, KNOWN, LEGACY, LOCAL_RULES, MCATS, MCAT_LONG, MON, MO_SUBS, NAV, OC_SEGS, OUTCOMES, PAGES, PAGE_BINS, RAW, RELIEF_RE, SAFE_URL, SUBMIT_LEAD_DAYS, TABLES, VIEWS, activeByJudge, addDays, axisStyle, blockEl, buildCases, cap, catLabel, category, compute, css, ctToday, dayColumns, daysBetween, docKind, drawRules, drawTable, el, emptyChart, emptyFinder, fact, family, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, groupedColumns, hashFor, hourClock, inkOn, isDate, isFresh, isMotion, isWorkday, iso, joinAnd, judgeHref, judgesAlpha, kpi, later, legendItem, lineChart, linkKind, magData, mcatLabel, medFoot, median, meritsOf, monthColumns, motionCategory, motionKind, normCase, nowStamp, numLink, ocBar, ocColor, ocMatch, ocVar, opinionLink, ord, outcomePill, pageCount, pctOf, placeText, plural, readHash, readJson, recordLink, saveWatch, sectionOf, segBars, segText, setHead, sinceWhen, slug, sparkline, splitEvents, state, store, strip, sumFoot, textMatch, tipHide, tipShow, todayIso, typeMatch, utc, watchList, wireTable, wordPattern, words, writeHash, zeroCats };

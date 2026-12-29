@@ -19,8 +19,9 @@ import { askWire, omnibox, omnis } from './command.js';
 import { initAccount } from './account.js';
 import { renderStandard } from './standard.js';
 import { renderCitations } from './writing.js';
+import { renderSplits } from './splits.js';
 // ------------------------------------------------------------ render
-const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog, standard: renderStandard, citations: renderCitations };
+const RENDER = { today: renderToday, library: renderLibrary, kit: renderKit, judges: renderJudges, judge: renderJudge, compare: renderCompare, cases: renderCases, case: renderCase, notices: renderNotices, activity: renderActivity, calendar: renderCalendar, opinions: renderOpinions, motions: renderMotions, trials: renderTrials, counsel: renderCounsel, magistrates: renderMagistrates, magistrate: renderMagistrate, log: renderLog, standard: renderStandard, citations: renderCitations, splits: renderSplits };
 function render() {
   const S = state.stats;
   if (state.page === 'judge' && !S.names[state.judge]) state.page = 'judges';

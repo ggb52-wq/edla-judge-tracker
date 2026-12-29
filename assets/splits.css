@@ -1,0 +1,84 @@
+/* Splits (#splits, Dec. 29, 2026). Loaded by assets/js/splits.js. Positions A, B, C: blue, orange, green. */
+.spp { padding: 22px 0 32px; }
+.sp-h1 { margin: 0 0 8px; font: 600 28px/1.2 var(--serif, var(--font)); color: var(--ink); }
+.sp-lede { margin: 0 0 14px; max-width: 72ch; font-size: 15px; color: var(--ink-2); display: flex; gap: 8px; align-items: flex-start; }
+.sp-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.sp-ctl input { flex: 1 1 260px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink); font: 14px var(--font); }
+.sp-ctl select { flex: 0 1 auto; max-width: 100%; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r, 4px); background: var(--panel); color: var(--ink); font: 13px var(--font); }
+.sp-list { display: grid; gap: 14px; min-width: 0; }
+.sp-count { margin: 0; font-size: 13px; color: var(--ink-3); }
+.sp-g { margin: 10px 0 0; font: 600 12px/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+
+.sp-p { border: 1px solid var(--line); border-radius: var(--r, 4px); background: var(--panel); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.sp-ph { display: flex; gap: 8px; align-items: center; }
+.sp-ph h3 { margin: 0; font: 600 15px/1.3 var(--font); color: var(--ink); }
+.sp-mx-wrap { overflow-x: auto; }
+.sp-mx { border-collapse: collapse; font: 12px var(--font); font-variant-numeric: tabular-nums; }
+.sp-mx th, .sp-mx td { border-bottom: 1px solid var(--line); padding: 3px 4px; }
+.sp-mx thead th { vertical-align: bottom; font-weight: 500; color: var(--ink-3); }
+.sp-mx thead th:first-child { text-align: left; }
+.sp-mx-j span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.sp-mx-j.me { color: var(--ink); font-weight: 700; }
+.sp-mx tbody th { text-align: left; font-weight: 400; min-width: 220px; max-width: 420px; }
+.sp-mx-q { color: var(--ink); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sp-mx-q:hover { color: var(--link); text-decoration: underline; }
+.sp-mx tbody th { display: flex; gap: 6px; align-items: flex-start; }
+.sp-mx td { width: 22px; min-width: 22px; text-align: center; font-weight: 700; color: #fff; }
+.sp-mx td.pA { background: var(--judge); }
+.sp-mx td.pB { background: var(--o-denied); }
+.sp-mx td.pC { background: var(--series-2); }
+.sp-mx td.px { background: var(--court); }
+.sp-dot { flex: none; width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; background: var(--court); }
+.sp-dot.conflict { background: var(--o-denied); }
+.sp-dot.approach { background: var(--judge); }
+.sp-dot.resolved { background: var(--court); }
+
+.sp-e { border: 1px solid var(--line); border-radius: var(--r, 4px); background: var(--panel); padding: 14px 16px; display: grid; gap: 10px; min-width: 0; scroll-margin-top: 80px; }
+.sp-e.on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.sp-e h3 { margin: 0; font: 600 18px/1.35 var(--serif, var(--font)); color: var(--ink); text-transform: none; letter-spacing: normal; font-variant: normal; }
+.sp-e-top { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--ink-3); }
+.sp-st { padding: 1px 7px; border-radius: 3px; font-weight: 600; border: 1px solid currentColor; }
+.sp-st.conflict { color: var(--o-denied); }
+.sp-st.approach { color: var(--judge); }
+.sp-st.resolved { color: var(--ink-3); }
+.sp-tools { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+.sp-copy, .sp-link { font: 12px var(--font); padding: 3px 8px; border: 1px solid var(--line-2); border-radius: 3px; background: var(--raise); color: var(--ink-2); cursor: pointer; text-decoration: none; }
+.sp-copy:hover, .sp-link:hover { background: var(--hover); }
+.sp-copy:focus-visible, .sp-link:focus-visible, .sp-mx-q:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.sp-sum { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); max-width: 90ch; }
+.sp-pos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.sp-col { border-top: 3px solid var(--court); background: var(--raise); padding: 8px 10px; min-width: 0; }
+.sp-col.pA { border-top-color: var(--judge); }
+.sp-col.pB { border-top-color: var(--o-denied); }
+.sp-col.pC { border-top-color: var(--series-2); }
+.sp-col h4, .sp-res h4, .sp-auth h4 { margin: 0 0 6px; font: 600 13px/1.35 var(--font); color: var(--ink); display: flex; gap: 6px; }
+.sp-col h4 b { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 2px; color: #fff; background: var(--court); font-size: 11px; }
+.sp-col.pA h4 b { background: var(--judge); }
+.sp-col.pB h4 b { background: var(--o-denied); }
+.sp-col.pC h4 b { background: var(--series-2); }
+.sp-ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sp-op { display: grid; gap: 3px; font-size: 13px; }
+.sp-op-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.sp-who { font-weight: 600; color: var(--ink); }
+.sp-date { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.sp-cite { color: var(--ink-3); font-size: 12.5px; overflow-wrap: anywhere; }
+.sp-cite a { margin-right: 4px; }
+.sp-cite a[target] { margin-left: 6px; }
+.sp-op blockquote { margin: 2px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line-2); font: 13.5px/1.5 var(--serif, var(--font)); color: var(--ink); }
+.sp-note { margin: 0; font-size: 12px; color: var(--ink-3); }
+.sp-res { border-left: 3px solid var(--court); padding: 4px 0 4px 10px; }
+.sp-res > p { margin: 0 0 6px; font-size: 13.5px; color: var(--ink-2); }
+.sp-auth ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); display: grid; gap: 3px; }
+.sp-ver { margin: 0; font-size: 11.5px; color: var(--ink-3); }
+
+/* Judge page and Motions page */
+.sp-jl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
+.sp-jl li { display: grid; gap: 1px; }
+.sp-jl .sp-jp { font-size: 12.5px; color: var(--ink-3); }
+
+@media (max-width: 600px) {
+  .sp-h1 { font-size: 24px; }
+  .sp-e { padding: 12px; }
+  .sp-tools { margin-left: 0; }
+  .sp-mx tbody th { min-width: 170px; }
+}

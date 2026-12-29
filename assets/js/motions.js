@@ -1,4 +1,4 @@
-import { cssIn, $, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
+import { cssIn, $, spEmpty, CASE_GROUPS, CL, FEW, KNOWN, MCATS, MO_SUBS, OC_SEGS, OUTCOMES, SUBMIT_LEAD_DAYS, addDays, axisStyle, blockEl, cap, css, dayColumns, daysBetween, drawTable, el, emptyChart, fact, family, findHref, fmt, fmtDate, fmtMDY, fmtShort, frame, hashFor, isMotion, judgeHref, judgesAlpha, kpi, later, legendItem, linkKind, magData, mcatLabel, median, ocBar, ocMatch, ocVar, opinionLink, ord, outcomePill, pctOf, plural, segBars, segText, setHead, slug, state, tipHide, tipShow, todayIso, utc, writeHash } from './shared.js';
 import { caseIndex } from './judge.js';
 import { REQ_TERMS, caseHref, caseNumLink, dayWord, reqPassages } from './cases.js';
 import { nextSubDates } from './notices.js';
@@ -6,6 +6,7 @@ import { magHref, magJudges, magOf, thead } from './magistrates.js';
 import { chip, drawer, infoPop, stripChart, tabs } from './components.js';
 import { downloadCsv } from './csv.js';
 import { stdKeyForMo, stdSlot } from './standard.js';
+import { spLoad, splitsFor } from './splits.js';
 // ------------------------------------------------------------ page: motions
 // One section per kind of motion (Rule 12, Rule 56, discovery, then the other categories): how the written rulings
 // came out, how long they took, how the district judges compare, and the rulings themselves. Every figure follows
@@ -791,6 +792,7 @@ function renderMotions() {
   drawMoSentence(sel);
   const all = moFilter(moBase(), M); const rows = all.filter(sel.test); const base = sel.base ? all.filter(sel.base[1]) : null;
   $('mo-ans').replaceChildren(ansOdds(rows, base, sel), ansWait(rows, base, sel), ansPlace(all, sel));
+  drawMoSplits(M.type);
   drawMoReadX(rows, sel);
   const tab = MO_TABS.some(([k]) => k === state.moTab) ? state.moTab : 'rank'; sh.tb.set(tab);
   MO_TABS.forEach(([k]) => { $(TAB_PANEL[k]).hidden = k !== tab; });
@@ -799,6 +801,23 @@ function renderMotions() {
   drawMoBreak(sel);
   drawMoNow(sel);
   drawMoCites(rows, sel);
+}
+
+// Splits on this kind of motion (data/splits.json): questions on which judges of this court have taken different
+// positions, each opening its entry on #splits. Hidden when no entry names the kind.
+function drawMoSplits(type) {
+  const ans = $('mo-ans'); if (!ans) return;
+  let box = $('mo-splits');
+  if (!box) { box = el('section', { className: 'panel mo-splits', id: 'mo-splits', hidden: true }); ans.after(box); }
+  spLoad().then(() => {
+    if (state.page !== 'motions' || state.mo.type !== type) return;
+    const L = splitsFor({ motion: type }); box.hidden = !L.length; if (!L.length) return;
+    box.replaceChildren(el('div', { className: 'ph' }, el('h2', { className: 'finding', textContent: `Judges of this court have taken different positions on ${L.length === 1 ? 'one question that arises' : plural(L.length, 'question') + ' that arise'} on ${MO_NOUN[type] || 'these motions'}` }),
+      el('a', { className: 'more-link', href: hashFor('splits', { sp: { ...spEmpty(), motion: type } }), textContent: 'All splits →' })),
+      el('div', { className: 'pb' }, el('ul', { className: 'sp-jl' }, ...L.map((e) => el('li', {},
+        el('a', { href: hashFor('splits', { sp: { ...spEmpty(), id: e.id } }), textContent: e.issue }),
+        el('span', { className: 'sp-jp', textContent: e.status + ' · ' + e.positions.map((p) => p.opinions.length).reduce((a, b) => a + b, 0) + ' opinions' }))))));
+  });
 }
 
 // ------------------------------------------------------------ motions awaiting a ruling (the Motions page's last tab)

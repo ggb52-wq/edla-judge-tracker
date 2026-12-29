@@ -43,6 +43,7 @@ import pending as pending_cases
 import procedure
 import court_cites
 import readability
+import split_candidates
 import scorecard
 import search_index
 import citations
@@ -1834,6 +1835,12 @@ def main() -> int:
         readability.update(texts.root, DATA / "readability.json", today)
     except Exception as e:  # noqa: BLE001 - as above
         print(f"readability not updated: {e}", file=sys.stderr)
+    # Leads for the Splits page (data/split_candidates.json): sentences in new opinion texts that signal a
+    # disagreement among this court's judges, printed to the run log. Never published; no network.
+    try:
+        split_candidates.update(texts.root, DATA, DATA / "split_candidates.json", today)
+    except Exception as e:  # noqa: BLE001 - as above
+        print(f"split candidates not updated: {e}", file=sys.stderr)
     court_info.save_json(DATA / "dockets.json", sorted(dockets.values(), key=lambda r: r["case"]))
     trade_secrets.save(DATA, ts_store, now)
     (DATA / "link_checks.json").write_text(json.dumps(dict(sorted(link_checks.items())), indent=0) + "\n")

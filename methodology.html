@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-29T0331">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-29T0331">
-  <link rel="stylesheet" href="assets/method.css?v=2026-12-29T0331">
-  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-29T0331">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-29T1653">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-29T1653">
+  <link rel="stylesheet" href="assets/method.css?v=2026-12-29T1653">
+  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-29T1653">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="method">
@@ -68,6 +68,7 @@
       <a class="mtoc-s" href="#authorities">Authorities cited</a>
       <a class="mtoc-s" href="#court-cites">Most cited judges</a>
       <a class="mtoc-s" href="#readability">Readability</a>
+      <a class="mtoc-s" href="#splits">Splits</a>
       <a class="mtoc-s" href="#legal-standard">Legal standard drafts</a>
       <a class="mtoc-s" href="#accounts">Accounts and saved cases</a>
       <a class="mtoc-s" href="#ask">Ask a question</a>
@@ -464,6 +465,19 @@
           <li><strong>Counting.</strong> Syllables are counted by rule (vowel groups, a silent final e, -le, -es, -ed, and a list of common exceptions), not from a dictionary, so a single word can be off by one; over an opinion of thousands of words the error is small and the same for every judge. Sentences are cut by the reader the legal standard drafts use, which keeps "v." and reporter abbreviations whole.</li>
           <li><strong>The chart.</strong> Each dot is one opinion; the box spans the middle half of the judge's opinions and the bar marks the median; the dashed line is the court's median. The 1 percent of scores at either end is left off the dots and kept in the box and median. A judge with fewer than five scored opinions is not drawn.</li>
           <li><strong>Limits.</strong> The formulas measure sentence length and word length. The formulas do not measure clarity of reasoning, and legal terms of art ("jurisdiction," "summary judgment") raise every judge's grade alike. The kind of ruling matters: a short order on a routine motion and a long ruling after trial read differently, so a judge's mix of rulings moves the median.</li>
+        </ul>
+        </section>
+        <section class="msec" aria-labelledby="splits">
+          <h3 id="splits">Splits</h3>
+      <p>The Splits page (in the Library, <a href="index.html#splits">#splits</a>) lists legal questions on which judges of this court have taken different positions in written opinions. Each entry states one question, the positions taken, and for each position the opinions that take it: the judge who signed the opinion, the date it was filed, the docket number, a link to the PDF, and one sentence quoted from the opinion. A judge page lists the questions on which that judge has taken a side, and the Motions page lists the questions that arise on the kind of motion picked.</p>
+        <ul class="defs">
+          <li><strong>How entries are found.</strong> Leads come from two places: a list of questions the owner of the site drew from practice, and a reader that runs on every update over each new opinion's text and keeps any sentence that says "other sections of this Court," that courts in this district "are divided," that the court "declines to follow" or "respectfully disagrees" with a ruling where that sentence or the next cites the Eastern District of Louisiana, or that compares one E.D. La. ruling "with" another. The reader's sentences are kept in <code>data/split_candidates.json</code> and printed in the update's run log. A lead is never published.</li>
+          <li><strong>How entries are verified.</strong> Each opinion in an entry was read in full: the discussion and the decree. The entry gives a position only where the opinion's own text states it, and quotes one sentence of the opinion, under 40 words, that supports the position. The site's tests check every quotation against the opinion's text on file (spaces ignored, because the PDF text carries stray spaces), every opinion against the opinions on file, and every signer against the judges on file. An entry is published only when the opinions of at least two judges are verified. The signer is the judge who signed the opinion: a ruling a magistrate judge signed in a district judge's case is the magistrate judge's.</li>
+          <li><strong>Statuses.</strong> A <em>direct conflict</em> is a question on which the opinions reach opposite answers on like facts. A <em>difference in approach</em> is a question on which the opinions state or apply the rule differently but can be reconciled on their facts or the stage of the case; the entry's summary says how. A <em>resolved</em> entry is one a higher court has settled, or on which the judges' later opinions agree; the entry names the resolving authority.</li>
+          <li><strong>Outside authorities.</strong> Decisions of other courts, and opinions of this court not on file, appear only as "Cited in [opinion], not read." The site does not state their holdings as verified.</li>
+          <li><strong>Magistrate judges.</strong> An entry states a magistrate judge's holding as it states a district judge's. The page gives no rate or share for any magistrate judge.</li>
+          <li><strong>Coverage.</strong> The opinions are the written opinions on file, filed since Jan. 1, 2022. The list is not exhaustive: it holds the questions read so far, and most disagreements in the court's opinions are not on it. An entry's date of verification is stated beside it.</li>
+          <li><strong>Before citing.</strong> Check each opinion's subsequent history, and whether a later opinion of the same judge or a higher court has changed the answer, before citing it. "Copy citations" copies each entry's citations in the form "Case, No. 22-3900, R. Doc. 15 (E.D. La. Nov. 8, 2023) (Fallon, J.)"; the case name is the docket title and may need editing.</li>
         </ul>
         </section>
         <section class="msec" aria-labelledby="legal-standard">

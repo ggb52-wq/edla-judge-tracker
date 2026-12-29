@@ -2,6 +2,7 @@ import { $, addDays, ctToday, daysBetween, el, fmt, fmtDate, fmtShort, joinAnd, 
 import { drawer, findingHead, sparkCols } from './components.js';
 import { activity, cleanEvent as cleanEv, docketCss, isOrderEvent } from './activity.js';
 import { ctStamp, gapText, lastCheck, rateNote } from './home.js';
+import { spLoad, splitsFor } from './splits.js';
 // ------------------------------------------------------------ page: Update log (redesign, Dec. 19, 2026)
 // The updater's run log (data/runs.json): a finding for the last check and the last week, data added by day, and the
 // runs themselves, those that added data first, in a drawer. Every run note stays whole behind its row.
@@ -79,6 +80,7 @@ function sourceRows() {
   const { waiting } = feedOrdersWaiting();
   const ap = ((D.appeals || {}).appeals || []).reduce((m, a) => (a.seen > m ? a.seen : m), '');
   const P = D.pending || {}; const cj = D.cjra || {}; const idb = D.idb_trials || {}; const ao = D.ao_trials || {}; const bk = (D.appeals || {}).bulk || {};
+  const SPL = splitsFor(); if (!SPL.length) spLoad().then((d) => { if (d.length && state.page === 'log') renderLog(); });
   const late = (age, max) => (age == null ? 'none' : age > max ? 'late' : 'ok');
   return [
     { name: 'The court\'s RSS feed', what: 'Every civil docket entry, motions filed, and the Activity page', at: st.checked, covers: st.rss_ok === false ? 'The feed did not answer the last check' : plural(st.rss_civil || 0, 'civil entry', 'civil entries') + ' in the feed\'s last 24 hours',
@@ -97,6 +99,8 @@ function sourceRows() {
     { name: 'CourtListener bulk files', what: 'Docket and PACER numbers, judges, and case details; earlier Fifth Circuit decisions', at: bk.read, covers: bk.snapshot ? 'Snapshot of ' + fmtDate(bk.snapshot) + '; ' + fmt.int(bk.tried || 0) + ' of ' + fmt.int(bk.appeals || 0) + ' Louisiana appeals decided since ' + fmtDate(bk.since) + ' read' : '', every: 'Thursdays; CourtListener posts a snapshot quarterly', status: 'per' },
     { name: 'FJC Integrated Database', what: 'Closed trials and the pending-case list', at: idb.read, covers: idb.modified ? 'File of ' + fmtDate(new Date(Date.parse(idb.modified)).toISOString().slice(0, 10)) : '', every: 'Mondays; the FJC replaces the file about quarterly', status: 'per' },
     { name: 'CJRA report', what: 'Matters pending over six months and cases over three years', at: cj.read || cj.run, covers: cj.period ? 'Report as of ' + fmtDate(cj.period) : '', every: 'Tuesdays; the AO posts a report twice a year', status: 'per' },
+    { name: 'Splits', what: 'Questions on which judges of this court disagree, read and quoted by hand; leads from each new opinion\'s text', at: SPL.reduce((m, e) => (e.last_verified > m ? e.last_verified : m), ''),
+      covers: SPL.length ? plural(SPL.length, 'entry', 'entries') + ' verified; leads found in new opinions every pass, never published' : 'Leads found in new opinions every pass, never published', every: 'Every pass for leads; entries by hand', status: 'per' },
     { name: 'AO trial tables', what: 'Trials completed and time to trial', at: ao.read, covers: ao.period ? 'Twelve months to ' + fmtDate(ao.period) : '', every: 'Tuesdays; the AO posts the tables quarterly', status: 'per' },
   ];
 }

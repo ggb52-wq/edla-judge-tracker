@@ -1,4 +1,4 @@
-import { $, axisStyle, cap, daysBetween, drawRules, el, emptyChart, fact, FEW, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, hashFor, isMotion, joinAnd, judgesAlpha, KNOWN, later, legendItem, lineChart, linkKind, magData, MCAT_LONG, mcatLabel, MCATS, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, ord, outcomePill, OUTCOMES, PAGE_BINS, pageCount, pctOf, plural, SAFE_URL, setHead, sinceWhen, state, textMatch, tipHide, tipShow, todayIso, typeMatch, writeHash, zeroCats } from './shared.js';
+import { $, spEmpty, axisStyle, cap, daysBetween, drawRules, el, emptyChart, fact, FEW, fillTypeSelect, findHref, fmt, fmtDate, fmtMDY, fmtMonth, fmtShort, frame, hashFor, isMotion, joinAnd, judgesAlpha, KNOWN, later, legendItem, lineChart, linkKind, magData, MCAT_LONG, mcatLabel, MCATS, median, meritsOf, monthColumns, numLink, ocBar, opinionLink, ord, outcomePill, OUTCOMES, PAGE_BINS, pageCount, pctOf, plural, SAFE_URL, setHead, sinceWhen, state, textMatch, tipHide, tipShow, todayIso, typeMatch, writeHash, zeroCats } from './shared.js';
 import { ca5Mix, ca5Rows, ca5Since, judgePlaces, rateNote } from './home.js';
 import { chip, drawer, factTile, infoPop, stripChart, tabs } from './components.js';
 import { followStar } from './follow.js';
@@ -13,6 +13,7 @@ import { magHref, magJudges } from './magistrates.js';
 import { drawJudgePending, judgePending, pendingRows } from './pending.js';
 import { drawJudgePractice } from './practice.js';
 import { drawJudgeStandards } from './standard.js';
+import { positionOf, spLoad, splitsFor } from './splits.js';
 // ------------------------------------------------------------ page: one judge
 // ------------------------------------------------------------ judge dossier (redesign, Dec. 19, 2026)
 // One sentence and a fingerprint (the judge's place among the district judges on eight measures), the three to five
@@ -58,7 +59,7 @@ function showJudgeTab() {
   if (!jdDrawn.has(k) && jdCtx) { jdDrawn.add(k); JTAB_DRAW[k](jdCtx); }
 }
 const JTAB_DRAW = {
-  rulings: ({ code, name, or, op }) => { drawJudgeOutcomes(op, name); drawJudgeDecided(code, name, op); drawJudgeAuthorities(code, name); drawFeed(); drawJudgeAppeals(code, name); drawJudgeTrials(code, name);
+  rulings: ({ code, name, or, op }) => { drawJudgeOutcomes(op, name); drawJudgeDecided(code, name, op); drawJudgeAuthorities(code, name); drawJudgeSplits(code, name); drawFeed(); drawJudgeAppeals(code, name); drawJudgeTrials(code, name);
     $('j-trials-panel').hidden = !idbAll().some((r) => r.trial && r.judge === code); },
   pace: ({ code, name, or, op }) => { drawJudgeActivity(or, op, name); drawJudgePace(code, name, or, op); },
   docket: ({ code, name }) => {
@@ -138,6 +139,21 @@ function drawJudgeCounselTab(code, name) {
     el('div', { className: 'jd-cfacts' }, factTile({ value: fmt.int(cases.size), label: 'Cases with counsel on either side' }), factTile({ value: fmt.int(sideCases('p')), label: 'with plaintiff-side counsel' }),
       factTile({ value: fmt.int(sideCases('d')), label: 'with defense-side counsel' }), factTile({ value: fmt.int(new Set(rows.map((r) => r.pn)).size), label: 'Attorneys named' })),
     el('div', { className: 'jd-cgrid' }, col('Plaintiff-side firms', pf, 'p', 'firm'), col('Defense-side firms', df, 'd', 'firm'), col('Plaintiff-side attorneys', pp, 'p', 'attorney'), col('Defense-side attorneys', dp, 'd', 'attorney')));
+}
+
+// Questions on which the judge has taken a side (data/splits.json, assets/js/splits.js): each entry with the position
+// the judge's opinions take; the panel stays hidden for a judge the entries do not name.
+function drawJudgeSplits(code, name) {
+  const panel = $('j-sp-panel'); if (!panel) return;
+  spLoad().then(() => {
+    if (state.page !== 'judge' || state.judge !== code) return;
+    const L = splitsFor({ judge: code }); panel.hidden = !L.length; if (!L.length) return;
+    $('h-jsp').textContent = `Questions on which Judge ${name} has taken a side`;
+    $('j-sp-all').href = hashFor('splits', { sp: { ...spEmpty(), judge: code } });
+    $('j-sp').replaceChildren(el('ul', { className: 'sp-jl' }, ...L.map((e) => el('li', {},
+      el('a', { href: hashFor('splits', { sp: { ...spEmpty(), id: e.id } }), textContent: e.issue }),
+      el('span', { className: 'sp-jp', textContent: e.status + ' · ' + positionOf(e, code).join('; ') })))));
+  });
 }
 
 // Printing a judge page prints every tab: each pane is shown and drawn first.
