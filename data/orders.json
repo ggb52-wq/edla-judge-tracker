@@ -5555,5 +5555,6 @@
 {"date":"2026-12-28","time":"17:01","judge":"ILRL","case":"2:25-cv-00686","doc":"121","title":"McIntyre v. Huntington Ingalls Incorporated","event":"Order on Motion to Dismiss Party","src":"courtlistener"},
 {"date":"2026-12-28","time":"17:03","judge":"DJP","case":"2:24-cv-02838","doc":"35","title":"Kroll v. Mutual of Omaha Mortgage, Inc.","event":"Order on Motion to Dismiss/Failure to State a Claim AND Order on Motion to Dismiss/Lack of Jurisdiction","src":"courtlistener"},
 {"date":"2026-12-28","time":"17:14","judge":"GGG","case":"2:26-cv-00465","doc":"35","title":"Gibson v. Women with a Vision et al","event":"Order Dismissing Case","src":"rss"},
-{"date":"2026-12-28","time":"21:52","judge":"WBV","case":"2:26-cv-02672","doc":"145","title":"In the Matter of Nave Shipping S.A.","event":"Order on Motion for Protective Order","src":"courtlistener"}
+{"date":"2026-12-28","time":"21:52","judge":"WBV","case":"2:26-cv-02672","doc":"145","title":"In the Matter of Nave Shipping S.A.","event":"Order on Motion for Protective Order","src":"courtlistener"},
+{"date":"2026-12-29","time":"09:46","judge":"BWA","case":"2:24-cv-01111","doc":"298","title":"Thibodeaux et al v. General Electric Company, et al","event":"Order","src":"rss"}
 ]
