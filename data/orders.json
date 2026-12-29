@@ -5566,5 +5566,9 @@
 {"date":"2026-12-29","time":"10:15","judge":"ASJ","case":"2:25-cv-01066","doc":"76","title":"Auxilior Capital Partners, Inc. v. AHA Huts, LLC","event":"Order Reassigning Case","src":"courtlistener"},
 {"date":"2026-12-29","time":"10:16","judge":"ASJ","case":"2:25-cv-01099","doc":"50","title":"Landry v. Orleans Parish Communication District","event":"Order Reassigning Case","src":"courtlistener"},
 {"date":"2026-12-29","time":"11:58","judge":"GGG","case":"2:26-cv-00994","doc":"10","title":"Feehan v. RPF Emergency Services, LLC et al","event":"Scheduling Order","src":"rss"},
-{"date":"2026-12-29","time":"12:03","judge":"CJB","case":"2:25-cv-00772","doc":"136","title":"Fernandez et al v. American Sugar Refining, Inc. et al","event":"Order","src":"rss"}
+{"date":"2026-12-29","time":"12:03","judge":"CJB","case":"2:25-cv-00772","doc":"136","title":"Fernandez et al v. American Sugar Refining, Inc. et al","event":"Order","src":"rss"},
+{"date":"2026-12-29","time":"12:20","judge":"EEF","case":"2:26-cv-01712","doc":"10","title":"Williams v. Board of Supervisors of Community and Technical Colleges","event":"Order","src":"rss"},
+{"date":"2026-12-29","time":"12:31","judge":"DJP","case":"2:26-cv-02729","doc":"8","title":"Cangelosi v. Board of Supervisors of Louisiana State University and Ag","event":"Order","src":"rss"},
+{"date":"2026-12-29","time":"12:41","judge":"GGG","case":"2:25-cv-01856","doc":"58","title":"Coleman v. Equifax et al","event":"Order","src":"rss"},
+{"date":"2026-12-29","time":"12:58","judge":"GGG","case":"2:26-cv-01091","doc":"9","title":"Gallien v. Kinsale Insurance Company","event":"Scheduling Order","src":"rss"}
 ]

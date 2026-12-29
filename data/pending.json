@@ -528,6 +528,7 @@
 ["2:25-cv-01832","","Walker v. Tangipahoa Parish School System","2025-09-05",442,"f"],
 ["2:25-cv-01841","WJC","Brown v. SCI Shared Resources, LLC","2025-09-07",446,"f"],
 ["2:25-cv-01843","WBV","IDigital v. United Parcel Service, Inc.","2025-09-08",190,"f"],
+["2:25-cv-01856","GGG","Coleman v. Equifax et al","2025-09-09","Consumer Credit","r"],
 ["2:25-cv-01858","WJC","Villavaso v. New Orleans City","2025-09-10",375,"f"],
 ["2:25-cv-01865","GGG","Algere-Morris et al v. ITL Inc. et al","2025-09-10",350,"f"],
 ["2:25-cv-01867","DJP","Meche v. Alverson","2025-09-11",190,"f"],
@@ -2082,7 +2083,9 @@
 ["2:26-cv-02925","","Hornsby v. General Motors, LLC","","","n"],
 ["2:26-cv-02927","","Tenth Wheel, LLC v. Vaughn et al","","","n"],
 ["2:26-cv-02928","DJP","Wuerch v. Doordash, Inc.","2026-12-28","","n"],
+["2:26-cv-02929","","Perrilloux v. United States Department of Housing and Urban Development et al","","","n"],
 ["2:26-cv-02930","","Dufreche v. Detrapel, Inc.","","","n"],
+["2:26-cv-02933","","Closson et al v. Popeyes Louisiana Kitchen, Inc. et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2730,5 +2733,6 @@
 ["2:26-cv-00465","2026-12-28","c","Order Dismissing Case","35"],
 ["2:26-cv-02096","2026-12-28","r","Order Reopening Case","29"],
 ["2:26-cv-02096","2026-12-28","r","Order Reopening Case AND ~Util - Set/Clear Flags","29"],
-["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"]
+["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"],
+["2:25-cv-01856","2026-12-29","r","Order Reopening Case","58"]
 ]}
