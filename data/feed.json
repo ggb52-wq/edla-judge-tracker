@@ -2170,14 +2170,5 @@
 {"at":"2026-12-15T11:38-06:00","case":"2:25-cv-01409","doc":"82","event":"Leave to File Document","title":"Wagner v. Amazon.com, Inc.","judge":"NJB"},
 {"at":"2026-12-15T11:36-06:00","case":"2:26-cv-01770","doc":"18","event":"Order Setting/Resetting Hearing on Motion","title":"Occidental Fire & Casualty Company of North Carolina v. Morgan et al","judge":""},
 {"at":"2026-12-15T11:36-06:00","case":"2:26-cv-00523","doc":"187","event":"Order on Motion to Substitute Attorney","title":"Carter v. Taylor-Seidenbach, Inc. et al","judge":"WJC"},
-{"at":"2026-12-15T11:36-06:00","case":"2:22-cv-02111","doc":"","event":"Text Order","title":"Schlumbrecht et al v. Topel et al","judge":"DJP"},
-{"at":"2026-12-15T11:33-06:00","case":"2:26-cv-02214","doc":"4","event":"Extension of Deadlines","title":"Henry v. Metairie Properties LLC","judge":"SM"},
-{"at":"2026-12-15T11:33-06:00","case":"2:24-cv-00688","doc":"210","event":"Order on Motion to Dismiss","title":"Angers v. Franco et al","judge":"BSL"},
-{"at":"2026-12-15T11:31-06:00","case":"2:26-cv-01850","doc":"32","event":"Strike","title":"Kavanaugh v. Pool Warehouse, LLC","judge":"LMA"},
-{"at":"2026-12-15T11:28-06:00","case":"2:25-cv-00156","doc":"38","event":"Withdraw as Attorney","title":"Bey v. On-Site Concrete Solutions, LLC.","judge":"DJP"},
-{"at":"2026-12-15T11:27-06:00","case":"2:25-cv-00447","doc":"89","event":"~Util - Add and Terminate Attorneys","title":"Jones v. Savage Refinery Services, LLC et al","judge":"WBV"},
-{"at":"2026-12-15T11:27-06:00","case":"2:25-cv-00447","doc":"89","event":"Status Conference","title":"Jones v. Savage Refinery Services, LLC et al","judge":"WBV"},
-{"at":"2026-12-15T11:26-06:00","case":"2:25-cv-02498","doc":"46","event":"Order on Motion to Substitute Attorney","title":"Nationwide Mutual Insurance Company v. Fortier","judge":"EEF"},
-{"at":"2026-12-15T11:24-06:00","case":"2:26-cv-01734","doc":"6","event":"Judgment","title":"Jones v. Larry et al","judge":"LMA"},
-{"at":"2026-12-15T11:20-06:00","case":"2:26-cv-01734","doc":"5","event":"Docket Call","title":"Jones v. Larry et al","judge":"LMA"}
+{"at":"2026-12-15T11:36-06:00","case":"2:22-cv-02111","doc":"","event":"Text Order","title":"Schlumbrecht et al v. Topel et al","judge":"DJP"}
 ]
