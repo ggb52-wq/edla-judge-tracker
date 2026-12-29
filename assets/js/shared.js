@@ -119,17 +119,17 @@ function stdToParams(s, p) {
   if (s.cite && s.cite !== 'rdoc') p.set('cite', s.cite); if (s.own === false) p.set('own', '0'); if (s.x && s.x.length) p.set('x', s.x.join(','));
   return p;
 }
-// #citations?tab=read&judge=SSV&group=m&by=all&cases=nodwh&measure=fk&year=2025: citations and readability (assets/js/writing.js).
+// #citations?tab=read&judge=SSV&group=m&by=all&measure=fk&year=2025: citations and readability (assets/js/writing.js).
 const CIT_MEASURES = ['fre', 'fk', 'smog', 'fog'];
-const citEmpty = () => ({ tab: 'cited', judge: '', group: 'd', by: 'others', cases: '', measure: 'fre', year: '' });
+const citEmpty = () => ({ tab: 'cited', judge: '', group: 'd', by: 'others', measure: 'fre', year: '' });
 function citFromParams(p) {
   const e = citEmpty(); const j = p.get('judge') || ''; const y = p.get('year') || '';
   return { tab: p.get('tab') === 'read' ? 'read' : 'cited', judge: /^[A-Za-z' .-]{1,24}$/.test(j) ? j : '', group: ['m', 'f'].includes(p.get('group')) ? p.get('group') : e.group,
-    by: p.get('by') === 'all' ? 'all' : 'others', cases: p.get('cases') === 'nodwh' ? 'nodwh' : '', measure: CIT_MEASURES.includes(p.get('measure')) ? p.get('measure') : 'fre', year: /^\d{4}$/.test(y) ? y : '' };
+    by: p.get('by') === 'all' ? 'all' : 'others', measure: CIT_MEASURES.includes(p.get('measure')) ? p.get('measure') : 'fre', year: /^\d{4}$/.test(y) ? y : '' };
 }
 function citToParams(c, p) {
   if (c.tab === 'read') p.set('tab', 'read'); if (c.judge) p.set('judge', c.judge); if (c.group && c.group !== 'd') p.set('group', c.group);
-  if (c.tab !== 'read') { if (c.by === 'all') p.set('by', 'all'); if (c.cases) p.set('cases', c.cases); }
+  if (c.tab !== 'read') { if (c.by === 'all') p.set('by', 'all'); }
   else { if (c.measure && c.measure !== 'fre') p.set('measure', c.measure); if (c.year) p.set('year', c.year); }
   return p;
 }

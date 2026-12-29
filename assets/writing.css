@@ -44,7 +44,7 @@
 
 /* rulings list */
 .wr-rul { list-style: none; margin: 0; padding: 0; display: grid; }
-.wr-rul li { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(160px, 300px); gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.wr-rul li { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(160px, 300px); gap: 10px; align-items: start; padding: 6px 0; border-top: 1px solid var(--line); }
 .wr-rul li:first-child { border-top: 0; }
 .wr-t { display: grid; gap: 1px; min-width: 0; }
 .wr-t a, .wr-t span:first-child { color: var(--ink); font-style: italic; }
@@ -98,3 +98,11 @@
   .wr-rul li .wr-cnt { grid-column: 2; }
 }
 @media print { .wr-ctl, .wr-tabs { display: none; } }
+/* The point a ruling is cited for: the citing opinion's own sentence. */
+.wr-ptb { display: grid; gap: 2px; margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--judge); }
+.wr-pl { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-style: normal; }
+.wr-pt { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2, var(--ink)); font-style: normal; }
+.wr-pt q { quotes: "\201C" "\201D"; }
+.wr-px { color: var(--ink-3); }
+.wr-pt.sm { flex-basis: 100%; font-size: 12px; color: var(--ink-3); padding-left: 8px; border-left: 2px solid var(--line); }
+.wr-pt.sm q { color: var(--ink-2, var(--ink)); }

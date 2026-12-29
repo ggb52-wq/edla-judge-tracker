@@ -30,6 +30,9 @@ Output:
 No network call. Rebuilt in full (about 8 seconds) when the texts, the opinions, or the magistrate judges' signatures
 change; else skipped. The text is data from court PDFs; nothing in it is acted on.
 
+The point each citation supports: scripts/cite_points.py, cached in data/court_cites_points.json and written for the
+site to data/court_cites_pts.json (write_points()).
+
 Run: python scripts/court_cites.py [--rebuild]    Test: tests/test_court_cites.py
 """
 from __future__ import annotations
@@ -45,12 +48,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from citations import NAME_RE, clean_name  # noqa: E402
+import cite_points  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TEXTS = ROOT / "opinions_text"
 OUT = DATA / "court_cites.json"
-VERSION = 1
+VERSION = 2
 FUZZ_DAYS = 3
 
 MONTHS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
@@ -157,6 +161,7 @@ def find(text: str) -> list:
         else:
             continue
         head = seg[:at]
+        base = m.start() - len(before) + (k + 1 if k >= 0 else 0)
         dk = list(DOCKET.finditer(head))
         case = ""
         if dk:
@@ -164,6 +169,7 @@ def find(text: str) -> list:
             head = head[: dk[0].start()]
         nm = NAME_RE.search(head.rstrip() if head.rstrip().endswith(",") else head.rstrip() + ",")
         name = clean_name(nm.group(1)) if nm else ""
+        start = base + (nm.start(1) if nm else at)
         date = ""
         mo = MONTHS.get((m.group(1) or "").lower()[:3])
         if mo and m.group(2):
@@ -171,7 +177,8 @@ def find(text: str) -> list:
                 date = dt.date(int(m.group(3)), mo, int(m.group(2))).isoformat()
             except ValueError:
                 date = ""
-        out.append({"cite": cite, "name": name, "case": case, "date": date, "year": m.group(3), "judge": m.group(4) or ""})
+        out.append({"cite": cite, "name": name, "case": case, "date": date, "year": m.group(3), "judge": m.group(4) or "",
+                    "at": start, "end": m.end()})
     return out
 
 
@@ -222,7 +229,7 @@ def signature(texts: Path, data: Path) -> str:
 DWH_NAME = re.compile(r"\bBP\b|Deepwater Horizon|Oil Rig|BP Expl", re.I)
 
 
-def build(texts: Path = TEXTS, data: Path = DATA) -> dict:
+def build(texts: Path = TEXTS, data: Path = DATA, points_path: Path | None = None) -> dict:
     ops = read_rows(data / "opinions.json")
     try:
         spill = {r["case"] for r in json.loads((data / "dockets.json").read_text()) if "OIL_SPILL" in (r.get("flags") or [])}
@@ -237,14 +244,32 @@ def build(texts: Path = TEXTS, data: Path = DATA) -> dict:
         by_case[o["case"]].append(o)
     names = judge_names(data)
     found = {}   # citing key -> list of hits
+    pts_path = points_path or (data / "court_cites_points.json")
+    cache = cite_points.load(pts_path)
+    try:
+        chars = {k: v.get("chars") for k, v in json.loads((texts / "index.json").read_text()).items()}
+    except (OSError, ValueError, AttributeError):
+        chars = {}
+    fresh = {}
     for path in sorted(texts.glob("*.txt")):
         key = key_of(path)
         if not key:
             continue
         try:
-            found[key] = find(path.read_text(errors="replace"))
+            raw = path.read_text(errors="replace")
         except OSError:
             continue
+        found[key] = find(raw)
+        n = chars.get(key) or len(raw)
+        got = cache.get(key)
+        if not got or got[0] != n:
+            try:
+                got = [n, cite_points.points(raw)]
+            except Exception:   # a text the reader cannot take keeps its citations without points
+                got = [n, []]
+        fresh[key] = got
+    if fresh != cache:
+        cite_points.write(fresh, pts_path)
     # One ruling per opinion on file, else per cite; a parallel cite of a ruling on file joins it.
     rid_of_cite: dict = {}
     info: dict = {}
@@ -285,7 +310,7 @@ def build(texts: Path = TEXTS, data: Path = DATA) -> dict:
         index[rid] = len(rulings)
         dwh = 1 if r["case"] in spill or DWH_NAME.search(name or "") or DWH_NAME.search(r["title"] or "") else 0
         rulings.append([rid, r["cite"], name, r["date"], r["case"], r["doc"], signer, rule, dwh])
-    cites = {}
+    cites, pts = {}, {}
     for key, hits in found.items():
         own = key.split("|")[0]
         ids = set()
@@ -295,9 +320,17 @@ def build(texts: Path = TEXTS, data: Path = DATA) -> dict:
                 continue   # the opinion's own case
             ids.add(index[rid])
         cites[key] = sorted(ids)
+        mine = {}
+        for c, pt, paren, spec in fresh.get(key, [None, []])[1]:
+            rid = rid_of_cite.get(c, c)
+            i = index.get(rid)
+            if i is not None and i in ids and str(i) not in mine:
+                mine[str(i)] = [pt, paren, spec]
+        if mine:
+            pts[key] = mine
     titles = {f"{o['case']}|{o['doc']}": o.get("title", "") for o in ops}
     dwh = sorted(k for k in cites if k.split("|")[0] in spill or DWH_NAME.search(titles.get(k, "")))
-    return {"version": VERSION, "rulings": rulings, "cites": cites, "dwh": dwh}
+    return {"version": VERSION, "rulings": rulings, "cites": cites, "pts": pts, "dwh": dwh}
 
 
 def write(d: dict, out: Path) -> None:
@@ -310,6 +343,33 @@ def write(d: dict, out: Path) -> None:
     lines += [json.dumps(k) + ":" + json.dumps(d["cites"][k], separators=(",", ":")) + ("," if i < len(ks) - 1 else "") for i, k in enumerate(ks)]
     lines += ["},", '"dwh": ' + json.dumps(d.get("dwh", [])), "}"]
     out.write_text("\n".join(lines) + "\n")
+
+
+def write_points(d: dict, out: Path) -> None:
+    """data/court_cites_pts.json, what the site reads for the point each citation supports: {"version", "pts":
+    {citing key: {ruling number: [sentence, parenthetical, spec]}}}. Deepwater Horizon opinions and rulings, which
+    the site leaves out, are left out here."""
+    dwh = set(d.get("dwh", []))
+    R = d["rulings"]
+    keep = {}
+    for k in sorted(d.get("pts", {})):
+        if k in dwh:
+            continue
+        v = {i: p for i, p in d["pts"][k].items() if not R[int(i)][8]}
+        if v:
+            keep[k] = v
+    ks = sorted(keep)
+    lines = ["{", f'"version": {VERSION},', '"pts": {']
+    lines += [json.dumps(k) + ":" + json.dumps(keep[k], ensure_ascii=False, separators=(",", ":")) + ("," if i < len(ks) - 1 else "")
+              for i, k in enumerate(ks)]
+    lines += ["}", "}"]
+    text = "\n".join(lines) + "\n"
+    try:
+        if out.read_text() == text:
+            return
+    except OSError:
+        pass
+    out.write_text(text)
 
 
 def update(texts: Path = TEXTS, data: Path = DATA, out: Path = OUT, today: str | None = None, rebuild: bool = False) -> bool:
@@ -331,6 +391,7 @@ def update(texts: Path = TEXTS, data: Path = DATA, out: Path = OUT, today: str |
         d["built"] = today or dt.date.today().isoformat()
     d["sig"] = sig
     write(d, out)
+    write_points(d, out.with_name("court_cites_pts.json"))
     return True
 
 

@@ -11,16 +11,49 @@ import { caseHref } from './cases.js';
 cssIn(el('link', { rel: 'stylesheet', href: new URL('../writing.css' + new URL(import.meta.url).search, import.meta.url).href }));
 
 // ------------------------------------------------------------ data
-let CC = null; let RD = null; let wait = null;
+// Deepwater Horizon is left out of every figure on the page (Grant, Dec. 29, 2026: the B3 bundle's rulings cite one
+// another by the hundred): citing opinions in oil-spill cases (court_cites.json `dwh`), rulings marked dwh, and those
+// opinions' readability.
+let CC = null; let RD = null; let PTS = null; let DWH = new Set(); let wait = null; let ptsWait = null;
+const getJson = (n) => fetch('data/' + n + '.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 function wrLoad() {
   if (!wait) {
-    const get = (n) => fetch('data/' + n + '.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    wait = Promise.all([get('court_cites'), get('readability')]).then(([c, r]) => {
+    wait = Promise.all([getJson('court_cites'), getJson('readability')]).then(([c, r]) => {
       CC = c && Array.isArray(c.rulings) && c.cites ? c : { rulings: [], cites: {}, dwh: [], missing: true };
       RD = r && r.ops ? r : { ops: {}, missing: true };
+      DWH = new Set(CC.dwh || []);
     });
   }
   return wait;
+}
+// The sentence each citing opinion cites a ruling for (data/court_cites_pts.json, scripts/cite_points.py): loaded
+// after the counts, about 1 MB compressed; the rulings list redraws when it arrives.
+function ptsLoad() {
+  if (!ptsWait) ptsWait = getJson('court_cites_pts').then((d) => { PTS = d && d.pts ? d.pts : {}; });
+  return ptsWait;
+}
+const ptOf = (p) => (PTS && PTS[p.o.case + '|' + p.o.doc] || {})[p.i] || null;
+// The point a ruling is cited for: among the citing opinions' sentences, the one that shares the most words with the
+// others (a sentence about the case before the court gives way to one stating a rule), the newest on a tie.
+const STOP = new Set('the and for that this with from are was were has have not any may must under which such their its his her into than then also been being who whom whose when where what there these those other only upon can could would should shall will does did court courts'.split(' '));
+const bag = (t) => new Set((t.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !STOP.has(w)));
+function pointFor(L) {
+  const c = L.map((p) => { const v = ptOf(p); return v && (v[0] || v[1]) ? { p, s: v[0], x: v[1], spec: v[2], b: bag(v[0] + ' ' + v[1]) } : null; }).filter(Boolean);
+  if (!c.length) return null;
+  const rule = c.filter((z) => z.s && !z.spec); const pool = rule.length ? rule : c;
+  const sim = (a, b) => { let n = 0; a.forEach((w) => { if (b.has(w)) n += 1; }); return n / Math.max(1, a.size + b.size - n); };
+  let best = null; let top = -1;
+  // a sentence that carries citations of its own (it describes another case) gives way to one that states the point
+  const CITED = /\d{4} WL \d|\d F\. ?(?:Supp|\d)|\d U\.S\. \d|So\. ?\d?d? \d/;
+  pool.forEach((z) => { let v = 0; c.forEach((y) => { if (y !== z) v += sim(z.b, y.b); }); if (CITED.test(z.s)) v *= 0.5; if (v > top + 1e-9 || (Math.abs(v - top) < 1e-9 && z.p.o.date > best.p.o.date)) { top = v; best = z; } });
+  return { ...best, of: c.length };
+}
+function pointLine(z, cls) {
+  if (!z) return null;
+  const kids = [];
+  if (z.s) kids.push(/^[“"‘]/.test(z.s) ? el('span', { textContent: z.s }) : el('q', { textContent: z.s }));
+  if (z.x) kids.push(el('span', { className: 'wr-px', textContent: (z.s ? ' ' : '') + '(' + z.x + ')' }));
+  return el('p', { className: cls || 'wr-pt' }, ...kids);
 }
 
 // The four formulas, from [chars, sentences, words, syllables, polysyllables, complex words] (scores() in
@@ -56,6 +89,7 @@ function who(code) {
   if (m) return { g: m.former ? 'f' : 'm', name: m.short, href: m.former ? '' : '#magistrate/' + code };
   return { g: 'f', name: code, href: '' };
 }
+const whoName = (code) => 'Judge ' + who(code).name;
 const GROUPS = [['d', 'District judges'], ['m', 'Magistrate judges'], ['f', 'Former judges']];
 
 // ------------------------------------------------------------ citations
@@ -65,11 +99,11 @@ function pairs() {
   const out = [];
   Object.entries(CC.cites).forEach(([k, ids]) => {
     const o = ops.get(k); if (!o) return;
-    if (c.cases === 'nodwh' && dwh.has(k)) return;
+    if (dwh.has(k)) return;
     const from = signerOf(o);
     ids.forEach((i) => {
       const r = R[i]; if (!r) return;
-      if (c.cases === 'nodwh' && r[8]) return;
+      if (r[8]) return;
       if (c.by !== 'all' && r[6] && r[6] === from) return;   // a judge citing the judge's own ruling
       out.push({ o, from, r, i });
     });
@@ -100,14 +134,13 @@ function drawCited(box) {
     : 'The citations are not on file yet.';
   const notCredited = all - credited.length;
   box.append(findingHead({ eyebrow: 'Most cited judges', finding, level: 2, info: [
-    'A citation is one written opinion of this court citing one ruling of this court (a Westlaw or F. Supp. citation to the E.D. La.). An opinion counts a ruling once, however often it cites it. A ruling cited in its own case is not counted.',
+    'A citation is one written opinion of this court citing one ruling of this court (a Westlaw or F. Supp. citation to the E.D. La.). An opinion counts a ruling once, however often it cites it. A ruling cited in its own case is not counted. Deepwater Horizon opinions and rulings are left out: the B3 rulings cite one another by the hundred.',
     `A ruling is credited to the judge who signed it: by its docket number and date when the ruling is on file (${fmt.int(P.filter((p) => p.r[7] === 'o').length)} citations here), else by the judge the citing opinion names, "(Vance, J.)" (${fmt.int(P.filter((p) => p.r[7] === 'p').length)}). ${fmt.int(notCredited)} citations, mostly to rulings issued before 2022, name no judge and are not credited.`,
     el('a', { href: 'methodology.html#court-cites', textContent: 'How we count' })] }));
 
   box.append(controls([
     ['group', GROUPS],
     ['by', [['others', 'Cited by other judges'], ['all', 'Own citations too']]],
-    ['cases', [['', 'All cases'], ['nodwh', 'Leave out Deepwater Horizon']]],
   ]));
 
   const grid = el('div', { className: 'wr-grid' });
@@ -166,11 +199,14 @@ function rulingsPanel(pick, scope, ops) {
     const lk = rulingLink(x.r, ops);
     const name = lk ? el('a', { href: lk.href, textContent: rulingName(x.r), ...(lk.ext ? { target: '_blank', rel: 'noopener' } : {}) }) : el('span', { textContent: rulingName(x.r) });
     const meta = el('span', { className: 'wr-meta', textContent: citeOf(x.r) + (pick ? '' : ' · ' + who(x.r[6]).name) + (x.r[7] === 'p' ? ' · judge named by the citing opinion' : '') });
+    const z = PTS ? pointFor(x.L) : null;
+    const pt = z ? el('div', { className: 'wr-ptb' }, el('span', { className: 'wr-pl', textContent: 'Cited for' }), pointLine(z),
+      el('span', { className: 'wr-meta', textContent: '— ' + whoName(z.p.from) + ', ' + (z.p.o.title || z.p.o.case) + ', ' + fmtDate(z.p.o.date) })) : null;
     const cnt = el('button', { type: 'button', className: 'wr-cnt', title: 'List the citing opinions' },
       el('span', { className: 'wr-track' }, el('span', { className: 'wr-fill' + (pick ? ' me' : ''), style: `width:${Math.max(2, 100 * x.L.length / top)}%` })),
       el('span', { className: 'wr-v' }, el('b', { textContent: fmt.int(x.L.length) }), ' · ' + plural(x.judges, 'judge')));
-    cnt.onclick = () => showList('Opinions citing ' + rulingName(x.r), x.L);
-    return el('li', {}, el('span', { className: 'wr-r', textContent: String(k + 1) }), el('div', { className: 'wr-t' }, name, meta), cnt);
+    cnt.onclick = () => showList('Opinions citing ' + rulingName(x.r) + ', with the sentence each cites it for', x.L);
+    return el('li', {}, el('span', { className: 'wr-r', textContent: String(k + 1) }), el('div', { className: 'wr-t' }, name, meta, pt), cnt);
   }));
   const more = rows.length > rulLimit ? el('button', { type: 'button', className: 'drawer-more', textContent: 'Show ' + fmt.int(Math.min(100, rows.length - rulLimit)) + ' more' }) : null;
   if (more) more.onclick = () => { rulLimit += 100; renderCitations(); };
@@ -186,9 +222,10 @@ function showList(title, L) {
     el('button', { type: 'button', className: 'wr-x', textContent: 'Close', onclick: () => box.replaceChildren() })),
   el('ul', { className: 'wr-ops' }, ...rows.slice(0, 400).map((p) => el('li', {},
     el('span', { className: 'wr-d', textContent: fmtDate(p.o.date) }),
-    el('span', { className: 'wr-j', textContent: S.names[p.from] || (magOf(p.from) || {}).short || p.from }),
+    el('span', { className: 'wr-j', textContent: whoName(p.from).replace(/^Judge /, '') }),
     p.o.pdf ? el('a', { href: p.o.pdf, target: '_blank', rel: 'noopener', textContent: p.o.title || p.o.case }) : el('a', { href: caseHref(p.o.case), textContent: p.o.title || p.o.case }),
-    el('span', { className: 'wr-meta', textContent: 'cites ' + rulingName(p.r) + ', ' + p.r[1] })))));
+    el('span', { className: 'wr-meta', textContent: 'cites ' + rulingName(p.r) + ', ' + p.r[1] }),
+    pointLine(ptOf(p) && (ptOf(p)[0] || ptOf(p)[1]) ? { s: ptOf(p)[0], x: ptOf(p)[1] } : null, 'wr-pt sm')))));
   box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
@@ -196,7 +233,7 @@ function showList(title, L) {
 function readRows() {
   const c = state.cit; const out = [];
   opIndex().forEach((o, k) => {
-    const v = RD.ops[k]; if (!v || v[1] < MIN_SENT || v[2] < MIN_WORDS) return;
+    const v = RD.ops[k]; if (!v || v[1] < MIN_SENT || v[2] < MIN_WORDS || DWH.has(k)) return;
     if (c.year && o.date.slice(0, 4) !== c.year) return;
     const j = signerOf(o); const w = who(j); if (w.g !== c.group || (w.g === 'd' && (!state.stats.names[j] || o.rr))) return;   // a report and recommendation is a magistrate judge's writing
     out.push({ o, j, c: v, s: scoreOf(c.measure, v), wps: v[2] / v[1] });
@@ -215,7 +252,7 @@ function drawRead(box) {
   const finding = easiest && hardest && easiest !== hardest ? [`Judge ${easiest.w.name}'s opinions read easiest by the ${M[1]} (median `, el('b', { textContent: fmtS(easiest.med) }),
     `), Judge ${hardest.w.name}'s hardest (`, el('b', { textContent: fmtS(hardest.med) }), `), against `, el('b', { textContent: fmtS(court) }), ' for the court.'] : 'The readability counts are not on file yet.';
   box.append(findingHead({ eyebrow: 'Readability', finding, level: 2, info: [
-    `Each written opinion's own prose is scored: body paragraphs, without headings, footnotes, block quotations, citation sentences, or citations inside sentences. An opinion with fewer than ${MIN_SENT} sentences or ${MIN_WORDS} words of such prose is not scored.`,
+    `Each written opinion's own prose is scored: body paragraphs, without headings, footnotes, block quotations, citation sentences, or citations inside sentences. An opinion with fewer than ${MIN_SENT} sentences or ${MIN_WORDS} words of such prose is not scored. Deepwater Horizon opinions are left out.`,
     'Flesch reading ease runs from 0 (hardest) to 100; 30 and below reads as college graduate text. The three grades estimate the years of schooling a reader needs.',
     el('a', { href: 'methodology.html#readability', textContent: 'How we count' })] }));
   const years = [...new Set(state.stats.allOpinions.map((o) => o.date.slice(0, 4)))].sort().reverse();
@@ -301,7 +338,7 @@ function controls(sets) {
 }
 function recit(patch) {
   Object.assign(state.cit, patch);
-  if ('judge' in patch || 'group' in patch || 'cases' in patch || 'by' in patch) rulLimit = 25;
+  if ('judge' in patch || 'group' in patch || 'by' in patch) rulLimit = 25;
   if ('judge' in patch || 'measure' in patch) readLimit = 15;
   renderCitations(); writeHash();
 }
@@ -314,6 +351,7 @@ function renderCitations() {
     return;
   }
   const c = state.cit;
+  if (c.tab !== 'read' && !PTS) ptsLoad().then(() => { if (state.page === 'citations' && state.cit.tab !== 'read') renderCitations(); });
   const tabs = el('div', { className: 'tabs wr-tabs', role: 'tablist' }, ...[['cited', 'Most cited'], ['read', 'Readability']].map(([k, label]) => {
     const a = el('a', { className: 'tab', href: hashFor('citations', { cit: { ...c, tab: k, judge: '' } }), textContent: label, role: 'tab' });
     a.setAttribute('aria-selected', String(c.tab === k));
