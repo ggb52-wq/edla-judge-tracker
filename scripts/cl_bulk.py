@@ -282,6 +282,12 @@ def known_cases(data_dir: Path = DATA) -> set[str]:
     out.update(r.get("case", "") for r in (rows("idb_trials.json", {}).get("rows") or []) if isinstance(r, dict))
     out.update(r.get("case", "") for r in (rows("trials.json", {}).get("trials") or []) if isinstance(r, dict))
     out.update((rows("counsel_state.json", {}).get("cases") or {}).keys())
+    # Every case the Counsel page lists: counsel_state.json holds only cases the archive or CourtListener reads have
+    # touched (4,762 of 6,263 counsel cases on Dec. 29, 2026), so the index's own rows are read as well.
+    idx = rows("counsel_index.json", {})
+    out.update(r[0] for r in (idx.get("rows") or []) if isinstance(r, list) and r and isinstance(r[0], str))
+    out.update(c for c in (idx.get("pro_se") or []) if isinstance(c, str))
+    out.update(k for k in (idx.get("info") or {}) if isinstance(k, str))
     out.discard("")
     return out
 

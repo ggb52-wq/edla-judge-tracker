@@ -1484,6 +1484,34 @@ def westlaw_lists(data_dir: Path) -> dict[str, dict]:
     return out
 
 
+def client_line(row: dict, recs: list[dict]) -> bool:
+    """A report row whose 'attorney' is the party it names, beside a firm, in a case where a party list names counsel
+    for that party on that side: the report put the client in the attorney line (2:25-cv-02555, Louise Wright, with
+    Alvendia, Kelly & Demarest; Westlaw lists seven of the firm's attorneys for her). The row is not read as the party
+    appearing pro se. A lawyer suing for himself beside his own firm, with no counsel listed, stays pro se."""
+    party, att = row.get("party") or "", row.get("attorney") or ""
+    if not (row.get("firm") and party and att and _same_name(att, party)):
+        return False
+    return any(m["attorney_name"] and m["represented_party"] and m["side"] == row["side"] and _own_structured(m)
+               and (_same_name(m["represented_party"], party) or _same_party(m["represented_party"], party)) for m in recs)
+
+
+def prune_client_lines(store: "Store", rows: list[dict]) -> set[str]:
+    """Take off the case-report source of a pro se record that rests on a client line (client_line()). Records left
+    with no source go when the case is normalized. Returns the cases changed."""
+    changed = set()
+    for row in rows:
+        q = report_quote(row)
+        for r in store.records.get(row["case"]) or []:
+            if r["attorney_name"] or not _same_name(r["represented_party"] or "", row["party"]):
+                continue
+            keep = [x for x in r["sources"] if not (x["source_type"] == "case_report" and x.get("quote") == q)]
+            if len(keep) != len(r["sources"]):
+                r["sources"] = keep
+                changed.add(row["case"])
+    return changed
+
+
 def report_quote(row: dict) -> str:
     d = dt.date.fromisoformat(row["date"])
     paper = "complaint" if row["side"] == "plaintiff" else "notice of removal"
@@ -1547,19 +1575,33 @@ def verified_contributions(data_dir: Path) -> list[dict]:
     return out
 
 
-def prune_list_sources(store: "Store", live: set[tuple]) -> set[str]:
-    """Take off every Westlaw case-list source that the current lists do not give (case, attorney, and quote). Records
-    left with no source go when the case is normalized. Returns the cases changed."""
+def prune_list_sources(store: "Store", live: dict) -> set[str]:
+    """Take off every Westlaw case-list source that the current lists do not give: `live` maps (case, quote) to the
+    attorney names the lists give, and a source stays when one of them names the record's attorney (the same spelling
+    or, through cp.name_link(), a spelling the record took from another source: 'Stuart Daniel Kottle' on the list,
+    'Stuart D. Kottle' on the record). Until Dec. 29, 2026 the key was the list's raw spelling, so every list source on
+    a record spelled another way was taken off and added again on each pass, and the run note counted the records
+    made again (160 a pass) as new. Records left with no source go when the case is normalized. Returns the cases
+    changed."""
     changed = set()
     for case, recs in store.records.items():
         for r in recs:
+            a = r["attorney_name"] or r["represented_party"]     # a lawyer the lists name who is the party: pro se
             keep = [x for x in r["sources"] if not (x["source_type"] == "westlaw_docket" and "Westlaw Dockets case list"
                                                     in (x.get("quote") or "") and
-                                                    (case, r["attorney_normalized"], x.get("quote")) not in live)]
+                                                    not _list_names(a, live.get((case, x.get("quote"))) or ()))]
             if len(keep) != len(r["sources"]):
                 r["sources"] = keep
                 changed.add(case)
     return changed
+
+
+def _list_names(attorney: str, names) -> bool:
+    """One of a list's names is the record's attorney."""
+    if not attorney:
+        return False
+    key = cp.norm_person(attorney)
+    return any(n and (cp.norm_person(n) == key or _same_name(n, attorney) or cp.name_link(n, attorney)) for n in names)
 
 
 def prune_contributions(store: "Store", valid: set[str]) -> set[str]:
@@ -1777,7 +1819,14 @@ class Pass:
         filing the complaint (plaintiff side) or the notice of removal (defendant side), medium confidence. The party
         is named only when the report lists one party on that side; else the record states the side alone. The source
         links CourtListener's public search for the case, and its quote names the report and its date."""
-        for row in report_rows(self.ctx.data_dir):
+        rows = report_rows(self.ctx.data_dir)
+        client = [r for r in rows if client_line(r, self.store.records.get(r["case"]) or [])]
+        for case in prune_client_lines(self.store, client):
+            self.store.records[case] = normalize_case(self.store.records[case], (self.inv.get(case) or {}).get("title", ""))
+            self.touched.add(case)
+        for row in rows:
+            if row in client:
+                continue
             self.add([cp.evidence(row["case"], attorney=cp.display_name(_private(row["attorney"])), firm=_private(row["firm"]),
                                   party=_private(row["party"]), party_type=row["side"], side=row["side"], event="filed",
                                   date=row["date"], source_type="case_report", confidence="medium",
@@ -1796,7 +1845,11 @@ class Pass:
                                               case, case_search_url(case), e["seen"])
                for case, e in westlaw_lists(self.ctx.data_dir).items() if case not in full}
         # A list source the current lists no longer give (a later list, or a corrected reading of one) is taken off.
-        live = {(c, cp.norm_person(ev["attorney"]), ev["quote"]) for c, rows in evs.items() for ev in rows}
+        live: dict[tuple, list] = {}
+        for c, rows in evs.items():
+            for ev in rows:
+                n = cp.attorney_name(_private(ev["attorney"])) or _private(ev["attorney"])
+                live.setdefault((c, ev["quote"]), []).append(n)
         for case in prune_list_sources(self.store, live):
             self.store.records[case] = normalize_case(self.store.records[case], (self.inv.get(case) or {}).get("title", ""))
             self.touched.add(case)

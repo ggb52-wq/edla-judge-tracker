@@ -1187,9 +1187,10 @@ def main() -> int:
     # CourtListener's quarterly bulk snapshot (data/cl_bulk.json, scripts/cl_bulk.py, no API call): docket ids, PACER ids,
     # judges, and case details where the rows have none, and rows for cases the site shows that dockets.json lacks.
     try:
+        # Rows in memory this pass, and every case the site's files name, counsel cases among them (until Dec. 29, 2026
+        # the counsel cases were left out, and 329 cases on the Counsel page lacked the judge the snapshot names).
         known = {r.get("case", "") for r in orders + opinions}
-        known.update(r.get("case", "") for r in (load("motions") if (DATA / "motions.json").exists() else []))
-        known.update(r[0] for r in (court_info.load_json(DATA / "pending.json", {}).get("cases") or []) if r)
+        known.update(cl_bulk.known_cases(DATA))
         filled = cl_bulk.fill_dockets(dockets, cl_bulk.load(DATA), judge_code, set(bench), known)
         if filled:
             log(f"CourtListener bulk snapshot filled {filled} docket rows")
