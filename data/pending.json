@@ -764,7 +764,6 @@
 ["2:26-cv-00276","DJP","Poindexter v. Modern American Recycling Service, Inc. et al","2026-02-06",360,"f"],
 ["2:26-cv-00281","JTM","Valenti v. Social Security Administration","2026-02-09",863,"f"],
 ["2:26-cv-00283","BWA","McClellan v. General Motors, LLC","2026-02-09",190,"f"],
-["2:26-cv-00284","BSL","Supreme Services and Specialty Company, Inc. v. Peregrine Oil & Gas, LP","2026-02-09",150,"f"],
 ["2:26-cv-00286","NJB","Hyers et al v. Landry et al","2026-02-09",950,"f"],
 ["2:26-cv-00289","LMA","Jones v. W&T Offshore Inc et al","2026-02-09",340,"f"],
 ["2:26-cv-00290","CJB","Domangue v. SafeZone Safety Systems, L.L.C. et al","2026-02-09",340,"f"],
@@ -2084,6 +2083,7 @@
 ["2:26-cv-02930","","Dufreche v. Detrapel, Inc.","","","n"],
 ["2:26-cv-02933","","Closson et al v. Popeyes Louisiana Kitchen, Inc. et al","","","n"],
 ["2:26-cv-02934","","Redman Gaming of Louisiana, L.L.C. v. Bridgeway Insurance Company et al","","","n"],
+["2:26-cv-02936","","Linton v. W&T Offshore Inc. et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2353,6 +2353,7 @@
 ["2:25-cv-02039","2026-12-28","Order Dismissing Case","SM"],
 ["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"],
 ["2:26-cv-00465","2026-12-28","Order Dismissing Case","GGG"],
+["2:26-cv-00284","2026-12-29","Judgment - Consent","BSL"],
 ["2:26-cv-01130","2026-12-29","Judgment","GGG"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
@@ -2734,7 +2735,9 @@
 ["2:26-cv-02096","2026-12-28","r","Order Reopening Case AND ~Util - Set/Clear Flags","29"],
 ["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"],
 ["2:23-cv-03137","2026-12-29","c","Order Dismissing Case","190"],
+["2:25-cv-01518","2026-12-29","p","Stipulation of Dismissal","18"],
 ["2:25-cv-01856","2026-12-29","r","Order Reopening Case","58"],
+["2:26-cv-00284","2026-12-29","c","Judgment - Consent","19"],
 ["2:26-cv-00882","2026-12-29","p","Stipulation of Dismissal","25"],
 ["2:26-cv-01130","2026-12-29","c","Judgment","15"],
 ["2:26-cv-02546","2026-12-29","c","Case Transferred Out - District","6"]
