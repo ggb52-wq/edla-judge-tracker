@@ -34155,6 +34155,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-02150",
+"docket_id":63588600,
+"pacer_id":254827,
+"referred":"Karen Wells Roby",
+"filed":"2022-07-13",
+"terminated":"2023-03-07",
+"nos":"110 Insurance",
+"cause":"42:4072 Payment of Flood Insurance Claim",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-02154",
 "nos":"Insurance",
 "cause":"28:2201 Declaratory Judgment",
@@ -39098,6 +39112,20 @@
 "pacer_id":256857,
 "filed":"2022-10-12",
 "terminated":"2024-11-25",
+"judge":"NJB",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-03823",
+"docket_id":65419020,
+"pacer_id":256861,
+"referred":"Michael North",
+"filed":"2022-10-12",
+"terminated":"2023-05-09",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
 "judge":"NJB",
 "jsrc":"b"
 },
@@ -45677,6 +45705,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00769",
+"docket_id":66921626,
+"pacer_id":259790,
+"referred":"Karen Wells Roby",
+"filed":"2023-03-01",
+"terminated":"2024-01-19",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00772",
 "nos":"Civil Rights: Jobs",
 "cause":"42:2000e Job Discrimination (Employment)",
@@ -48963,6 +49005,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01601",
+"docket_id":67376028,
+"pacer_id":260892,
+"referred":"Janis Van Meerveld",
+"filed":"2023-05-12",
+"terminated":"2024-05-08",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01602",
 "nos":"Marine",
 "cause":"46:30104 Marine Personal Injury",
@@ -49204,6 +49260,20 @@
 "pacer_id":260979
 },
 {
+"case":"2:23-cv-01666",
+"docket_id":67402481,
+"pacer_id":260980,
+"referred":"Karen Wells Roby",
+"filed":"2023-05-17",
+"terminated":"2024-01-04",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"JTM",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01667",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Breach of Contract",
@@ -49231,6 +49301,20 @@
 "filed":"2023-05-17",
 "terminated":"2024-03-28",
 "judge":"CJB",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01672",
+"docket_id":67404601,
+"pacer_id":260986,
+"referred":"Karen Wells Roby",
+"filed":"2023-05-18",
+"terminated":"2024-08-28",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"NJB",
 "jsrc":"b"
 },
 {
@@ -51201,6 +51285,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02269",
+"docket_id":67540485,
+"pacer_id":261680,
+"referred":"Donna Phillips Currault",
+"filed":"2023-06-29",
+"terminated":"2024-06-25",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BSL",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02270",
 "nos":"Prisoner: Civil Rights",
 "cause":"42:1983 Prisoner Civil Rights",
@@ -51388,6 +51486,20 @@
 "pacer_id":261752,
 "filed":"2023-07-05",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-02322",
+"docket_id":67558485,
+"pacer_id":261754,
+"referred":"Eva J. Dossier",
+"filed":"2023-07-05",
+"terminated":"2024-05-14",
+"nos":"190 Contract: Other",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
@@ -52364,6 +52476,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02660",
+"docket_id":67627579,
+"pacer_id":262142,
+"referred":"Donna Phillips Currault",
+"filed":"2023-07-21",
+"terminated":"2025-03-28",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02674",
 "nos":"Labor: Fair Standards",
 "cause":"29:201 Fair Labor Standards Act",
@@ -53099,6 +53221,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-03032",
+"docket_id":67659242,
+"pacer_id":262550,
+"referred":"Michael North",
+"filed":"2023-08-02",
+"terminated":"2023-10-04",
+"nos":"190 Contract: Other",
+"cause":"28:1332 Diversity-Contract Dispute",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-03033",
 "docket_id":67659237,
 "pacer_id":262551,
@@ -53753,6 +53889,19 @@
 "jury":"Defendant",
 "jurisdiction":"Diversity",
 "judge":"SM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-03246",
+"docket_id":67676200,
+"pacer_id":262800,
+"referred":"Michael North",
+"filed":"2023-08-08",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"BWA",
 "jsrc":"b"
 },
 {
@@ -54996,6 +55145,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04082",
+"docket_id":67725649,
+"pacer_id":263697,
+"referred":"Michael North",
+"filed":"2023-08-24",
+"terminated":"2023-12-01",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04085",
 "docket_id":67725640,
 "pacer_id":263700,
@@ -55840,6 +56003,20 @@
 "filed":"2023-08-26",
 "terminated":"2024-07-23",
 "judge":"NJB",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04513",
+"docket_id":67733282,
+"pacer_id":264144,
+"referred":"Donna Phillips Currault",
+"filed":"2023-08-26",
+"terminated":"2024-01-09",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"CJB",
 "jsrc":"b"
 },
 {
@@ -57476,6 +57653,19 @@
 "jury":"None",
 "jurisdiction":"Diversity",
 "judge":"ILRL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-05368",
+"docket_id":67808492,
+"pacer_id":265040,
+"referred":"Janis van Meerveld",
+"filed":"2023-09-18",
+"nos":"340 Marine",
+"cause":"46:30104 Marine Personal Injury",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
@@ -91317,6 +91507,15 @@
 "filed":"2025-02-13",
 "terminated":"2025-02-24",
 "judge":"BSL",
+"jsrc":"b"
+},
+{
+"case":"2:25-cv-00316",
+"docket_id":69640970,
+"pacer_id":272279,
+"referred":"Janis van Meerveld",
+"filed":"2025-02-14",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
