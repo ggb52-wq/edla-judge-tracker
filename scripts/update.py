@@ -41,6 +41,8 @@ import motion_rulings
 import opinion_text
 import pending as pending_cases
 import procedure
+import court_cites
+import readability
 import scorecard
 import search_index
 import citations
@@ -1822,6 +1824,16 @@ def main() -> int:
         citations.update(texts.root, DATA / "citations.json", today)
     except Exception as e:  # noqa: BLE001 - as above
         print(f"citations not updated: {e}", file=sys.stderr)
+    # Which of this court's rulings its own opinions cite, by judge (data/court_cites.json), and each opinion's
+    # readability counts (data/readability.json). No network; each skips a pass in which no text or opinion changed.
+    try:
+        court_cites.update(texts.root, DATA, DATA / "court_cites.json", today)
+    except Exception as e:  # noqa: BLE001 - as above
+        print(f"court citations not updated: {e}", file=sys.stderr)
+    try:
+        readability.update(texts.root, DATA / "readability.json", today)
+    except Exception as e:  # noqa: BLE001 - as above
+        print(f"readability not updated: {e}", file=sys.stderr)
     court_info.save_json(DATA / "dockets.json", sorted(dockets.values(), key=lambda r: r["case"]))
     trade_secrets.save(DATA, ts_store, now)
     (DATA / "link_checks.json").write_text(json.dumps(dict(sorted(link_checks.items())), indent=0) + "\n")

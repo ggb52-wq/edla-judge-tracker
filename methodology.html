@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2026-12-27T0543">
-  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-27T0543">
-  <link rel="stylesheet" href="assets/method.css?v=2026-12-27T0543">
-  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-27T0543">
+  <link rel="stylesheet" href="assets/style.css?v=2026-12-29T0123">
+  <link rel="stylesheet" href="assets/foundation.css?v=2026-12-29T0123">
+  <link rel="stylesheet" href="assets/method.css?v=2026-12-29T0123">
+  <link rel="stylesheet" id="sys-css" href="assets/system.css?v=2026-12-29T0123">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2310151c%27/%3E%3Cg transform=%27translate(2.4 2.4) scale(.8)%27%3E%3Cpath d=%27M12 2 22.5 8h-21Z M1.5 20.5h21v2h-21Z%27 fill=%27%23e6e9ee%27/%3E%3Cpath d=%27M3.5 14h3.2v6H3.5Z M8.1 10h3.2v10H8.1Z M12.7 12.5h3.2V20h-3.2Z M17.3 11h3.2v9h-3.2Z%27 fill=%27%233987e5%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="method">
@@ -66,6 +66,8 @@
       <a class="mtoc-s" href="#motion-practice">Motions page</a>
       <a class="mtoc-s" href="#motions">Motions awaiting a ruling</a>
       <a class="mtoc-s" href="#authorities">Authorities cited</a>
+      <a class="mtoc-s" href="#court-cites">Most cited judges</a>
+      <a class="mtoc-s" href="#readability">Readability</a>
       <a class="mtoc-s" href="#legal-standard">Legal standard drafts</a>
       <a class="mtoc-s" href="#accounts">Accounts and saved cases</a>
       <a class="mtoc-s" href="#ask">Ask a question</a>
@@ -435,6 +437,32 @@
           <li><strong>Opinion search.</strong> The panel beside the count by judge lists the authorities most often cited in the opinions the search and filters keep, with the legal standard of every kind of motion set apart in the same way. Each row opens the opinions that cite the authority. The panel follows the words searched: a search for "spoliation" lists the authorities the court's spoliation opinions rely on.</li>
           <li><strong>Ask panel.</strong> A question about what to cite ("What cases should I cite in a motion to compel before Judge Long?") lists the authorities cited in the rulings on that kind of motion in the named judge's cases, including rulings a magistrate judge signed in those cases, then the authorities cited across the court, then the judge's latest rulings on the motion.</li>
           <li><strong>Limits.</strong> The list counts how many of the rulings cite each authority. The list does not check whether an authority remains good law, and the list does not say for what proposition a ruling cites an authority. The citation reader works from text extracted from PDFs, so a citation broken by the extraction can be missed, and a case name can be shortened or misread; the citation itself is the reliable part. An opinion whose PDF has no text layer is not read.</li>
+        </ul>
+        </section>
+        <section class="msec" aria-labelledby="court-cites">
+          <h3 id="court-cites">Most cited judges</h3>
+      <p>The Citations and readability page (Judges menu, <a href="index.html#citations">#citations</a>) counts how often this court's written opinions cite this court's own rulings, and credits each cited ruling to the judge who signed it. A citation is one written opinion on file (since Jan. 1, 2022) citing one ruling of the Eastern District of Louisiana by a Westlaw or F. Supp. citation whose parenthetical names the court: "2023 WL 1234567, at *2 (E.D. La. Jan. 5, 2023)." An opinion counts a ruling once, however often the opinion cites it. A citation to a ruling in the citing opinion's own case is not counted. The cited ruling can be of any year; the citing opinions are the ones on file.</p>
+        <ul class="defs">
+          <li><strong>Credit by the record.</strong> When the citation's docket number and date match a written opinion on file (within three days, when only one opinion in the case is that near), the ruling is credited to that opinion's signer: the magistrate judge who signed it, else the district judge. A report and recommendation whose magistrate judge is not on file is not credited this way.</li>
+          <li><strong>Credit by the citing opinion.</strong> Otherwise the ruling is credited to the judge the citing opinions name in the parenthetical after the court, "(E.D. La. Jan. 5, 2023) (Vance, J.)"; where opinions name different judges for one ruling, the name most of them give is kept. Spellings one letter off ("Papillon," "Englehardt") count under the judge's name.</li>
+          <li><strong>Not credited.</strong> A ruling neither rule credits counts in no judge's figure. On Dec. 29, 2026, 9,307 of 21,173 citations by opinions on file were of this kind, most of them to rulings issued before 2022 that the citing opinion cites without naming the judge. The case's judge now assigned is not used: on the rulings both rules credit, the judge now assigned was the signer in 77 percent, because cases are reassigned and magistrate judges sign many cited rulings. Judges with long service lose more of their older rulings to this rule than newer judges do.</li>
+          <li><strong>Cited by other judges.</strong> The default count leaves out a judge's citations to the judge's own rulings; "Own citations too" keeps them.</li>
+          <li><strong>Deepwater Horizon.</strong> The B3 bundle's rulings on causation cite one another by the hundred. "Leave out Deepwater Horizon" drops citing opinions in cases the court marks as oil-spill cases or captioned against BP, and cited rulings of the same kind.</li>
+          <li><strong>Who cites whom.</strong> The grid counts the citations by each district judge's opinions (down the side) to each district judge's rulings (across). A cell lists the citing opinions.</li>
+          <li><strong>Limits.</strong> The count covers this court's own opinions only. Citations by the Fifth Circuit, other courts, and briefs are not on file; CourtListener's citation counts for this court's opinions since 2022 read zero. A citation by short form or Id. alone is not read. The reader works from text extracted from PDFs, so a split word or a citation broken across a page can be missed.</li>
+        </ul>
+        </section>
+        <section class="msec" aria-labelledby="readability">
+          <h3 id="readability">Readability</h3>
+      <p>Each written opinion on file is scored by four standard formulas on its own prose: the body paragraphs, without the caption, title, headings, footnotes, indented block quotations, citation sentences ("See Twombly, 550 U.S. at 570."), citations inside a sentence (reporter and Westlaw citations with their parentheticals, statutes, rules, record cites), and the signature block. An opinion with fewer than 30 such sentences or 500 such words is not scored. A district judge's figures are the opinions the district judge signed; a report and recommendation and a magistrate judge's order count for the magistrate judge.</p>
+        <ul class="defs">
+          <li><strong>Flesch reading ease.</strong> 206.835 &minus; 1.015 &times; (words per sentence) &minus; 84.6 &times; (syllables per word). Higher reads easier; 30 and below is the band of college graduate text.</li>
+          <li><strong>Flesch-Kincaid grade.</strong> 0.39 &times; (words per sentence) + 11.8 &times; (syllables per word) &minus; 15.59, a school grade.</li>
+          <li><strong>SMOG grade.</strong> 1.0430 &times; &radic;(words of three or more syllables &times; 30 &divide; sentences) + 3.1291.</li>
+          <li><strong>Gunning Fog index.</strong> 0.4 &times; (words per sentence + 100 &times; complex words &divide; words). A complex word has three syllables or more, not counting an -es, -ed, or -ing ending, and is not capitalized (a proper noun) or hyphenated.</li>
+          <li><strong>Counting.</strong> Syllables are counted by rule (vowel groups, a silent final e, -le, -es, -ed, and a list of common exceptions), not from a dictionary, so a single word can be off by one; over an opinion of thousands of words the error is small and the same for every judge. Sentences are cut by the reader the legal standard drafts use, which keeps "v." and reporter abbreviations whole.</li>
+          <li><strong>The chart.</strong> Each dot is one opinion; the box spans the middle half of the judge's opinions and the bar marks the median; the dashed line is the court's median. The 1 percent of scores at either end is left off the dots and kept in the box and median. A judge with fewer than five scored opinions is not drawn.</li>
+          <li><strong>Limits.</strong> The formulas measure sentence length and word length. The formulas do not measure clarity of reasoning, and legal terms of art ("jurisdiction," "summary judgment") raise every judge's grade alike. The kind of ruling matters: a short order on a routine motion and a long ruling after trial read differently, so a judge's mix of rulings moves the median.</li>
         </ul>
         </section>
         <section class="msec" aria-labelledby="legal-standard">

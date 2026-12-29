@@ -96,9 +96,9 @@ const opinionLink = (o, kind) => (kind === 'pdf' ? o.pdf : kind === 'page' ? o.u
 const recordLink = (o) => REPO + '/issues/new?template=outcome.yml&title=' + encodeURIComponent('Outcome: ' + o.case + ' doc ' + o.doc)
   + '&case=' + encodeURIComponent(o.case) + '&doc=' + encodeURIComponent(o.doc);
 
-const PAGES = ['today', 'library', 'kit', 'judges', 'judge', 'compare', 'cases', 'case', 'notices', 'activity', 'calendar', 'opinions', 'motions', 'trials', 'counsel', 'magistrates', 'magistrate', 'log', 'standard'];
+const PAGES = ['today', 'library', 'kit', 'judges', 'judge', 'compare', 'cases', 'case', 'notices', 'activity', 'calendar', 'opinions', 'motions', 'trials', 'counsel', 'magistrates', 'magistrate', 'log', 'standard', 'citations'];
 // The menu: Today, Judges, Counsel, My cases, Motions, and Library, which holds the reference pages.
-const NAV = { today: 'today', judges: 'judges', judge: 'judges', compare: 'judges', cases: 'cases', case: 'cases', counsel: 'counsel', motions: 'motions', library: 'library', kit: 'library', notices: 'library', activity: 'library', calendar: 'library', opinions: 'library', trials: 'library', magistrates: 'library', magistrate: 'library', log: 'library', standard: 'library' };
+const NAV = { today: 'today', judges: 'judges', judge: 'judges', compare: 'judges', cases: 'cases', case: 'cases', counsel: 'counsel', motions: 'motions', library: 'library', kit: 'library', notices: 'library', activity: 'library', calendar: 'library', opinions: 'library', trials: 'library', magistrates: 'library', magistrate: 'library', log: 'library', standard: 'library', citations: 'judges' };
 const VIEWS = [['orders', 'Civil orders'], ['opinions', 'Written opinions'], ['outcomes', 'Motion rulings'], ['ranked', 'Judges in order'], ['pending', 'Pending cases'], ['appeals', 'Fifth Circuit'], ['weekdays', 'Orders by weekday'], ['hours', 'Orders by hour']];
 // Addresses from the earlier, tabbed layout still open the matching page.
 // The Requirements and Trade secrets pages were removed Nov. 6, 2026; their addresses open Home.
@@ -119,9 +119,23 @@ function stdToParams(s, p) {
   if (s.cite && s.cite !== 'rdoc') p.set('cite', s.cite); if (s.own === false) p.set('own', '0'); if (s.x && s.x.length) p.set('x', s.x.join(','));
   return p;
 }
+// #citations?tab=read&judge=SSV&group=m&by=all&cases=nodwh&measure=fk&year=2025: citations and readability (assets/js/writing.js).
+const CIT_MEASURES = ['fre', 'fk', 'smog', 'fog'];
+const citEmpty = () => ({ tab: 'cited', judge: '', group: 'd', by: 'others', cases: '', measure: 'fre', year: '' });
+function citFromParams(p) {
+  const e = citEmpty(); const j = p.get('judge') || ''; const y = p.get('year') || '';
+  return { tab: p.get('tab') === 'read' ? 'read' : 'cited', judge: /^[A-Za-z' .-]{1,24}$/.test(j) ? j : '', group: ['m', 'f'].includes(p.get('group')) ? p.get('group') : e.group,
+    by: p.get('by') === 'all' ? 'all' : 'others', cases: p.get('cases') === 'nodwh' ? 'nodwh' : '', measure: CIT_MEASURES.includes(p.get('measure')) ? p.get('measure') : 'fre', year: /^\d{4}$/.test(y) ? y : '' };
+}
+function citToParams(c, p) {
+  if (c.tab === 'read') p.set('tab', 'read'); if (c.judge) p.set('judge', c.judge); if (c.group && c.group !== 'd') p.set('group', c.group);
+  if (c.tab !== 'read') { if (c.by === 'all') p.set('by', 'all'); if (c.cases) p.set('cases', c.cases); }
+  else { if (c.measure && c.measure !== 'fre') p.set('measure', c.measure); if (c.year) p.set('year', c.year); }
+  return p;
+}
 const state = { page: 'today', judge: '', cmp: [], vs: [], view: 'orders', period: '', f: emptyFinder(), limit: 100,
   mt: { view: 'past', q: '', judge: '', limit: 100 }, mo: { type: 'r12', who: '', sub: '', grp: '', span: '', rank: '', by: '', oc: '', sort: '', limit: 15 }, jf: { q: '', type: '', judge: '' }, ocGroup: 'r12', hoursJudge: '', rankBy: '', sorts: {},
-  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300, date: '' }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, std: stdEmpty(), editor: false, data: null, stats: null, cases: [], pages: {} };
+  rtab: '', jtab: '', act: { q: '', judge: '', kind: '', days: '7', limit: 300, date: '' }, cal: { date: '', judge: '', view: '', cats: [] }, tr: { q: '', judge: '', view: 'closed' }, cn: { q: '', side: '', judge: '', year: '', nos: '', party: '', view: '', atty: '', firm: '', limit: 100, dlimit: 100 }, mag: '', mtab: '', mgLimit: 25, mgAll: false, std: stdEmpty(), cit: citEmpty(), editor: false, data: null, stats: null, cases: [], pages: {} };
 const editorParam = new URLSearchParams(location.search).get('editor');
 if (editorParam === '1' || editorParam === '0') store.set('edla-editor', editorParam);
 state.editor = store.get('edla-editor') === '1';
@@ -407,6 +421,7 @@ function readHash() {
   }
   if (page === 'magistrate') { const m = magCode(parts[1]); if (m !== state.mag) { state.mag = m; state.mtab = ''; state.mgLimit = 25; state.mgAll = false; } }
   if (page === 'standard') state.std = stdFromParams(p, judgeCode);
+  if (page === 'citations') state.cit = citFromParams(p);
   // #motions/r56?judge=BSL&motion=partial&cases=insurance&decided=2025 is one kind of motion; #motions/pending is the
   // list of motions awaiting a ruling (the page's earlier form, which an address with view= still opens).
   if (page === 'motions') {
@@ -432,6 +447,7 @@ function hashFor(page, o = {}) {
   if (page === 'counsel' && o.cn) { const c = o.cn; if (c.q) p.set('q', c.q); if (c.side) p.set('side', c.side); if (c.judge) p.set('judge', c.judge); if (c.year) p.set('year', c.year); if (c.nos) p.set('nos', c.nos); if (c.party) p.set('party', c.party);
     if (c.view && !c.atty && !c.firm) p.set('view', c.view); if (c.atty) p.set('atty', c.atty); else if (c.firm) p.set('firm', c.firm); if ((c.atty || c.firm) && c.vs) p.set('vs', c.vs); }
   if (page === 'standard' && o.std) stdToParams(o.std, p);
+  if (page === 'citations' && o.cit) citToParams(o.cit, p);
   if (page === 'trials' && o.tr) { if (o.tr.q) p.set('q', o.tr.q); if (o.tr.judge) p.set('judge', o.tr.judge); if (o.tr.view && o.tr.view !== 'closed') p.set('view', o.tr.view); }
   if (page === 'motions') {
     const m = o.mo || { type: 'r12' }; path += '/' + (m.type || 'r12');
@@ -441,7 +457,7 @@ function hashFor(page, o = {}) {
   if (state.period) p.set('period', state.period);
   return '#' + path + (p.toString() ? '?' + p : '');
 }
-const currentHash = () => hashFor(state.page, { caseId: state.caseId, mag: state.mag, judge: state.judge, cmp: state.cmp, view: state.view === 'orders' ? '' : state.view, rankBy: state.rankBy, f: state.f, mt: state.mt, mo: state.mo, act: state.act, cal: state.cal, tr: state.tr, cn: state.cn, std: state.std,
+const currentHash = () => hashFor(state.page, { caseId: state.caseId, mag: state.mag, judge: state.judge, cmp: state.cmp, view: state.view === 'orders' ? '' : state.view, rankBy: state.rankBy, f: state.f, mt: state.mt, mo: state.mo, act: state.act, cal: state.cal, tr: state.tr, cn: state.cn, std: state.std, cit: state.cit,
   jtab: state.page === 'judge' ? state.jtab : '', tab: state.page === 'judge' && state.jtab === 'requirements' && (state.pages[state.judge] || { sections: [] }).sections.some((x) => slug(x.title) === state.rtab) ? state.rtab : '' });
 const slug = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const judgeHref = (code) => hashFor('judge', { judge: code });

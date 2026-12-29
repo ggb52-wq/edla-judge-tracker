@@ -56,7 +56,8 @@ const PLACES = [['Today', '#today', 'What changed in the court and in what you f
   ['My cases', '#cases', 'Your watchlist and case lookup'], ['Motions', '#motions/r12', 'Outcomes and time to ruling by kind of motion'], ['Library', '#library', 'Opinions, calendar, activity, trials, magistrate judges, notices'],
   ['Opinions', '#opinions', 'Search every written opinion'], ['Calendar', '#calendar', 'Trials, hearings, and conferences by day'], ['Activity', '#activity', 'Every civil docket entry from the feed'],
   ['Trials', '#trials', 'Civil trials since 2020'], ['Magistrate judges', '#magistrates', 'Referrals, opinions, and settlement conferences'], ['Court notices', '#notices', 'General Orders, court news, Fifth Circuit decisions'],
-  ['Update log', '#log', 'Each data update'], ['Compare judges', '#compare', 'Up to four judges side by side'], ['Legal standards', '#standard', 'Draft the legal standard section from a judge\'s own rulings']];
+  ['Update log', '#log', 'Each data update'], ['Compare judges', '#compare', 'Up to four judges side by side'], ['Legal standards', '#standard', 'Draft the legal standard section from a judge\'s own rulings'],
+  ['Citations and readability', '#citations', 'Most cited judges and rulings; Flesch, SMOG, and Fog scores by judge']];
 const QUESTION_RE = /\?\s*$|^(how|what|which|who|when|where|why|does|do|is|are|can|should|will|has|have)\b/i;
 const looksAsked = (q) => QUESTION_RE.test(q) || q.trim().split(/\s+/).length >= 5;
 
@@ -196,6 +197,7 @@ function renderLibrary() {
       sparkCols(count(OY, orders, (o) => String(o.date || '').slice(0, 4)), { label: 'General Orders by year', names: OY, fmt: fmt.int })],
     ['Update log', '#log', c ? c.stamp : '–', c ? 'Central time, the latest check of the court\'s feed, run every 15 minutes.' : 'Each data update and what it added.', 'updates by day, 14 days',
       sparkCols(count(R14, runs, (r) => String(r.at).slice(0, 10)), { label: 'Data updates by day', names: R14.map(fmtDate), fmt: fmt.int })],
+    ['Citations and readability', '#citations', '4', 'readability formulas scored on every written opinion, beside the judges the court\'s own opinions cite most.', '', null],
     ['Compare judges', '#compare', '4', 'district judges at most, side by side on shared scales.', '', null],
     ['Legal standards', '#standard', SI ? fmt.int(SI.topics.filter(([k]) => Object.values(SI.judges).some((j) => j[k])).length) : '–', 'legal standards the district judges recite, each drafted as a brief section from the judge\'s own rulings.', '', null],
   ];
