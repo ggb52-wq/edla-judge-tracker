@@ -1961,5 +1961,7 @@
 {"date":"2026-12-14","mj":"MBN","case":"2:25-cv-00792","doc":"75","title":"Harold v. Joshlin et al","event":"Order on Motion to Compel, Order on Motion for Leave to File Amended Complaint, Order on Motion for Production of Documents","rr":0,"judge":"BWA","consent":0,"src":"opinion_text"},
 {"date":"2026-12-15","mj":"DPC","case":"2:26-cv-02748","doc":"8","title":"Ricks v. Federal Bureau of Investigation et al","event":"Order","rr":0,"judge":"ASJ","consent":0,"src":"opinion_text"},
 {"date":"2026-12-16","mj":"DPC","case":"2:25-cv-00941","doc":"33","title":"Sampay v. Terrebonne Parish Consolidated Government et al","event":"Order","rr":0,"judge":"GGG","consent":0,"src":"opinion_text"},
-{"date":"2026-12-17","mj":"EJD","case":"2:25-cv-00526","doc":"377","title":"Bourgeois et al v. Huntington Ingalls Incorporated et al","event":"Order on Motion for Leave to File Supplemental Third-Party Complaint","rr":0,"judge":"NJB","consent":0,"src":"opinion_text"}
+{"date":"2026-12-17","mj":"EJD","case":"2:25-cv-00526","doc":"377","title":"Bourgeois et al v. Huntington Ingalls Incorporated et al","event":"Order on Motion for Leave to File Supplemental Third-Party Complaint","rr":0,"judge":"NJB","consent":0,"src":"opinion_text"},
+{"date":"2026-12-28","mj":"DPC","case":"2:25-cv-02469","doc":"58","title":"Winch v. Freedom Mortgage Corporation, et al","event":"Order on Motion to Withdraw Deemed Admissions","rr":0,"judge":"BWA","consent":0,"src":"opinion_text"},
+{"date":"2026-12-28","mj":"MBN","case":"2:26-cv-00247","doc":"33","title":"Caldwell v. Einstein Charter School","event":"Order on Motion to Dismiss","rr":0,"judge":"JTM","consent":0,"src":"opinion_text"}
 ]}

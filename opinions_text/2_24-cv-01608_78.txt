@@ -1,0 +1,453 @@
+UNITED STATES DISTRICT COURT
+EASTERN DISTRICT OF LOUISIANA
+
+DANA FRANCOIS, et al.   CIVIL ACTION
+VERSUS  NO: 24-1608
+SUSAN HUTSON, et al.  SECTION: “T” (4)
+
+ORDER AND REASONS
+ Before the Court is a Motion to Dismiss Plaintiffs’ First Amended Complaint (R. Doc. 60)
+filed by Defendants, Orleans Parish Sheriff Susan Hutson (“Sheriff Hutson”), Captain Kent
+Johnson (“Johnson”), and Deputy Tyreial Harris (“Harris”) (collectively, “Defendants”). Plaintiffs
+opposed the motion (R. Doc. 71), and Defendants replied (R. Doc. 73).
+This action arises from the fatal fentanyl/opioid overdose of Terry Carter (“Carter”) on
+June 25, 2023, while he was a pretrial detainee at the Orleans Justice Center (“OJC”).
+Defendants seek dismissal of Plaintiffs’ 42 U.S.C. § 1983 claims alleging violations of the
+Eighth and Fourteenth Amendments arguing Plaintiffs have not pleaded sufficient facts and
+Defendants are entitled to qualified immunity. R. Doc. 60-2, p. 1. Defendants further contend that
+Carter’s own voluntary drug use was a superseding cause of his death relieving Defendants from
+liability. R. Doc. 60-2, p. 6. Defendants also seek dismissal of Plaintiffs’ state-law claims asserting
+discretionary immunity under La. Rev. Stat. § 9:2798.1. R. Doc. 60-2, pp. 1–2.
+Plaintiffs allege Carter’s death resulted from longstanding unconstitutional conditions at
+the OJC and deliberate indifference by Orleans Parish Sheriff’s Office (“OPSO”) officials.
+Specifically, Plaintiffs allege inadequate staffing, deficient responses to medical emergencies, and
+failures to prevent the introduction and circulation of illicit drugs caused Carter’s death. R. Doc.
+51, p. 1.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 1 of 17
+2
+
+Having reviewed the record, the briefs, and the applicable law, the Court will GRANT IN
+PART and DENY IN PART Defendants’ Motion to Dismiss. For the following reasons, the Court
+will GRANT Defendants’ motion on behalf of Johnson and dismiss all claims against him without
+prejudice, and the Court will DENY Defendants’ motion in all other respects.
+FACTUAL BACKGROUND
+Plaintiffs, Dana Francois, on behalf of her minor children, T.C.1 and T.C.2, and Terry
+Brandon Francois, brought this wrongful death action arising from the death of Terry Brandon
+Carter while he was a pretrial detainee at the OJC. R. Doc. 51, p. 1–2. Carter was the father of
+Terry Brandon Francois, T.C.1, and T.C.2. Id. at 2. Carter, who suffered from significant mental
+health conditions including bipolar disorder, was booked into the OJC on September 22, 2022. Id.
+at 3. At all relevant times, Wellpath, LLC (“Wellpath”) provided healthcare services at the OJC
+under a contract with the OPSO. R. Doc. 60-2, p. 2; R. Doc. 1, pp. 3–4.
+Plaintiffs allege on May 22, 2023, Carter was found unresponsive in his cell after
+overdosing on fentanyl and/or other opiates. R. Doc. 51, pp. 4–5. Medical personnel recorded an
+oxygen saturation level of 35%, administered Narcan, and transported Carter to University
+Medical Center (“UMC”). Id. at 5. Plaintiffs further allege Defendants learned of Carter’s overdose
+but took no additional security measures, searches, or monitoring to protect against future
+overdoses. Id.
+According to Plaintiffs, Carter overdosed again on May 30, 2023, was treated with Narcan,
+and transported to UMC. Id. Plaintiffs allege Defendants neither investigated how Carter obtained
+the narcotics, nor did they implement additional protective measures. Id. at 5–7. Medical records
+also allegedly reflect that Carter appeared intoxicated on both June 1 and June 3, 2023. Id. at 6.
+Plaintiffs further allege that, during a June 21, 2023, meeting concerning OPSO’s
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 2 of 17
+3
+
+compliance with the consent decree in Jones v. Gusman, No. 2:12-cv-00859 (E.D. La. June 6,
+2013), Dkt. No. 466, counsel informed Sheriff Hutson of Carter’s repeated overdoses. R. Doc. 51,
+p. 7. Sheriff Hutson allegedly responded that plaintiffs’ counsel “should just be appreciative for
+all the lives they had saved.” Id.
+On June 25, 2023, Harris was assigned to Tier 2B, a mental-health housing tier where
+Carter was housed.1 Id. at 3, 7–8. Plaintiffs allege Harris interacted with Carter at the start of her
+shift where Carter exhibited signs of intoxication. Id. at 8. Plaintiffs also allege that because of the
+chronic staffing shortage, Harris was also assigned to another tier, and that she stayed in the control
+pod most of her shift. Id. at 7–8. Other inmates allegedly warned Harris through the intercom that
+Carter “was dangerously high” and likely to overdose again. Id. at 8–9. Although Harris allegedly
+said she would contact ranking deputies, Plaintiffs contend she did not do so. Id. at 9.
+At approximately 9:53 p.m., while accompanying a Wellpath nurse making rounds, Harris
+found Carter unresponsive in his cell. Id. Harris notified supervisors and an emergency response
+was initiated. Id. Carter was transported to UMC and was pronounced dead shortly after his arrival.
+Id.; R. Doc. 60-2, pp. 2–3. Toxicology testing confirmed the presence of fentanyl and opiates, and
+the coroner concluded Carter died from a drug overdose. R. Doc. 51, p. 9.
+LAW AND ANALYSIS
+I. Legal Standard
+Rule 12(b)(6) of the Federal Rules of Civil Procedure permits dismissal for “failure to state
+a claim upon which relief can be granted.” To survive a motion to dismiss, a complaint must
+contain sufficient factual matter to “state a claim to relief that is plausible on its face.” Bell Atl.
+
+1 Plaintiffs allege that following his arrest, Carter was initially housed in the Temporary Mental Health facility
+before being transferred to Tier 2B, a step-down tier where inmates remain subject to increased monitoring because
+those inmates are considered to be at “higher risk of adverse events due to their significant mental health problems.”
+R. Doc. 51, pp. 3–4.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 3 of 17
+4
+
+Corp. v. Twombly, 550 U.S. 544, 570 (2007). A claim is plausible when the pleaded facts permit
+the court to “draw the reasonable inference that the defendant is liable for the misconduct alleged.”
+Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009). In evaluating a Rule 12(b)(6) motion, the Court
+accepts all well-pleaded facts as true and draws all reasonable inferences in the plaintiff’s favor.
+Lormand v. U.S. Unwired, Inc., 565 F.3d 228, 239 (5th Cir. 2009). However, the Court need not
+accept legal conclusions couched as factual allegations. Iqbal, 556 U.S. at 678.
+Although a complaint need not contain detailed factual allegations, it must allege more
+than a “sheer possibility” of liability and must rise above labels, conclusions, and formulaic
+recitations of the elements of a cause of action. Id.; Twombly, 550 U.S. at 555. The pleading must
+contain sufficient factual matter to raise a reasonable expectation that discovery will reveal
+evidence supporting each element of the claim. Lormand, 565 F.3d at 257.
+In ruling on a Rule 12(b)(6) motion, the Court generally confines its review to the pleadings
+and documents attached to the complaint. Kennedy v. Chase Manhattan Bank USA, NA, 369 F.3d
+833, 839 (5th Cir. 2004); Collins v. Morgan Stanley Dean Witter, 224 F.3d 496, 498 (5th Cir.
+2000). The Court may also consider documents referenced in the pleadings that are central to the
+plaintiff’s claims, Brand Coupon Network, L.L.C. v. Catalina Mktg. Corp., 748 F.3d 631, 635 (5th
+Cir. 2014), matters subject to judicial notice, Lovelace v. Software Spectrum Inc., 78 F.3d 1015,
+1018 (5th Cir. 1996), and matters of public record. Norris v. Hearst Tr., 500 F.3d 454, 461 n.9 (5th
+Cir. 2007). If the complaint fails to allege facts sufficient to raise a right to relief above the
+speculative level, or otherwise reveals an insurmountable bar to relief, dismissal is appropriate.
+Twombly, 550 U.S. at 555.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 4 of 17
+5
+
+II. Applicable Constitutional Standards
+Section 1983 provides a private right of action against a state actor who deprives another
+of a right secured by the Constitution or federal law. Colson v. Grohman, 174 F.3d 498, 504 n.2
+(5th Cir. 1999) (citation omitted); Parratt v. Taylor, 451 U.S. 527, 535 (1981), overruled on other
+grounds by Daniels v. Williams, 474 U.S. 327 (1986). Because Carter was a pretrial detainee, his
+constitutional claims arise under the Fourteenth Amendment rather than the Eighth Amendment.2
+Baqer v. St. Tammany Parish Gov’t, No. 20-980, 2025 WL 948167, at *5 (E.D. La. Mar. 28, 2025)
+(citing Estate of Henson v. Wichita County, 795 F.3d 456, 462 (5th Cir. 2015)); Hare v. City of
+Corinth, Miss., 74 F.3d 633, 639 (5th Cir. 1996).
+The Due Process Clause requires jail officials to provide for the safety and basic needs of
+individuals in state custody. Hare, 74 F.3d at 644. The applicable standard for evaluating a pretrial
+detainee’s Fourteenth Amendment due process claims depends on whether the detainee challenges
+the conditions of confinement or an episodic act or omission. Henson, 795 F.3d at 462–64; Hare,
+74 F.3d at 644–45. Plaintiffs here allege both types of claims.
+Specifically, Plaintiffs challenge alleged systemic conditions at the OJC, including chronic
+understaffing, inadequate supervision, and ineffective searches to prevent the introduction of
+contraband. R. Doc. 51, pp. 9–15. Plaintiffs also challenge specific actions and inactions by the
+individual Defendants. Id. at 5–9.
+A. Official Capacity Claim Against Sheriff (Monell Claim)
+Official-capacity claims are treated as claims against the municipality and are governed by
+Monell v. New York City Dept. of Soc. Servs., 436 U.S. 658 (1978). Kentucky v. Graham, 473 U.S.
+
+2 Although the introductory paragraphs of Plaintiffs’ Amended Complaint reference the Eighth Amendment,
+Plaintiffs have acknowledged that they are not making any claims under the Eighth Amendment. R. Doc. 71, p. 7. As
+such, the Court need not address Defendants’ arguments on that issue. R. Doc. 60-2, p. 6.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 5 of 17
+6
+
+159, 165–66 (1985). To state a Monell claim, Plaintiffs must plausibly allege: (1) an official policy
+or custom; (2) promulgated or maintained by a final policymaker; and (3) that the policy or custom
+was the moving force behind the constitutional violation. Monell, 436 U.S. at 694; Baqer, 2025
+WL 948167, at *11. Under Louisiana law, “the sheriff is the final policymaker for a parish jail.”3
+La. R.S. § 13:5539. An official policy may be a formal policy officially adopted by the final policy
+maker, or it may result from “[a] persistent, widespread practice of [government] officials or
+employees, which, although not authorized by officially adopted and promulgated policy, is so
+common and well settled as to constitute a custom that fairly represents municipal policy.” Brown
+v. Bryan Cnty., OK, 219 F.3d 450, 457 (5th Cir. 2000) (citation omitted).
+Defendants argue Plaintiffs fail to identify a specific policy, fail to plead inadequate
+staffing or training with sufficient specificity, and fail to establish causation because they cannot
+identify how Carter obtained the drugs that caused his death. R. Doc. 60-2, pp. 7–9; R. Doc. 73,
+pp. 2–3. At this stage of the proceedings, Plaintiffs need only “provide sufficient detail to put the
+[municipality] on fair notice of the grounds for which they are being sued.” Mitchell v. City of New
+Orleans, 184 F. Supp. 3d 360, 374 (E.D. La. May 2, 2016).
+Mere recitation of the grounds for municipal liability or bare, conclusory allegations are
+insufficient. Id. at 373. However, a plaintiff can “state a plausible claim for relief by identifying in
+the complaint, among other things, ‘past incidents of misconduct to others, multiple harms that
+occurred to the plaintiff himself, … or the specific topic of the challenged policy.” Id. at 373
+(quoting Thomas v. City of Galveston, Texas, 800 F. Supp. 2d 826, 843–44 (S.D. Tex. Aug. 1,
+2011)); see also E.G. by Gonzalez v. Bond, No. 1:16-CV-0068-BL, 2016 WL 8672774, at *6 (N.D.
+
+3 Courts in this district have repeatedly recognized that the Orleans Parish Sheriff is the final policy maker for the
+OJC. See Oliver v. Gusman, 611 F. Supp. 3d 290, 303 (E.D. La. Mar. 19, 2020); Vega v. Gusman, No. CV 20-1931,
+2021 WL 1967494 (E.D. La. May 17, 2021); Johnson v. Gusman, No. CV 18-11900, 2020 WL 3076662 (E.D. La.
+June 10, 2020).
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 6 of 17
+7
+
+Tex. Sept. 9, 2016), report and recommendation adopted as modified sub nom. E.G. v. Bond, No.
+1:16-CV-068-C, 2017 WL 129019 (N.D. Tex. Jan. 13, 2017) (citation omitted) (“[M]inimal factual
+allegations are sufficient when asserting a municipal liability claim and the ‘allegations need not
+specifically state what the policy is, as the plaintiff will generally not have access to it, but may be
+more general.’”).
+Details of past incidents, multiple harms to the plaintiff, “or any other minimal
+elaboration,” help satisfy the requirement that a plaintiff must provide fair notice of the nature of
+the claim and the grounds on which the claim rests and that “permit the court to infer more than
+the mere possibility of misconduct.” Thomas, 800 F. Supp. 2d at 844 (quotations and citations
+omitted); Mitchell, 184 F. Supp. 3d at 373 (“Where a plaintiff provides more than a boilerplate
+recitation of the grounds for municipal liability, and instead makes some additional allegation to
+put the municipality on fair notice of the grounds for which it is being sued, ‘federal courts and
+litigants must rely on summary judgment and control of discovery to weed out unmeritorious
+claims sooner rather than later.’”).
+Plaintiffs allege longstanding systemic deficiencies at the OJC, including understaffing,
+inadequate supervision, and failures to control contraband. R. Doc. 51, pp. 9–15. Plaintiffs name
+seven other detainees who died from overdoses from illicit drugs between 2017 and June 2023. Id.
+at 10–11. During that same time period, Plaintiffs allege dozens of other inmates also suffered
+non-fatal overdoses. Id. at 11.  Plaintiffs allege the Department of Justice (“DOJ”) found in 2009
+and 2012 “serious constitutional violations and policies and practices that violated generally
+accepted standards of care for custodial institutions,” including inadequate staffing and supervision
+of inmates. Id. at 12. Plaintiffs further allege the monitor reports in Jones continue to show
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 7 of 17
+8
+
+unconstitutional conditions persist at the OJC.4 Id. at 12–14. Plaintiffs cite Monitor Report No. 19,
+Jones, No. 12-cv-859, Dkt. No. 1692, dated April 10, 2024,5 which allegedly found OPSO’s
+compliance with the consent decree had regressed, staffing remained inadequate, mandatory posts
+were regularly vacant, contraband remained a significant problem, and “[t]he number of drug
+overdoses occurring [was] a direct reflection of the failure to prevent introduction of illicit drugs
+into the facility.” Id. at 13–14. Plaintiffs further allege these deficiencies persisted “year after
+year,” despite notice to OPSO leadership and were a moving force behind Carter’s death. Id. at 15.
+Plaintiffs allege Sheriff Hutson “failed to make changes in policies, procedure, staffing, training
+and/or facilities to protect inmates from harm.” Id.
+The complaint’s allegations are analogous to those found sufficient in Crawford v.
+Gusman, No. CV 17-13397, 2018 WL 3773407 (E.D. La. Aug. 9, 2018), where the court held that
+allegations of chronic understaffing, inadequate supervision and training, DOJ findings, the Jones
+consent decree, and monitoring reports plausibly alleged an official policy or custom under Monell.
+Id. at *4. The Crawford Court found such allegations constituted “just the sort of patterns and
+practices that resulted in an official policy.” Id.
+Defendants attempt to distinguish Crawford by arguing that Plaintiffs cannot identify the
+precise source of the drugs that Carter ingested. R. Doc. 73, pp. 2–3. At the pleading stage,
+however, Plaintiffs need not prove the precise source of the narcotics. Plaintiffs allege that the
+systemic unconstitutional conditions at the OJC allowed Carter repeatedly to obtain narcotics,
+resulting in three overdoses, the last of which was fatal. R. Doc. 51, pp. 4–15.
+Accepting those allegations as true, Plaintiffs have plausibly alleged a Monell policy or
+
+4 Both parties ask the Court to take judicial notice of filings in Jones v. Gusman. See R. Doc. 51, pp. 12–14; R.
+Doc. 60-2, p. 5. The Court will do so to the extent the parties direct the Court to specific filings in that matter.
+5 Plaintiffs allege this report includes the time period Carter was incarcerated at the OJC.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 8 of 17
+9
+
+custom and a plausible causal connection between those conditions and Carter’s death.
+B. Individual Capacity Claims Under 42 U.S.C. § 1983
+A defendant may be held individually liable under 42 U.S.C. § 1983 only for his or her
+own conduct. James v. Texas Collin Cnty, 535 F.3d 365, 373 (5th Cir. 2008). The Fifth Circuit
+distinguishes between constitutional claims challenging conditions of confinement and those
+arising out of episodic acts or omissions. Henson, 795 F.3d at 462–64; Hare, 74 F.3d at 644-45.
+Plaintiffs assert both theories.
+1. Conditions of Confinement
+Like a Monell claim, a condition-of-confinement claim challenges “general conditions,
+practices, rules, or restrictions of pretrial confinement.” Henson, 795 F.3d at 463. In such cases, it
+is assumed that, by the municipality’s promulgation and maintenance of the complained of
+condition, it intended to cause the alleged constitutional deprivation. Hare, 74 F.3d at 645.
+To state such a claim, a detainee must allege a formal policy or a sufficiently pervasive
+pattern of serious deficiencies affecting basic human needs. Bell v. Wolfish, 441 U.S. 520, 539
+(1979); Henson, 795 F.3d at 463; Hare, 74 F.3d at 646; Shepherd v. Dallas County, 591 F.3d 445,
+454 (5th Cir. 2009) (“[A] detainee challenging jail conditions must demonstrate a pervasive pattern
+of serious deficiencies in providing for his basic human needs; any lesser showing cannot prove
+punishment in violation of the detainee’s Due Process rights.”).
+As discussed above, Plaintiffs have alleged a de facto policy that exposed Carter to a
+substantial risk of serious harm. Taken as true and viewed in the light most favorable to Plaintiffs,
+the complaint plausibly alleges the pervasive unconstitutional conditions at the OJC exposed
+Carter to a substantial risk of serious harm.  At this stage, those allegations are sufficient to state a
+conditions-of-confinement claim.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 9 of 17
+10
+
+2. Episodic Acts or Omissions
+An “episodic act or omission” claim is a constitutional attack on a particular act or omission
+of one or more officials. Flores v. Cnty. of Hardeman, Tex., 124 F.3d 736, 738 (5th Cir. 1997)
+(citing Hare, 74 F.3d at 645).  In such a case, the plaintiff must plausibly allege “the official acted
+or failed to act with deliberate indifference to the detainee’s needs.” Hare, 74 F.3d at 648; Farmer
+v. Brennan, 511 U.S. 825, 834 (1994). Plaintiffs must plausibly allege that an individual defendant
+had “subjective knowledge of a substantial risk of serious harm” and responded with deliberate
+indifference. Hare, 74 F.3d at 650; Henson, 795 F.3d at 464. “An official shows a deliberate
+indifference to that risk ‘by failing to take reasonable measures to abate it.’” Converse v. City of
+Kemah, Texas, 961 F.3d 771, 776 (5th Cir. 2020) (citing Hare, 74 F.3d at 648.)
+Mere negligence is insufficient. Henson, 795 F.3d at 463–64 (citing Hare, 74 F.3d at 645,
+650). An “official will not be held liable if he merely ‘should have known’ of a risk; instead, to
+satisfy this high standard, a prison official ‘must both be aware of facts from which the inference
+could be drawn that a substantial risk of serious harm exists, and he must also draw the inference.’”
+Converse, 961 F.3d at 776–77 (quoting Farmer, 511 U.S. at 837.
+a. Claims Against Sheriff Hutson and Harris
+The complaint alleges Carter suffered two near-fatal overdoses in May 2023, continued to
+display signs of intoxication in June 2023, and that medical and OPSO personnel were aware of
+those incidents. R. Doc. 51, pp. 4–7. Plaintiffs also allege that on June 21, 2023, counsel involved
+in the Jones litigation personally informed Sheriff Hutson of Carter’s repeated overdoses and
+ongoing risk of future overdose, but Sheriff Hutson ignored counsel’s warning and took no
+remedial action. Id. at 7.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 10 of 17
+11
+
+As to Harris, Plaintiffs allege that on the day of Carter’s death, she was assigned to Tier
+2B, where Carter was housed. Id. Plaintiffs allege Harris interacted with Carter at the beginning of
+her shift where Carter appeared intoxicated. Id. at 8. Plaintiffs also allege that while on duty, Harris
+failed to perform her required security rounds and that she spent most of her shift in the control
+pod. Id. Plaintiffs allege that during the evening, other inmates advised Harris over the intercom
+that Carter was “dangerously high” and likely to overdose again. Id. at 8–9. Although Harris
+allegedly stated she would contact ranking officers, Plaintiffs allege Harris failed to do so. Id. at
+9.
+Taken as true, these allegations permit a reasonable inference that Sheriff Hutson and
+Harris had actual knowledge of a substantial risk to Carter’s safety and responded with deliberate
+indifference.
+b. Claims Against Johnson
+The claims against Johnson stand on different footing. Individual liability under 42 U.S.C.
+§ 1983 requires personal involvement in the alleged constitutional violation; supervisory status
+alone is insufficient. Iqbal, 556 U.S. at 676 (“Based on the rules our precedents establish, …
+Government officials may not be held liable for the unconstitutional conduct of their subordinates
+under a theory of respondeat superior.”); Porter v. Epps, 659 F.3d 440, 446 (5th Cir. 2011) (citation
+and quotation omitted) (“In order to establish supervisor liability for constitutional violations
+committed by subordinate employees, plaintiffs must show that the supervisor act[ed], or fail[ed]
+to act, with deliberate indifference to violations of others’ constitutional rights committed by their
+subordinates.”).
+Other than identifying Johnson as a supervisor, the complaint contains no factual
+allegations specifically directed to Johnson. Instead, Plaintiffs rely on collective allegations
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 11 of 17
+12
+
+directed at all Defendants. To establish deliberate indifference, Plaintiffs must plead facts
+permitting the inference that Johnson knew of and disregarded a substantial risk of serious harm
+to Carter. Farmer, 511 U.S. at 837 (holding official only liable if he “knows of and disregards an
+excessive risk to inmate health or safety)); Henson, 795 F.3d at 464. Allegations that an incident
+“must have been reported” to a supervisor do not satisfy that standard.
+Unlike the allegations against Harris, Plaintiffs do not allege Johnson received warnings
+on the day of Carter’s fatal overdose or that he personally encountered Carter while Carter
+appeared intoxicated. See R. Doc. 51, pp. 8–9. Unlike the allegations against Sheriff Hutson,
+Plaintiffs do not allege Johnson attended the June 21, 2023, meeting at which counsel warned
+Sheriff Hutson of Carter’s repeated overdoses. See R. Doc. 51, p. 7.
+Additionally, the DOJ findings, Jones consent decree, and monitors’ reports do not
+establish that Johnson personally knew of a substantial risk to Carter. R. Doc. 51, pp. 12–15. The
+complaint does not allege specific facts that Johnson reviewed those materials, participated in
+discussions concerning Carter, received warnings regarding Carter’s continued drug use, or made
+decisions regarding Carter’s supervision or housing.
+At most, the complaint alleges that Johnson occupied a supervisory role and may have
+learned of Carter’s overdoses. Those allegations are insufficient. Accordingly, Plaintiffs have
+failed to state an individual-capacity claim against Johnson. Because amendment may not be futile,
+Plaintiffs’ claims against Johnson shall be dismissed without prejudice.
+C. Voluntary Drug Use and Causation
+Defendants argue that Carter’s voluntary ingestion of narcotics constitutes an intervening
+and superseding cause that breaks any causal link between Defendants’ conduct and Carter’s death.
+Defendants principally rely on Legate v. Livingston, 822 F.3d 207, 211 (5th Cir. 2016), and Miller
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 12 of 17
+13
+
+v. LeBlanc, No. 21-000353-BAJ-RLB, 2023 WL 6368126 (M.D. La. Sept. 28, 2023) [hereinafter
+Miller I]. R. Doc. 60-2, pp. 13–15; R. Doc. 73, pp. 5–7. The Court does not read either decision as
+establishing a categorical bar to Plaintiffs’ claims.
+1. Legate and Miller Do Not Establish a Categorical Bar
+In Legate, the Fifth Circuit held that prison officials were not constitutionally responsible
+for an inmate contracting Hepatitis after the inmate voluntarily participated in a ceremonial pipe-
+smoking event. Legate, 822 F.3d at 211. In Miller, the court granted qualified immunity where
+Miller unexpectedly grabbed and swallowed a bag full of drugs when officers were attempting to
+confiscate the bag during a search. Miller I, 2023 WL 6368126, at. *1.
+Neither case held that an inmate’s voluntary drug use automatically forecloses a
+constitutional claim. To the contrary, Miller relied on Judge Elrod’s concurrence in Williams v.
+Hampton, which explained that a superseding cause relieves a defendant of liability only when it
+arises from an “independent origin” and is “not foreseeable.” Miller I, 2023 WL 6368126, at *5
+(citing Williams v. Hampton, 797 F.3d 276, 298 (5th Cir. 2015) (Elrod, J., concurring)). Thus, an
+intervening act does not break the chain of causation if it is a foreseeable result of the defendant’s
+alleged deliberate indifference. Williams, 797 F.3d at 298; see also Conn v. City of Reno, 591 F.3d
+1081, 1101 (9th Cir. 2010), cert. granted, judgment vacated sub nom. City of Reno, Nev. v. Conn,
+563 U.S. 915 (2011), and opinion reinstated, 658 F.3d 897 (9th Cir. 2011) (citation omitted)
+(“Foreseeable intervening causes ... will not supersede the defendant’s responsibility.”).
+Subsequent decisions have rejected the argument that Legate creates a blanket rule barring
+claims arising from voluntary drug consumption. As the Miller court later observed, “The Fifth
+Circuit did not forbid all Eighth Amendment claims stemming from voluntary conduct,” and that
+such a rule would conflict with longstanding deliberate-indifference jurisprudence involving
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 13 of 17
+14
+
+inmate suicide. Miller v. LeBlanc, No. 1-000353-BAJ-RLB, 2024 WL 5717949, at *5 (M.D. La.
+Dec. 18, 2024) [hereinafter Miller II]. See also Sullen v. Hutson, No. CV 24-01376, 2026 WL
+2453428, at *17 (E.D. La. Aug. 21, 2026) (explaining Legate “does not establish a categorical bar”
+under which an inmate’s voluntary ingestion of narcotics necessarily defeats a constitutional
+claim).6
+2. Zakora Provides the More Analogous Framework
+The Court finds persuasive the Sixth Circuit’s reasoning in Zakora v. Chrisman, 44 F.4th
+452 (6th Cir. 2022), cert. denied, 143 S. Ct. 2608 (2023) (Mem.). There, the court rejected the
+proposition that “an inmate who suffers a drug overdose will ... automatically lose a failure-to-
+protect claim simply because he voluntarily ingested the drugs.” Id. at 471. Rather, such claims
+remain viable where a plaintiff alleges that officials knew an inmate faced a serious risk from
+access to dangerous narcotics and failed to take reasonable protective measures. Id. at 470–74
+(quoting Farmer v. Brennan, 511 U.S. at 833) (If “prison officials are aware that a prisoner has
+access to dangerous substances, they are ‘not free to let the state of nature take its course’ by
+standing by and allowing further harm to ensue.”).
+The court emphasized that deliberate-indifference claims may arise from dangers created
+by an inmate’s own voluntary conduct, most notably suicide. Id. at 471. “The State’s obligation to
+prevent suicide may implicate a kaleidoscope of related duties, including a duty to provide medical
+care, but also protection from self-inflicted harm.” Hare, 74 F.3d at 644.
+
+6 Sullen noted a few district courts in the Fifth Circuit that have found no constitutional violation where an
+inmate’s voluntary use of narcotics results in the inmate’s death. Those cases are factually distinguishable from this
+matter.  In Mississippi v. Rinehart, No. 115CV00077, 2016 WL 4703515, at *5 (N.D. Miss. Sept. 7, 2016), the inmate
+was out on a weekend pass when he ingested the drugs. In Williams v. Jefferson Parish, No. 22-3971, 2026 WL
+817263, at *2 (E.D. La. Mar. 26, 2026), the court found nothing in the record indicating the guards failed to take
+reasonable measures to ensure inmate safety. In Marler v. Wood, No. CV 22-2460, 2026 WL 1165785, at *2 (W.D.
+La. Apr. 29, 2026), the court noted the complaint focused on a “one-time failure” of officers to “intercept and otherwise
+prevent Marler from obtaining and ingesting a fentanyl laced narcotic.”
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 14 of 17
+15
+
+The facts in Zakora are more analogous to this case than those in Legate or Miller. In
+Zakora, officials allegedly knew of Zakora’s heavy drug use, knew other inmates in his housing
+unit had recently overdosed, and failed to investigate or remove narcotics from the unit before
+Zakora’s fatal overdose. Id. at 470, 473–74. Although “simple exposure to drugs, without more,”
+will not establish a constitutional violation, id. at 472, an inmate has a cognizable claim where he
+alleges officials knew “he was at serious risk of injury from the presence of drugs before the injury
+occurred” id. at 471, and those officials “ignored that risk.” Id. at 473–74.
+3. Plaintiffs Have Plausibly Alleged Foreseeable Harm
+Plaintiffs here allege far more than a single, isolated failure to intercept contraband. They
+allege systemic deficiencies in staffing, supervision, searches, and contraband control. R. Doc. 51,
+pp. 4–15. They further allege repeated overdoses throughout the OJC, including two prior, nearly
+fatal overdoses by Carter. Id. at 4–7.
+Plaintiffs also allege that Carter was housed in a mental-health unit subject to enhanced
+monitoring; that Sheriff Hutson was aware of longstanding deficiencies in staffing and contraband
+control; that she was personally informed of Carter’s prior overdoses days before his death; and
+that Harris was warned on the day of Carter’s death that he was “dangerously high” and likely to
+overdose again. Id. at 7–9, 12–15.
+Accepting those allegations as true, Carter’s fatal overdose cannot be deemed an
+unforeseeable event. Plaintiffs plausibly allege that Carter’s access to narcotics and resulting
+overdose were foreseeable consequences of the very risks Defendants allegedly knew about and
+failed to address.
+Accordingly, the Court declines to hold, at this stage of the proceedings, that Carter’s
+alleged voluntary ingestion of narcotics categorically defeats Plaintiffs’ constitutional claims.
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 15 of 17
+16
+
+D. Qualified Immunity
+Defendants also assert qualified immunity, which protects government officials from civil
+liability unless their conduct violates a clearly established constitutional or statutory right. Pearson
+v. Callahan, 555 U.S. 223, 231 (2009) (citing Harlow v. Fitzgerald, 457 U.S. 800, 818 (1982));
+Anderson v. Creighton, 483 U.S. 635, 640 (1987).
+At the Rule 12(b)(6) stage, the inquiry is whether the complaint plausibly alleges a
+violation of a constitutional right, and if so, whether the right was clearly established at the time.
+McClendon v. City of Columbia, 305 F.3d 314, 323 (5th Cir. 2002); Zapata v. Melson, 750 F.3d
+481, 485 (5th Cir. 2014); Backe v. LeBlanc, 691 F.3d 645, 648 (5th Cir. 2012); Pearson, 555 U.S.
+at 232; Anderson, 483 U.S. at 640.
+As discussed above, Plaintiffs plausibly allege that Sheriff Hutson and Harris were aware
+of a substantial risk of serious harm to Carter from illicit drugs and they responded with deliberate
+indifference.  Plaintiffs allege Sheriff Hutson knew of longstanding constitutional deficiencies at
+the OJC and was personally informed of Carter’s two prior near-fatal overdoses just days before
+his death, but Sheriff Hutson took no action to protect Carter. R. Doc. 51, pp. 7, 12–15. Plaintiffs
+also allege that Harris observed Carter in an intoxicated state on the day of his death and was
+warned by other inmates that Carter was “dangerously high” and likely to overdose again, but
+Harris failed to seek medical assistance. Id. at 8–9.
+Accepting these allegations as true, the complaint plausibly alleges conduct that falls within
+a clearly established constitutional right. Accordingly, dismissal on qualified-immunity grounds is
+inappropriate at this stage.
+E. Louisiana Discretionary Immunity
+Defendants argue Plaintiffs’ state-law claims are barred by Louisiana’s discretionary-
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 16 of 17
+17
+
+immunity statute, La. Rev. Stat. § 9:2798.1. R. Doc. 60-2 at 24–26; R. Doc. 73 at 15–16. Plaintiffs
+respond that discretionary immunity does not shield unconstitutional conduct or conduct that
+violates mandatory duties. R. Doc. 71 at 27–30.
+Because Plaintiffs have plausibly alleged constitutional violations by Sheriff Hutson and
+Harris, the Court cannot determine at the pleading stage whether discretionary immunity applies.
+The Court therefore declines to dismiss Plaintiffs’ state-law claims on this basis.
+IV. CONCLUSION
+Taking the well-pleaded allegations as true and viewing them in the light most favorable
+to Plaintiffs, the Court concludes that Plaintiffs have plausibly stated 42 U.S.C. § 1983 official-
+capacity and individual-capacity claims against Sheriff Hutson and an individual-capacity claim
+against Harris. The Court also finds that Plaintiffs have not alleged sufficient facts to state a
+plausible individual-capacity claim against Johnson.
+Accordingly,
+IT IS ORDERED that Defendants’ Motion to Dismiss Plaintiffs’ First Amended
+Complaint (R. Doc. 60) is GRANTED IN PART and DENIED IN PART.
+IT IS FURTHER ORDERED that all claims asserted against Defendant Captain Kent
+Johnson are DISMISSED WITHOUT PREJUDICE.
+IT IS FURTHER ORDERED that the motion is DENIED in all other respects.
+ New Orleans, Louisiana, this ____ day of December 2026.
+
+GREG GERARD GUIDRY
+UNITED STATES DISTRICT JUDGE
+
+Case 2:24-cv-01608-GGG-KWR     Document 78     Filed 12/28/26     Page 17 of 17

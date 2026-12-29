@@ -1,0 +1,962 @@
+1
+UNITED STATES DISTRICT COURT
+EASTERN DISTRICT OF LOUISIANA
+
+ERIC A. KROLL, ET AL.
+
+CIVIL ACTION
+VERSUS
+
+NO. 24-2838
+MUTUAL OF OMAHA MORTGAGE,
+INC.
+SECTION: “P” (3)
+
+ORDER AND REASONS
+
+Before the Court is a Motion to Dismiss Pursuant to Federal Rules of Civil Procedure
+12(b)(1) and 12(b)(6) filed by Defendant Mutual of Omaha Mortgage, Inc. (“Omaha Mortgage”).1
+Omaha Mortgage asks the Court to abstain under the Younger doctrine.2 In the alternative, it argues
+that the Rooker-Feldman doctrine deprives this Court of jurisdiction, 3 and it also contends that
+every count in the operative complaint fails to state a claim. Plaintiffs Eric A. Kroll and Raunona
+Kroll (together, “the Krolls”) filed an opposition. 4 Omaha Mortgage filed a reply, 5 and the Court
+heard oral argument on November 23, 2026. Having considered the briefing, the record, the
+applicable law, and the arguments of counsel, the Court GRANTS IN PART and DENIES IN
+PART the motion.
+I. INTRODUCTION
+This dispute arises from a mortgage on a house in New Orleans. When the Krolls’ hazard
+insurance lapsed, Omaha Mortgage bought coverage and charged the Krolls for it. The Krolls
+
+1 R. Doc. 10.
+2 Younger v. Harris, 401 U.S. 37 (1971); see R. Doc. 10-1 at 5–7.
+3 Rooker v. Fid. Tr. Co., 263 U.S. 413 (1923); D.C. Ct. of Appeals v. Feldman, 460 U.S. 462 (1983); see R. Doc. 10-
+1 at 7 n.15.
+4 R. Doc. 16.
+5 R. Doc. 20.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 1 of 32
+
+2
+allege Omaha Mortgage then mishandled their payments and their written complaints to Omaha
+Mortgage and instituted foreclosure proceedings in state court.
+The Krolls assert federal claims under the Civil Rights Act of 1866 (42 U.S.C. § 1982), the
+Fair Housing Act, the Truth in Lending Act (“TILA”), the Real Estate Settlement Procedures Act
+(“RESPA”), the Fair Credit Reporting Act (“FCRA”), and § 5(a) of the Federal Trade Commission
+Act (“FTC Act”). Under Louisiana law, they assert claims for negligent misrepresentation, breach
+of lease, and wrongful eviction and seek damages under the Louisiana Unfair Trade Practices and
+Consumer Protection Law (“LUTPA”). Omaha Mortgage moves to dismiss every claim.
+The question for each claim is whether the complaint, read with its exhibits, states facts
+that make Omaha Mortgage’s liability plausible. The complaint does not allege borrower -
+maintained coverage was in effect during the lapse, but federal law required n otice before Omaha
+Mortgage could charge for force -placed coverage, and much of this case turns on what happened
+after the lapse. At bottom, the Krolls’ claims for damages challenge how Omaha Mortgage handled
+their loan, not anything the state court has done in its foreclosure case.
+Because the Krolls seek damages for Omaha Mortgage’s own conduct, the Court has
+jurisdiction over their claims and will not abstain in favor of the state foreclosure case. Any request
+to stop the seizure and sale of the house belongs in the state foreclosu re case.
+Four claims can go forward. The first is the claim that Omaha Mortgage charged the Krolls
+for insurance it bought for the house without giving the required notice and that Omaha Mortgage
+did not update its records after receiving proof of the Krolls’ own insurance coverage. The second
+is the claim that Omaha Mortgage failed to properly credit a payment it received from the Krolls.
+The third is the claim that Omaha Mortgage did not acknowledge, investigate, and correct the
+errors the Krolls raised in their letters . The fourth is negligent misrepresentation.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 2 of 32
+
+3
+The claims under 15 U.S.C. § 1681s-2(a) and § 5(a) of the FTC Act fail as a matter of law
+and are dismissed with prejudice. The remaining claims for damages lack the facts needed to
+support them. They are dismissed without prejudice, and the Krolls may try  to supply those facts
+in an amended complaint.
+II. BACKGROUND
+The following facts come from the complaint and its exhibits, which the Court accepts as
+true at this stage, and from the filings in the state proceeding, of which the Court takes judicial
+notice. Where an exhibit contradicts an allegation, the exhibit con trols.6
+A. The Krolls’ insurance lapsed, and Omaha Mortgage bought coverage.
+Mr. Kroll inherited a house in New Orleans. In November 2020, he signed a promissory
+note in favor of Omaha Mortgage, secured by a mortgage on the house, with a monthly payment
+of $447.25.7 The mortgage names Mr. Kroll as the borrower. 8 It required him to keep the property
+insured and allowed the lender, if he did not, to obtain coverage “at Lender’s option and
+Borrower’s expense.”9 The Krolls allege Mr. Kroll is a 100% disabled African American veteran.10
+According to the complaint, Mrs. Kroll was told to sign the note, and Omaha Mortgage told her
+she would be liable for it.11
+On August 10, 2022, Omaha Mortgage notified Mr. Kroll that it had not received proof of
+hazard insurance and had bought coverage at his expense, effective May 2, 2022. 12 Insurance a
+
+6 U.S. ex rel. Riley v. St. Luke’s Episcopal Hosp., 355 F.3d 370, 377 (5th Cir. 2004).
+7 R. Doc. 1 ¶¶ 6–9.
+8 R. Doc. 1-2 at 9.
+9 Id. at 12.
+10 R. Doc. 1 ¶¶ 1, 7, 45.
+11 Id. ¶¶ 30–31.
+12 R. Doc. 1-2 at 29, 33.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 3 of 32
+
+4
+lender buys in this way is called “force -placed” insurance. The Krolls obtained their own policy,
+effective October 26, 2022.13 They do not allege that they maintained their own coverage between
+those dates. On November 1, 2022, the Krolls’ monthly payment rose to $1,375.54 to cover the
+cost of the force -placed insurance. 14 Until then, the payments had been taken directly from Mr.
+Kroll’s bank account. According to the Krolls’ own letter to Omaha Mortgage, Mr. Kroll then
+immediately stopped direct payment once Omaha Mortgage increased the amount of the monthly
+payments.15
+B. The parties disputed the payments, and Omaha Mortgage sought executory
+process.
+The Krolls contend Omaha Mortgage did not recalculate the payment until January 23,
+2023.16 On February 14, 2023, they paid $1,800, which they say brought the account current. 17
+Omaha Mortgage’s statement, dated February 16, 2023, treats the November 2022 installment as
+paid, lists an unapplied partial payment, and lists the installments due December 1, 2022, through
+February 1, 2023, as unpaid. 18 Its loan department sent a notice of an escrow shortage that again
+reflected the force -placed insurance.19 A new monthly payment of $463.52 took effect March 1,
+2023.20 According to the Krolls, Omaha Mortgage continued to show $1,375.54 due for December
+2022, a figure the Krolls allege is inaccurate. 21 The Krolls also allege Omaha Mortgage did not
+
+13 Id. at 20–23; R. Doc. 1 ¶ 14.
+14 R. Doc. 1 ¶¶ 12–13; R. Doc. 1-2 at 45.
+15 R. Doc. 1 ¶¶ 10, 12–13; R. Doc. 1-2 at 45.
+16 R. Doc. 1 ¶ 15.
+17 Id. ¶¶ 16, 22.
+18 R. Doc. 1-2 at 27.
+19 R. Doc. 1 ¶ 17.
+20 Id. ¶ 18.
+21 Id.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 4 of 32
+
+5
+apply payments it had received, and that it would not accept the payment due May 1, 2023, online
+or by telephone.22
+In May 2023, Omaha Mortgage filed a petition for executory process in the Civil District
+Court for the Parish of Orleans. 23 Executory process is a Louisiana procedure that allows a lender
+to ask a state court to order the seizure and sale of mortgaged property. The petition alleged that
+every installment due from December 1, 2022, was unpaid. 24 On June 10, 2023, the Krolls wrote
+to Omaha Mortgage and disputed the account. 25 On June 20, 2023, a writ of seizure and sale
+issued.26 In September 2023, Mr. Kroll asked the state court to stop the sale.27 The record does not
+reflect the outcome of Mr. Kroll’s request to stop the sale. Nothing in this ruling depends on that
+outcome.
+C. The Krolls filed this suit, and Omaha Mortgage moved to dismiss.
+The Krolls filed this suit on December 10, 2024. The complaint asserts seven counts. 28
+Count One alleges race discrimination under 42 U.S.C. §  1982. Count Two alleges race and
+disability discrimination under the Fair Housing Act. Count Three alleges violations of TILA and
+RESPA. Count Four alleges violations of the FCRA. Count Five alleges a violation of §  5(a) of
+the FTC Act. Count Six, captioned “Negligence,” alleges negligent misrepresentation. Count
+Seven, captioned “Breach of Lease & Wrongful Eviction,” alleges a violation of LUTPA. Omaha
+Mortgage moves to dismiss every count.
+
+22 Id. ¶¶ 17–20.
+23 R. Doc. 10 -2. The Court takes judicial notice of the filings in the state executory proceeding, which are public
+records. See Funk v. Stryker Corp., 631 F.3d 777, 783 (5th Cir. 2011).
+24 R. Doc. 10-2 ¶ VII, at 3.
+25 R. Doc. 1-2 at 45.
+26 R. Doc. 10-3.
+27 R. Doc. 16-3.
+28 R. Doc. 1 ¶¶ 36–82.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 5 of 32
+
+6
+III. LEGAL STANDARD
+When a Rule 12(b)(1) motion is filed with other Rule 12 motions, the Court addresses the
+challenge to its jurisdiction before the merits. The party asserting jurisdiction bears the burden of
+establishing it. 29 To survive a Rule 12(b)(6) motion, a complaint must contain enough factual
+matter, accepted as true, to “state a claim to relief that is plausible on its face.”30 The Court accepts
+well-pleaded facts as true and draws reasonable inferences in the plaintiff’s favor. 31 It does not
+accept as true “conclusory allegations, unwarranted factual inferences, or legal conclusions.” 32
+And “[t]hreadbare recitals of the elements of a cause of action, supported by mere conclusory
+statements, do not suffice.” 33 The Court considers the complaint and its attachments, and
+documents attached to the motion that the complaint references and that are central to the claims.34
+It may also take judicial notice of public records. 35
+IV. LAW AND ANALYSIS
+A. The motion will not be granted as unopposed.
+Omaha Mortgage asks the Court to grant the motion as unopposed, arguing that the Krolls’
+opposition was untimely and that the Krolls incorrectly represented that Omaha Mortgage had
+consented to an extension. 36 The Court declines. The record reflects a misunderstanding between
+
+29 Ramming v. United States, 281 F.3d 158, 161 (5th Cir. 2001) (citing McDaniel v. United States, 899 F. Supp. 305,
+307 (E.D. Tex. 1995)).
+30 Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009) (quoting Bell Atl. Corp. v. Twombly, 550 U.S. 544, 570 (2007)).
+31 Lormand v. US Unwired, Inc., 565 F.3d 228, 232 (5th Cir. 2009).
+32 Gentilello v. Rege, 627 F.3d 540, 544 (5th Cir. 2010) (quoting Plotkin v. IP Axess Inc., 407 F.3d 690, 696 (5th Cir.
+2005)).
+33 Iqbal, 556 U.S. at 678.
+34 Collins v. Morgan Stanley Dean Witter, 224 F.3d 496, 498–99 (5th Cir. 2000).
+35 See Funk, 631 F.3d at 783.
+36 R. Doc. 20 at 2, n.2; R. Doc. 20-1.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 6 of 32
+
+7
+counsel about consent. The Court granted the Krolls’ motion to extend the submission date, and
+the Krolls’ opposition was timely under that order. 37
+The Court also finds that Omaha Mortgage’s objection to attachments the Krolls filed the
+day after their opposition38 is moot because the opposition was timely based on the Court’s order.
+The Court has reviewed the attachments. It relies on them only to the extent they are public records
+or documents that the complaint references and that are central to the Krolls’ claim s.
+B. The Court has jurisdiction and will not abstain.
+Omaha Mortgage asks the Court to abstain under Younger and to dismiss the complaint. 39
+It argues that the Krolls are attacking the order directing issuance of the writ of seizure and sale
+and that Louisiana has an important interest in resolving foreclosure disputes. 40 In a footnote, it
+argues in the alternative that the Rooker-Feldman doctrine deprives the Court of jurisdiction.41 The
+Krolls respond that they seek only damages here, that they are contesting the writ in state court,
+not in federal court, and that the two suits are not parallel.42 As Section IV.B.4 explains, the Krolls
+have abandoned their requests for injunctive relief against the state proceeding.
+Although Omaha Mortgage raises Rooker-Feldman only in a footnote, the doctrine goes to
+jurisdiction, which the Court must consider on its own. 43 The Court therefore takes up standing
+
+37 R. Doc. 15.
+38 R. Doc. 20 at 1 n.1 (referring to R. Doc. 17). At oral argument, Omaha Mortgage stated that it did not object to the
+attachments if the opposition was timely.
+39 R. Doc. 10-1 at 5–7.
+40 Id. at 6–7 (citing Champagne v. Bank of Am., N.A., No. 11-2554, 2012 WL 777322, at *2 (E.D. La. Mar. 8, 2012);
+Spooner v. Gautreaux, 459 F. App’x 436 (5th Cir. 2012) (per curiam) (unpublished); Doscher v. Menifee Cir. Ct., 75
+F. App’x 996, 997 (6th Cir. 2003) (unpublished); LA. CODE CIV. PROC. arts. 2751–54, 2642; Avery v. CitiMortgage,
+Inc., 2008-2052, p. 5 (La. App. 1 Cir. 5/13/09), 15 So. 3d 240, 243; Kenner v. SunTrust Mortg., Inc., No. 12-17, 2012
+WL 2880551, at *2 (E.D. La. July 13, 2012)).
+41 Id. at 7 n.15; R. Doc. 20 at 2–3 (citing Magor v. GMAC Mortg., L.L.C., 456 F. App’x 334, 336 (5th Cir. 2011) (per
+curiam) (unpublished)).
+42 R. Doc. 16 at 2–6 (citing Colo. River Water Conservation Dist. v. United States, 424 U.S. 800, 817 (1976)).
+43 Arbaugh v. Y & H Corp., 546 U.S. 500, 514 (2006); Truong v. Bank of Am., N.A., 717 F.3d 377, 381–82 (5th Cir.
+2013).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 7 of 32
+
+8
+and Rooker-Feldman before Younger, which is not jurisdictional.44 The Court has federal-question
+jurisdiction over the federal claims and supplemental jurisdiction over the state -law claims.45
+1. Both plaintiffs have standing.
+Each plaintiff must have standing for each claim the plaintiff presses. 46 At the pleading
+stage, “general factual allegations of injury resulting from the defendant’s conduct may suffice.” 47
+Mr. Kroll, the borrower, alleges a monetary loss traceable to each surviving claim, and a monetary
+loss is a concrete injury. He alleges that he was charged for force -placed insurance without the
+required notice, that a payment he made was not credited, t hat the charges the Krolls  disputed
+stayed on his account, and that Omaha Mortgage’s assurances about the account were false.48 Mrs.
+Kroll alleges that she asked about the force -placed increase and, with Mr. Kroll, supplied proof of
+their own coverage.49 She also alleges she made the $1,800 payment with Mr. Kroll, that she wrote
+the letters disputing the account, that Omaha Mortgage reassured her about the account, and that
+she suffered emotional distress over the charges and the threatened loss of the ho me.50 A payment
+she helped make that was not credited is a monetary loss, and the assurances on which Count Six
+rests were made to her. That is enough for Article III standing at this stage.
+2. Rooker-Feldman does not bar the claims.
+
+44 Ohio Civ. Rts. Comm’n v. Dayton Christian Schs., Inc. , 477 U.S. 619, 626 (1986). The Court therefore does not
+treat that part of the motion as one under Rule 12(b)(1). While the Court acknowledges there is some dispute as to the
+proper procedural mechanism by which Younger abstention should be addressed, the Court would decline to abstain
+in this case regardless of whether Younger is analyzed under Rule 12(b)(1) or Rule 12(b)(6).
+45 28 U.S.C. §§ 1331, 1367(a).
+46 TransUnion LLC v. Ramirez, 594 U.S. 413, 430–31 (2021).
+47 Lujan v. Defs. of Wildlife, 504 U.S. 555, 561 (1992).
+48 R. Doc. 1 ¶¶ 12–13, 16, 19, 22, 28, 61, 78–79; see TransUnion, 594 U.S. at 425.
+49 R. Doc. 1 ¶¶ 13–14.
+50 Id. ¶¶ 16, 22, 27–31, 78–79.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 8 of 32
+
+9
+The Rooker-Feldman doctrine is narrow. It reaches only cases brought by state-court losers
+complaining of injuries caused by state-court judgments rendered before the federal suit began and
+inviting review and rejection of those judgments. 51 It may apply even while the state judgment
+remains subject to review in state appellate proceedings. 52 The question, then, is what caused the
+injuries the Krolls allege. If the injury stems from the defendant’s conduct rather than from the
+state judgment, the claim is independent. 53
+The Fifth Circuit’s decision in  Truong v. Bank of America, N.A.  helps guide the analysis.
+There, a borrower’s home had been sold under Louisiana executory process. 54 The Fifth Circuit
+held that her claims were not barred because she “did not seek to overturn the state-court judgment,
+and the damages she requested were for injuries caused by the banks’ actions, not injuries arising
+from the foreclosure judgment.” 55 So too here. The Krolls  seek damages arising from Omaha
+Mortgage’s handling of their loan, their payments, and their disputes. That some theories, such as
+the assertion that Mr. Kroll was not in default, overlap with questions the state court may decide
+raises a question of prec lusion, not jurisdiction.56
+Omaha Mortgage’s authorities do not change the analysis or the result in this case. In
+Magor v. GMAC Mortgage, L.L.C. , reversal of the foreclosure judgment was a necessary part of
+
+51 Exxon Mobil Corp. v. Saudi Basic Indus. Corp., 544 U.S. 280, 284 (2005).
+52 T.M. v. Univ. of Md. Med. Sys. Corp. , 608 U.S. 668, 672 (2026). T.M. involved a judgment subject to appellate
+review. The Court need not decide how T.M. applies to the review Louisiana provides from an order directing a writ
+of seizure and sale, because the Krolls ’ claims in this Court are independent of the state court order. See LA. CODE
+CIV. PROC. arts. 2642(A), 2751–2754. T.M. rejected the Fifth Circuit’s rule that the doctrine does not apply while a
+state appeal is pending. See T.M., 608 U.S. at 672, 675 & n.2; id. at 702 n.1 (Barrett, J., dissenting) (listing Miller v.
+Dunn, 35 F.4th 1007, 1013 (5th Cir. 2022)).
+53 Truong, 717 F.3d at 382–83 (quoting Noel v. Hall, 341 F.3d 1148, 1164 (9th Cir. 2003)); English v. Crochet, 154
+F.4th 369, 373 (5th Cir. 2025).
+54 Truong, 717 F.3d at 379–80.
+55 Id. at 383.
+56 Id. at 382; see Exxon Mobil, 544 U.S. at 293.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 9 of 32
+
+10
+the relief requested. 57 That captures the injunctive relief the Krolls have abandoned. As Omaha
+Mortgage describes its other decisions, the plaintiffs there sought to void or collaterally attack a
+foreclosure.58 The Court need not decide whether the order directing the writ is a final judgment,
+because the Krolls’ damages claims rest on Omaha Mortgage’s own conduct. The force -placed
+premium was charged in 2022, and the payment the Krolls  allege went uncredited was made in
+February 2023, before Omaha Mortgage filed the executory petition. And a state ruling made after
+this suit was filed would not bring the Krolls’ federal action within Rooker-Feldman.59
+This Court’s decisions in Champagne v. Bank of America, N.A.  and Kenner v. SunTrust
+Mortgage, Inc., which Omaha Mortgage cites for Younger abstention, are distinguishable and do
+not call for a different result. In Champagne, the court held the borrowers’ claims were
+“inextricably intertwined” with the order directing the writ of seizure and sale, and in Kenner, the
+court relied on the same rule. In each of those cases, however, the borrowers’ home had already
+been sold at a sheriff’s sale, the borrowers sued in state court to undo the foreclosure, and the case
+was remanded after removal. Champagne recognized that a federal court may hear independent
+claims. It found the claims intertwined because the sole purpose of that suit was to obtain review
+of the foreclosure judgment. 60 Both decisions also predate the Fifth Circuit’s decision in Truong,
+which held that the phrase “inextricably intertwined” does not enlarge the Rooker-Feldman
+
+57 Magor, 456 F. App’x at 336. The Fifth Circuit has since declined, in a published opinion, to follow Magor. Burciaga
+v. Deutsche Bank Nat’l Tr. Co., 871 F.3d 380, 388 n.7 (5th Cir. 2017). Truong cited Magor for the narrower point that
+the Rooker-Feldman doctrine bars a claim when reversal of a foreclosure judgment is a necessary part of the relief
+requested. Truong, 717 F.3d at 383 n.3.
+58 R. Doc. 10-1 at 7 n.15.
+59 Exxon Mobil, 544 U.S. at 284, 292–93.
+60 Champagne, 2012 WL 777322, at *1–3 (first citing Weaver v. Tex. Capital Bank N.A., 660 F.3d 900, 904 (5th Cir.
+2011); and then quoting Flores v. Citizens State Bank of Roma , 132 F.3d 1457, 1457 (5th Cir. 1997) (per curiam)
+(unpublished)); see Kenner, 2012 WL 2880551, at *1–2.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 10 of 32
+
+11
+doctrine.61 A claim that is independent is not intertwined. 62 The Fifth Circuit recently reaffirmed
+that holding in English v. Crochet.63 The Krolls’ claims are, therefore, independent. They filed this
+suit seeking damages for Omaha Mortgage’s own conduct and  have abandoned any claims for
+injunctive relief against the state proceeding. Rooker-Feldman therefore does not bar their claims.
+3. The Court will not abstain under Younger.
+The executory proceeding is not the kind of state case Younger protects, and Younger
+would not reach the Krolls ’ damages claims even if it were. A federal court’s obligation to hear a
+case within its jurisdiction is “virtually unflagging,” and only exceptional circumstances justify
+declining to do so in deference to the States. 64 Under Sprint Communications, Inc. v. Jacobs ,
+Younger reaches three categories of state proceedings and extends to them “but no further.” 65
+These are criminal prosecutions, civil enforcement proceedings, and “civil proceedings involving
+certain orders that are uniquely in furtherance of the state courts’ ability to perform their judicial
+functions.”66 The conditions the Supreme Court identified in Middlesex County Ethics Committee
+v. Garden State Bar Association  ask whether a state proceeding is ongoing, whether it implicates
+important state interests, and whether it affords an adequate opportunity to raise constitutional
+challenges.67 Sprint explained that those conditions are “additional factors,” not the test.68 Courts,
+including the Fifth Circuit, have nonetheless applied them as the test, and Omaha Mortgage’s
+
+61 Truong, 717 F.3d at 384–85.
+62 E.g., id. at 385 (citing McKithen v. Brown, 481 F.3d 89, 97 n.7 (2d Cir. 2007)).
+63 English, 154 F.4th at 374.
+64 Sprint Commc’ns, Inc. v. Jacobs , 571 U.S. 69, 77 (2013) (quoting Colorado River, 424 U.S. at 817); see New
+Orleans Pub. Serv., Inc. v. Council of New Orleans, 491 U.S. 350, 359, 368 (1989) [hereinafter NOPSI].
+65 Sprint, 571 U.S. at 82.
+66 Id. at 73, 78, 82; NOPSI, 491 U.S. at 368 (citing Juidice v. Vail, 430 U.S. 327, 336 n.12 (1977); Pennzoil Co. v.
+Texaco Inc., 481 U.S. 1, 13 (1987)).
+67 Middlesex Cnty. Ethics Comm. v. Garden State Bar Ass’n, 457 U.S. 423, 432 (1982).
+68 Sprint, 571 U.S. at 81.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 11 of 32
+
+12
+lower-court authorities reflect that approach.69 The Court therefore asks first whether the executory
+proceeding falls within a category, a question the Fifth Circuit treats as a threshold. 70 The Fifth
+Circuit’s en banc decision in Daves v. Dallas County does not hold otherwise. The plaintiffs there
+were subject to ongoing state criminal proceedings, which fall within the first category, so the
+threshold question did not arise. 71
+On the record as it stands, the executory proceeding described in Section II.B remains
+pending. It is not a criminal prosecution. Civil enforcement proceedings are “akin to a criminal
+prosecution,” are “characteristically initiated to sanction the federal plaintiff” for a wrongful act,
+and usually involve a state actor. 72 This proceeding has none of those features. A private lender
+initiated a foreclosure proceeding in state court to collect a private debt. No state actor is a party,
+there was no investigation or charge, and the proceeding seeks the sale of mortgaged prope rty
+rather than a sanction. That a sheriff executes the writ does not change its character.
+The third category is the closer question, however. It includes orders like the contempt
+order in Juidice v. Vail and the appeal-bond requirement in Pennzoil Co. v. Texaco Inc.73 Executory
+process is available because the mortgage imports a confession of judgment, so the writ can be
+seen as enforcing a judgment, as in Pennzoil.74 But the third category concerns federal interference
+with the means by which a state court compels compliance with its orders. 75 Sprint describes it as
+
+69 See, e.g., Daves v. Dallas County, 64 F.4th 616, 625 (5th Cir. 2023) (en banc).
+70 See, e.g., Google, Inc. v. Hood, 822 F.3d 212, 222 (5th Cir. 2016); TMX Fin. Corp. Servs., Inc. v. Spicher, No. 24-
+11087, 2026 WL 74504, at *1 (5th Cir. Jan. 9, 2026) (per curiam) (unpublished).
+71 Daves, 64 F.4th at 620–21, 631.
+72 Sprint, 571 U.S. at 79 –80 (first quoting Huffman v. Pursue, Ltd. , 420 U.S. 592, 604 (1975); and then citing
+Middlesex, 457 U.S. at 433–34).
+73 Id. at 78–79; see Juidice, 430 U.S. at 335; Pennzoil, 481 U.S. at 13–14.
+74 LA. CODE CIV. PROC. arts. 2631, 2638, 2640; Pennzoil, 481 U.S. at 13–14.
+75 See Juidice, 430 U.S. at 335–36; Pennzoil, 481 U.S. at 13–14.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 12 of 32
+
+13
+proceedings that “implicate a State’s interest in enforcing the orders and judgments of its courts.”76
+The Krolls’ suit for damages does not touch that interest, because this suit would not stop the sale,
+set aside the writ, or question the state court’s power to issue it. Louisiana’s interest in resolving
+foreclosure disputes is real, but it is the kind of interest Sprint held insufficient by itself.77
+Nor does it matter that the state court may decide whether Mr. Kroll was in default. A
+pending state case on the same subject does not by itself warrant abstention. 78 The Krolls ’
+arguments about parallel proceedings sound in Colorado River Water Conservation District v.
+United States, which Omaha Mortgage does not invoke. 79 Because the executory proceeding falls
+outside the three categories, the Court does not reach the Middlesex factors, including the Krolls’
+argument that executory process gives them no adequate opportunity to raise their claims.
+Omaha Mortgage’s remaining authorities predate Sprint and involved federal suits aimed
+at the foreclosure itself. In Doscher v. Menifee Circuit Court  and Spooner v. Gautreaux , the
+plaintiffs asked the federal court to block or undo the foreclosure, as well as to award damages. 80
+Health Net, Inc. v. Wooley, which Spooner discussed, involved a federal suit to enjoin enforcement
+of state-court judgments, and the plaintiff in that case sought no money judgment. 81 A damages
+award against Omaha Mortgage leaves the state court’s authority over its judgments untouched.
+Even if the executory proceeding fell within the third category, dismissal of the damages
+claims would not follow. The Fifth Circuit has recognized that requests for monetary damages fall
+
+76 Sprint, 571 U.S. at 72–73 (citing Pennzoil, 481 U.S. 1).
+77 Id. at 81; see NOPSI, 491 U.S. at 365, 367–68.
+78 Sprint, 571 U.S. at 72–73; NOPSI, 491 U.S. at 373.
+79 R. Doc. 16 at 3–6.
+80 Doscher, 75 F. App’x at 996–97; Spooner v. Gautreaux, No. 11-89, 2011 WL 13183107, at *1 (M.D. La. June 20,
+2011) (report and recommendation), aff’d, 459 F. App’x 436, 436 (5th Cir. 2012) (per curiam) (unpublished) (noting
+that the district court adopted the report and recommendation).
+81 Health Net, Inc. v. Wooley, 534 F.3d 487, 493, 496 (5th Cir. 2008); see Spooner, 2011 WL 13183107, at *2–3.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 13 of 32
+
+14
+outside Younger.82 And a district court “has no discretion to dismiss rather than to stay claims for
+monetary relief that cannot be redressed in the state proceeding.” 83 Louisiana’s Code of Civil
+Procedure allows a defendant in the executory proceeding to arrest the seizure and sale by
+injunction or to take a suspensive appeal from the order directing it. 84 Both remedies address the
+seizure and sale, and neither reaches the damages claims the Krolls are pursuing in this action.
+Omaha Mortgage identifies those remedies as the means of asserting defenses in the executory
+proceeding, and it does not contend the  Krolls could recover damages there. 85 The Court declines
+to abstain under Younger, and it neither dismisses nor stays the Krolls’ claims.
+4. Relief directed at the state proceeding is dismissed without prejudice.
+The Krolls no longer ask this Court to stop the executory proceeding. The complaint alleges
+that the debt is unenforceable, that executory procedure was not followed, and that a sheriff’s sale
+would cause irreparable harm, and it requests injunctive relief .86 The Krolls now represent that
+they seek no injunctive relief in this Court. 87 The Court holds the Krolls to that statement, which
+reaches the requests for injunctive relief in paragraphs 53, 75, and 83 of the complaint. A plaintiff
+who fails to defend a claim in response to a motion to dismiss abandons it. 88
+The complaint does not ask for a declaration, and its prayer for judgment seeks damages.
+Its allegations that the debt is unenforceable and that executory procedure was not followed are
+
+82 Bowling v. Roach, 816 F. App’x 901, 904 (5th Cir. 2020) (unpublished) (quoting Allen v. La. State Bd. of Dentistry,
+835 F.2d 100, 104 (5th Cir. 1988)). Allen stayed the damages claims under Colorado River, and Lewis affirmed a stay
+of damages claims pending a state criminal prosecution. See Allen, 835 F.2d at 104–05; Lewis v. Beddingfield, 20 F.3d
+123, 125 (5th Cir. 1994) (per curiam).
+83 Deakins v. Monaghan , 484 U.S. 193, 202 (1988); see Quackenbush v. Allstate Ins. Co. , 517 U.S. 706, 730 –31
+(1996).
+84 LA. CODE CIV. PROC. arts. 2642(A), 2751.
+85 R. Doc. 10-1 at 6–7.
+86 R. Doc. 1 ¶¶ 23–26, 53, 75, 83.
+87 R. Doc. 16 at 2 –3. At oral argument, the Krolls  confirmed that they abandon the request for injunctive relief in
+paragraph 83 of the complaint because they are pursuing that relief in state court.
+88 See Black v. N. Panola Sch. Dist., 461 F.3d 584, 588 n.1 (5th Cir. 2006).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 14 of 32
+
+15
+the grounds on which a defendant may stop a seizure and sale in the state proceeding.89 And under
+Louisiana law, a challenge to the authenticity of the evidence supporting executory process “must
+be done in an injunction proceeding in the court that ordered the writ to be issued.”90 To the extent
+the complaint seeks relief against the seizure and sale, that relief is dismissed without prejudice to
+the Krolls’ pursuit of it in state court.
+C. The insurance lapse disposes of some theories but not others.
+Omaha Mortgage’s central argument on the merits is that the Krolls ’ own exhibits defeat
+every claim. In Omaha Mortgage’s view, the property was uninsured, the mortgage authorized
+force-placed insurance, Mr. Kroll defaulted, and foreclosure followed. 91 The Krolls respond that
+the account was mishandled after they provided proof of insurance. 92 The lapse disposes of some
+theories but not others.
+The exhibits show force -placed coverage beginning May 2, 2022, and the Krolls ’ own
+policy beginning October 26, 2022, and the complaint does not allege borrower -maintained
+coverage was in effect between those dates. 93 The mortgage allowed the lender to buy coverage
+for that period at the borrower’s expense. 94 Any theory that the mortgage did not permit Omaha
+Mortgage to obtain coverage for the lapse at the borrower’s expense therefore must fail. 95
+
+89 LA. CODE CIV. PROC. art. 2751; see R. Doc. 1 ¶ 23.
+90 Truong, 717 F.3d at 388 (citing Deutsche Bank Nat’l Tr. Co. v. Carter, 10-663, pp. 6–7 (La. App. 5 Cir. 1/25/11),
+59 So. 3d 1282, 1286; Citizens Bank & Tr. Co. v. Little Ford, Inc. , 522 So.  2d 1124, 1133 (La. Ct. App. 1988)).
+Louisiana Code of Civil Procedure article 2642(A) also permits defenses and procedural objections to be raised by a
+suspensive appeal from the order directing issuance of the writ. LA. CODE CIV. PROC. art. 2642(A).
+91 R. Doc. 10-1 at 3–4; R. Doc. 20 at 3–5.
+92 R. Doc. 16 at 11, 13–16.
+93 R. Doc. 1 ¶ 14; R. Doc. 1-2 at 20–23, 29, 33; see FED. R. CIV. P. 10(c); Riley, 355 F.3d at 375, 377.
+94 R. Doc. 1-2 at 12–13.
+95 See LA. CIV. CODE art. 1983.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 15 of 32
+
+16
+But federal law adds conditions of its own. A servicer may not obtain force -placed
+insurance unless it has “a reasonable basis to believe the borrower has failed to comply with the
+loan contract’s requirements to maintain property insurance.” 96 It does not have that reasonable
+basis unless it has given the notices the statute requires. 97 Once the regulation’s requirements are
+met, and unless State or other applicable law prohibits it, a servicer may charge for the coverage
+back to the first day of the lapse. 98 Whether Omaha Mortgage gave those notices is addressed
+below.
+By the Krolls’ own account, Mr. Kroll stopped his automatic payments when the payment
+increased in November 2022. 99 The Krolls allege that the installments due from November 2022
+through February 2023 were paid on February 14, 2023, when the account was brought current. 100
+But the lapse does not resolve all issues. It leaves open whether Omaha Mortgage properly
+applied the $1,800 the Krolls allege they paid on February 14, 2023. Omaha Mortgage’s statement
+treats only the November installment as paid, and the Krolls allege that the December amount it
+lists is inaccurate.101 Nor does the lapse show how Omaha Mortgage handled the Krolls’ disputes.
+The question for each count is whether the complaint pleads facts about these matters that state a
+claim. In answering this question, the Court looks to the complaint and its exhibits, not to facts
+offered for the first time in briefing or at oral argument. 102
+
+96 12 U.S.C. § 2605(k)(1)(A).
+97 Id. § 2605(l); 12 C.F.R. § 1024.37(b), (c)(1).
+98 12 C.F.R. Pt. 1024, Supp. I, cmt. 37(c)(1)(i)-1.
+99 R. Doc. 1-2 at 45.
+100 R. Doc. 1 ¶¶ 10, 16, 22; R. Doc. 1-2 at 45.
+101 R. Doc. 1 ¶¶ 16, 18, 22; R. Doc. 1-2 at 27.
+102 Lone Star Fund V (U.S.), L.P. v. Barclays Bank PLC , 594 F.3d 383, 387 (5th Cir. 2010); see Kennedy v. Chase
+Manhattan Bank USA, NA, 369 F.3d 833, 839 (5th Cir. 2004) (explaining that a court ruling on a Rule 12(b)(6) motion
+“may not go outside the complaint” but “may consider documents attached to the complaint”).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 16 of 32
+
+17
+D. Three federal theories survive, and the other federal claims are dismissed.
+1. The § 1982 claim (Count One) is dismissed without prejudice.
+The complaint pleads no facts suggesting that race motivated Omaha Mortgage’s conduct.
+Section 1982 provides that all citizens shall have the same right “enjoyed by white citizens” to
+inherit, purchase, lease, sell, hold, and convey property.103 A plaintiff must plead facts showing he
+is a member of a racial minority, that the defendant intended to discriminate on the basis of race,
+and that the discrimination concerned an activity the statute protects. 104 The parties agree that the
+Krolls must plead facts supporting a plausible inference of intentional discrimination because of
+race.105
+The Krolls argue that a contractual right that is neutral on its face may be exercised in a
+discriminatory way. 106 While this may be so, the complaint must still plead facts suggesting that
+race played a role. Allegations of discriminatory intent that are no more than conclusions are not
+accepted as true. 107 What the complaint offers is Mr. Kroll’s race, the neighborhood’s
+demographics, Omaha Mortgage’s knowledge, and the conclusion that Omaha Mortgage acted
+intentionally.108 A house in a majority -minority area does not by itself suggest Omaha Mortgage
+
+103 42 U.S.C. § 1982.
+104 Body by Cook, Inc. v. State Farm Mut. Auto. Ins., 869 F.3d 381, 386 (5th Cir. 2017) (discussing the elements of a
+claim under 42 U.S.C. §  1981); Hager v. Brinker Tex., Inc., 102 F.4th 692, 700 (5th Cir. 2024) (applying the same
+elements to claims under §§ 1981 and 1982 at summary judgment); see Vaughner v. Pulito, 804 F.2d 873, 877 (5th
+Cir. 1986).
+105 R. Doc. 10-1 at 9; R. Doc. 16 at 9.
+106 R. Doc. 16 at 10–11 (citing Shaare Tefila Congregation v. Cobb, 481 U.S. 615 (1987); Lane v. Wilson, 307 U.S.
+268, 275 (1939); Clark v. Universal Builders, Inc., 501 F.2d 324, 330 (7th Cir. 1974)). In this Circuit, a § 1982 claim
+requires intentional discrimination by the defendant. Vaughner, 804 F.2d at 877. None of the decisions cited by the
+Krolls relieves them of pleading facts that support an inference of intentional discrimination. And the complaint pleads
+no facts about a housing market shaped by discrimination, the premise of Clark’s exploitation theory. See Clark, 501
+F.2d at 330 –32, 334. The Krolls also rely on Roberts v. Walmart Stores, Inc. , 736 F. Supp. 1527, 1528 (E.D. Mo.
+1990). R. Doc. 16 at 10. Roberts involved a store’s practice of recording the race of customers who paid by check.
+Roberts, 736 F. Supp. at 1528; R. Doc. 20 at 5. The complaint alleges no comparable practice of taking race into
+account.
+107 See Iqbal, 556 U.S. at 678–81.
+108 R. Doc. 1 ¶¶ 33–35, 38, 45.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 17 of 32
+
+18
+treated Mr. Kroll differently because of his race. Nor does the complaint allege that Omaha
+Mortgage targeted the area or treated borrowers elsewhere differently. The opposition asserts that
+borrowers of other races were treated differently, but the compla int fails to allege this. 109 Count
+One is therefore dismissed without prejudice.
+2. The Fair Housing Act claim (Count Two) is dismissed without
+prejudice.
+Omaha Mortgage argues the complaint pleads no facts linking Mr. Kroll’s race or disability
+to its conduct.110 The Court agrees. The race-based theory fails for the reason just stated. It would
+fare no better under § 3605, which bars discrimination “because of race” in residential real estate -
+related transactions.111
+The disability-based theory alleges that Omaha Mortgage knew Mr. Kroll was disabled and
+refused to allow “reasonable modifications of payment.” 112 A claim for failure to accommodate a
+disability requires facts showing a disability, a request for an accommodation, that the request was
+reasonable, and that the accommodation was necessary to afford equal opportunity to use and enjoy
+the dwelling.113 The complaint does not allege what accommodation was requested, when or from
+whom, or how any refusal related to Mr. Kroll’s disability. Without facts identifying a request, the
+claim fails at the second element. 114 The opposition’s assertions that Omaha Mortgage sent the
+
+109 R. Doc. 16 at 11, 14.
+110 R. Doc. 10-1 at 10–11.
+111 42 U.S.C. §  3605(a)–(b). The Court assumes, without deciding, that servicing a loan secured by residential real
+estate falls within § 3605. See 24 C.F.R. § 100.130(b)(3).
+112 R. Doc. 1 ¶¶ 46–48.
+113 Women’s Elevated Sober Living L.L.C. v. City of Plano , 86 F.4th 1108, 1112 (5th Cir. 2023) (citing Providence
+Behav. Health v. Grant Rd. Pub. Util. Dist., 902 F.3d 448, 459 (5th Cir. 2018)).
+114 Paragraph 45 of the complaint invokes § 3604(a). Paragraph 47 tracks the language of 42 U.S.C. § 3604(f)(3)(A),
+which concerns “reasonable modifications of existing premises.” Paragraph 48 tracks § 3604(f)(3)(B). The complaint
+cites § 3605 only in its jurisdictional statement. R. Doc. 1 ¶¶ 4, 45, 47–48.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 18 of 32
+
+19
+hazard-insurance paperwork to the wrong address, and that it treated other borrowers differently,
+are not in the complaint.115 Count Two is therefore dismissed without prejudice.
+3. The TILA and RESPA claims (Count Three) survive in part.
+Count Three combines claims under TILA, RESPA, and their implementing regulations.116
+Omaha Mortgage argues that its response to the Krolls’ written inquiry complied with RESPA,
+that the Krolls plead no damages caused by any RESPA violation, and that the TILA allegations
+are conclusory.117 The TILA payment -crediting theory, the RESPA claim that Omaha Mortgage
+failed to correct the disputed charges, and the RESPA force-placed-insurance theory survive, while
+the others fail.
+a. The TILA payment-crediting claim survives.
+A complaint that recites a legal rule without facts showing the rule was broken does not
+state a claim. Paragraph 60 labels its allegations as RESPA violations, but most of the rules it
+recites come from Regulation Z, which implements TILA. One is the rule  that a servicer must
+credit a periodic payment as of the date it is received. 118 Omaha Mortgage argues the complaint
+gives no amount or date for any payment and does not allege a periodic payment was made and
+not applied.119 The complaint alleges both. It identifies a payment of $1,800 on February 14, 2023,
+which the Krolls say brought the account current as of February 1, 2023, and it alleges Omaha
+
+115 R. Doc. 16 at 13–14. Paragraph 25 of the complaint alleges only that the foreclosure paperwork indicated service
+on the Krolls when Omaha Mortgage knew they lived partly elsewhere. R. Doc. 1 ¶ 25. The Krolls’ authorities do not
+change the analysis. The bu rden-shifting framework of Tex. Dep’t of Cmty. Affs. v. Burdine , 450 U.S. 248, 253 –54
+(1981), governs proof, not pleading. R. Doc. 16 at 12–14 (relying on Burdine). See also Swierkiewicz v. Sorema N.A.,
+534 U.S. 506, 510 (2002) (the McDonnell Douglas prima facie case “is an evidentiary standard, not a pleading
+requirement”).
+116 R. Doc. 1 ¶¶ 54–65.
+117 R. Doc. 10-1 at 11–14; R. Doc. 20 at 7–8.
+118 R. Doc. 1 ¶ 60(A); 15 U.S.C. § 1639f(a); 12 C.F.R. § 1026.36(c)(1)(i).
+119 R. Doc. 20 at 7–8.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 19 of 32
+
+20
+Mortgage refused to apply the January and February payments despite having received the
+funds.120
+The February 16, 2023 statement attached to the complaint shows how Omaha Mortgage
+applied that payment. It treats the November installment as paid, lists an unapplied partial payment,
+and carries the December installment as unpaid in the amount of $1,375. 54 and the January and
+February installments as unpaid in smaller amounts. 121 The exhibit controls where it contradicts
+an allegation, but it does not show the December figure was correct. The Krolls  allege the figure
+is inaccurate and that the $1,800 paid the recalculated installments through February 2023. 122
+Accepted as true, these allegations make it plausible that the $1,800 included at least one periodic
+payment that Omaha Mortgage did not credit as of the date of receipt. 123 Even if the complaint
+shows a default, as Omaha Mortgage argues in the alternative, that argument does not answer the
+Krolls’ theory that Omaha Mortgage failed to credit a payment received.124 The motion is therefore
+denied as to this payment -crediting theory.
+b. The other TILA theories are dismissed without prejudice.
+The remaining TILA theories recite rules without facts. Paragraph 58 recites the rule
+against charging late fees on top of earlier late fees, but the complaint does not allege that any late
+fee was charged only because of an earlier late fee. 125 The remaining subparagraphs of paragraph
+60 recite other servicing duties, including those governing partial payments, periodic statements,
+
+120 R. Doc. 1 ¶¶ 16, 19, 22; see id. ¶ 60(A). Paragraphs 16 and 19 of the complaint refer to January and February 2022,
+but in context they describe the payment made on February 14, 2023.
+121 R. Doc. 1-2 at 27.
+122 R. Doc. 1 ¶¶ 16, 18, 22.
+123 Omaha Mortgage does not invoke the statute’s exception for a delay in crediting that results in no charge to the
+consumer and no negative credit reporting. 15 U.S.C. §  1639f(a). The complaint alleges that late fees and costs
+accumulated. R. Doc. 1 ¶ 28.
+124 R. Doc. 20 at 8 n.6.
+125 R. Doc. 1 ¶ 58; 12 C.F.R. § 1026.36(c)(2).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 20 of 32
+
+21
+delinquency notices, and a mailing address for error notices. 126 The Krolls identify no payment,
+statement, or notice to which those duties applied. The TILA claim is therefore dismissed without
+prejudice except as to the payment -crediting theory.
+c. The RESPA correspondence claim survives.
+To recover under RESPA, a plaintiff must show that actual damages resulted from the
+violation.127 Here, the complaint alleges that Omaha Mortgage did not acknowledge, investigate,
+or correct the errors Mrs. Kroll raised, and it lists anxiety about a possible foreclosure, a lost
+opportunity to refinance, misapplied payments, and the time and cost of th e dispute letters. 128 A
+Rule 12(b)(6) motion tests whether the complaint states a claim, not whether each item of damages
+it seeks is recoverable. The claim therefore survives if any one of those harms is plausibly tied to
+Omaha Mortgage’s handling of the Krolls’ letters.
+The uncorrected account supplies that tie. The complaint alleges that Omaha Mortgage
+made no corrections to the account in response to the letters, including as to the force -placed
+insurance and the late fees and costs that accumulated. 129 A complaint need not plead damages
+with precision, but it must plead facts that make it plausible that the violation caused them. Charges
+imposed before the letters were not caused by any later failure to respond. But RESPA required
+more of Omaha Mortgage than a reply. Within thirty days, excluding weekends and legal public
+holidays, it had either to “make appropriate corrections in the account of the borrower, including
+the crediting of any late charges or penalties,” or, after condu cting an investigation, to explain in
+
+126 R. Doc. 1 ¶  60(B)–(H). Paragraph 60(G)’s address for error notices and information requests comes from
+Regulation X, which implements RESPA. 12 C.F.R. §§ 1024.35(c), 1024.36(b). It fails for the same reason.
+127 12 U.S.C. § 2605(f)(1)(A); see Whittier v. Ocwen Loan Servicing, L.L.C., 594 F. App’x 833, 836 (5th Cir. 2014)
+(per curiam) (unpublished) (“To recover, a claimant must show that actual damages resulted from a RESPA
+violation.”).
+128 R. Doc. 1 ¶¶ 27–29, 62–63.
+129 Id. ¶ 28.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 21 of 32
+
+22
+writing why it believed the account was correct. 130 If the disputed charges were errors, an
+investigation should have led to their correction, and the failure to correct them is what kept them
+on the account. Fees, costs, and interest that accrued on the uncorrected balance afterward would
+result from that  failure.131 The complaint alleges that late fees and costs accumulated and that
+Omaha Mortgage made no correction after receiving the letters. 132 Accepted as true, those
+allegations make it plausible that charges on the uncorrected account kept accruing after the letters.
+Payne v. Seterus Inc., on which the Krolls rely,133 held that postage for letters sent after the
+servicer failed to respond was adequately pleaded as actual damages, but late fees the borrower
+only assumed had been charged were not. The Krolls  do not rest on assumption. Omaha
+Mortgage’s executory petition itself demands continuing late charges on later installments,
+interest, and attorneys’ fees.134 Whether any later charges resulted from the uncorrected errors, or
+from the payment dispute and foreclosure that came before the letters, is a question for later.
+The remaining points do not change the result. Paragraph 59 alleges that Omaha Mortgage
+failed to recognize a deferral of the payments due from November 2022 through December
+2023.135 The complaint does not say who granted that deferral, when, or on what terms, and it ties
+no damages to the failure, so that allegation does not state a separate claim. Whether the Krolls
+may also recover for the other harms they list, including additiona l damages for a pattern or
+
+130 12 U.S.C. § 2605(e)(2)(A). A servicer that concludes after an investigation that the account is correct may instead
+explain why in writing. Id. § 2605(e)(2)(B).
+131 See Marais v. Chase Home Fin. LLC , 736 F.3d 711, 720 –21 (6th Cir. 2013) (per curiam) (interest paid on an
+inflated balance after a deficient response to the borrower’s letter “would flow from the deficient response”).
+132 R. Doc. 1 ¶ 28.
+133 R. Doc. 16 at 15 –16 (citing Payne v. Seterus Inc., No. 16-0203, 2016 WL 6270761, at *4 –5 (W.D. La. Oct. 26,
+2016)).
+134 R. Doc. 10-2 ¶ VII, at 3.
+135 R. Doc. 1 ¶ 59.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 22 of 32
+
+23
+practice of noncompliance, can be decided later. 136 Omaha Mortgage’s remaining arguments, that
+its response complied with § 2605(e)(2)(B) and Regulation X, which implements RESPA, and that
+the Krolls disagree only with the result of its investigation, depend on its response letter. The Court
+does not consider that letter, because the complaint does not refer to it.137 The Court therefore does
+not decide whether the response was adequate. Omaha Mortgage points out that the Krolls’ brief
+acknowledges a response, but that statement does not change what the complaint alleges. 138 The
+motion is denied as to this claim.
+d. The force-placed-insurance claim survives.
+Paragraph 61 of the Krolls’ complaint alleges that Omaha Mortgage did not give notice at
+least 45 days before it charged the Krolls for force -placed insurance, and that it did not update its
+records after receiving proof of the Krolls’ own coverage. 139 Omaha Mortgage’s motion does not
+address this claim separately. Its general argument is that any damages are attributable to the
+Krolls’ failure to provide timely proof of insurance.140 But that argument does not defeat this claim.
+If the required notices were not given, the complaint plausibly alleges that the premium charged
+to the account, and the payment increase and foreclosure that the Krolls allege followed from it,
+resulted from that failure.141
+The August 10, 2022 notice attached to the complaint does not show that the required
+notices were given. It states that Omaha Mortgage had already bought the coverage and had
+
+136 Id. ¶ 64; 12 U.S.C. § 2605(f)(1)(B).
+137 R. Doc. 10-4; see FED. R. CIV. P. 12(d); Collins, 224 F.3d at 498–99. Omaha Mortgage contends that paragraphs
+27 and 28 of the complaint refer to the response. R. Doc. 10-1 at 13 n.18. Those paragraphs refer to the Krolls’ letters
+and to Omaha Mortgage’s failure to correct the account, not to any response.
+138 R. Doc. 20 at 7 (citing R. Doc. 16 at 15); see R. Doc. 1 ¶¶ 28, 62–63.
+139 R. Doc. 1 ¶ 61; see 12 U.S.C. § 2605(k)(1)(A), (l); 12 C.F.R. §  1024.37(c). After receiving proof of coverage, a
+servicer must cancel the force -placed coverage and refund overlapping premiums within fifteen days. 12 U.S.C.
+§ 2605(l)(3); 12 C.F.R. § 1024.37(g).
+140 R. Doc. 10-1 at 14.
+141 12 U.S.C. § 2605(f)(1)(A), (l)(1).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 23 of 32
+
+24
+“previously requested” proof of insurance.142 It does not show when any earlier notice was sent or
+what it said. And the exhibits show the premium was paid from the escrow account on August 8,
+2022, two days before the date of that notice. 143 Omaha Mortgage’s reply responds to the notice
+allegation in a footnote, relying on letters attached to the reply. 144 Those letters are outside the
+pleadings, and the Court does not consider them. 145 The second part of paragraph 61 also states a
+claim. The complaint does not say when the Krolls  sent proof of their own coverage, which took
+effect October 26, 2022. But it alleges that Omaha Mortgage’s February 16, 2023 escrow notice
+still reflected the force -placed insurance, and that its records still carried the higher December
+installment.146 Accepted as true, those allegations plausibly tie the charges that stayed on the
+account, and the default and foreclosure the Krolls allege followed, to Omaha Mortgage’s failure
+to update its records. The motion is therefore denied as to this claim.
+4. The FCRA claims (Count Four) are dismissed, the §  1681s-2(a) claim
+with prejudice.
+The Krolls concede that §  1681s-2(a) does not allow private persons to sue. 147 The
+concession is correct. The statute’s civil -liability provisions “do not apply to any violation of”
+subsection (a), which is enforced only by federal and state officials. 148 That claim is dismissed
+with prejudice.
+The § 1681s-2(b) claim fails for a different reason. Under that subsection, a furnisher’s
+duty to investigate a credit-reporting dispute arises only after a consumer reporting agency notifies
+
+142 R. Doc. 1-2 at 29.
+143 Id. at 7.
+144 R. Doc. 20 at 4 n.5; R. Doc. 20-2.
+145 See FED. R. CIV. P. 12(d).
+146 R. Doc. 1 ¶¶ 14–18, 61.
+147 R. Doc. 16 at 17.
+148 15 U.S.C. § 1681s-2(c)(1), (d).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 24 of 32
+
+25
+the furnisher of the dispute. 149 The complaint does not allege that the Krolls disputed anything
+with a consumer reporting agency, or that any agency notified Omaha Mortgage. 150 The Krolls’
+June 10, 2023 letter raised credit reporting directly with Omaha Mortgage. 151 A dispute sent
+directly to the lender does not trigger subsection (b). The Krolls’ own authorities state the same
+requirement.152 The § 1681s-2(b) claim is dismissed without prejudice.
+5. The FTC Act claim (Count Five) is dismissed with prejudice.
+The FTC Act is enforced by the Federal Trade Commission and does not allow private
+persons to sue.153 No amendment can cure that defect. Count Five is dismissed with prejudice.
+E. The negligent misrepresentation claim survives, and Count Seven is dismissed.
+1. The negligent misrepresentation claim (Count Six) survives.
+Louisiana evaluates a claim for negligent misrepresentation under the duty -risk analysis.
+The plaintiff must show the defendant owed a legal duty to supply correct information, that it
+breached that duty, and that the breach caused damage.154 Omaha Mortgage’s motion rests mainly
+on Louisiana Revised Statutes § 6:1124. It argues that, under that statute, Omaha Mortgage owed
+the Krolls no fiduciary duty and no duty beyond the mortgage contract. 155 Omaha Mortgage has
+not shown the statute applies. The statute governs a “financial institution,” which is defined as a
+
+149 Young v. Equifax Credit Info. Servs., Inc., 294 F.3d 631, 639–40 (5th Cir. 2002).
+150 The complaint’s FCRA allegations invoke only subsection (a). R. Doc. 1 ¶¶ 67–69. The opposition asserts that the
+Krolls disputed the reporting with at least one consumer reporting agency. R. Doc. 16 at 17. The complaint does not
+say so.
+151 R. Doc. 1-2 at 45.
+152 R. Doc. 16 at 17 (citing McCoy v. SC Tiger Manor, LLC, No. 19-723, 2022 WL 4492761, at *6 (M.D. La. Sept. 9,
+2022), report and recommendation adopted, 2022 WL 4490158 (M.D. La. Sept. 27, 2022); Kaufman v. Amcol Sys.,
+Inc., No. 16-693, 2018 WL 4558188, at *4 (M.D. La. Sept. 21, 2018)).
+153 Fulton v. Hecht, 580 F.2d 1243, 1248 n.2 (5th Cir. 1978) (“[T]here is no private cause of action for violation of the
+FTC Act.”); see also Holloway v. Bristol-Myers Corp., 485 F.2d 986, 987 (D.C. Cir. 1973).
+154 Barrie v. V.P. Exterminators, Inc., 625 So. 2d 1007, 1015 (La. 1993); see Daye v. Gen. Motors Corp., 97-1653, p.
+7 (La. 9/9/98), 720 So. 2d 654, 659.
+155 R. Doc. 10-1 at 18–19.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 25 of 32
+
+26
+bank, savings and loan association, savings bank, or credit union. 156 Omaha Mortgage does not
+contend it is any of these. Its reply says only that, “like a financial institution,” Omaha Mortgage
+owes no fiduciary duty.157 The statute also addresses fiduciary duties, and the Krolls disclaim any
+fiduciary theory.158 The statute therefore provides no basis for dismissal.
+The motion also argues that a lender owes a borrower only the duty to perform the contract,
+and that Omaha Mortgage did only what the mortgage allowed. 159 The reply repeats that point as
+a duty-risk argument, which it says applies if a fiduciary relationship exists. 160 No one contends
+that one does. That argument concerns Omaha Mortgage’s right to obtain force -placed insurance
+and to foreclose, not the misrepresentations Count Six alleges. The reply also suggests that the
+complaint does not allege that Omaha Mortgage supplied incorrect information.161 The motion did
+not make that argument, and the Court does not consider an argument raised for the first time in a
+reply.162 The motion is denied as to Count Six.
+2. The breach of lease, wrongful eviction, and LUTPA claims (Count
+Seven) are dismissed without prejudice.
+Count Seven is captioned as a claim for breach of lease and wrongful eviction, but the
+complaint alleges no lease.163 The opposition recasts those claims as a breach of the mortgage and
+an eviction following foreclosure. 164 Count Seven does not identify any obligation under the
+
+156 LA. REV. STAT. §§ 6:1121(4), 1124. Omaha Mortgage cites Whitfield v. Countrywide Home Loans, Inc., No. 06-
+4166, 2007 WL 1200829 (E.D. La. Apr. 23, 2007), aff’d, 252 F. App’x 654 (5th Cir. 2007) (per curiam) (unpublished).
+Neither decision, however, addresses whether Countrywide was a financial institution under § 6:1121(4).
+157 R. Doc. 20 at 9.
+158 R. Doc. 16 at 18.
+159 R. Doc. 10-1 at 19.
+160 R. Doc. 20 at 9.
+161 Id.
+162 Jones v. Cain, 600 F.3d 527, 541 (5th Cir. 2010).
+163 R. Doc. 1 ¶¶ 80–82.
+164 R. Doc. 16 at 18.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 26 of 32
+
+27
+mortgage that Omaha Mortgage failed to perform, and the complaint does not allege that the Krolls
+were evicted.165 Those claims are dismissed without prejudice.
+The substance of Count Seven is a LUTPA claim based on alleged false assurances that
+errors would be corrected and disputes addressed. 166 LUTPA reaches conduct that is “immoral,
+unethical, oppressive, unscrupulous, or substantially injurious,” and does not reach the pursuit of
+profit by means that are not egregious.167 The pattern of conduct described in the Krolls’ opposition
+is not what Count Seven alleges. 168 Count Seven labels the assurances intentional
+misrepresentations, which LUTPA can reach. 169 But Count Seven pleads no facts about the
+assurances, such as who made them, when, or what was said, from which the Court could infer
+egregious conduct rather than an ordinary dispute over a loan account. 170 Count Six rests on the
+same assurances. It survives because negligent misrepresentation does not require egregious
+conduct and the motion did not challenge Count Six’s factual sufficiency. The LUTPA claim is
+dismissed without prejudice.
+F. Leave to amend is granted.
+The Krolls will have one opportunity to amend. Omaha Mortgage asks that every claim be
+dismissed with prejudice.171 The Court finds that except for the claims under §  1681s-2(a) and the
+FTC Act, and the relief directed at the state proceeding, the defects identified above are missing
+facts that an amended complaint might supply. District courts often give plaintiffs at  least one
+
+165 R. Doc. 1 ¶¶ 80–82.
+166 Id. ¶ 82.
+167 Quality Env’t Processes, Inc. v. I.P. Petroleum Co., 2013-1582, p. 21 (La. 5/7/14), 144 So. 3d 1011, 1025 (quoting
+Cheramie Servs., Inc. v. Shell Deepwater Prod., Inc. , 2009 -1633, p. 10 (La. 4/23/10), 35 So. 3d 1053, 1059);
+Cheramie, 35 So. 3d at 1059–60.
+168 R. Doc. 16 at 19–20.
+169 See Cheramie, 35 So. 3d at 1059–60.
+170 See Iqbal, 556 U.S. at 678.
+171 R. Doc. 10-1 at 21.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 27 of 32
+
+28
+opportunity to cure such defects before dismissing a case. 172 The Krolls have not yet amended.
+Amendment is futile only if the amended complaint would fail to state a claim under the same
+standard that governs this motion. 173 The Court cannot say that of claims in which the defect is a
+lack of factual detail. The deadline to amend pleadings in the Scheduling Order passed while this
+motion was under submission, before the Krolls could know what defects, if any, the Court would
+find.174 Any prejudice to Omaha Mortgage can be cured by adjusting the schedule, so good cause
+exists to modify the deadline.175
+Any amended complaint must state each claim, including each TILA and RESPA theory,
+in a separate count. It must identify the statute, regulation, or article on which each count rests,
+identify which of the Krolls asserts each count, and plead the specific facts supporting each
+element.176 It may not reassert claims dismissed with prejudice or relief directed at the state seizure
+and sale. If the Krolls  rely on a request for an accommodation, they should identify what was
+requested, when, by whom, to whom, and the response. If they rely on a deferral of payments, they
+should identify who granted it, when, and on what terms. If they rely on a mailing of t he hazard-
+insurance notices to the wrong address, they should plead it, including any designation of a
+different notice address. Facts arising after December 10, 2024, may be added only by a
+supplemental pleading under Rule 15(d), for which the Krolls  must seek leave.177 The Court does
+not address the Fair Debt Collection Practices Act and due -process theories mentioned in the
+
+172 Great Plains Tr. Co. v. Morgan Stanley Dean Witter & Co., 313 F.3d 305, 329 (5th Cir. 2002).
+173 Stripling v. Jordan Prod. Co., 234 F.3d 863, 873 (5th Cir. 2000).
+174 R. Doc. 26 at 1.
+175 FED. R. CIV. P. 16(b)(4); see S&W Enters., L.L.C. v. SouthTrust Bank of Ala., NA, 315 F.3d 533, 535–36 (5th Cir.
+2003).
+176 This direction does not change the pleading standard, under which a complaint is not dismissed for an imperfect
+statement of its legal theory. See R. Doc. 16 at 7 (citing Johnson v. City of Shelby, 574 U.S. 10, 11 (2014) (per curiam));
+FED. R. CIV. P. 10(b).
+177 FED. R. CIV. P. 15(d).
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 28 of 32
+
+29
+Krolls’ opposition, which the complaint does not plead. 178 Four decisions cited in the Krolls’
+opposition could not be located as cited. 179
+G. The trial date is continued, and the schedule will be reset.
+When a Rule 12 motion is denied, a responsive pleading is due 14 days after notice of the
+Court’s action unless the Court sets a different time.180 To avoid an answer to a complaint that may
+soon be replaced, the Court sets a different time below. The Court also permits any Rule 12 motion
+directed to an amended complaint to be filed within the time Rule 15(a)(3) allows. This case is not
+in a position  to proceed to trial on March 1, 2027. 181 The Court will continue the trial date and
+reset the discovery deadline and the remaining deadlines at a scheduling conference with the case
+manager, to be set by separate order.
+V. CONCLUSION
+For the foregoing reasons,
+IT IS ORDERED that Omaha Mortgage’s Motion to Dismiss (R. Doc. 10) is GRANTED
+IN PART and DENIED IN PART.
+IT IS FURTHER ORDERED that Omaha Mortgage’s request that the motion be granted
+as unopposed is DENIED.
+
+178 R. Doc. 16 at 6.
+179 Id. at 6, 15, 17, 18. The Krolls cite Barrett v. Avco Fin. Servs. Mgmt. Co. , 292 F. Supp. 2d 281, 284 (D. Conn.
+2003), but the decision reported at that citation is Barrett v. Coplan , a District of New Hampshire case. They cite
+Sargeant v. Bank of N.Y. Mellon, 108 F. Supp. 3d 1216, 1224 (S.D. Fla. 2015), which the Court was unable to locate.
+They cite Davis v. Sallie Mae, Inc., 208 F. Supp. 3d 487, 492 (E.D.N.Y. 2016), but the first page cited falls within a
+different decision, Martinez v. Davis Polk & Wardwell LLP , 208 F. Supp. 3d 480 (E.D.N.Y. 2016). They may have
+intended Davis v. Sallie Mae, Inc. , No. 09 -00821, 2009 WL 2525303 (N.D. Tex. Aug. 18, 2009), which Omaha
+Mortgage cites. R. Doc. 10 -1 at 15. And they cite American Bank & Trust Co. v. Boggs , 36,748 (La. App. 2 Cir.
+3/5/03), 839 So. 2d 1008, but the Court was unable to locate a decision by that name at that citation. Before filing
+anything in this case in the future, counsel must confirm that every cited authority is valid and supports the proposition
+for which it is being cited and that every quotation is accurate and correctly attributed. See FED. R. CIV. P. 11(b)(2).
+180 FED. R. CIV. P. 12(a)(4)(A).
+181 R. Doc. 26 at 4.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 29 of 32
+
+30
+IT IS FURTHER ORDERED that Omaha Mortgage’s objection to the attachments filed
+at R. Doc. 17 is DENIED AS MOOT.
+IT IS FURTHER ORDERED  that the motion is DENIED insofar as it seeks dismissal
+under the Rooker-Feldman doctrine or the Younger abstention doctrine.
+IT IS FURTHER ORDERED  that the Krolls’ claims under 15 U.S.C. §  1681s-2(a) and
+§ 5(a) of the Federal Trade Commission Act are DISMISSED WITH PREJUDICE .
+IT IS FURTHER ORDERED  that the Krolls’ claims under 42 U.S.C. §  1982, the Fair
+Housing Act, and 15 U.S.C. § 1681s-2(b) are DISMISSED WITHOUT PREJUDICE .
+IT IS FURTHER ORDERED that the Krolls’ claims under the Truth in Lending Act are
+DISMISSED WITHOUT PREJUDICE , except the claim that Omaha Mortgage failed to credit
+the payment alleged in paragraphs 16, 19, and 22 of the complaint. The motion is DENIED as to
+that claim.
+IT IS FURTHER ORDERED  that the Krolls’ claims under the Real Estate Settlement
+Procedures Act are DISMISSED WITHOUT PREJUDICE , except the force -placed-insurance
+claim in paragraph 61 of the complaint and the claim that Omaha Mortgage failed to acknowledge,
+investigate, and correct the errors raised in the Krolls’ letters. The motion is DENIED as to those
+claims.
+IT IS FURTHER ORDERED  that the Krolls’ claims for breach of lease, wrongful
+eviction, and violation of the Louisiana Unfair Trade Practices and Consumer Protection Law are
+DISMISSED WITHOUT PREJUDICE .
+IT IS FURTHER ORDERED  that, to the extent the complaint seeks relief against the
+state seizure and sale, that relief is DISMISSED WITHOUT PREJUDICE  to the Krolls’ pursuit
+of it in state court.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 30 of 32
+
+31
+IT IS FURTHER ORDERED  that the motion is DENIED as to Count Six (negligent
+misrepresentation).
+IT IS FURTHER ORDERED that the Krolls are GRANTED LEAVE to file an amended
+complaint consistent with this Order and Reasons within twenty -one (21) days of its entry,
+notwithstanding the deadline for amending pleadings in the Scheduling Order (R. Doc. 26). The
+Court finds good cause under Federal Rule of Civil Procedure 16(b)(4).
+IT IS FURTHER ORDERED that, if no amended complaint is filed within that time, this
+action will proceed on Count Six (negligent misrepresentation), on the TILA payment -crediting
+claim, on the RESPA force -placed insurance claim described in paragraph 61 of the complaint,
+and on the RESPA claim that Omaha Mortgage failed to acknowledge, investigate, and correct the
+errors raised in the Krolls’ letters.
+IT IS FURTHER ORDERED  that Omaha Mortgage shall respond to any amended
+complaint within the time provided by Federal Rule of Civil Procedure 15(a)(3). If no amended
+complaint is filed, Omaha Mortgage shall answer the complaint within fourteen (14) days after the
+time to amend expires.
+IT IS FURTHER ORDERED that any Rule 12 motion directed to an amended complaint
+may be filed within the time Federal Rule of Civil Procedure 15(a)(3) allows, notwithstanding the
+dispositive-motion deadline and the conference requirements in the Scheduling Order (R. Doc.
+26).
+IT IS FURTHER ORDERED  that the trial date of March 1, 2027, and the final pretrial
+conference of February 17, 2027, are CONTINUED. The Court will set the dispositive -motion
+deadline, the discovery deadline, a new trial date, and the remaining deadlines at a scheduling
+conference with the case manager, to be set by separate order.
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 31 of 32
+
+32
+
+New Orleans, Louisiana, this 28th day of December 2026.
+DARREL JAMES PAPILLION
+UNITED STATES DISTRICT JUDGE
+
+Case 2:24-cv-02838-DJP-EJD     Document 35     Filed 12/28/26     Page 32 of 32
