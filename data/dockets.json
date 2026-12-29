@@ -29428,6 +29428,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00885",
+"docket_id":63212367,
+"pacer_id":253267,
+"referred":"Karen Wells Roby",
+"filed":"2022-04-04",
+"terminated":"2023-02-09",
+"nos":"340 Marine",
+"cause":"46:30104 Marine Personal Injury",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"SSV",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00889",
 "nos":"Civil Rights: Other",
 "cause":"42:1983 Civil Rights Act",
@@ -31060,6 +31074,20 @@
 "jury":"None",
 "jurisdiction":"Diversity",
 "judge":"ILRL",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-01273",
+"docket_id":63296807,
+"pacer_id":253796,
+"referred":"Janis Van Meerveld",
+"filed":"2022-05-09",
+"terminated":"2023-01-13",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"SSV",
 "jsrc":"b"
 },
 {
@@ -37122,6 +37150,19 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-03153",
+"docket_id":64973046,
+"pacer_id":256078,
+"referred":"Donna Phillips Currault",
+"filed":"2022-09-07",
+"nos":"442 Civil Rights: Jobs",
+"cause":"42:2000e Job Discrimination (Employment)",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"judge":"DJP",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-03159",
 "nos":"Marine",
 "cause":"28:1333 Marine Personal Injury",
@@ -38429,6 +38470,20 @@
 "filed":"2022-10-04",
 "terminated":"2023-11-06",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-03625",
+"docket_id":65399271,
+"pacer_id":256655,
+"referred":"Janis Van Meerveld",
+"filed":"2022-10-04",
+"terminated":"2025-03-27",
+"nos":"340 Marine",
+"cause":"28:1331 Fed. Question: Personal Injury",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"judge":"CJB",
 "jsrc":"b"
 },
 {
@@ -40951,6 +41006,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-04537",
+"docket_id":65759360,
+"pacer_id":257694,
+"referred":"Donna Phillips Currault",
+"filed":"2022-11-16",
+"terminated":"2023-01-18",
+"nos":"446 Civil Rights: Americans with Disabilities - Other",
+"cause":"42:12181 Title III Americans with Disabilities Act",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-04541",
 "nos":"Personal Property: Other",
 "cause":"28:1332 Diversity-Property Damage",
@@ -41941,6 +42010,16 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-04913",
+"docket_id":66609985,
+"pacer_id":258137,
+"referred":"Janis Van Meerveld",
+"filed":"2022-12-04",
+"terminated":"2024-06-13",
+"judge":"CJB",
 "jsrc":"b"
 },
 {
@@ -46686,6 +46765,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01086",
+"docket_id":67103055,
+"pacer_id":260213,
+"referred":"Janis Van Meerveld",
+"filed":"2023-03-28",
+"terminated":"2024-09-19",
+"nos":"340 Marine",
+"cause":"28:1332 Marine Personal Injury",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01089",
 "nos":"Habeas Corpus (General)",
 "cause":"28:2254 Petition for Writ of Habeas Corpus (State)",
@@ -48427,6 +48520,20 @@
 "filed":"2023-05-04",
 "terminated":"2024-11-15",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01521",
+"docket_id":67327539,
+"pacer_id":260778,
+"referred":"Donna Phillips Currault",
+"filed":"2023-05-04",
+"terminated":"2026-05-14",
+"nos":"110 Insurance",
+"cause":"28:2201 Declaratory Judgment",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"judge":"GGG",
 "jsrc":"b"
 },
 {
@@ -54681,6 +54788,20 @@
 "filed":"2023-08-23",
 "terminated":"2025-02-20",
 "judge":"BSL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04053",
+"docket_id":67723901,
+"pacer_id":263668,
+"referred":"Michael North",
+"filed":"2023-08-24",
+"terminated":"2024-09-09",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
