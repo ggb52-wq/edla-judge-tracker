@@ -5556,5 +5556,13 @@
 {"date":"2026-12-28","time":"17:03","judge":"DJP","case":"2:24-cv-02838","doc":"35","title":"Kroll v. Mutual of Omaha Mortgage, Inc.","event":"Order on Motion to Dismiss/Failure to State a Claim AND Order on Motion to Dismiss/Lack of Jurisdiction","src":"courtlistener"},
 {"date":"2026-12-28","time":"17:14","judge":"GGG","case":"2:26-cv-00465","doc":"35","title":"Gibson v. Women with a Vision et al","event":"Order Dismissing Case","src":"rss"},
 {"date":"2026-12-28","time":"21:52","judge":"WBV","case":"2:26-cv-02672","doc":"145","title":"In the Matter of Nave Shipping S.A.","event":"Order on Motion for Protective Order","src":"courtlistener"},
-{"date":"2026-12-29","time":"09:46","judge":"BWA","case":"2:24-cv-01111","doc":"298","title":"Thibodeaux et al v. General Electric Company, et al","event":"Order","src":"rss"}
+{"date":"2026-12-29","time":"09:46","judge":"BWA","case":"2:24-cv-01111","doc":"298","title":"Thibodeaux et al v. General Electric Company, et al","event":"Order","src":"rss"},
+{"date":"2026-12-29","time":"09:48","judge":"BWA","case":"2:26-cv-01535","doc":"12","title":"Stipe v. Westcott","event":"Order Adopting Report and Recommendations","src":"courtlistener"},
+{"date":"2026-12-29","time":"09:50","judge":"CJB","case":"2:25-cv-01448","doc":"32","title":"Allen v. Vannoy","event":"Order on Motion for Miscellaneous Relief","src":"courtlistener"},
+{"date":"2026-12-29","time":"09:50","judge":"DJP","case":"2:26-cv-02928","doc":"3","title":"Wuerch v. Doordash, Inc.","event":"Order","src":"courtlistener"},
+{"date":"2026-12-29","time":"10:10","judge":"ASJ","case":"2:25-cv-00651","doc":"88","title":"Marquette Transportation Company Gulf-Inland, LLC v. Arroyo Terminals,","event":"Order Reassigning Case","src":"courtlistener"},
+{"date":"2026-12-29","time":"10:11","judge":"ASJ","case":"2:25-cv-00863","doc":"31","title":"Evans v. Wenhui Xu","event":"Order Reassigning Case","src":"courtlistener"},
+{"date":"2026-12-29","time":"10:13","judge":"ASJ","case":"2:25-cv-01062","doc":"75","title":"Jynes v. Orleans Parish Sheriff's Office","event":"Order Reassigning Case","src":"courtlistener"},
+{"date":"2026-12-29","time":"10:15","judge":"ASJ","case":"2:25-cv-01066","doc":"76","title":"Auxilior Capital Partners, Inc. v. AHA Huts, LLC","event":"Order Reassigning Case","src":"courtlistener"},
+{"date":"2026-12-29","time":"10:16","judge":"ASJ","case":"2:25-cv-01099","doc":"50","title":"Landry v. Orleans Parish Communication District","event":"Order Reassigning Case","src":"courtlistener"}
 ]
