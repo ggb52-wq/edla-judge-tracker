@@ -2151,13 +2151,5 @@
 {"at":"2026-12-15T12:05-06:00","case":"2:26-cv-01829","doc":"26","event":"~Util - Set/Reset Motion and R&R Deadlines/Hearings","title":"Hunter v. Utz Brands, Inc.","judge":"DJP"},
 {"at":"2026-12-15T12:05-06:00","case":"2:26-cv-01829","doc":"26","event":"Order","title":"Hunter v. Utz Brands, Inc.","judge":"DJP"},
 {"at":"2026-12-15T12:04-06:00","case":"2:26-cv-00434","doc":"148","event":"~Util - Add and Terminate Parties","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","judge":"NJB"},
-{"at":"2026-12-15T12:04-06:00","case":"2:26-cv-00434","doc":"148","event":"Order","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","judge":"NJB"},
-{"at":"2026-12-15T12:00-06:00","case":"2:25-cv-01355","doc":"","event":"Text Order","title":"Landix v. Taylor Seidenbach, Inc. et al","judge":"BSL"},
-{"at":"2026-12-15T11:59-06:00","case":"2:26-cv-00434","doc":"147","event":"Order on Motion to Dismiss/Failure to State a Claim","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","judge":"NJB"},
-{"at":"2026-12-15T11:56-06:00","case":"2:24-cv-01702","doc":"76","event":"Status Conference","title":"Dyer v. New Orleans City, et al","judge":"JVM"},
-{"at":"2026-12-15T11:56-06:00","case":"2:22-cv-05297","doc":"145","event":"~Util - Set/Reset Scheduling Order Deadlines","title":"Gordon v. New Orleans City et al","judge":"DJP"},
-{"at":"2026-12-15T11:56-06:00","case":"2:22-cv-05297","doc":"145","event":"Status Conference","title":"Gordon v. New Orleans City et al","judge":"DJP"},
-{"at":"2026-12-15T11:56-06:00","case":"2:22-cv-05297","doc":"145","event":"Order on Motion for Extension of Time to Complete Discovery","title":"Gordon v. New Orleans City et al","judge":"DJP"},
-{"at":"2026-12-15T11:54-06:00","case":"2:26-cv-01886","doc":"13","event":"Stipulation of Dismissal","title":"Lucineo v. Franklin Avenue, LLC","judge":"WBV"},
-{"at":"2026-12-15T11:54-06:00","case":"2:26-cv-01886","doc":"13","event":"Dismiss Case","title":"Lucineo v. Franklin Avenue, LLC","judge":"WBV"}
+{"at":"2026-12-15T12:04-06:00","case":"2:26-cv-00434","doc":"148","event":"Order","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","judge":"NJB"}
 ]
