@@ -1053,7 +1053,6 @@
 ["2:26-cv-01125","BSL","Chandupatla v. United States Secretary of State et al","2026-05-26",465,"f"],
 ["2:26-cv-01126","ASJ","Verdin v. St. Tammany Parish School Board","2026-05-26",448,"f"],
 ["2:26-cv-01129","BWA","Dollar et al v. Hood Industries Inc","2026-05-27",350,"f"],
-["2:26-cv-01130","GGG","Langsford v. Meyers et al","2026-05-26",555,"f"],
 ["2:26-cv-01131","EEF","Hardy v. HCMC Properties LLC","2026-05-27",446,"f"],
 ["2:26-cv-01133","WBV","EMR USA Holdings, LLC et al v. Atlantic Specialty Insurance Company et al","2026-05-27",110,"f"],
 ["2:26-cv-01136","GGG","Journee v. Life Insurance Company of North America","2026-05-28",791,"f"],
@@ -2083,7 +2082,7 @@
 ["2:26-cv-02925","","Hornsby v. General Motors, LLC","","","n"],
 ["2:26-cv-02927","","Tenth Wheel, LLC v. Vaughn et al","","","n"],
 ["2:26-cv-02928","DJP","Wuerch v. Doordash, Inc.","2026-12-28","","n"],
-["2:26-cv-02929","","Perrilloux v. United States Department of Housing and Urban Development et al","","","n"],
+["2:26-cv-02929","","Perrilloux v. United States Department of Housing and Urban Developmen","","","n"],
 ["2:26-cv-02930","","Dufreche v. Detrapel, Inc.","","","n"],
 ["2:26-cv-02933","","Closson et al v. Popeyes Louisiana Kitchen, Inc. et al","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
@@ -2354,7 +2353,8 @@
 ["2:16-cv-17495","2026-12-28","Stipulation and Order of Dismissal","JTM"],
 ["2:25-cv-02039","2026-12-28","Order Dismissing Case","SM"],
 ["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"],
-["2:26-cv-00465","2026-12-28","Order Dismissing Case","GGG"]
+["2:26-cv-00465","2026-12-28","Order Dismissing Case","GGG"],
+["2:26-cv-01130","2026-12-29","Judgment","GGG"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2734,5 +2734,6 @@
 ["2:26-cv-02096","2026-12-28","r","Order Reopening Case","29"],
 ["2:26-cv-02096","2026-12-28","r","Order Reopening Case AND ~Util - Set/Clear Flags","29"],
 ["2:26-cv-02632","2026-12-28","c","Order Dismissing Case","7"],
-["2:25-cv-01856","2026-12-29","r","Order Reopening Case","58"]
+["2:25-cv-01856","2026-12-29","r","Order Reopening Case","58"],
+["2:26-cv-01130","2026-12-29","c","Judgment","15"]
 ]}
