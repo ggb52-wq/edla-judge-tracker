@@ -5564,5 +5564,7 @@
 {"date":"2026-12-29","time":"10:11","judge":"ASJ","case":"2:25-cv-00863","doc":"31","title":"Evans v. Wenhui Xu","event":"Order Reassigning Case","src":"courtlistener"},
 {"date":"2026-12-29","time":"10:13","judge":"ASJ","case":"2:25-cv-01062","doc":"75","title":"Jynes v. Orleans Parish Sheriff's Office","event":"Order Reassigning Case","src":"courtlistener"},
 {"date":"2026-12-29","time":"10:15","judge":"ASJ","case":"2:25-cv-01066","doc":"76","title":"Auxilior Capital Partners, Inc. v. AHA Huts, LLC","event":"Order Reassigning Case","src":"courtlistener"},
-{"date":"2026-12-29","time":"10:16","judge":"ASJ","case":"2:25-cv-01099","doc":"50","title":"Landry v. Orleans Parish Communication District","event":"Order Reassigning Case","src":"courtlistener"}
+{"date":"2026-12-29","time":"10:16","judge":"ASJ","case":"2:25-cv-01099","doc":"50","title":"Landry v. Orleans Parish Communication District","event":"Order Reassigning Case","src":"courtlistener"},
+{"date":"2026-12-29","time":"11:58","judge":"GGG","case":"2:26-cv-00994","doc":"10","title":"Feehan v. RPF Emergency Services, LLC et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-29","time":"12:03","judge":"CJB","case":"2:25-cv-00772","doc":"136","title":"Fernandez et al v. American Sugar Refining, Inc. et al","event":"Order","src":"rss"}
 ]
