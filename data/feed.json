@@ -2257,7 +2257,5 @@
 {"at":"2026-12-16T11:03-06:00","case":"2:26-cv-01776","doc":"6","event":"~Util - Set/Reset Hearings","title":"Smith v. PBC Management, LLC et al","judge":"CJB"},
 {"at":"2026-12-16T11:03-06:00","case":"2:26-cv-01776","doc":"6","event":"Order","title":"Smith v. PBC Management, LLC et al","judge":"CJB"},
 {"at":"2026-12-16T11:02-06:00","case":"2:25-cv-01891","doc":"20","event":"~Util - Set/Reset Hearings","title":"Baker v. Cryogenics Freight, LLC et al","judge":"CJB"},
-{"at":"2026-12-16T11:02-06:00","case":"2:25-cv-01891","doc":"20","event":"Order","title":"Baker v. Cryogenics Freight, LLC et al","judge":"CJB"},
-{"at":"2026-12-16T10:50-06:00","case":"2:26-cv-02793","doc":"8","event":"Leave to File Document","title":"Soden v. East Side Jersey Dairy, Inc. et al","judge":""},
-{"at":"2026-12-16T10:45-06:00","case":"2:26-cv-01133","doc":"14","event":"Order on Motion to Substitute Attorney","title":"EMR USA Holdings, LLC et al v. Atlantic Specialty Insurance Company et al","judge":"WBV"}
+{"at":"2026-12-16T11:02-06:00","case":"2:25-cv-01891","doc":"20","event":"Order","title":"Baker v. Cryogenics Freight, LLC et al","judge":"CJB"}
 ]
