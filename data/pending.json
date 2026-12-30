@@ -27,7 +27,7 @@
 ["2:21-cv-00464","JCZ","Modern American Railroa, Et Al v. Oceaneering International, INC","2021-03-04",340,"f"],
 ["2:21-cv-00822","JCZ","Crosby Tugs LLC v. -8","2021-04-26",340,"f"],
 ["2:21-cv-00852","DJP","Williams v. Ferguson","2021-04-28",440,"f"],
-["2:21-cv-00905","JCZ","American Petroleum Inst, Et Al v. National Marine Fisheri, Et Al","2024-05-23",899,"f"],
+["2:21-cv-00905","JCZ","American Petroleum Institute et al v. U.S. Department of Commerce","2024-05-23",899,"f"],
 ["2:21-cv-01056","JTM","Lewis v. Seacor Marine Llc, Et Al","2021-06-01",340,"f"],
 ["2:21-cv-01079","DJP","Archer v. New Orleans City, et al","2021-06-03",440,"f"],
 ["2:21-cv-01188","BWA","Rey et al v. LCMC Health Care Partners, LLC et al","2024-12-04",360,"f"],
@@ -564,7 +564,6 @@
 ["2:25-cv-02019","WJC","In Re: Westbank Holdings, LLC et al","2025-09-26",422,"f"],
 ["2:25-cv-02020","JCZ","Rogers v. Helwig et al","2025-09-26",350,"f"],
 ["2:25-cv-02024","JCZ","Lee v. Board of Supervisors of the Southern University and Agricultural and Mechanical College","2025-09-28","","r"],
-["2:25-cv-02028","GGG","United States of America v. Bridges","2025-09-29",190,"f"],
 ["2:25-cv-02031","JTM","Kelley v. Rogow et al","2025-09-29",360,"f"],
 ["2:25-cv-02032","NJB","U.S. Equal Employment Opportunity Commission v. Coca-Cola Bottling Company United, Inc.","2025-11-21",445,"f"],
 ["2:25-cv-02040","BWA","United States of America v. Paige et al","2025-09-30",870,"f"],
@@ -2085,6 +2084,7 @@
 ["2:26-cv-02934","","Redman Gaming of Louisiana, L.L.C. v. Bridgeway Insurance Company et al","","","n"],
 ["2:26-cv-02935","","Robins v. Ochsner Health Foundation","","","n"],
 ["2:26-cv-02936","","Linton v. W&T Offshore Inc. et al","","","n"],
+["2:26-cv-02939","","Thibodeaux v. UnitedHealthcare Insurance Company","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2355,7 +2355,8 @@
 ["2:25-cv-02234","2026-12-28","Order Dismissing Case","EEF"],
 ["2:26-cv-00465","2026-12-28","Order Dismissing Case","GGG"],
 ["2:26-cv-00284","2026-12-29","Judgment - Consent","BSL"],
-["2:26-cv-01130","2026-12-29","Judgment","GGG"]
+["2:26-cv-01130","2026-12-29","Judgment","GGG"],
+["2:25-cv-02028","2026-12-30","Order Dismissing Case","GGG"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2742,6 +2743,7 @@
 ["2:26-cv-00882","2026-12-29","p","Stipulation of Dismissal","25"],
 ["2:26-cv-01130","2026-12-29","c","Judgment","15"],
 ["2:26-cv-02546","2026-12-29","c","Case Transferred Out - District","6"],
+["2:25-cv-02028","2026-12-30","c","Order Dismissing Case","9"],
 ["2:26-cv-02793","2026-12-30","m","Order on Motion to Remand to State Court","10"],
 ["2:26-cv-02807","2026-12-30","c","Order Dismissing Case","10"]
 ]}
