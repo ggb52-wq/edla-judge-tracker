@@ -2520,7 +2520,9 @@
 {"date":"2026-12-29","time":"13:32","judge":"","case":"2:26-cv-02929","doc":"3","title":"Perrilloux v. United States Department of Housing and Urban Developmen","event":"Expedite","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"11:49","judge":"JCZ","case":"2:18-cv-05256","doc":"159","title":"Plaquemines Parish v. Total Petrochemicals & Refining USA, Inc., et al","event":"Reconsideration","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"12:06","judge":"CJB","case":"2:22-cv-02656","doc":"555","title":"Matherne et al v. Huntington Ingalls Incorporated et al","event":"Withdraw as Attorney","submit":"","src":"rss"},
+{"date":"2026-12-30","time":"16:07","judge":"NJB","case":"2:24-cv-00393","doc":"59","title":"Yogaratnam v. Doe et al","event":"Withdraw as Attorney","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"13:31","judge":"ASJ","case":"2:24-cv-01872","doc":"88","title":"Taylor v. Ochsner Clinic Foundation et al","event":"Miscellaneous Relief","submit":"","src":"rss"},
+{"date":"2026-12-30","time":"15:56","judge":"WBV","case":"2:25-cv-00899","doc":"34","title":"Conaler, et al v Louisiana Department of Public Safety and Corrections","event":"Summary Judgment","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"14:20","judge":"JTM","case":"2:25-cv-01283","doc":"37","title":"Glencore Limited v. KCH Transportation, Inc.","event":"Continue","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"12:57","judge":"","case":"2:25-cv-01623","doc":"15","title":"Pary v. Nissan North America, Inc.","event":"Dismiss Case","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"09:46","judge":"EEF","case":"2:25-cv-01724","doc":"58","title":"Great American Assurance Company v. Weed et al","event":"Substitute Attorney","submit":"","src":"rss"},
@@ -2539,5 +2541,8 @@
 {"date":"2026-12-30","time":"10:03","judge":"JTM","case":"2:26-cv-02261","doc":"10","title":"Pace  v. Ford Motor Company","event":"Dismiss Case","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"11:07","judge":"EEF","case":"2:26-cv-02364","doc":"14","title":"Geraci v. Tregre et al","event":"Extension of Time to Amend","submit":"","src":"rss"},
 {"date":"2026-12-30","time":"14:31","judge":"DJP","case":"2:26-cv-02367","doc":"13","title":"Williams et al v. Den Lounge, L.L.C. et al","event":"Enroll as Counsel of Record","submit":"","src":"rss"},
-{"date":"2026-12-30","time":"14:38","judge":"DJP","case":"2:26-cv-02367","doc":"14","title":"Williams et al v. Den Lounge, L.L.C. et al","event":"Extension of Time to Answer","submit":"","src":"rss"}
+{"date":"2026-12-30","time":"14:38","judge":"DJP","case":"2:26-cv-02367","doc":"14","title":"Williams et al v. Den Lounge, L.L.C. et al","event":"Extension of Time to Answer","submit":"","src":"rss"},
+{"date":"2026-12-30","time":"15:15","judge":"","case":"2:26-cv-02381","doc":"9","title":"Williams v. G.A.T. Airline Ground Support, Inc. et al","event":"Enroll as Counsel of Record","submit":"","src":"rss"},
+{"date":"2026-12-30","time":"16:00","judge":"","case":"2:26-cv-02938","doc":"2","title":"Shaw v. Waste Pro of Louisiana, Inc et al","event":"Proceed In Forma Pauperis","submit":"","src":"rss"},
+{"date":"2026-12-30","time":"15:34","judge":"","case":"2:65-cv-15463","doc":"108","title":"Smith et al v. St. Tammany Parish School Board et al","event":"Substitute Attorney","submit":"","src":"rss"}
 ]

@@ -5744,5 +5744,12 @@
 {"date":"2026-12-30","time":"13:50","judge":"SM","case":"2:25-cv-01462","doc":"90","title":"Agee v. Hilton New Orleans, LLC  et al","event":"Order","src":"rss"},
 {"date":"2026-12-30","time":"14:40","judge":"BWA","case":"2:25-cv-00684","doc":"35","title":"Henry v. DG Louisiana, LLC","event":"Order","src":"rss"},
 {"date":"2026-12-30","time":"14:44","judge":"GGG","case":"2:26-cv-01116","doc":"29","title":"Certain Underwriters v. Logic Control Systems LLC et al","event":"Scheduling Order","src":"rss"},
-{"date":"2026-12-30","time":"15:05","judge":"ILRL","case":"2:24-cv-02026","doc":"103","title":"Gonzalez et al v. Laine et al","event":"Order","src":"rss"}
+{"date":"2026-12-30","time":"15:05","judge":"ILRL","case":"2:24-cv-02026","doc":"103","title":"Gonzalez et al v. Laine et al","event":"Order","src":"rss"},
+{"date":"2026-12-30","time":"15:37","judge":"JCZ","case":"2:26-cv-01626","doc":"12","title":"Hernandez v. General Motors LLC","event":"Order Dismissing Case","src":"rss"},
+{"date":"2026-12-30","time":"15:42","judge":"BSL","case":"2:26-cv-01639","doc":"14","title":"Caudle v. Rentokil Initial PLC et al","event":"Judgment","src":"rss"},
+{"date":"2026-12-30","time":"15:47","judge":"GGG","case":"2:20-cv-01817","doc":"94","title":"Adams et al v. Monsanto Company","event":"Order","src":"rss"},
+{"date":"2026-12-30","time":"15:47","judge":"SM","case":"2:26-cv-00478","doc":"208","title":"Granger v. Taylor-Seidenbach, Inc. et al","event":"Scheduling Order","src":"rss"},
+{"date":"2026-12-30","time":"15:51","judge":"GGG","case":"2:26-cv-01575","doc":"27","title":"Norris et al v. Jefferson Parish School Board","event":"Judgment","src":"rss"},
+{"date":"2026-12-30","time":"15:51","judge":"CJB","case":"2:26-cv-02221","doc":"9","title":"Serigny v. Waste Pro USA, Inc. et al","event":"Set Hearings","src":"rss"},
+{"date":"2026-12-30","time":"15:54","judge":"SM","case":"2:26-cv-02710","doc":"9","title":"Henderson v. Tekgo, Inc.","event":"Set Hearings","src":"rss"}
 ]
