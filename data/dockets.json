@@ -25829,6 +25829,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00007",
+"docket_id":61686058,
+"pacer_id":252126,
+"referred":"Dana Douglas",
+"filed":"2022-01-03",
+"terminated":"2022-04-26",
+"nos":"480 Consumer Credit",
+"cause":"28:1331 Fed. Question",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00009",
 "nos":"Insurance",
 "cause":"28:2201 Declaratory Judgment (Insurance)",
@@ -30161,6 +30175,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-01056",
+"docket_id":63247899,
+"pacer_id":253488,
+"referred":"Michael North",
+"filed":"2022-04-19",
+"terminated":"2022-09-22",
+"nos":"791 Labor: E.R.I.S.A.",
+"cause":"29:1001 E.R.I.S.A.: Employee Retirement",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"JTM",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-01057",
 "docket_id":63248175,
 "pacer_id":253489,
@@ -30666,6 +30694,20 @@
 "referred":"Michael North",
 "filed":"2022-05-02",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-01199",
+"docket_id":63280266,
+"pacer_id":253700,
+"referred":"Karen Wells Roby",
+"filed":"2022-05-02",
+"terminated":"2023-02-02",
+"nos":"360 P.I.: Other",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"EEF",
 "jsrc":"b"
 },
 {
@@ -34103,6 +34145,20 @@
 "filed":"2022-07-07",
 "terminated":"2023-08-11",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-02094",
+"docket_id":63579219,
+"pacer_id":254763,
+"referred":"Dana Douglas",
+"filed":"2022-07-08",
+"terminated":"2022-09-13",
+"nos":"360 P.I.: Other",
+"cause":"28:1332 Diversity-Personal Injury",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
@@ -40157,6 +40213,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-04150",
+"docket_id":65634404,
+"pacer_id":257253,
+"referred":"Donna Phillips Currault",
+"filed":"2022-10-25",
+"terminated":"2023-11-24",
+"judge":"NJB",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-04161",
 "docket_id":65634924,
 "pacer_id":257264,
@@ -42285,6 +42351,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-04927",
+"docket_id":66610030,
+"pacer_id":258151,
+"referred":"Michael North",
+"filed":"2022-12-04",
+"terminated":"2023-02-09",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"LMA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-04958",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -42311,6 +42391,16 @@
 "docket_id":66611254,
 "pacer_id":258192,
 "filed":"2022-12-05",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-04982",
+"docket_id":66612539,
+"pacer_id":258207,
+"referred":"Donna Phillips Currault",
+"filed":"2022-12-05",
+"terminated":"2024-04-02",
 "judge":"GGG",
 "jsrc":"b"
 },
@@ -42650,6 +42740,16 @@
 "pacer_id":258439,
 "filed":"2022-12-09",
 "terminated":"2023-08-02",
+"judge":"LMA",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-05187",
+"docket_id":66625684,
+"pacer_id":258445,
+"referred":"Michael North",
+"filed":"2022-12-09",
+"terminated":"2023-10-26",
 "judge":"LMA",
 "jsrc":"b"
 },
@@ -43292,6 +43392,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-05401",
+"docket_id":66675784,
+"pacer_id":258684,
+"referred":"Karen Wells Roby",
+"filed":"2022-12-21",
+"terminated":"2024-03-21",
+"judge":"JTM",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-05402",
 "docket_id":66675783,
 "pacer_id":258685,
@@ -43445,6 +43555,20 @@
 "filed":"2022-12-27",
 "terminated":"2025-03-19",
 "judge":"CJB",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-05495",
+"docket_id":66686052,
+"pacer_id":258801,
+"referred":"Karen Wells Roby",
+"filed":"2022-12-28",
+"terminated":"2023-04-12",
+"nos":"791 Labor: E.R.I.S.A.",
+"cause":"29:1132 E.R.I.S.A.-Employee Benefits",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"NJB",
 "jsrc":"b"
 },
 {
@@ -45729,6 +45853,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00696",
+"docket_id":66862372,
+"pacer_id":259708,
+"referred":"Michael North",
+"filed":"2023-02-24",
+"terminated":"2024-01-19",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00702",
 "docket_id":66864160,
 "pacer_id":259719,
@@ -45964,6 +46102,20 @@
 "filed":"2023-03-01",
 "terminated":"2024-05-07",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-00781",
+"docket_id":66923071,
+"pacer_id":259800,
+"referred":"Michael North",
+"filed":"2023-03-02",
+"terminated":"2023-10-26",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"SSV",
 "jsrc":"b"
 },
 {
@@ -47193,6 +47345,20 @@
 "filed":"2023-03-29",
 "terminated":"2024-06-17",
 "judge":"BWA",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01100",
+"docket_id":67109340,
+"pacer_id":260230,
+"referred":"Karen Wells Roby",
+"filed":"2023-03-30",
+"terminated":"2024-02-01",
+"nos":"442 Civil Rights: Jobs",
+"cause":"29:626 Job Discrimination (Age)",
+"jury":"Both",
+"jurisdiction":"U.S. Government Plaintiff",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
@@ -50619,6 +50785,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01987",
+"docket_id":67489364,
+"pacer_id":261351,
+"referred":"Michael North",
+"filed":"2023-06-09",
+"terminated":"2024-01-31",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01988",
 "docket_id":67489363,
 "pacer_id":261352,
@@ -51190,6 +51370,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02152",
+"docket_id":67520502,
+"pacer_id":261539,
+"referred":"Karen Wells Roby",
+"filed":"2023-06-22",
+"terminated":"2024-09-17",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02158",
 "docket_id":67521529,
 "pacer_id":261546,
@@ -51702,6 +51896,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02307",
+"docket_id":67552971,
+"pacer_id":261737,
+"referred":"Karen Wells Roby",
+"filed":"2023-07-03",
+"terminated":"2024-03-08",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02314",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Breach of Contract",
@@ -51970,6 +52178,20 @@
 "filed":"2023-07-10",
 "terminated":"2024-12-23",
 "judge":"BSL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-02435",
+"docket_id":67595743,
+"pacer_id":261868,
+"referred":"Michael North",
+"filed":"2023-07-10",
+"terminated":"2024-08-12",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"EEF",
 "jsrc":"b"
 },
 {
@@ -53461,6 +53683,15 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02999",
+"docket_id":67656253,
+"pacer_id":262516,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-01",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-03007",
 "docket_id":67657242,
 "pacer_id":262524,
@@ -53592,6 +53823,20 @@
 "judge":"JTM",
 "seen":"2026-12-29",
 "pacer_id":262574
+},
+{
+"case":"2:23-cv-03066",
+"docket_id":67660496,
+"pacer_id":262584,
+"referred":"Michael North",
+"filed":"2023-08-02",
+"terminated":"2024-01-08",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"SSV",
+"jsrc":"b"
 },
 {
 "case":"2:23-cv-03073",
@@ -55193,6 +55438,20 @@
 "pacer_id":263355,
 "filed":"2023-08-19",
 "judge":"GGG",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-03756",
+"docket_id":67707849,
+"pacer_id":263364,
+"referred":"Eva J. Dossier",
+"filed":"2023-08-19",
+"terminated":"2024-08-20",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"JTM",
 "jsrc":"b"
 },
 {
@@ -57132,6 +57391,16 @@
 "filed":"2023-08-29",
 "terminated":"2026-04-13",
 "judge":"LMA",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04958",
+"docket_id":67742997,
+"pacer_id":264590,
+"referred":"Eva J. Dossier",
+"filed":"2023-08-29",
+"terminated":"2025-05-05",
+"judge":"JTM",
 "jsrc":"b"
 },
 {
@@ -60042,6 +60311,16 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"SM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-06238",
+"docket_id":67887181,
+"pacer_id":266013,
+"referred":"Janis van Meerveld",
+"filed":"2023-10-16",
+"terminated":"2025-01-15",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
