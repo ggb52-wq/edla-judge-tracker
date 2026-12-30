@@ -1,40 +1,145 @@
 {
- "updated": "2026-12-25T01:51Z",
+ "updated": "2026-12-30T00:00Z",
  "lead": {
-  "title": "Jurisdiction, venue, and sanctions dominate the week",
-  "dek": "The court’s recent orders reveal a strict application of jurisdictional tests, venue analyses, and spoliation sanctions across diverse contexts.",
+  "title": "Arbitration clause pulls tax‑fraud claim into arbitration",
+  "dek": "The court enforced a narrow arbitration scope, applied heightened pleading standards, and showed strict jurisdictional thresholds across a slate of dismissals.",
   "paragraphs": [
-   "In Knieper v. United States of America [1], Judge Fallon granted the United States’ motion to dismiss in part, holding that the Empire NOLA employee is an independent contractor and therefore the FTCA waiver does not apply. The court applied the sovereign‑immunity waiver framework and the Fifth Circuit’s independent‑contractor exception, citing Gonzalez and Montez, and denied jurisdictional discovery.",
-   "In Geraci v. Tregre [4], Judge Fallon likewise dismissed claims in part, applying the Fifth Circuit’s two‑prong qualified‑immunity test and concluding that the plaintiff failed to show clearly excessive force or a constitutional violation. The comparison shows that Judge Fallon requires a precise statutory or constitutional ground—whether the FTCA independent‑contractor exception or the qualified‑immunity test—before allowing a claim to proceed.",
-   "In In Re: Magnolia Midstream, LLC [2], Judge Zainey granted a transfer to Texas after applying the Fifth Circuit’s private‑ and public‑interest factor test and finding the accident location and witness pool favored transfer. In Cuiellette v. Hyatt Hotels Corporation [9], Judge St. John dismissed the case on an exclusive forum‑selection clause, using the mandatory clause test and private/public interest analysis to confirm the Dominican Republic as the proper forum. Together these rulings illustrate that the court will move a case when factual convenience outweighs public‑interest concerns, but will keep a case where the parties have contractually designated an exclusive forum.",
-   "In Vogel v. 1 Percent Lists Franchises, LLC [10], Judge Vance adopted the magistrate’s findings and granted partial Rule 37(e) sanctions, finding prejudice from the destruction of eight email accounts and allowing recovery of reasonable fees. The order demonstrates the court’s readiness to impose sanctions when spoliation is proven and the relevance of the lost evidence is established."
+   "In Carlos et al v. Grand Isle Shipyard, LLC [4], Judge St. John granted in part the motion to dismiss and compel arbitration, staying the tax‑fraud claim. The court applied the FAA’s limited inquiry and the Ortiguerra/Baudoin test, finding the employment agreements’ arbitration clause covering claims “arising from” employment captured the alleged false‑tax‑return filings.",
+   "The court’s pleading analysis appeared in Kroll et al v. Mutual of Omaha Mortgage, Inc. [1] and Francois et al v. Hutson [2] and Caldwell v. Einstein Charter School [3]. In Kroll, Judge Papillion applied Iqbal/Twombly, dismissing FCRA and FTC claims with prejudice and allowing amendment of others. In Francois, Judge Guidry used the Henson/Hare plausibility standard for §1983 claims, denying dismissal of most claims while striking those against a defendant without prejudice; in Caldwell, Magistrate Judge North applied the same Twombly/Iqbal standard and the Fifth Circuit’s proximity test, concluding the retaliation claim failed and dismissing with prejudice because amendment would be futile.",
+   "Jurisdictional strictness surfaced in Knieper v. United States of America [5] and Young v. Bogalusa City School District [7]. Judge Fallon dismissed the FTCA claim against an Empire NOLA employee with prejudice, invoking the independent‑contractor exception under the FTCA waiver framework. Judge Ashe dismissed the summary‑judgment motion as moot and the action for lack of subject‑matter jurisdiction, relying on the Fifth Circuit’s mandatory dismissal rule and standing deficiencies."
   ],
   "keys": [
+   "2:24-cv-02838|35",
+   "2:24-cv-01608|78",
+   "2:26-cv-00247|33",
+   "2:25-cv-02564|25",
    "2:26-cv-01710|24",
    "2:26-cv-00753|35",
-   "2:25-cv-01042|78",
-   "2:26-cv-02364|13",
-   "2:26-cv-01368|35",
-   "2:26-cv-00946|43",
-   "2:25-cv-01205|77",
-   "2:18-cv-05256|155",
-   "2:26-cv-00638|28",
-   "2:25-cv-00631|155"
+   "2:25-cv-01042|78"
   ],
-  "from": "2026-12-18",
-  "to": "2026-12-23",
+  "from": "2026-12-22",
+  "to": "2026-12-28",
   "model": "openai/gpt-oss-120b",
-  "written": "2026-12-25",
+  "written": "2026-12-29",
   "v": 4,
-  "sig": "7baa1ef4a0c0"
+  "sig": "bbc92fefbcce"
  },
  "usage": {
   "2026-12-22": 52,
   "2026-12-23": 25,
   "2026-12-24": 24,
-  "2026-12-25": 7
+  "2026-12-25": 7,
+  "2026-12-29": 8
  },
  "items": {
+  "2:26-cv-00247|33": {
+   "date": "2026-12-28",
+   "case": "2:26-cv-00247",
+   "doc": "33",
+   "judge": "JTM",
+   "judge_name": "Magistrate Judge North",
+   "title": "Caldwell v. Einstein Charter School",
+   "chars": 30334,
+   "movant": "the court",
+   "motion": "motion to dismiss Amended Complaint pursuant to Fed. R. Civ. P. 12(b)(6)",
+   "disposition_quote": "IT IS ORDERED that Defendant’s Motion to Dismiss Amended Complaint Pursuant to Fed. R. of Civ. P. 12(b)(6) (rec. doc. 26) is GRANTED, and Plaintiff’s claims are DISMISSED WITH PREJUDICE.",
+   "topic": "Rule 12(b)(6) dismissal",
+   "headline": "Einstein Group wins full dismissal of Caldwell’s claims with prejudice",
+   "summary": "Magistrate Judge North granted the defendant’s motion to dismiss the amended complaint and dismissed all of plaintiff Caldwell’s claims with prejudice. The court applied the Rule 12(b)(6) pleading standard articulated in Twombly and Iqbal and the Fifth Circuit’s proximity test for retaliation claims. It found that Caldwell’s FMLA retaliation claim failed because the five‑month gap between her approved leave and termination was not \"very close\" enough to establish causation, citing Fifth Circuit precedent. The court also held that any further amendment would be futile because Caldwell had not alleged a protected activity and could not cure the temporal defect. Caldwell’s arguments that the court should not dismiss with prejudice were rejected as the court has broad discretion to deny leave to amend when the amendment would not survive a 12(b)(6) motion.",
+   "quote": "Because Fifth Circuit precedent holds that two-and-a-half months “is not within the ‘very close’ proximity that is necessary to establish causation,” the five-month temporal gap in this lawsuit is far too removed to establish causality.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Iqbal",
+    "Twombly",
+    "Besser",
+    "Breeden"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-29",
+   "v": 4
+  },
+  "2:25-cv-02564|25": {
+   "date": "2026-12-28",
+   "case": "2:25-cv-02564",
+   "doc": "25",
+   "judge": "ASJ",
+   "judge_name": "Judge St. John",
+   "title": "Carlos et al v. Grand Isle Shipyard, LLC et al",
+   "chars": 25265,
+   "movant": "Grand Isle Shipyard, LLC and GIS, LLC",
+   "motion": "Motion to Dismiss and Compel Arbitration",
+   "disposition_quote": "IT IS ORDERED that the Motion to Dismiss and Compel Arbitration 49 is GRANTED IN PART.",
+   "topic": "Arbitration clause scope",
+   "headline": "Grand Isle Shipyard compels arbitration, stays tax‑fraud claim",
+   "summary": "Judge St. John granted Defendants Grand Isle Shipyard, LLC and GIS, LLC's Motion to Dismiss and Compel Arbitration in part and stayed the plaintiffs' tax‑fraud claim pending arbitration. The court applied the Federal Arbitration Act’s limited inquiry and the Convention on the Recognition and Enforcement of Foreign Arbitral Awards, following the test set out in Ortiguerra and Baudoin. It held that the employment agreements contain a narrow arbitration clause covering claims \"arising from\" employment, and that the alleged false tax‑return filings are sufficiently connected to the plaintiffs' employment to fall within that scope. Plaintiffs' argument that the claim is a pure tax‑fraud matter outside the arbitration clause and that the Philippine forum could not enforce a U.S. statute was rejected as speculative.",
+   "quote": "Whenever the scope of an arbitration clause is fairly debatable or reasonably in doubt, the court should decide the question of construction in favor of arbitration.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Ortiguerra",
+    "Baudoin",
+    "Hornbeck",
+    "Francisco"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-29",
+   "v": 4
+  },
+  "2:24-cv-02838|35": {
+   "date": "2026-12-28",
+   "case": "2:24-cv-02838",
+   "doc": "35",
+   "judge": "DJP",
+   "judge_name": "Judge Papillion",
+   "title": "Kroll et al v. Mutual of Omaha Mortgage, Inc.",
+   "chars": 68174,
+   "movant": "Mutual of Omaha Mortgage, Inc.",
+   "motion": "motion to dismiss under Rule 12(b)(1) and 12(b)(6)",
+   "disposition_quote": "IT IS ORDERED that Omaha Mortgage’s Motion to Dismiss (R. Doc. 10) is GRANTED IN PART and DENIED IN PART.",
+   "topic": "Rule 12(b) dismissals",
+   "headline": "Mutual of Omaha Mortgage wins partial dismissal of Krolls’ federal claims",
+   "summary": "Judge Papillion granted in part and denied in part Mutual of Omaha Mortgage, Inc.’s motion to dismiss under Rules 12(b)(1) and 12(b)(6), rejecting the Younger and Rooker‑Feldman arguments and allowing certain claims to proceed. The court applied the pleading standards of Iqbal and Twombly, requiring a plausible allegation of liability. It held the FCRA and FTC Act claims fail as a matter of law and dismissed them with prejudice, while the remaining claims lacked sufficient factual support and were dismissed without prejudice, permitting amendment. The Krolls’ argument that the state foreclosure case barred the federal claims was rejected because the claims target Omaha Mortgage’s own conduct, not the state court’s foreclosure. The court also denied the request for unopposed dismissal, continued the trial schedule, and granted leave to amend within twenty‑one days.",
+   "quote": "Because the Krolls seek damages for Omaha Mortgage’s own conduct, the Court has jurisdiction over their claims and will not abstain in favor of the state foreclosure case.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Younger",
+    "Rooker-Feldman",
+    "Iqbal",
+    "Twombly"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-29",
+   "v": 4
+  },
+  "2:24-cv-01608|78": {
+   "date": "2026-12-28",
+   "case": "2:24-cv-01608",
+   "doc": "78",
+   "judge": "GGG",
+   "judge_name": "Judge Guidry",
+   "title": "Francois et al v. Hutson et al",
+   "chars": 35153,
+   "movant": "Orleans Parish Sheriff Susan Hutson, Captain Kent Johnson, and Deputy Tyreial Harris",
+   "motion": "motion to dismiss under Rule 12(b)(6)",
+   "disposition_quote": "IT IS ORDERED that Defendants’ Motion to Dismiss Plaintiffs’ First Amended Complaint (R. Doc. 60) is GRANTED IN PART and DENIED IN PART.",
+   "topic": "Section 1983 dismissal",
+   "headline": "Defendants win partial dismissal of §1983 claims, Johnson cleared without prejudice",
+   "summary": "Judge Guidry granted in part and denied in part Defendants’ motion to dismiss Plaintiffs’ First Amended Complaint, dismissing all claims against Captain Kent Johnson without prejudice and leaving the remaining claims alive. The court applied the plausibility pleading standard for §1983 claims articulated in Henson and Hare and the qualified‑immunity framework from Pearson v. Callahan. Plaintiffs alleged that Carter’s overdose was foreseeable given chronic understaffing, inadequate supervision, and prior overdoses, while Defendants argued that Carter’s voluntary drug use was a superseding cause and that the complaint failed to allege a specific policy; the court rejected those arguments, finding the allegations sufficient to state a plausible claim and not foreclosed by qualified immunity. The court also declined to dismiss the state‑law claims on discretionary‑immunity grounds, noting the plaintiffs’ plausibly alleged constitutional violations.",
+   "quote": "",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Monell",
+    "Henson",
+    "Pearson",
+    "Harlow"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-29",
+   "v": 4
+  },
   "2:26-cv-01710|24": {
    "date": "2026-12-23",
    "case": "2:26-cv-01710",
@@ -981,6 +1086,12 @@
    "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
    3,
    "2026-12-25",
+   4
+  ],
+  "2:25-cv-02469|58": [
+   "the headline begins with \"Court\" or \"Judge\"; lead with the party, the issue, or the decisive fact",
+   1,
+   "2026-12-29",
    4
   ]
  }
