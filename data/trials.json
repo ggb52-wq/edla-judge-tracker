@@ -1850,6 +1850,44 @@
 "quote":"Lifecare planner Dr. Aaron Wolfson testified on behalf of Collins."
 }
 ]
+},
+{
+"case":"2:23-cv-07195",
+"doc":"121",
+"date":"2026-12-29",
+"judge":"WJC",
+"title":"Atalco Gramercy LLC v. Gnots-Reserve, Inc. et al",
+"pages":29,
+"pdf":"https://www.govinfo.gov/content/pkg/USCOURTS-laed-2_23-cv-07195/pdf/USCOURTS-laed-2_23-cv-07195-2.pdf",
+"text":true,
+"tried":"July 20, 2026",
+"witnesses":[
+{
+"name":"James Hance",
+"expert":false,
+"quote":"…mith, 47 and a 2022 site survey by Hawcroft Consulting International Group rating the bauxite unloading dock “Poor.” 48 James Hance, a geotechnical engineer at Eustis Engineering, testified the dock should have been replaced because of structural issues presen…"
+},
+{
+"name":"James Potter",
+"expert":false,
+"quote":"…ep using the structure pending replacement, that Eustis recommended slope inclinometers and a program of inspections.49 James Potter, a structural engineer and manager at Lanier & Associates, testified Lanier recommended Atalco replace the dock in 2013. 50 Pot…"
+},
+{
+"name":"Captain Ronald Campana",
+"expert":false,
+"quote":"Yet he proceeded with the move. Captain Ronald Campana, a Gnots expert, testified if his lookouts failed to respond to radio calls, he would stop the maneuver.106 The court finds that moving a seven-million-pound tow without a lookout, without a full view, in…"
+},
+{
+"name":"Brandon Taravella",
+"expert":true,
+"quote":"Associated’s expert, Brandon Taravella, testified the ALEX G’s fendering system was common in the marine industry, was “not negligent, dangerous, or defective,” 116 and the ALEX G was fit for its intended use. 117 Gnots’ expert , Campana, testified the ALEX G’…"
+},
+{
+"name":"Captain Robert Brennan",
+"expert":false,
+"quote":"…to another crane barge had not been removed.27 After that cable was removed, the M/V BURWOOD WISE backed down again.28 Captain Brennan testified his original plan was to use the bauxite dock as a pivot point to maneuver the ALEX G. 29 Because he could not see…"
+}
+]
 }
 ],
 "awards":[
