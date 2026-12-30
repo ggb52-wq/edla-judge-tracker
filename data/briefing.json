@@ -1,18 +1,18 @@
 {
- "updated": "2026-12-30T07:15Z",
+ "updated": "2026-12-30T17:17Z",
  "lead": {
-  "title": "Arbitration clause pulls tax‑fraud claim into arbitration",
-  "dek": "The court enforced a narrow arbitration scope, applied heightened pleading standards, and showed strict jurisdictional thresholds across a slate of dismissals.",
+  "title": "Arbitration scope and pleading standards dominate the week",
+  "dek": "Recent orders reveal the court’s strict enforcement of pleading plausibility, arbitration jurisdiction, sovereign‑immunity limits, and venue‑transfer factors.",
   "paragraphs": [
-   "In Carlos et al v. Grand Isle Shipyard, LLC [4], Judge St. John granted in part the motion to dismiss and compel arbitration, staying the tax‑fraud claim. The court applied the FAA’s limited inquiry and the Ortiguerra/Baudoin test, finding the employment agreements’ arbitration clause covering claims “arising from” employment captured the alleged false‑tax‑return filings.",
-   "The court’s pleading analysis appeared in Kroll et al v. Mutual of Omaha Mortgage, Inc. [1] and Francois et al v. Hutson [2] and Caldwell v. Einstein Charter School [3]. In Kroll, Judge Papillion applied Iqbal/Twombly, dismissing FCRA and FTC claims with prejudice and allowing amendment of others. In Francois, Judge Guidry used the Henson/Hare plausibility standard for §1983 claims, denying dismissal of most claims while striking those against a defendant without prejudice; in Caldwell, Magistrate Judge North applied the same Twombly/Iqbal standard and the Fifth Circuit’s proximity test, concluding the retaliation claim failed and dismissing with prejudice because amendment would be futile.",
-   "Jurisdictional strictness surfaced in Knieper v. United States of America [5] and Young v. Bogalusa City School District [7]. Judge Fallon dismissed the FTCA claim against an Empire NOLA employee with prejudice, invoking the independent‑contractor exception under the FTCA waiver framework. Judge Ashe dismissed the summary‑judgment motion as moot and the action for lack of subject‑matter jurisdiction, relying on the Fifth Circuit’s mandatory dismissal rule and standing deficiencies."
+   "In Carlos et al v. Grand Isle Shipyard, LLC [2], Judge St. John granted the motion to dismiss and compel arbitration in part and stayed the tax‑fraud claim. The court applied the Federal Arbitration Act’s limited inquiry and the Convention, using the Ortiguerra and Baudoin test, and found the employment agreements’ narrow arbitration clause covering claims “arising from” employment encompassed the alleged false tax‑return filings. Accordingly the claim was stayed for arbitration.",
+   "The court’s approach to Rule 12(b)(6) dismissals shows a uniform reliance on the Twombly/Iqbal plausibility standard. In Caldwell v. Einstein Charter School [1], Magistrate Judge North dismissed the complaint with prejudice after finding the five‑month gap failed the Fifth Circuit retaliation proximity test. In Kroll et al v. Mutual of Omaha Mortgage, Inc. [3], Judge Papillion partially dismissed under Rules 12(b)(1) and 12(b)(6), striking FCRA and FTC claims with prejudice while permitting amendment of other claims. Both decisions illustrate the court’s rigorous application of pleading thresholds, contrasting with the arbitration analysis that hinges on contractual scope rather than pleading sufficiency.",
+   "The FTCA jurisdiction ruling and the venue‑transfer order highlight the court’s handling of jurisdictional and convenience factors. In Knieper v. United States of America [5], Judge Fallon dismissed the Empire NOLA employee claim with prejudice, applying the FTCA sovereign‑immunity waiver and the independent‑contractor exception and concluding the employee was not a federal employee. In In Re: Magnolia Midstream, LLC [6], Judge Zainey transferred the case to Texas, applying the Fifth Circuit private‑ and public‑interest factor test and finding the accident location and witness base favored transfer despite docket congestion. These cases demonstrate the court’s willingness to resolve jurisdictional questions on the motion and to weigh private‑interest considerations heavily in venue decisions."
   ],
   "keys": [
-   "2:24-cv-02838|35",
-   "2:24-cv-01608|78",
    "2:26-cv-00247|33",
    "2:25-cv-02564|25",
+   "2:24-cv-02838|35",
+   "2:24-cv-01608|78",
    "2:26-cv-01710|24",
    "2:26-cv-00753|35",
    "2:25-cv-01042|78"
@@ -20,16 +20,16 @@
   "from": "2026-12-22",
   "to": "2026-12-28",
   "model": "openai/gpt-oss-120b",
-  "written": "2026-12-29",
+  "written": "2026-12-30",
   "v": 4,
-  "sig": "bbc92fefbcce"
+  "sig": "678bba76c0cc"
  },
  "usage": {
   "2026-12-23": 25,
   "2026-12-24": 24,
   "2026-12-25": 7,
   "2026-12-29": 8,
-  "2026-12-30": 4
+  "2026-12-30": 5
  },
  "items": {
   "2:26-cv-00247|33": {
