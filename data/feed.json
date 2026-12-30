@@ -2204,11 +2204,5 @@
 {"at":"2026-12-16T17:18-06:00","case":"2:25-cv-02354","doc":"213","event":"Answer to Complaint","title":"Arceneaux v. Huntington Ingalls Incorporated et al","judge":"ASJ"},
 {"at":"2026-12-16T17:13-06:00","case":"2:25-cv-02220","doc":"80","event":"~Util - Set/Clear Flags","title":"Blackman v. Mamco Harvey LLC et al","judge":"EEF"},
 {"at":"2026-12-16T17:13-06:00","case":"2:25-cv-02220","doc":"80","event":"Order","title":"Blackman v. Mamco Harvey LLC et al","judge":"EEF"},
-{"at":"2026-12-16T17:10-06:00","case":"2:26-cv-02590","doc":"6","event":"Notice of Hearing","title":"Vance v. B&B Mills Transporation LLC et al","judge":""},
-{"at":"2026-12-16T17:02-06:00","case":"2:24-cv-01702","doc":"77","event":"Set Hearings","title":"Dyer v. New Orleans City, et al","judge":"JVM"},
-{"at":"2026-12-16T17:02-06:00","case":"2:24-cv-01702","doc":"77","event":"Order","title":"Dyer v. New Orleans City, et al","judge":"JVM"},
-{"at":"2026-12-16T16:57-06:00","case":"2:26-cv-01736","doc":"18","event":"Order on Motion to Enroll as Counsel of Record","title":"Garcia v. United States Department of the Navy","judge":"WBV"},
-{"at":"2026-12-16T16:56-06:00","case":"2:25-cv-00711","doc":"33","event":"Dismiss Case","title":"Kropog v. Walmart Inc.","judge":"EEF"},
-{"at":"2026-12-16T16:55-06:00","case":"2:26-cv-02850","doc":"2","event":"Proceed In Forma Pauperis","title":"Butler v. Bunge North America, Inc. et al","judge":"CJB"},
-{"at":"2026-12-16T16:55-06:00","case":"2:25-cv-00838","doc":"31","event":"Settlement Conference","title":"Hills v. Treasure Chest Casino, L.L.C. et al","judge":"BWA"}
+{"at":"2026-12-16T17:10-06:00","case":"2:26-cv-02590","doc":"6","event":"Notice of Hearing","title":"Vance v. B&B Mills Transporation LLC et al","judge":""}
 ]
