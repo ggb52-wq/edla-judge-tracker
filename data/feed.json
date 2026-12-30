@@ -2258,12 +2258,5 @@
 {"at":"2026-12-16T12:38-06:00","case":"2:24-cv-01376","doc":"53","event":"Summons Issued","title":"Sullen v. Hutson et al","judge":"JTM"},
 {"at":"2026-12-16T12:34-06:00","case":"2:24-cv-01376","doc":"52","event":"Amended Complaint","title":"Sullen v. Hutson et al","judge":"JTM"},
 {"at":"2026-12-16T12:33-06:00","case":"2:26-cv-00662","doc":"31","event":"Amended Complaint","title":"Eugene et al v. Talos Energy Offshore LLC et al","judge":"SSV"},
-{"at":"2026-12-16T12:28-06:00","case":"2:26-cv-00662","doc":"30","event":"Order on Motion for Leave to File","title":"Eugene et al v. Talos Energy Offshore LLC et al","judge":"SSV"},
-{"at":"2026-12-16T12:24-06:00","case":"2:26-cv-01743","doc":"","event":"Filing Fee Received","title":"Williams v. Harbor Freight Tools USA, Inc.","judge":"ILRL"},
-{"at":"2026-12-16T12:24-06:00","case":"2:24-cv-01376","doc":"51","event":"Order on Motion for Leave to File","title":"Sullen v. Hutson et al","judge":"JTM"},
-{"at":"2026-12-16T12:18-06:00","case":"2:26-cv-02369","doc":"","event":"Filing Fee Received","title":"Moldthan v. United States Department of Education et al","judge":"ILRL"},
-{"at":"2026-12-16T12:17-06:00","case":"2:26-cv-01950","doc":"10","event":"Summons Returned Executed","title":"Norwood v. Urban Strategies, Inc","judge":"NJB"},
-{"at":"2026-12-16T12:16-06:00","case":"2:26-cv-02234","doc":"13","event":"Order on Motion for Extension of Time to File Response/Reply","title":"Robinson v. Vannoy et al","judge":"LMA"},
-{"at":"2026-12-16T12:16-06:00","case":"2:25-cv-01832","doc":"22","event":"Status Conference","title":"Walker v. Tangipahoa Parish School System","judge":"JVM"},
-{"at":"2026-12-16T12:13-06:00","case":"2:25-cv-01486","doc":"22","event":"Status Conference","title":"Stewart v. Tangipahoa Parish School System","judge":"JVM"}
+{"at":"2026-12-16T12:28-06:00","case":"2:26-cv-00662","doc":"30","event":"Order on Motion for Leave to File","title":"Eugene et al v. Talos Energy Offshore LLC et al","judge":"SSV"}
 ]
