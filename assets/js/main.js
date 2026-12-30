@@ -96,7 +96,7 @@ initShell();
 $('jfind').addEventListener('input', findJudges);
 $('jfind').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.target.value = ''; findJudges(); }
-  if (e.key === 'Enter') { const c = $('cards').querySelector('tbody tr[data-find]:not(.miss)'); if (c) location.hash = c.getAttribute('href'); }
+  if (e.key === 'Enter') { const c = $('cards').querySelector('[data-find]:not(.miss)'); if (c) location.hash = c.getAttribute('href'); }
 });
 Object.keys(TABLES).forEach(wireTable);
 document.querySelectorAll('.period button').forEach((b) => b.addEventListener('click', () => { state.period = b.dataset.period; update(); }));

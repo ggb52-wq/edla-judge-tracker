@@ -700,3 +700,82 @@ h1.fd-finding { font-size: var(--fs-2xl); line-height: 1.25; }
 .bf-note { margin: 12px 0 0; font-size: 12px; color: var(--ink-3); max-width: 80ch; }
 @media (max-width: 700px) { .bf-title { font-size: 21px; } .bf-lead p:not(.bf-dek) { font-size: 15.5px; } .bf-cards { grid-template-columns: 1fr; } }
 @media print { .bf-mark { border: 0; } }
+
+/* Judges index, Dec. 30, 2026: one card per judge with standout places and four strip meters. */
+.jm-tools { gap: 10px 14px; }
+.jx-order { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.jx-ol { font-size: 12px; color: var(--ink-3); margin-right: 4px; }
+.jx-order button { font: 500 12.5px/1 var(--font); padding: 7px 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); border-radius: var(--r); cursor: pointer; }
+.jx-order button:hover { color: var(--ink); border-color: var(--line-2); }
+.jx-order button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.jx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.jx-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px 12px; }
+.jx-card.miss { display: none; }
+.jx-card.sel { box-shadow: inset 0 0 0 2px var(--judge); }
+.jx-h { display: flex; align-items: flex-start; gap: 10px; }
+.jx-rank { flex: none; min-width: 26px; height: 26px; display: grid; place-items: center; font: 600 13px var(--font); font-variant-numeric: tabular-nums; color: var(--bg); background: var(--ink); border-radius: var(--r); margin-top: 1px; }
+.jx-who { flex: 1; min-width: 0; }
+.jx-who h3 { margin: 0; font: 600 19px/1.2 var(--serif); letter-spacing: -.01em; }
+.jx-who h3 a { color: var(--ink); text-decoration: none; }
+.jx-who h3 a:hover { color: var(--link); text-decoration: underline; }
+.jx-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jx-act { flex: none; display: flex; align-items: center; gap: 6px; }
+.jx-act .star { height: 28px; padding: 0 7px; }
+.jx-act .star .star-t { display: none; }
+.jx-pick { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 0 8px; height: 28px; cursor: pointer; user-select: none; }
+.jx-pick input { margin: 0; }
+.jx-ends { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 3px; }
+.jx-ends li { font-size: 12.5px; color: var(--ink-2); padding-left: 10px; border-left: 3px solid var(--judge); line-height: 1.35; }
+.jx-ends b { color: var(--ink); font-weight: 600; }
+.jx-ms-list { display: grid; gap: 2px; margin-top: 10px; }
+.jx-m { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "l v" "s s" "p p"; column-gap: 10px; padding: 6px 6px 5px; margin: 0 -6px; border-radius: var(--r); color: inherit; text-decoration: none; }
+a.jx-m:hover { background: var(--hover); }
+.jx-ml { grid-area: l; font-size: 12.5px; color: var(--ink-2); align-self: end; }
+.jx-mv { grid-area: v; font: 600 17px/1.1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.jx-ms { grid-area: s; display: block; }
+.jx-mp { grid-area: p; font-size: 11.5px; color: var(--ink-3); }
+.jx-m.few .jx-mv { color: var(--ink-3); font-weight: 500; }
+.jx-m.hot .jx-ml { color: var(--ink); font-weight: 600; }
+.jx-strip { position: relative; display: block; height: 18px; margin: 2px 7px 1px; }
+.jx-strip::before { content: ""; position: absolute; left: -7px; right: -7px; top: 50%; height: 1px; background: var(--line-2, var(--line)); }
+.jx-strip i, .jx-strip b { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--court); opacity: .7; }
+.jx-strip b { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; background: var(--judge); opacity: 1; box-shadow: 0 0 0 2px var(--panel); z-index: 2; }
+.jx-strip b.hot { background: var(--amber); }
+.jx-strip s { position: absolute; top: 1px; bottom: 1px; width: 2px; margin-left: -1px; background: var(--ink); z-index: 1; }
+.jx-f { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.jx-ms-list + .jx-f { margin-top: 8px; }
+.jx-f a { color: var(--ink-2); text-decoration: none; }
+.jx-f a b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.jx-f a:hover { color: var(--link); }
+.jx-f a.hot b { color: var(--amber); }
+.jx-f .jx-open { margin-left: auto; color: var(--link); font-weight: 500; }
+.jx-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 0; font-size: 12px; color: var(--ink-3); }
+.jx-key span { display: inline-block; }
+.jx-key .k-me, .jx-key .k-o { width: 10px; height: 10px; border-radius: 50%; background: var(--judge); }
+.jx-key .k-o { width: 7px; height: 7px; background: var(--court); margin-left: 8px; }
+.jx-key .k-md { width: 2px; height: 12px; background: var(--ink); margin-left: 8px; }
+.jx-key a { color: var(--ink-2); }
+.allj.shut .subnav, .allj.shut .cview { display: none !important; }
+.allj .jbar-btns { display: inline-flex; gap: 8px; }
+.allj.shut #court-csv { display: none; }
+@media (max-width: 760px) {
+  .jm-tools .jfind { flex: 1 1 100%; }
+  .jx-order { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .jx-order button { flex: none; padding: 9px 11px; }
+  .jx-grid { grid-template-columns: 1fr; gap: 10px; }
+  .jx-card { padding: 12px 14px 10px; }
+  .jx-pick { padding: 0 7px; }
+}
+.jx-who h3 { text-transform: none; }
+.jm-mast-links { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 760px) {
+  .jx-ol { display: none; }
+  .jm-mast-links .btn { font-size: 12px; padding: 5px 9px; }
+  .jx-m { padding: 5px 6px 4px; }
+  .jx-mp { font-size: 11px; }
+}
+.allj .subnav { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.jx-grid { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+.jx-card { min-width: 0; }
+@media (max-width: 760px) { .jx-grid { grid-template-columns: minmax(0, 1fr); } .jx-pick { font-size: 0; gap: 0; } .jx-pick::after { content: "Compare"; font-size: 12px; margin-left: 5px; } }
+@media (max-width: 380px) { .jx-pick::after { content: ""; margin: 0; } }
