@@ -754,7 +754,6 @@
 ["2:26-cv-00240","WBV","Waller v. Hartford Life and Accident Insurance Company","2026-02-02",791,"f"],
 ["2:26-cv-00245","EEF","Leleaux v. BWC Harvey LLC et al","2026-02-03",340,"f"],
 ["2:26-cv-00246","DJP","Ruiz v. Gottlieb","2026-01-30",440,"f"],
-["2:26-cv-00247","JTM","Caldwell v. Einstein Charter School","2026-02-02",442,"f"],
 ["2:26-cv-00249","SSV","Griffin v. Walmart Inc.","2026-02-03",360,"f"],
 ["2:26-cv-00253","WBV","Warner v. LSU Health Sciences Center of New Orleans et al","2026-02-02",442,"f"],
 ["2:26-cv-00258","BWA","Johnny Bankston v. United States of America","2026-02-04",350,"f"],
@@ -2085,6 +2084,8 @@
 ["2:26-cv-02935","","Robins v. Ochsner Health Foundation","","","n"],
 ["2:26-cv-02936","","Linton v. W&T Offshore Inc. et al","","","n"],
 ["2:26-cv-02939","","Thibodeaux v. UnitedHealthcare Insurance Company","","","n"],
+["2:26-cv-02941","","Sampedro et al v. Area 504 of Harvey, LLC","","","n"],
+["2:26-cv-02942","","Geiger et al v. Rumba Sports Bar LLC","","","n"],
 ["2:65-cv-15556","ILRL","Moore et al v. Tangipahoa Parish School Board et al","1965-05-03","Civil Rights: Other","n"],
 ["2:65-cv-16173","DJP","Banks et al v. St James Parish School Board et al","2019-01-07",440,"f"],
 ["2:86-cv-04075","SM","Chisom, et al v. Edwards et al","","Civil Rights: Voting","n"],
@@ -2356,7 +2357,8 @@
 ["2:26-cv-00465","2026-12-28","Order Dismissing Case","GGG"],
 ["2:26-cv-00284","2026-12-29","Judgment - Consent","BSL"],
 ["2:26-cv-01130","2026-12-29","Judgment","GGG"],
-["2:25-cv-02028","2026-12-30","Order Dismissing Case","GGG"]
+["2:25-cv-02028","2026-12-30","Order Dismissing Case","GGG"],
+["2:26-cv-00247","2026-12-30","Judgment","JTM"]
 ],"events":[
 ["2:26-cv-00846","2026-10-01","c","Judgment - Default","18"],
 ["2:26-cv-01604","2026-10-01","c","Judgment","11"],
@@ -2744,6 +2746,7 @@
 ["2:26-cv-01130","2026-12-29","c","Judgment","15"],
 ["2:26-cv-02546","2026-12-29","c","Case Transferred Out - District","6"],
 ["2:25-cv-02028","2026-12-30","c","Order Dismissing Case","9"],
+["2:26-cv-00247","2026-12-30","c","Judgment","34"],
 ["2:26-cv-02793","2026-12-30","m","Order on Motion to Remand to State Court","10"],
 ["2:26-cv-02807","2026-12-30","c","Order Dismissing Case","10"]
 ]}
