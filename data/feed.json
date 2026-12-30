@@ -1,4 +1,8 @@
 [
+{"at":"2026-12-29T18:04-06:00","case":"2:26-cv-02024","doc":"6","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Cat and Dog Inc v. Stubhub, Inc.","judge":"ILRL"},
+{"at":"2026-12-29T17:40-06:00","case":"2:26-cv-00434","doc":"153","event":"Answer to Amended Complaint","title":"Lightfoot et al v. Progressive Direct Insurance Company et al","judge":"SM"},
+{"at":"2026-12-29T17:15-06:00","case":"2:25-cv-02397","doc":"28","event":"Response/Memorandum in Opposition to Motion","title":"Boudoin et al v. USAA General Indemnity Company","judge":""},
+{"at":"2026-12-29T17:14-06:00","case":"2:25-cv-01750","doc":"","event":"Text Order","title":"Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC et al","judge":"BSL"},
 {"at":"2026-12-29T17:03-06:00","case":"2:24-cv-02746","doc":"204","event":"Withdraw as Attorney","title":"Britt et al v. Old Dominion Freight Line, Inc. et al","judge":"SM"},
 {"at":"2026-12-29T17:01-06:00","case":"2:21-cv-00258","doc":"979","event":"Response/Memorandum in Opposition to Motion","title":"All Coast, LLC v. Shore Offshore Services, LLC et al","judge":"JCZ"},
 {"at":"2026-12-29T16:58-06:00","case":"2:26-cv-02389","doc":"9","event":"Extension of Time to Answer","title":"Alonso v. Lasuca Farm, LLC et al","judge":"JCZ"},
@@ -2188,7 +2192,5 @@
 {"at":"2026-12-15T19:23-06:00","case":"2:26-cv-01076","doc":"40","event":"Miscellaneous Relief","title":"Scottsdale Insurance Company v. Mesman et al","judge":"SSV"},
 {"at":"2026-12-15T19:06-06:00","case":"2:26-cv-02619","doc":"11","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Fequant v. Jazz Casino Company, L.L.C.  et al","judge":"NJB"},
 {"at":"2026-12-15T19:01-06:00","case":"2:26-cv-01076","doc":"39","event":"Response/Reply","title":"Scottsdale Insurance Company v. Mesman et al","judge":"SSV"},
-{"at":"2026-12-15T19:00-06:00","case":"2:26-cv-00085","doc":"44","event":"Response/Memorandum in Opposition to Motion","title":"In re: Shamrock Marine, LLC","judge":"WJC"},
-{"at":"2026-12-15T18:16-06:00","case":"2:25-cv-02397","doc":"24","event":"Extension of Deadlines","title":"Boudoin et al v. USAA General Indemnity Company","judge":""},
-{"at":"2026-12-15T18:03-06:00","case":"2:25-cv-00759","doc":"45","event":"Expedite","title":"Arcoz v. Aymond,  et al","judge":"WBV"}
+{"at":"2026-12-15T19:00-06:00","case":"2:26-cv-00085","doc":"44","event":"Response/Memorandum in Opposition to Motion","title":"In re: Shamrock Marine, LLC","judge":"WJC"}
 ]
