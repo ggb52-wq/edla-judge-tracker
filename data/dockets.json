@@ -31726,6 +31726,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-01437",
+"docket_id":63328519,
+"pacer_id":253977,
+"referred":"Janis Van Meerveld",
+"filed":"2022-05-20",
+"terminated":"2023-06-22",
+"nos":"751 Labor: Family and Medical Leave Act",
+"cause":"29:2601 Family Medical Leave Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-01438",
 "docket_id":63328860,
 "pacer_id":253978,
@@ -32854,6 +32868,17 @@
 "jurisdiction":"Diversity",
 "judge":"CJB",
 "jsrc":"b"
+},
+{
+"case":"2:22-cv-01748",
+"docket_id":63384254,
+"pacer_id":254352,
+"filed":"2022-06-13",
+"terminated":"2022-11-02",
+"nos":"442 Civil Rights: Jobs",
+"cause":"42:2000e Job Discrimination (Employment)",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question"
 },
 {
 "case":"2:22-cv-01752",
@@ -36637,6 +36662,20 @@
 "filed":"2022-08-26",
 "terminated":"2024-03-11",
 "judge":"SM",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-02961",
+"docket_id":64927599,
+"pacer_id":255817,
+"referred":"Karen Wells Roby",
+"filed":"2022-08-26",
+"terminated":"2023-07-05",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"EEF",
 "jsrc":"b"
 },
 {
@@ -42569,6 +42608,20 @@
 "jury":"None",
 "jurisdiction":"Federal Question",
 "judge":"NJB",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-05240",
+"docket_id":66628432,
+"pacer_id":258497,
+"referred":"Karen Wells Roby",
+"filed":"2022-12-12",
+"terminated":"2023-10-06",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
@@ -52534,6 +52587,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02706",
+"docket_id":67631723,
+"pacer_id":262197,
+"referred":"Janis Van Meerveld",
+"filed":"2023-07-24",
+"terminated":"2024-12-19",
+"nos":"360 P.I.: Other",
+"cause":"46:30104 Marine Personal Injury",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"judge":"WBV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02708",
 "nos":"Prisoner Petitions (Prison Condition)",
 "cause":"42:1983 Prisoner Civil Rights",
@@ -53873,6 +53940,20 @@
 "filed":"2023-08-08",
 "terminated":"2023-12-14",
 "judge":"LMA",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-03239",
+"docket_id":67675926,
+"pacer_id":262792,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-08",
+"terminated":"2023-12-13",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"SSV",
 "jsrc":"b"
 },
 {
@@ -55631,6 +55712,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04276",
+"docket_id":67730166,
+"pacer_id":263907,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-25",
+"terminated":"2024-02-05",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"SM",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04294",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -56035,6 +56130,20 @@
 "jury":"Plaintiff",
 "jurisdiction":"Diversity",
 "judge":"ILRL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04531",
+"docket_id":67733697,
+"pacer_id":264162,
+"referred":"Karen Wells Roby",
+"filed":"2023-08-27",
+"terminated":"2024-01-02",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"SSV",
 "jsrc":"b"
 },
 {
