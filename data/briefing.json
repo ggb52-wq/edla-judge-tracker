@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T00:00Z",
+ "updated": "2026-12-30T07:15Z",
  "lead": {
   "title": "Arbitration clause pulls tax‑fraud claim into arbitration",
   "dek": "The court enforced a narrow arbitration scope, applied heightened pleading standards, and showed strict jurisdictional thresholds across a slate of dismissals.",
@@ -25,11 +25,11 @@
   "sig": "bbc92fefbcce"
  },
  "usage": {
-  "2026-12-22": 52,
   "2026-12-23": 25,
   "2026-12-24": 24,
   "2026-12-25": 7,
-  "2026-12-29": 8
+  "2026-12-29": 8,
+  "2026-12-30": 4
  },
  "items": {
   "2:26-cv-00247|33": {
@@ -84,6 +84,33 @@
    ],
    "model": "openai/gpt-oss-120b",
    "written": "2026-12-29",
+   "v": 4
+  },
+  "2:25-cv-02469|58": {
+   "date": "2026-12-28",
+   "case": "2:25-cv-02469",
+   "doc": "58",
+   "judge": "BWA",
+   "judge_name": "Magistrate Judge Currault",
+   "title": "Winch v. Freedom Mortgage Corporation, et al",
+   "chars": 5985,
+   "movant": "the court",
+   "motion": "motion to withdraw deemed admissions under Rule 36(b)",
+   "disposition_quote": "IT IS ORDERED that Defendant Freedom Mortgage Corporation’s Motion to Withdraw Deemed Admissions (ECF No. 52) is GRANTED.",
+   "topic": "Rule 36 withdrawal",
+   "headline": "Freedom Mortgage wins withdrawal of deemed admissions under Rule 36",
+   "summary": "Magistrate Judge Currault granted the court’s motion to withdraw deemed admissions under Rule 36(b) without prejudice. The court applied the two‑prong test for withdrawal set out in Rule 36(b) and cited In re Carney and Aircraft Holding Sols. as authority. Defendant argued the admission should be withdrawn because responses had been provided, ample discovery time remained, and public policy favors resolution on the merits; the court found no opposition, sufficient time before the discovery deadline, and no showing of prejudice to the plaintiff. Plaintiff’s best argument—that the withdrawal would prejudice its case—failed because the court noted prejudice requires a showing of difficulty obtaining evidence, which was absent.",
+   "quote": "Courts allow a party to withdraw a deemed admission if same (1) would serve the presentation of the case on its merits, and (2) not prejudice opposing party who obtained the admissions.",
+   "significance": 2,
+   "routine": true,
+   "authorities": [
+    "In re Carney",
+    "Aircraft Holding Sols",
+    "Wild v. St. Tammany Par. Hosp. Serv. Dist. No. 1",
+    "AAA Legal Clinic"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2026-12-30",
    "v": 4
   },
   "2:24-cv-02838|35": {
@@ -1086,12 +1113,6 @@
    "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
    3,
    "2026-12-25",
-   4
-  ],
-  "2:25-cv-02469|58": [
-   "the headline begins with \"Court\" or \"Judge\"; lead with the party, the issue, or the decisive fact",
-   1,
-   "2026-12-29",
    4
   ]
  }
