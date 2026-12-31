@@ -1,10 +1,10 @@
 {
- "checked": "2026-12-31T06:50-06:00",
- "rss_items": 373,
- "rss_civil": 313,
+ "checked": "2026-12-31T13:45-06:00",
+ "rss_items": 284,
+ "rss_civil": 228,
  "rss_ok": true,
- "searched": "2026-12-30T23:53-06:00",
+ "searched": "2026-12-31T13:45-06:00",
  "cl_paused_until": "",
- "through": "2026-12-30",
+ "through": "2026-12-31",
  "pending": 100
 }

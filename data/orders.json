@@ -5791,7 +5791,22 @@
 {"date":"2026-12-30","time":"15:51","judge":"CJB","case":"2:26-cv-02221","doc":"9","title":"Serigny v. Waste Pro USA, Inc. et al","event":"Set Hearings","src":"rss"},
 {"date":"2026-12-30","time":"15:54","judge":"SM","case":"2:26-cv-02710","doc":"9","title":"Henderson v. Tekgo, Inc.","event":"Set Hearings","src":"rss"},
 {"date":"2026-12-30","time":"16:03","judge":"","case":"2:26-cv-00651","doc":"98","title":"Raymond v. Taylor-Seidenbach, Inc.","event":"Scheduling Order","src":"courtlistener"},
+{"date":"2026-12-30","time":"16:11","judge":"JTM","case":"2:26-cv-02950","doc":"15","title":"Bell v. Topa Insurance Company","event":"Case Transferred Out - District","src":"courtlistener"},
 {"date":"2026-12-30","time":"16:12","judge":"WJC","case":"2:26-cv-02568","doc":"7","title":"Clowder v. Cenac Marine Services, LLC","event":"Order Transferring Case","src":"courtlistener"},
+{"date":"2026-12-30","time":"16:12","judge":"JTM","case":"2:26-cv-02950","doc":"16","title":"Bell v. Topa Insurance Company","event":"Order","src":"courtlistener"},
 {"date":"2026-12-30","time":"16:47","judge":"ASJ","case":"2:23-cv-01665","doc":"145","title":"In the Matter of Sunland Construction Inc.","event":"Order on Motion to Enroll as Counsel of Record","src":"courtlistener"},
-{"date":"2026-12-30","time":"16:51","judge":"ASJ","case":"2:25-cv-02354","doc":"221","title":"Arceneaux v. Huntington Ingalls Incorporated","event":"Order on Motion to Withdraw as Attorney","src":"courtlistener"}
+{"date":"2026-12-30","time":"16:51","judge":"ASJ","case":"2:25-cv-02354","doc":"221","title":"Arceneaux v. Huntington Ingalls Incorporated","event":"Order on Motion to Withdraw as Attorney","src":"courtlistener"},
+{"date":"2026-12-31","time":"08:37","judge":"","case":"2:25-cv-02195","doc":"70","title":"Martin v. Guidry","event":"Order on Motion to Dismiss/Failure to State a Claim AND Order on Motion to Dismiss/Failure to State a Claim AND Order on Motion to Dismiss/Failure to State a Cl","src":"courtlistener"},
+{"date":"2026-12-31","time":"08:41","judge":"","case":"2:25-cv-02195","doc":"71","title":"Martin v. Guidry","event":"Judgment","src":"courtlistener"},
+{"date":"2026-12-31","time":"09:04","judge":"BSL","case":"2:25-cv-01750","doc":"116","title":"Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC","event":"Order on Motion for Default Judgment AND Order on Motion for Partial Summary Judgment AND Order on Motion for Summary Judgment","src":"courtlistener"},
+{"date":"2026-12-31","time":"09:29","judge":"LMA","case":"2:26-cv-01850","doc":"39","title":"Kavanaugh v. Pool Warehouse, LLC","event":"Order on Motion for Miscellaneous Relief AND Order on Motion for Miscellaneous Relief AND Order on Motion for Sanctions AND Order on Motion to Dismiss AND Order","src":"courtlistener"},
+{"date":"2026-12-31","time":"11:44","judge":"LMA","case":"2:26-cv-02940","doc":"2","title":"Milton v. Bordenave","event":"Case Transferred Out - District","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:05","judge":"ASJ","case":"2:26-cv-01059","doc":"14","title":"Frisard Jr v. United States of America","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:33","judge":"ASJ","case":"2:26-cv-01140","doc":"14","title":"Wiggins v. United States","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:38","judge":"ASJ","case":"2:26-cv-01276","doc":"11","title":"Turner v. VA Medical Center","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:41","judge":"ASJ","case":"2:26-cv-01653","doc":"13","title":"Caulfield v. Social Security Administration","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:44","judge":"ASJ","case":"2:26-cv-01942","doc":"10","title":"Douglass v. Social Security Administration","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:46","judge":"ASJ","case":"2:26-cv-02233","doc":"9","title":"Bryant v. Social Security Administration","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:49","judge":"ASJ","case":"2:26-cv-02411","doc":"4","title":"United States v. Pharagood","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"12:52","judge":"ASJ","case":"2:26-cv-00973","doc":"20","title":"Shelton v. United States","event":"Order of Recusal","src":"courtlistener"}
 ]
