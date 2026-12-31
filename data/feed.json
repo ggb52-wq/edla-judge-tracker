@@ -2163,14 +2163,5 @@
 {"at":"2026-12-17T15:33-06:00","case":"2:23-cv-00987","doc":"189","event":"Amend/Correct","title":"Inclusive Louisiana et al v. St. James Parish et al","judge":"CJB"},
 {"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"Terminate Scheduling Order Deadlines","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
 {"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"Order","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"~Util - Terminate Motions","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-12-17T15:26-06:00","case":"2:25-cv-01269","doc":"51","event":"Order on Motion for Entry of Default","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-12-17T15:26-06:00","case":"2:25-cv-01269","doc":"51","event":"Order on Motion to Strike","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-12-17T15:25-06:00","case":"2:26-cv-01355","doc":"80","event":"Withdraw as Attorney","title":"Adair v. Shell Oil Company et al","judge":"SM"},
-{"at":"2026-12-17T15:25-06:00","case":"2:26-cv-00007","doc":"17","event":"Order Dismissing Case","title":"Jobert v. Walmart Inc. et al","judge":""},
-{"at":"2026-12-17T15:23-06:00","case":"2:26-cv-00245","doc":"47","event":"Order on Motion for Extension of Deadlines","title":"Leleaux v. BWC Harvey LLC et al","judge":"EEF"},
-{"at":"2026-12-17T15:22-06:00","case":"2:26-cv-00643","doc":"34","event":"Order on Motion for Miscellaneous Relief","title":"Johnson et al v. Fidelity & Guaranty Life Insurance Company","judge":"GGG"},
-{"at":"2026-12-17T15:15-06:00","case":"2:26-cv-02850","doc":"3","event":"Order on Motion for Leave to Proceed In Forma Pauperis","title":"Butler v. Bunge North America, Inc. et al","judge":"CJB"},
-{"at":"2026-12-17T15:15-06:00","case":"2:26-cv-01024","doc":"28","event":"Protective Order","title":"Pioneer Production Services, Inc v. Extex Operating Company et al","judge":"EEF"},
-{"at":"2026-12-17T15:15-06:00","case":"2:26-cv-00289","doc":"70","event":"Reconsideration","title":"Jones v. W&T Offshore Inc et al","judge":"LMA"}
+{"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"~Util - Terminate Motions","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"}
 ]

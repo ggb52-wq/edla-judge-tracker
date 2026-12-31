@@ -26082,6 +26082,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00055",
+"docket_id":62313483,
+"pacer_id":252213,
+"referred":"Michael North",
+"filed":"2022-01-12",
+"terminated":"2022-04-20",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"LMA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00059",
 "docket_id":62321107,
 "pacer_id":252217,
@@ -38799,6 +38813,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-03553",
+"docket_id":65387747,
+"pacer_id":256553,
+"referred":"Donna Phillips Currault",
+"filed":"2022-09-29",
+"terminated":"2023-03-17",
+"nos":"340 Marine",
+"cause":"28:1333 Marine Personal Injury",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-03556",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -40445,6 +40473,17 @@
 "jurisdiction":"Diversity",
 "judge":"SSV",
 "jsrc":"b"
+},
+{
+"case":"2:22-cv-04143",
+"docket_id":65634104,
+"pacer_id":257244,
+"filed":"2022-10-25",
+"terminated":"2023-12-11",
+"nos":"445 Civil Rights: Americans with Disabilities - Employment",
+"cause":"42:2000e Job Discrimination (Employment)",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question"
 },
 {
 "case":"2:22-cv-04150",
@@ -43227,6 +43266,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-05252",
+"docket_id":66630146,
+"pacer_id":258508,
+"referred":"Karen Wells Roby",
+"filed":"2022-12-12",
+"terminated":"2025-07-29",
+"judge":"BSL",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-05254",
 "nos":"Marine",
 "cause":"28:1333 Marine Personal Injury",
@@ -43771,6 +43820,16 @@
 "filed":"2022-12-22",
 "terminated":"2024-01-23",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-05435",
+"docket_id":66678900,
+"pacer_id":258719,
+"referred":"Karen Wells Roby",
+"filed":"2022-12-22",
+"terminated":"2024-06-26",
+"judge":"BWA",
 "jsrc":"b"
 },
 {
@@ -56827,6 +56886,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04257",
+"docket_id":67729690,
+"pacer_id":263888,
+"referred":"Michael North",
+"filed":"2023-08-25",
+"terminated":"2024-10-03",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"WBV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04258",
 "nos":"Insurance",
 "cause":"28:1441 Petition for Removal- Breach of Contract",
@@ -57284,6 +57357,20 @@
 "jury":"Plaintiff",
 "jurisdiction":"Diversity",
 "judge":"ILRL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04495",
+"docket_id":67733222,
+"pacer_id":264126,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-26",
+"terminated":"2024-01-11",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"WBV",
 "jsrc":"b"
 },
 {
@@ -62916,6 +63003,20 @@
 "judge":"BSL",
 "seen":"2026-11-13",
 "pacer_id":266804
+},
+{
+"case":"2:23-cv-06953",
+"docket_id":68021341,
+"pacer_id":266834,
+"referred":"Janis van Meerveld",
+"filed":"2023-11-20",
+"terminated":"2024-11-21",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"BSL",
+"jsrc":"b"
 },
 {
 "case":"2:23-cv-06969",
