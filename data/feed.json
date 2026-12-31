@@ -2151,17 +2151,5 @@
 {"at":"2026-12-17T15:46-06:00","case":"2:24-cv-02810","doc":"24","event":"Summary Judgment","title":"4884 Highway 1, LLC v. Tobacco Plus, Inc., et al","judge":"BSL"},
 {"at":"2026-12-17T15:45-06:00","case":"2:26-cv-02857","doc":"3","event":"Order","title":"Safepoint Insurance Company et al","judge":"SM"},
 {"at":"2026-12-17T15:45-06:00","case":"2:22-cv-00131","doc":"112","event":"Dismiss","title":"In Re: In the Matter of Westbank Fishing, LLC","judge":"DJP"},
-{"at":"2026-12-17T15:45-06:00","case":"2:22-cv-00131","doc":"112","event":"Dismiss Party","title":"In Re: In the Matter of Westbank Fishing, LLC","judge":"DJP"},
-{"at":"2026-12-17T15:44-06:00","case":"2:26-cv-02864","doc":"1","event":"Complaint","title":"Price v. Westcott et al","judge":""},
-{"at":"2026-12-17T15:41-06:00","case":"2:26-cv-00021","doc":"11","event":"Summary Judgment","title":"Duplantis v. Circle K #2706627","judge":"BWA"},
-{"at":"2026-12-17T15:39-06:00","case":"2:26-cv-01412","doc":"85","event":"Statement of Corporate Disclosure","title":"Olmstead et al v. Huntington Ingalls Incorporated et al","judge":"ILRL"},
-{"at":"2026-12-17T15:36-06:00","case":"2:26-cv-02560","doc":"12","event":"Answer to Amended Complaint","title":"Solorzano v. Crosby Tugs, L.L.C. et al","judge":""},
-{"at":"2026-12-17T15:36-06:00","case":"2:26-cv-02560","doc":"12","event":"Answer to Complaint","title":"Solorzano v. Crosby Tugs, L.L.C. et al","judge":""},
-{"at":"2026-12-17T15:35-06:00","case":"2:26-cv-02369","doc":"19","event":"Order on Motion for Miscellaneous Relief","title":"Moldthan v. United States Department of Education et al","judge":"ILRL"},
-{"at":"2026-12-17T15:33-06:00","case":"2:26-cv-01368","doc":"34","event":"Continue","title":"Karl Senner, LLC v. Steerprop, Ltd.","judge":"NJB"},
-{"at":"2026-12-17T15:33-06:00","case":"2:26-cv-00693","doc":"13","event":"Attorney Fees","title":"McDonald v. Social Security Administration","judge":"WJC"},
-{"at":"2026-12-17T15:33-06:00","case":"2:23-cv-00987","doc":"189","event":"Amend/Correct","title":"Inclusive Louisiana et al v. St. James Parish et al","judge":"CJB"},
-{"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"Terminate Scheduling Order Deadlines","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"Order","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"},
-{"at":"2026-12-17T15:32-06:00","case":"2:25-cv-01269","doc":"52","event":"~Util - Terminate Motions","title":"TMC Builders, LLC et al v. Clyne et al","judge":"GGG"}
+{"at":"2026-12-17T15:45-06:00","case":"2:22-cv-00131","doc":"112","event":"Dismiss Party","title":"In Re: In the Matter of Westbank Fishing, LLC","judge":"DJP"}
 ]
