@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T03:07-06:00",
+ "updated": "2026-12-31T03:22-06:00",
  "tracked": {
   "total": 8295,
   "with_attorney": 6107,
@@ -13,7 +13,7 @@
    "docket_text": 1050,
    "courtlistener_parties": 51,
    "ia_docket_json": 0,
-   "document_signature": 793,
+   "document_signature": 794,
    "civil_cover_sheet": 12,
    "opinion_text": 0,
    "contribution": 0,
@@ -59,13 +59,13 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28542,
-    "cases": 3797
+    "relationships": 28540,
+    "cases": 3796
    }
   },
   "structured_cases": 5160,
   "docket_text_cases": 1050,
-  "signature_cases": 793,
+  "signature_cases": 794,
   "supplemental_cases": 907,
   "pro_se_only": 35,
   "no_information": 0,
@@ -75,17 +75,17 @@
  },
  "all": {
   "total": 9759,
-  "with_attorney": 6384,
-  "with_plaintiff_counsel": 5622,
-  "with_defense_counsel": 4997,
+  "with_attorney": 6387,
+  "with_plaintiff_counsel": 5624,
+  "with_defense_counsel": 4998,
   "with_both": 4257,
-  "with_firm": 1792,
-  "pro_se_cases": 113,
+  "with_firm": 1795,
+  "pro_se_cases": 114,
   "by_method": {
-   "docket_text": 1165,
+   "docket_text": 1168,
    "courtlistener_parties": 58,
-   "ia_docket_json": 113,
-   "document_signature": 1015,
+   "ia_docket_json": 116,
+   "document_signature": 1016,
    "civil_cover_sheet": 13,
    "opinion_text": 1,
    "contribution": 0,
@@ -95,7 +95,7 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3141,
+    "relationships": 3142,
     "cases": 519
    },
    "courtlistener_parties": {
@@ -131,18 +131,18 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28542,
-    "cases": 3797
+    "relationships": 28540,
+    "cases": 3796
    }
   },
-  "structured_cases": 5275,
-  "docket_text_cases": 1165,
-  "signature_cases": 1015,
+  "structured_cases": 5278,
+  "docket_text_cases": 1168,
+  "signature_cases": 1016,
   "supplemental_cases": 909,
   "pro_se_only": 41,
-  "no_information": 824,
-  "awaiting": 2510,
-  "relationships": 45117,
+  "no_information": 827,
+  "awaiting": 2504,
+  "relationships": 45122,
   "relationships_low": 909
  },
  "sweeps": {
@@ -182,11 +182,11 @@
   "mapped": 5657,
   "verified": 5657,
   "rejected": 0,
-  "listed": 5224,
-  "docket_json": 570,
-  "pdfs_read": 2833,
+  "listed": 5280,
+  "docket_json": 574,
+  "pdfs_read": 2845,
   "storage_pdfs": 86,
-  "ocr_pages": 920,
+  "ocr_pages": 927,
   "full_list": "2026-12-31",
   "new_items": "2026-12-31"
  },
