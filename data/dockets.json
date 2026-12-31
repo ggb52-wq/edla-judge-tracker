@@ -40437,6 +40437,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-04159",
+"docket_id":65634576,
+"pacer_id":257262,
+"referred":"Donna Phillips Currault",
+"filed":"2022-10-25",
+"terminated":"2023-09-22",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-(Citizenship)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-04161",
 "docket_id":65634924,
 "pacer_id":257264,
@@ -42471,6 +42485,16 @@
 "filed":"2022-12-03",
 "terminated":"2024-02-09",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-04811",
+"docket_id":66609806,
+"pacer_id":258035,
+"referred":"Donna Phillips Currault",
+"filed":"2022-12-03",
+"terminated":"2024-03-28",
+"judge":"BSL",
 "jsrc":"b"
 },
 {
@@ -47015,6 +47039,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00949",
+"docket_id":67023421,
+"pacer_id":260040,
+"referred":"Donna Phillips Currault",
+"filed":"2023-03-16",
+"terminated":"2024-09-26",
+"nos":"370 Other Fraud",
+"cause":"28:1332 Diversity-Fraud",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00954",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -50141,6 +50179,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01683",
+"docket_id":67406335,
+"pacer_id":260997,
+"referred":"Janis Van Meerveld",
+"filed":"2023-05-18",
+"terminated":"2025-02-10",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"LMA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01688",
 "nos":"Civil Rights: Other",
 "cause":"42:1983 Civil Rights Act",
@@ -51312,6 +51364,20 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"BSL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-02030",
+"docket_id":67496091,
+"pacer_id":261408,
+"referred":"Donna Phillips Currault",
+"filed":"2023-06-13",
+"terminated":"2024-02-05",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
@@ -56336,6 +56402,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04157",
+"docket_id":67727930,
+"pacer_id":263788,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-24",
+"terminated":"2024-03-01",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"SSV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04197",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -57110,6 +57190,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04509",
+"docket_id":67733286,
+"pacer_id":264140,
+"referred":"Michael North",
+"filed":"2023-08-26",
+"terminated":"2024-01-02",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"DJP",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04513",
 "docket_id":67733282,
 "pacer_id":264144,
@@ -57428,6 +57522,20 @@
 "jury":"Plaintiff",
 "jurisdiction":"Diversity",
 "judge":"GGG",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04664",
+"docket_id":67735712,
+"pacer_id":264295,
+"referred":"Michael North",
+"filed":"2023-08-28",
+"terminated":"2024-03-06",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"JTM",
 "jsrc":"b"
 },
 {
