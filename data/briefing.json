@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-31T00:03Z",
+ "updated": "2026-12-31T07:19Z",
  "lead": {
-  "title": "Arbitration scope and pleading thresholds rule the week",
-  "dek": "The court enforced strict safe‑harbor sanctions, applied Twombly/Iqbal pleading tests, and narrowly read arbitration clauses, revealing a disciplined procedural posture.",
+  "title": "Arbitration scope and safe‑harbor rule dominate",
+  "dek": "The court applied strict safe‑harbor and arbitration‑clause analyses, while also clarifying pleading standards for dismissal and venue transfer.",
   "paragraphs": [
-   "In Carlos et al v. Grand Isle Shipyard, LLC [3] Judge St. John granted the motion to dismiss and compel arbitration in part and stayed the plaintiffs' tax‑fraud claim pending arbitration. The court applied the Federal Arbitration Act’s limited inquiry and the Convention on the Recognition and Enforcement of Foreign Arbitral Awards, following Ortiguerra and Baudoin, and concluded that the employment agreements’ arbitration clause covering claims \"arising from\" employment encompassed the alleged false tax‑return filings.",
-   "In Caldwell v. Einstein Charter School [2] Magistrate Judge North dismissed the amended complaint with prejudice after applying the Twombly‑Iqbal pleading standard and the Fifth Circuit’s proximity test for retaliation claims. Similarly, in Kroll et al v. Mutual of Omaha Mortgage, Inc. [4] Judge Papillion dismissed the FCRA and FTC Act claims with prejudice under the same pleading standards and allowed other claims to proceed without prejudice. In Francois et al v. Hutson [5] Judge Guidry partially dismissed §1983 claims, applying the plausibility standard from Henson and the qualified‑immunity framework, finding the remaining allegations sufficient to state a claim.",
-   "In Lycee Francais International De La Louisiane v. Zaghia [1] Judge Ashe denied the Rule 11 and 28 U.S.C. § 1927 sanctions motion because the plaintiff failed to serve the motion within the 21‑day safe‑harbor period and did not show clear and convincing evidence of bad‑faith conduct. In In Re: Magnolia Midstream, LLC [7] Judge Zainey granted a venue transfer to Texas after finding private‑interest factors, such as witness location and evidence accessibility, outweighed public‑interest concerns. In Hyers et al v. Landry [9] Magistrate Judge Dossier granted leave to amend under Rule 15(a)(2), citing a substantial reason and the Fifth Circuit’s bias toward amendment. Finally, in Coleman v. Equifax [10] Judge Guidry vacated a prior dismissal under Rule 59(e), determining the judgment was entered in error and the movant acted promptly."
+   "In Carlos et al v. Grand Isle Shipyard, LLC [3], Judge St. John granted in part the motion to dismiss and compel arbitration, staying the tax‑fraud claim because the employment agreements contain a narrow arbitration clause that covers claims arising from employment and the alleged conduct is sufficiently connected. The court relied on the Federal Arbitration Act’s limited inquiry and the Ortiguerra and Baudoin test, finding the clause’s scope includes the false‑return filings.",
+   "In Caldwell v. Einstein Charter School [2], Magistrate Judge North dismissed the complaint with prejudice after finding the FMLA retaliation claim failed the Twombly‑Iqbal proximity test. Similarly, in Kroll et al v. Mutual of Omaha Mortgage, Inc. [4], Judge Papillion applied the same plausibility standard, striking the FCRA and FTC claims as a matter of law while allowing other claims to be amended. The court’s approach in Francois et al v. Hutson [5] mirrors this, granting partial dismissal of §1983 claims only where the complaint did not plausibly allege a specific policy, invoking Henson and Pearson.",
+   "In Re Magnolia Midstream, LLC [7] saw Victor De La Fuente’s action transferred to Texas after the court applied the Fifth Circuit’s private‑ and public‑interest factor test and found the accident location and witnesses favored transfer. Judge Fallon’s partial dismissal of the FTCA claim in Knieper v. United States of America [6] demonstrates the court’s strict application of the independent‑contractor exception, leaving only the direct‑negligence claim alive."
   ],
   "keys": [
    "2:26-cv-02109|70",
@@ -16,23 +16,23 @@
    "2:24-cv-01608|78",
    "2:26-cv-01710|24",
    "2:26-cv-00753|35",
-   "2:23-cv-07195|121",
    "2:26-cv-00286|36",
-   "2:25-cv-01856|58"
+   "2:25-cv-01856|58",
+   "2:23-cv-07195|121"
   ],
   "from": "2026-12-23",
   "to": "2026-12-29",
   "model": "openai/gpt-oss-120b",
-  "written": "2026-12-30",
+  "written": "2026-12-31",
   "v": 4,
-  "sig": "9e885abf8bbf"
+  "sig": "1a5eb5af1db2"
  },
  "usage": {
-  "2026-12-23": 25,
   "2026-12-24": 24,
   "2026-12-25": 7,
   "2026-12-29": 8,
-  "2026-12-30": 11
+  "2026-12-30": 11,
+  "2026-12-31": 2
  },
  "items": {
   "2:26-cv-02109|70": {
