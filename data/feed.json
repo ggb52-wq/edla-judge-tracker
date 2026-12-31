@@ -2107,18 +2107,5 @@
 {"at":"2026-12-17T17:05-06:00","case":"2:26-cv-01797","doc":"7","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Briones v. Home Depot","judge":"BSL"},
 {"at":"2026-12-17T17:01-06:00","case":"2:26-cv-02871","doc":"3","event":"Appear Pro Hac Vice","title":"Green v. Social Security Administration","judge":""},
 {"at":"2026-12-17T17:01-06:00","case":"2:26-cv-02206","doc":"17","event":"Scheduling Order","title":"Kelly v. New Orleans City","judge":"BWA"},
-{"at":"2026-12-17T17:00-06:00","case":"2:25-cv-01730","doc":"196","event":"Withdraw as Attorney","title":"Pillette et al v. ITG Brands, LLC et al","judge":"CJB"},
-{"at":"2026-12-17T16:59-06:00","case":"2:26-cv-02871","doc":"2","event":"Proceed In Forma Pauperis","title":"Green v. Social Security Administration","judge":""},
-{"at":"2026-12-17T16:58-06:00","case":"2:26-cv-02871","doc":"1","event":"Complaint","title":"Green v. Social Security Administration","judge":""},
-{"at":"2026-12-17T16:57-06:00","case":"2:26-cv-02870","doc":"1","event":"Notice of Removal","title":"Reine v. Universal Building Maintenance, LLC et al","judge":""},
-{"at":"2026-12-17T16:56-06:00","case":"2:26-cv-02404","doc":"25","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Hills et al v. PAC Housing Group, LLC et al","judge":""},
-{"at":"2026-12-17T16:55-06:00","case":"2:26-cv-01929","doc":"85","event":"Order","title":"Bunch v. IDscan.net, Inc.","judge":"WBV"},
-{"at":"2026-12-17T16:54-06:00","case":"2:26-cv-01354","doc":"20","event":"Terminate Deadlines and Hearings","title":"2126 Marais, LLC v. New Orleans City","judge":"LMA"},
-{"at":"2026-12-17T16:54-06:00","case":"2:26-cv-01354","doc":"20","event":"~Util - Set/Reset Hearings","title":"2126 Marais, LLC v. New Orleans City","judge":"LMA"},
-{"at":"2026-12-17T16:54-06:00","case":"2:26-cv-01354","doc":"20","event":"Order","title":"2126 Marais, LLC v. New Orleans City","judge":"LMA"},
-{"at":"2026-12-17T16:54-06:00","case":"2:23-cv-00628","doc":"173","event":"Order on Motion to Substitute Attorney","title":"Lagrange v. Eagle, Inc.,  et al","judge":"CJB"},
-{"at":"2026-12-17T16:50-06:00","case":"2:26-cv-02864","doc":"2","event":"1 - Notice of Deficient Filing","title":"Price v. Westcott et al","judge":""},
-{"at":"2026-12-17T16:49-06:00","case":"2:26-cv-02399","doc":"32","event":"Dismiss/Failure to State a Claim/FRCP12(b)(6)","title":"Hills et al v. PAC Housing Group, LLC et al","judge":""},
-{"at":"2026-12-17T16:45-06:00","case":"2:26-cv-01014","doc":"27","event":"Set Hearings","title":"Delgado v. Legends Hospitality, LLC","judge":"BSL"},
-{"at":"2026-12-17T16:45-06:00","case":"2:26-cv-01014","doc":"27","event":"Order","title":"Delgado v. Legends Hospitality, LLC","judge":"BSL"}
+{"at":"2026-12-17T17:00-06:00","case":"2:25-cv-01730","doc":"196","event":"Withdraw as Attorney","title":"Pillette et al v. ITG Brands, LLC et al","judge":"CJB"}
 ]
