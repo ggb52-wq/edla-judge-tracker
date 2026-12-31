@@ -5808,5 +5808,6 @@
 {"date":"2026-12-31","time":"12:44","judge":"ASJ","case":"2:26-cv-01942","doc":"10","title":"Douglass v. Social Security Administration","event":"Order of Recusal","src":"courtlistener"},
 {"date":"2026-12-31","time":"12:46","judge":"ASJ","case":"2:26-cv-02233","doc":"9","title":"Bryant v. Social Security Administration","event":"Order of Recusal","src":"courtlistener"},
 {"date":"2026-12-31","time":"12:49","judge":"ASJ","case":"2:26-cv-02411","doc":"4","title":"United States v. Pharagood","event":"Order of Recusal","src":"courtlistener"},
-{"date":"2026-12-31","time":"12:52","judge":"ASJ","case":"2:26-cv-00973","doc":"20","title":"Shelton v. United States","event":"Order of Recusal","src":"courtlistener"}
+{"date":"2026-12-31","time":"12:52","judge":"ASJ","case":"2:26-cv-00973","doc":"20","title":"Shelton v. United States","event":"Order of Recusal","src":"courtlistener"},
+{"date":"2026-12-31","time":"13:30","judge":"JTM","case":"2:26-cv-02950","doc":"18","title":"Bell v. Topa Insurance Company","event":"Set Hearings","src":"rss"}
 ]

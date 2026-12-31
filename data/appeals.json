@@ -726,6 +726,34 @@
 "seen":"2026-10-19"
 },
 {
+"ca5":"26-30352",
+"caption":"Davis v. Salay",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/26/26-30352.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-10-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:25-cv-02138",
+"disposition":"Affirmed",
+"pages":4,
+"case":"2:25-cv-02138",
+"seen":"2026-12-31",
+"src":"cl_bulk"
+},
+{
+"ca5":"25-30739",
+"caption":"Archer Western v. McDonnel Group",
+"pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30739.0.pdf",
+"kind":"Unpublished Opinion",
+"date":"2026-10-05",
+"district":"Eastern District of Louisiana",
+"usdc":"2:22-cv-05323",
+"disposition":"Affirmed",
+"pages":6,
+"case":"2:22-cv-05323",
+"seen":"2026-12-31",
+"src":"cl_bulk"
+},
+{
 "ca5":"25-30705",
 "caption":"Neal v. Vannoy",
 "pdf":"https://www.ca5.uscourts.gov/opinions/unpub/25/25-30705.0.pdf",
@@ -2249,6 +2277,20 @@
 "pages":13,
 "case":"2:23-cv-07394",
 "seen":"2026-12-24",
+"src":"cl_bulk"
+},
+{
+"ca5":"23-30078",
+"caption":"A & T Maritime Logistics v. RLI Ins",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/23/23-30078-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2025-02-04",
+"district":"Eastern District of Louisiana",
+"usdc":"2:21-cv-00476",
+"disposition":"Affirmed",
+"pages":14,
+"case":"2:21-cv-00476",
+"seen":"2026-12-31",
 "src":"cl_bulk"
 },
 {
@@ -4016,6 +4058,20 @@
 "src":"cl_bulk"
 },
 {
+"ca5":"19-30750",
+"caption":"Ficher v. Bickham",
+"pdf":"https://www.ca5.uscourts.gov/opinions/pub/19/19-30750-CV0.pdf",
+"kind":"Published Opinion",
+"date":"2023-06-06",
+"district":"Eastern District of Louisiana",
+"usdc":"2:14-cv-02281",
+"disposition":"Vacated",
+"pages":6,
+"case":"2:14-cv-02281",
+"seen":"2026-12-31",
+"src":"cl_bulk"
+},
+{
 "ca5":"22-30139",
 "caption":"B. v. Jefferson Parish School Board",
 "pdf":"https://www.ca5.uscourts.gov/opinions/unpub/22/22-30139.0.pdf",
@@ -5517,6 +5573,10 @@
 "2026-12-25",
 "cv"
 ],
+"19-30750":[
+"2026-12-31",
+"cv"
+],
 "19-30766":[
 "2026-12-25",
 "other"
@@ -6587,6 +6647,10 @@
 ],
 "21-30668":[
 "2026-12-25",
+"other"
+],
+"21-30669":[
+"2026-12-31",
 "other"
 ],
 "21-30672":[
@@ -8053,6 +8117,10 @@
 "2026-12-24",
 "cv"
 ],
+"23-30063":[
+"2026-12-31",
+"other"
+],
 "23-30067":[
 "2026-12-24",
 "other"
@@ -8064,6 +8132,10 @@
 "23-30077":[
 "2026-12-24",
 "other"
+],
+"23-30078":[
+"2026-12-31",
+"cv"
 ],
 "23-30082":[
 "2026-12-24",
@@ -8333,6 +8405,10 @@
 "2026-12-24",
 "other"
 ],
+"23-30291":[
+"2026-12-31",
+"none"
+],
 "23-30292":[
 "2026-12-24",
 "other"
@@ -8371,6 +8447,10 @@
 ],
 "23-30318":[
 "2026-12-24",
+"other"
+],
+"23-30323":[
+"2026-12-31",
 "other"
 ],
 "23-30328":[
@@ -10565,6 +10645,10 @@
 "2026-12-24",
 "other"
 ],
+"25-30074":[
+"2026-12-31",
+"other"
+],
 "25-30078":[
 "2026-12-24",
 "other"
@@ -11317,6 +11401,10 @@
 "2026-12-24",
 "other"
 ],
+"25-30739":[
+"2026-12-31",
+"cv"
+],
 "25-30741":[
 "2026-12-24",
 "other"
@@ -11421,6 +11509,10 @@
 "2026-12-24",
 "other"
 ],
+"26-30115":[
+"2026-12-31",
+"other"
+],
 "26-30119":[
 "2026-12-31",
 "other"
@@ -11449,6 +11541,10 @@
 "2026-12-31",
 "other"
 ],
+"26-30161":[
+"2026-12-31",
+"other"
+],
 "26-30168":[
 "2026-12-31",
 "other"
@@ -11463,6 +11559,10 @@
 ],
 "26-30178":[
 "2026-12-24",
+"other"
+],
+"26-30182":[
+"2026-12-31",
 "other"
 ],
 "26-30185":[
@@ -11509,9 +11609,17 @@
 "2026-12-31",
 "other"
 ],
+"26-30270":[
+"2026-12-31",
+"other"
+],
 "26-30351":[
 "2026-12-31",
 "other"
+],
+"26-30352":[
+"2026-12-31",
+"cv"
 ],
 "26-30355":[
 "2026-12-31",
@@ -11538,7 +11646,7 @@
 "snapshot":"2026-12-31",
 "read":"2026-12-31",
 "appeals":1540,
-"tried":1514,
+"tried":1527,
 "since":"2022-01-03"
 }
 }
