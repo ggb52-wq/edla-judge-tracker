@@ -26592,6 +26592,17 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00143",
+"docket_id":62624467,
+"pacer_id":252315,
+"referred":"Karen Wells Roby",
+"filed":"2022-01-24",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity"
+},
+{
 "case":"2:22-cv-00151",
 "nos":"Habeas Corpus (General)",
 "cause":"28:2254 Petition for Writ of Habeas Corpus (State)",
@@ -35247,6 +35258,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-02391",
+"docket_id":64701347,
+"pacer_id":255143,
+"referred":"Karen Wells Roby",
+"filed":"2022-07-29",
+"terminated":"2022-12-01",
+"nos":"440 Civil Rights: Other",
+"cause":"15:1692 Fair Debt Collection Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-02398",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -39366,6 +39391,15 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-03775",
+"docket_id":65410771,
+"pacer_id":256809,
+"referred":"Donna Phillips Currault",
+"filed":"2022-10-07",
+"judge":"JCZ",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-03777",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Breach of Contract",
@@ -42362,6 +42396,19 @@
 "filed":"2022-12-01",
 "terminated":"2023-03-07",
 "judge":"NJB",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-04732",
+"docket_id":66581864,
+"pacer_id":257953,
+"referred":"Donna Phillips Currault",
+"filed":"2022-12-01",
+"nos":"150 Contract: Recovery/Enforcement",
+"cause":"28:2201 Declaratory Judgment",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"BWA",
 "jsrc":"b"
 },
 {
@@ -46844,6 +46891,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00873",
+"docket_id":66976356,
+"pacer_id":259926,
+"referred":"Donna Phillips Currault",
+"filed":"2023-03-09",
+"terminated":"2024-06-11",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00875",
 "nos":"P.I. : Asbestos",
 "cause":"28:1441 Petition for Removal- Asbestos Litigation",
@@ -47182,6 +47243,20 @@
 "filed":"2023-03-17",
 "terminated":"2024-07-31",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-00976",
+"docket_id":67047311,
+"pacer_id":260073,
+"referred":"Donna Phillips Currault",
+"filed":"2023-03-20",
+"terminated":"2023-03-29",
+"nos":"365 Personal Inj. Prod. Liability",
+"cause":"28:1332 Diversity-Product Liability",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"SM",
 "jsrc":"b"
 },
 {
@@ -50237,6 +50312,20 @@
 "jury":"Defendant",
 "jurisdiction":"Diversity",
 "judge":"WBV",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01702",
+"docket_id":67409470,
+"pacer_id":261019,
+"referred":"Michael North",
+"filed":"2023-05-19",
+"terminated":"2024-02-21",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"DJP",
 "jsrc":"b"
 },
 {
@@ -53472,6 +53561,16 @@
 "jury":"Plaintiff",
 "jurisdiction":"Federal Question",
 "judge":"JCZ",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-02675",
+"docket_id":67628941,
+"pacer_id":262165,
+"referred":"Karen Wells Roby",
+"filed":"2023-07-22",
+"terminated":"2025-06-25",
+"judge":"SM",
 "jsrc":"b"
 },
 {
@@ -57130,6 +57229,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04484",
+"docket_id":67733233,
+"pacer_id":264115,
+"referred":"Michael North",
+"filed":"2023-08-26",
+"terminated":"2023-12-26",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"SSV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04485",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -57553,6 +57666,20 @@
 "jury":"Plaintiff",
 "jurisdiction":"Diversity",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04708",
+"docket_id":67737091,
+"pacer_id":264340,
+"referred":"Janis Van Meerveld",
+"filed":"2023-08-28",
+"terminated":"2024-07-08",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BWA",
 "jsrc":"b"
 },
 {
@@ -59744,6 +59871,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-05703",
+"docket_id":67844527,
+"pacer_id":265409,
+"referred":"Janis Van Meerveld",
+"filed":"2023-09-29",
+"terminated":"2024-05-14",
+"nos":"710 Labor: Fair Standards",
+"cause":"29:201 Fair Labor Standards Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"JCZ",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-05711",
 "docket_id":67846884,
 "pacer_id":265420,
@@ -61405,6 +61546,20 @@
 "filed":"2023-10-21",
 "terminated":"2025-01-30",
 "judge":"JCZ",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-06442",
+"docket_id":67904404,
+"pacer_id":266247,
+"referred":"Eva J. Dossier",
+"filed":"2023-10-22",
+"terminated":"2024-11-22",
+"nos":"751 Labor: Family and Medical Leave Act",
+"cause":"29:2601 Family Medical Leave Act",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"LMA",
 "jsrc":"b"
 },
 {
@@ -63293,6 +63448,19 @@
 "pacer_id":267016,
 "filed":"2023-11-29",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-07122",
+"docket_id":68049968,
+"pacer_id":267018,
+"referred":"Michael North",
+"filed":"2023-11-30",
+"nos":"350 Motor Vehicle",
+"cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"NJB",
 "jsrc":"b"
 },
 {
