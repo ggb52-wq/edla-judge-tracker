@@ -1,4 +1,14 @@
 [
+{"at":"2026-12-31T17:14-06:00","case":"2:25-cv-01462","doc":"92","event":"Pretrial Memorandum","title":"Agee v. Hilton New Orleans, LLC  et al","judge":"SM"},
+{"at":"2026-12-31T17:11-06:00","case":"2:25-cv-02550","doc":"56","event":"Response/Memorandum in Opposition to Motion","title":"Sears v. Slidell City et al","judge":"GGG"},
+{"at":"2026-12-31T17:05-06:00","case":"2:19-cv-10707","doc":"97","event":"Miscellaneous Relief","title":"Coleman et al v. Affordable Care, LLC et al","judge":"MVL"},
+{"at":"2026-12-31T17:02-06:00","case":"2:25-cv-01013","doc":"66","event":"Compel","title":"Sears v. LHC Group, Inc.","judge":"JCZ"},
+{"at":"2026-12-31T17:02-06:00","case":"2:25-cv-00651","doc":"91","event":"Miscellaneous Relief","title":"Marquette Transportation Company Gulf-Inland, LLC v. Arroyo Terminals, LLC, et al","judge":"ASJ"},
+{"at":"2026-12-31T16:58-06:00","case":"2:25-cv-00651","doc":"90","event":"Summary Judgment","title":"Marquette Transportation Company Gulf-Inland, LLC v. Arroyo Terminals, LLC, et al","judge":"ASJ"},
+{"at":"2026-12-31T16:41-06:00","case":"2:22-cv-01271","doc":"330","event":"Attorney Fees","title":"Hutchinson-Harper, et al v. Jefferson Parish School Board, et al","judge":"DJP"},
+{"at":"2026-12-31T16:32-06:00","case":"2:25-cv-01462","doc":"91","event":"Pretrial Memorandum","title":"Agee v. Hilton New Orleans, LLC  et al","judge":"SM"},
+{"at":"2026-12-31T16:31-06:00","case":"2:26-cv-02955","doc":"11","event":"Case Transferred In - District Transfer","title":"Edwards v. State of Louisiana et al","judge":""},
+{"at":"2026-12-31T16:21-06:00","case":"2:25-cv-01049","doc":"89","event":"Response to Motion","title":"In the Matter of LabMar Inland, LLC., et al","judge":"JTM"},
 {"at":"2026-12-31T16:13-06:00","case":"2:26-cv-01082","doc":"13","event":"Set Aside Default","title":"New Orleans City v Alpha Drones USA, Inc.","judge":"SSV"},
 {"at":"2026-12-31T16:11-06:00","case":"2:26-cv-01909","doc":"26","event":"Expedite","title":"Roberts v. Maintenance Dredging I, LLC","judge":"LMA"},
 {"at":"2026-12-31T16:11-06:00","case":"2:26-cv-01349","doc":"30","event":"Letter","title":"Barber v. Day et al","judge":"WJC"},
@@ -2098,9 +2108,5 @@
 {"at":"2026-12-17T22:30-06:00","case":"2:26-cv-02672","doc":"125","event":"Response to Motion","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
 {"at":"2026-12-17T19:12-06:00","case":"2:26-cv-02500","doc":"16","event":"Leave to File Document","title":"In the Matter of STK Line S.A., as Owner, and Eagle Ship Management Co., Ltd., as Operator and Manager, of the M/V TSUNOMINE BULKER","judge":"JCZ"},
 {"at":"2026-12-17T17:37-06:00","case":"2:26-cv-01736","doc":"21","event":"Extension of Time to Answer","title":"Garcia v. United States Department of the Navy","judge":"WBV"},
-{"at":"2026-12-17T17:31-06:00","case":"2:26-cv-00272","doc":"23","event":"Miscellaneous Relief","title":"In the Matter of REC Boats, LLC et al","judge":"WJC"},
-{"at":"2026-12-17T17:29-06:00","case":"2:26-cv-00272","doc":"22","event":"Stipulation","title":"In the Matter of REC Boats, LLC et al","judge":"WJC"},
-{"at":"2026-12-17T17:20-06:00","case":"2:25-cv-02205","doc":"105","event":"Withdraw as Attorney","title":"Fitch v. Anco Insulations, Inc. et al","judge":"WBV"},
-{"at":"2026-12-17T17:15-06:00","case":"2:26-cv-02872","doc":"1","event":"Complaint","title":"Crescent City Brewhouse, Inc. v. United States of America","judge":""},
-{"at":"2026-12-17T17:15-06:00","case":"2:25-cv-02220","doc":"81","event":"Amend/Correct","title":"Blackman v. Mamco Harvey LLC et al","judge":"EEF"}
+{"at":"2026-12-17T17:31-06:00","case":"2:26-cv-00272","doc":"23","event":"Miscellaneous Relief","title":"In the Matter of REC Boats, LLC et al","judge":"WJC"}
 ]
