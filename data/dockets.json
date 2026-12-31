@@ -28189,6 +28189,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00514",
+"docket_id":63121532,
+"pacer_id":252785,
+"referred":"Michael North",
+"filed":"2022-02-28",
+"terminated":"2022-10-03",
+"nos":"791 Labor: E.R.I.S.A.",
+"cause":"29:1132 E.R.I.S.A.-Employee Benefits",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"SSV",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00516",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -44819,6 +44833,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00350",
+"docket_id":66767025,
+"pacer_id":259305,
+"referred":"Michael North",
+"filed":"2023-01-27",
+"terminated":"2024-03-20",
+"judge":"WBV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00356",
 "nos":"Contract: Recovery/Enforcement",
 "cause":"28:1332 Diversity-Breach of Contract",
@@ -45637,6 +45661,20 @@
 "jury":"None",
 "jurisdiction":"Federal Question",
 "judge":"BSL",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-00637",
+"docket_id":66826895,
+"pacer_id":259625,
+"referred":"Donna Phillips Currault",
+"filed":"2023-02-20",
+"terminated":"2023-07-06",
+"nos":"445 Civil Rights: Americans with Disabilities - Employment",
+"cause":"42:2000e Job Discrimination (Employment)",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"GGG",
 "jsrc":"b"
 },
 {
@@ -49017,6 +49055,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01503",
+"docket_id":67325001,
+"pacer_id":260758,
+"referred":"Janis van Meerveld",
+"filed":"2023-05-04",
+"terminated":"2023-12-12",
+"nos":"340 Marine",
+"cause":"46:0688 Marine Personal Injury",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"LMA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01505",
 "nos":"P.I.: Other",
 "cause":"28:1332 Diversity-Personal Injury",
@@ -52021,6 +52073,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02368",
+"docket_id":67567035,
+"pacer_id":261802,
+"referred":"Eva J. Dossier",
+"filed":"2023-07-07",
+"terminated":"2025-01-15",
+"judge":"BSL",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02371",
 "nos":"P.I.: Other",
 "cause":"28:1332 Diversity-Wrongful Death",
@@ -52113,6 +52175,20 @@
 "filed":"2023-07-07",
 "terminated":"2024-06-20",
 "judge":"LMA",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-02398",
+"docket_id":67568824,
+"pacer_id":261832,
+"referred":"Karen Wells Roby",
+"filed":"2023-07-07",
+"terminated":"2024-02-23",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"JCZ",
 "jsrc":"b"
 },
 {
@@ -56236,6 +56312,15 @@
 "cause":"28:1332 Diversity-Insurance Contract",
 "jury":"Plaintiff",
 "jurisdiction":"Diversity",
+"judge":"SM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04285",
+"docket_id":67730156,
+"pacer_id":263916,
+"referred":"Eva J. Dossier",
+"filed":"2023-08-25",
 "judge":"SM",
 "jsrc":"b"
 },
