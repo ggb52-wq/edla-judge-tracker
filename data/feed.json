@@ -168,7 +168,7 @@
 {"at":"2026-12-30T15:37-06:00","case":"2:26-cv-01626","doc":"12","event":"Order Dismissing Case","title":"Hernandez v. General Motors LLC","judge":"JCZ"},
 {"at":"2026-12-30T15:34-06:00","case":"2:65-cv-15463","doc":"108","event":"Substitute Attorney","title":"Smith et al v. St. Tammany Parish School Board et al","judge":""},
 {"at":"2026-12-30T15:34-06:00","case":"2:65-cv-15463","doc":"108","event":"Reopen Case","title":"Smith et al v. St. Tammany Parish School Board et al","judge":""},
-{"at":"2026-12-30T15:28-06:00","case":"2:26-cv-01007","doc":"16","event":"Order on Motion for Summary Judgment","title":"Armstrong v. Westbank Fishing, LLC","judge":""},
+{"at":"2026-12-30T15:28-06:00","case":"2:26-cv-01007","doc":"16","event":"Order on Motion for Summary Judgment","title":"Armstrong v. Westbank Fishing, LLC","judge":"NJB"},
 {"at":"2026-12-30T15:25-06:00","case":"2:65-cv-15463","doc":"1","event":"Remark","title":"Smith et al v. St. Tammany Parish School Board et al","judge":""},
 {"at":"2026-12-30T15:16-06:00","case":"2:18-cv-05238","doc":"102","event":"USCA Order - Other","title":"Plaquemines Parish, et al v. Goodrich Petroleum Company, LLC, et al","judge":"JCZ"},
 {"at":"2026-12-30T15:15-06:00","case":"2:26-cv-02381","doc":"9","event":"Enroll as Counsel of Record","title":"Williams v. G.A.T. Airline Ground Support, Inc. et al","judge":""},
@@ -2186,11 +2186,5 @@
 {"at":"2026-12-17T14:49-06:00","case":"2:26-cv-01850","doc":"35","event":"Order on Motion for Leave to File","title":"Kavanaugh v. Pool Warehouse, LLC","judge":"LMA"},
 {"at":"2026-12-17T14:46-06:00","case":"2:26-cv-02469","doc":"14","event":"Order Dismissing Case","title":"Collins v. American Security Insurance Company","judge":"LMA"},
 {"at":"2026-12-17T14:46-06:00","case":"2:26-cv-00651","doc":"91","event":"Answer to Amended Complaint","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""},
-{"at":"2026-12-17T14:46-06:00","case":"2:26-cv-00651","doc":"91","event":"Answer to Complaint - Notice of Removal","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""},
-{"at":"2026-12-17T14:43-06:00","case":"2:26-cv-02227","doc":"15","event":"~Util - Set/Reset Hearings","title":"Elliott v. Sun Finance Co. LLC","judge":"LMA"},
-{"at":"2026-12-17T14:43-06:00","case":"2:26-cv-02227","doc":"15","event":"Order","title":"Elliott v. Sun Finance Co. LLC","judge":"LMA"},
-{"at":"2026-12-17T14:37-06:00","case":"2:26-cv-02849","doc":"","event":"Text Order","title":"PT Persianran Pasifik Bersaudara v. Dampskibsselskabet Norden AS","judge":"BSL"},
-{"at":"2026-12-17T14:34-06:00","case":"2:26-cv-01435","doc":"35","event":"Transcript","title":"Custodio v. Young Audiences Charter Association, et al","judge":"SSV"},
-{"at":"2026-12-17T14:34-06:00","case":"2:22-cv-01271","doc":"329","event":"Judgment","title":"Hutchinson-Harper, et al v. Jefferson Parish School Board, et al","judge":"DJP"},
-{"at":"2026-12-17T14:30-06:00","case":"2:26-cv-00199","doc":"58","event":"Transcript","title":"P.A. v. St. Tammany Parish School Board et al","judge":"ASJ"}
+{"at":"2026-12-17T14:46-06:00","case":"2:26-cv-00651","doc":"91","event":"Answer to Complaint - Notice of Removal","title":"Raymond v. Taylor-Seidenbach, Inc. et al","judge":""}
 ]
