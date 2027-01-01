@@ -1,17 +1,18 @@
 {
- "updated": "2026-12-31T23:59Z",
+ "updated": "2027-01-01T07:38Z",
  "lead": {
-  "title": "Statutory thresholds dominate this week",
-  "dek": "The court repeatedly applied narrow statutory or pleading standards to decide motions, from due‑process dismissals to arbitration and insurance coverage.",
+  "title": "Due process dismissals and summary‑judgment standards dominate",
+  "dek": "The week’s rulings cluster around the court’s strict procedural thresholds for dismissals, summary judgment and jurisdictional authority.",
   "paragraphs": [
-   "In Norris et al v. Jefferson Parish School Board [1], the court granted the defendant’s motion to dismiss with prejudice. It applied the narrow statutory review under La. R.S. §17:416, holding reversal is only possible when the board fails to consider any relevant evidence. Finding the hearing officer considered mitigating evidence and the board complied with statutory minimum expulsion, the court concluded the plaintiffs did not plausibly allege such a failure.",
-   "In Armstrong v. Westbank Fishing, LLC [2], the court denied summary judgment because genuine issues of material fact existed regarding the signing of the seaman’s release. The decision relied on the Fifth Circuit’s heightened burden for enforcing such releases, noting the plaintiff signed days after a stabbing without advice and alleged deception. By contrast, in Chetta‑Faulkner v. Allied Trust Insurance Company [3], the court granted summary judgment, finding no genuine dispute of material fact that the policy’s Limited Water Back‑Up endorsement covered the damage.",
-   "In Comb et al v. Anadarko U.S. Offshore Corporation [4], the court denied a motion to remand, preserving federal jurisdiction under OCSLA despite a diversity issue, applying the statutory grant of original jurisdiction and Fifth Circuit precedent. Similarly, in Carlos et al v. Grand Isle Shipyard, LLC [7], the court compelled arbitration under the FAA, interpreting a narrow clause to cover the tax‑fraud claim as arising from employment. Both rulings illustrate the court’s reliance on precise statutory language to determine jurisdiction and arbitrability."
+   "In Norris et al v. Jefferson Parish School Board [1], the court granted the defendant’s motion to dismiss and dismissed all claims with prejudice. The court applied the narrow statutory review under La. R.S. §17:416, finding the plaintiffs failed to plausibly allege that the board omitted relevant evidence. It also held amendment futile because the deficiencies were legal, not factual, and the Open Meetings claim was perempted.",
+   "In Chetta‑Faulkner v. Allied Trust Insurance Co. [2], the court granted summary judgment because no genuine dispute of material fact existed regarding coverage under the Limited Water Back‑Up endorsement. By contrast, in Armstrong v. Westbank Fishing, LLC [3] the court denied summary judgment, finding genuine issues of fact about the voluntariness and adequacy of the seaman’s release. The contrasting outcomes illustrate the court’s reliance on the presence or absence of factual disputes to apply Rule 56(a).",
+   "In Comb et al v. Anadarko U.S. Offshore Corp. [4], the court denied a motion to remand, holding that OCSLA jurisdiction persists independent of diversity under 43 U.S.C. §1349(b) and Barker v. Hercules Offshore. In Carlos et al v. Grand Isle Shipyard, LLC [7], the court compelled arbitration and stayed the tax‑fraud claim, applying the FAA’s limited inquiry and the Ortiguerra test to determine that the claim fell within the employment arbitration clause. Both decisions show the court’s reliance on statutory grants of jurisdiction and the narrow FAA analysis.",
+   "In Lycee Francais International De La Louisiane v. Zaghia [5], the court denied a Rule 11 and 28 U.S.C. §1927 sanctions motion, finding the plaintiff failed to meet the safe‑harbor period and did not show clear and convincing evidence of bad‑faith conduct. In Caldwell v. Einstein Charter School [6], the court granted a Rule 12(b)(6) dismissal with prejudice, applying the Twombly‑Iqbal plausibility standard and finding the retaliation claim temporally too remote. The rulings demonstrate the court’s strict enforcement of pleading and sanctions standards."
   ],
   "keys": [
    "2:26-cv-01575|26",
-   "2:26-cv-01007|16",
    "2:26-cv-01292|22",
+   "2:26-cv-01007|16",
    "2:24-cv-01834|342",
    "2:26-cv-02109|70",
    "2:26-cv-00247|33",
@@ -23,16 +24,16 @@
   "from": "2026-12-28",
   "to": "2026-12-30",
   "model": "openai/gpt-oss-120b",
-  "written": "2026-12-31",
+  "written": "2027-01-01",
   "v": 4,
-  "sig": "5eebd760e8bf"
+  "sig": "36f1b28e3f85"
  },
  "usage": {
-  "2026-12-24": 24,
   "2026-12-25": 7,
   "2026-12-29": 8,
   "2026-12-30": 11,
-  "2026-12-31": 11
+  "2026-12-31": 11,
+  "2027-01-01": 2
  },
  "items": {
   "2:26-cv-02929|4": {
