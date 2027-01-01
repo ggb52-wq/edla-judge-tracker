@@ -1,4 +1,5 @@
 [
+{"at":"2027-01-01T13:30-06:00","case":"2:26-cv-02900","doc":"4","event":"Appear Pro Hac Vice","title":"Lara v. U.S. Department of Homeland Security et al","judge":""},
 {"at":"2026-12-31T22:26-06:00","case":"2:19-cv-10707","doc":"98","event":"Withdraw Document","title":"Coleman et al v. Affordable Care, LLC et al","judge":"MVL"},
 {"at":"2026-12-31T20:59-06:00","case":"2:26-cv-00787","doc":"58","event":"Extension of Time to Answer","title":"Hardy v. Hammond City et al","judge":"GGG"},
 {"at":"2026-12-31T18:08-06:00","case":"2:26-cv-02367","doc":"16","event":"Amend/Correct","title":"Williams et al v. Den Lounge, L.L.C. et al","judge":"DJP"},
@@ -1963,11 +1964,5 @@
 {"at":"2026-12-18T14:28-06:00","case":"2:26-cv-01900","doc":"20","event":"Vacate","title":"Berry v. Woodfork","judge":"SM"},
 {"at":"2026-12-18T14:27-06:00","case":"2:26-cv-02109","doc":"59","event":"Reconsideration","title":"Lycee Francais International De La Louisiane v. Zaghia","judge":"BWA"},
 {"at":"2026-12-18T14:27-06:00","case":"2:26-cv-01162","doc":"13","event":"Response to Order to Show Cause","title":"Kennedy v. Coca-Cola Bottling Company United, Inc","judge":"ILRL"},
-{"at":"2026-12-18T14:26-06:00","case":"2:26-cv-02672","doc":"128","event":"Answer to Complaint","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
-{"at":"2026-12-18T14:24-06:00","case":"2:23-cv-01395","doc":"126","event":"Dismiss","title":"Peralta v. Supreme Offshore Services, Inc. et al","judge":"DJP"},
-{"at":"2026-12-18T14:17-06:00","case":"2:25-cv-02186","doc":"14","event":"Set Hearings","title":"In re PBC Management, LLC et al","judge":"GGG"},
-{"at":"2026-12-18T14:17-06:00","case":"2:25-cv-02186","doc":"14","event":"Order","title":"In re PBC Management, LLC et al","judge":"GGG"},
-{"at":"2026-12-18T14:11-06:00","case":"2:26-cv-02150","doc":"18","event":"Extension of Deadlines","title":"Darlak v. Woodfork et al","judge":""},
-{"at":"2026-12-18T14:11-06:00","case":"2:26-cv-01282","doc":"14","event":"Set Hearings","title":"Crockerham v. Penske Logistics LLC","judge":""},
-{"at":"2026-12-18T14:11-06:00","case":"2:26-cv-01282","doc":"14","event":"Order","title":"Crockerham v. Penske Logistics LLC","judge":""}
+{"at":"2026-12-18T14:26-06:00","case":"2:26-cv-02672","doc":"128","event":"Answer to Complaint","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"}
 ]
