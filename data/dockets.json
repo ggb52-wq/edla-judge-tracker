@@ -37201,6 +37201,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-02992",
+"docket_id":64929922,
+"pacer_id":255853,
+"referred":"Dana Douglas",
+"filed":"2022-08-29",
+"terminated":"2022-10-12",
+"nos":"110 Insurance",
+"cause":"09:0205 - Enforcement of Foreign Arbitral Awards",
+"jury":"Defendant",
+"jurisdiction":"Federal Question",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-02994",
 "nos":"Personal Property: Other",
 "cause":"46:30504 Exoneration from or Limitation of Liability",
@@ -37761,6 +37775,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-03171",
+"docket_id":65011404,
+"pacer_id":256097,
+"referred":"Karen Wells Roby",
+"filed":"2022-09-08",
+"terminated":"2024-02-26",
+"nos":"340 Marine",
+"cause":"46:30104 Marine Personal Injury",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"JCZ",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-03174",
 "docket_id":65020855,
 "pacer_id":256103,
@@ -38014,6 +38042,20 @@
 "jury":"None",
 "jurisdiction":"Federal Question",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-03285",
+"docket_id":65350387,
+"pacer_id":256240,
+"referred":"Michael North",
+"filed":"2022-09-15",
+"terminated":"2023-04-04",
+"nos":"120 Contract: Marine",
+"cause":"28:2201 Declaratory Judgment",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"WBV",
 "jsrc":"b"
 },
 {
@@ -40815,6 +40857,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-04245",
+"docket_id":65640042,
+"pacer_id":257351,
+"referred":"Michael North",
+"filed":"2022-10-27",
+"terminated":"2024-10-03",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-04247",
 "docket_id":65640341,
 "pacer_id":257352,
@@ -43026,6 +43082,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-05031",
+"docket_id":66614530,
+"pacer_id":258274,
+"referred":"Janis Van Meerveld",
+"filed":"2022-12-06",
+"terminated":"2024-03-05",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-05038",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -44145,6 +44211,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-05483",
+"docket_id":66684346,
+"pacer_id":258766,
+"referred":"Donna Phillips Currault",
+"filed":"2022-12-27",
+"terminated":"2023-04-25",
+"nos":"190 Contract: Other",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-05494",
 "nos":"Prisoner Petitions (Prison Condition)",
 "cause":"42:1983 Prisoner Civil Rights",
@@ -44847,6 +44927,20 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"BWA",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-00180",
+"docket_id":66730510,
+"pacer_id":259074,
+"referred":"Michael North",
+"filed":"2023-01-13",
+"terminated":"2025-11-07",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"SSV",
 "jsrc":"b"
 },
 {
@@ -47063,6 +47157,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00852",
+"docket_id":66973035,
+"pacer_id":259906,
+"referred":"Karen Wells Roby",
+"filed":"2023-03-08",
+"terminated":"2023-12-08",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00855",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -48884,6 +48992,20 @@
 "filed":"2023-04-20",
 "terminated":"2023-06-30",
 "judge":"SM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01316",
+"docket_id":67229458,
+"pacer_id":260517,
+"referred":"Michael North",
+"filed":"2023-04-20",
+"terminated":"2024-06-17",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BWA",
 "jsrc":"b"
 },
 {
@@ -50781,6 +50903,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01768",
+"docket_id":67425380,
+"pacer_id":261110,
+"referred":"Michael North",
+"filed":"2023-05-25",
+"terminated":"2024-01-02",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"SSV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01770",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -51257,6 +51393,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-01844",
+"docket_id":67464217,
+"pacer_id":261194,
+"referred":"Michael North",
+"filed":"2023-06-01",
+"terminated":"2024-11-13",
+"nos":"340 Marine",
+"cause":"28:1333 Admiralty",
+"jury":"Defendant",
+"jurisdiction":"Federal Question",
+"judge":"SSV",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-01845",
 "nos":"Real Property: Other",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -51269,6 +51419,20 @@
 "pacer_id":261195,
 "filed":"2023-06-01",
 "terminated":"2023-08-25",
+"judge":"SM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01846",
+"docket_id":67464455,
+"pacer_id":261196,
+"referred":"Karen Wells Roby",
+"filed":"2023-06-01",
+"terminated":"2023-07-21",
+"nos":"190 Contract: Other",
+"cause":"28:1332 Diversity-Contract Dispute",
+"jury":"None",
+"jurisdiction":"Diversity",
 "judge":"SM",
 "jsrc":"b"
 },
@@ -53826,6 +53990,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02643",
+"docket_id":67624778,
+"pacer_id":262110,
+"referred":"Eva J. Dossier",
+"filed":"2023-07-20",
+"terminated":"2024-04-24",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02648",
 "nos":"Civil Rights: Jobs",
 "cause":"28:1332 Diversity-Employment Discrimination",
@@ -54630,6 +54808,20 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"GGG",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-03010",
+"docket_id":67659979,
+"pacer_id":262572,
+"referred":"Michael North",
+"filed":"2023-08-01",
+"terminated":"2024-02-20",
+"nos":"710 Labor: Fair Standards",
+"cause":"29:201 Fair Labor Standards Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
@@ -57568,6 +57760,20 @@
 "filed":"2023-08-25",
 "terminated":"2024-03-26",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04423",
+"docket_id":67732865,
+"pacer_id":264054,
+"referred":"Karen Wells Roby",
+"filed":"2023-08-25",
+"terminated":"2024-03-08",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"JTM",
 "jsrc":"b"
 },
 {

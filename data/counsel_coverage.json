@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T15:10-06:00",
+ "updated": "2027-01-01T15:25-06:00",
  "tracked": {
   "total": 8389,
   "with_attorney": 6205,
@@ -8,7 +8,7 @@
   "with_defense_counsel": 4927,
   "with_both": 4200,
   "with_firm": 1549,
-  "pro_se_cases": 100,
+  "pro_se_cases": 101,
   "by_method": {
    "docket_text": 1220,
    "courtlistener_parties": 61,
@@ -80,7 +80,7 @@
   "with_defense_counsel": 5108,
   "with_both": 4333,
   "with_firm": 1839,
-  "pro_se_cases": 116,
+  "pro_se_cases": 117,
   "by_method": {
    "docket_text": 1362,
    "courtlistener_parties": 68,
@@ -191,5 +191,5 @@
   "new_items": "2027-01-01"
  },
  "opinion_texts_read": 8765,
- "cl_calls_24h": 30
+ "cl_calls_24h": 27
 }
