@@ -51413,7 +51413,7 @@
 ],
 "docket_id":67483487,
 "judge":"BSL",
-"seen":"2026-10-31",
+"seen":"2027-01-01",
 "pacer_id":261280
 },
 {
@@ -96896,7 +96896,7 @@
 "Phelps Dunbar LLP",
 "Through Its Registered Agent, ZenBusiness, Inc."
 ],
-"seen":"2026-12-30"
+"seen":"2027-01-01"
 },
 {
 "case":"2:25-cv-00652",
@@ -107537,7 +107537,7 @@
 ],
 "docket_id":71206142,
 "judge":"BSL",
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":274534
 },
 {
@@ -110123,7 +110123,7 @@
 "Pontchartrain Partners, LLC",
 "Siemens Financial Services, Inc."
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:25-cv-02026",
@@ -111497,10 +111497,14 @@
 "case":"2:25-cv-02173",
 "docket_id":71721745,
 "pacer_id":275172,
-"referred":"Michael North",
+"referred":"Michael B. North",
 "filed":"2025-10-22",
 "judge":"EEF",
-"jsrc":"b"
+"parties":[
+"RPM Pizza NOLA, LLC",
+"Wells"
+],
+"seen":"2027-01-01"
 },
 {
 "case":"2:25-cv-02176",
@@ -111716,7 +111720,7 @@
 "Guidry",
 "Martin"
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:25-cv-02196",
@@ -113416,7 +113420,7 @@
 "docket_id":71949103,
 "pacer_id":275476,
 "filed":"2025-11-21",
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:25-cv-02369",
@@ -113618,7 +113622,7 @@
 "USAA General Indemnity Company"
 ],
 "docket_id":71961653,
-"seen":"2026-12-17",
+"seen":"2027-01-01",
 "pacer_id":275503
 },
 {
@@ -120414,7 +120418,7 @@
 "Taylor-Seidenbach, Inc."
 ],
 "docket_id":73079561,
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":276830
 },
 {
@@ -122925,7 +122929,7 @@
 ],
 "docket_id":73305803,
 "judge":"ASJ",
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":277297
 },
 {
@@ -123770,7 +123774,7 @@
 "Frisard Jr",
 "United States of America"
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:26-cv-01060",
@@ -124444,7 +124448,7 @@
 "United States",
 "Wiggins"
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:26-cv-01141",
@@ -125512,7 +125516,7 @@
 "Turner",
 "VA Medical Center"
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:26-cv-01277",
@@ -127837,7 +127841,7 @@
 "Stipe",
 "Westcott"
 ],
-"seen":"2026-12-30"
+"seen":"2027-01-01"
 },
 {
 "case":"2:26-cv-01536",
@@ -128770,7 +128774,7 @@
 ],
 "docket_id":73682663,
 "judge":"ASJ",
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":278190
 },
 {
@@ -130446,7 +130450,7 @@
 "Pool Warehouse, LLC"
 ],
 "docket_id":74685030,
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":278493
 },
 {
@@ -131329,7 +131333,7 @@
 "Douglass",
 "Social Security Administration"
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:26-cv-01943",
@@ -132137,7 +132141,7 @@
 "Most & Associates"
 ],
 "docket_id":74782830,
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "referred":"Janis Van Meerveld",
 "judge":"EEF",
 "pacer_id":278765
@@ -133690,7 +133694,7 @@
 ],
 "docket_id":74910260,
 "judge":"ASJ",
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":279036
 },
 {
@@ -135073,7 +135077,7 @@
 ],
 "docket_id":74988923,
 "judge":"ASJ",
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "pacer_id":279283
 },
 {
@@ -136625,7 +136629,7 @@
 ],
 "docket_id":75118743,
 "judge":"WBV",
-"seen":"2026-12-31",
+"seen":"2027-01-01",
 "nos":"340 Marine",
 "cause":"28:1333 Property Damage",
 "jury":"None",
@@ -139410,7 +139414,7 @@
 "Bordenave",
 "Milton"
 ],
-"seen":"2026-12-31"
+"seen":"2027-01-01"
 },
 {
 "case":"2:26-cv-02941",
@@ -139479,7 +139483,31 @@
 ],
 "docket_id":75594235,
 "judge":"JTM",
-"seen":"2026-12-31"
+"seen":"2027-01-01"
+},
+{
+"case":"2:26-cv-02953",
+"referred":"Eva J. Dossier",
+"filed":"2026-12-31",
+"parties":[
+"Carter",
+"Louisiana Department of Probation and Parole"
+],
+"docket_id":75596035,
+"judge":"DJP",
+"seen":"2027-01-01"
+},
+{
+"case":"2:26-cv-02955",
+"referred":"Janis Van Meerveld",
+"filed":"2026-12-31",
+"parties":[
+"Edwards",
+"State of Louisiana"
+],
+"docket_id":75596207,
+"judge":"CJB",
+"seen":"2027-01-01"
 },
 {
 "case":"2:65-cv-15556",
