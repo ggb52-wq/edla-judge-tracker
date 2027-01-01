@@ -1,19 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T13:56-06:00",
+ "updated": "2027-01-01T14:11-06:00",
  "tracked": {
   "total": 8374,
   "with_attorney": 6187,
   "with_plaintiff_counsel": 5444,
   "with_defense_counsel": 4911,
   "with_both": 4191,
-  "with_firm": 1544,
+  "with_firm": 1545,
   "pro_se_cases": 100,
   "by_method": {
    "docket_text": 1181,
    "courtlistener_parties": 60,
    "ia_docket_json": 0,
-   "document_signature": 797,
+   "document_signature": 798,
    "civil_cover_sheet": 13,
    "opinion_text": 0,
    "contribution": 0,
@@ -23,7 +23,7 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3135,
+    "relationships": 3134,
     "cases": 594
    },
    "courtlistener_parties": {
@@ -35,7 +35,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2108,
+    "relationships": 2109,
     "cases": 201
    },
    "civil_cover_sheet": {
@@ -59,13 +59,13 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28450,
+    "relationships": 28447,
     "cases": 3771
    }
   },
   "structured_cases": 5161,
   "docket_text_cases": 1181,
-  "signature_cases": 797,
+  "signature_cases": 798,
   "supplemental_cases": 909,
   "pro_se_only": 35,
   "no_information": 0,
@@ -79,13 +79,13 @@
   "with_plaintiff_counsel": 5717,
   "with_defense_counsel": 5092,
   "with_both": 4324,
-  "with_firm": 1834,
+  "with_firm": 1835,
   "pro_se_cases": 116,
   "by_method": {
    "docket_text": 1323,
    "courtlistener_parties": 67,
    "ia_docket_json": 140,
-   "document_signature": 1043,
+   "document_signature": 1044,
    "civil_cover_sheet": 14,
    "opinion_text": 1,
    "contribution": 0,
@@ -95,7 +95,7 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3371,
+    "relationships": 3370,
     "cases": 596
    },
    "courtlistener_parties": {
@@ -107,7 +107,7 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3429,
+    "relationships": 3430,
     "cases": 378
    },
    "civil_cover_sheet": {
@@ -131,13 +131,13 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28450,
+    "relationships": 28447,
     "cases": 3771
    }
   },
   "structured_cases": 5303,
   "docket_text_cases": 1323,
-  "signature_cases": 1043,
+  "signature_cases": 1044,
   "supplemental_cases": 911,
   "pro_se_only": 42,
   "no_information": 1124,
@@ -185,8 +185,8 @@
   "listed": 5660,
   "docket_json": 857,
   "pdfs_read": 2936,
-  "storage_pdfs": 97,
-  "ocr_pages": 950,
+  "storage_pdfs": 99,
+  "ocr_pages": 954,
   "full_list": "2026-12-31",
   "new_items": "2027-01-01"
  },
