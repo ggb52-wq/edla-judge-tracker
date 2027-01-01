@@ -29078,6 +29078,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00766",
+"docket_id":63186132,
+"pacer_id":253108,
+"referred":"Michael North",
+"filed":"2022-03-24",
+"terminated":"2022-06-10",
+"nos":"443 Civil Rights: Accommodations",
+"cause":"42:3601 Fair Housing Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"SM",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00772",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -31502,6 +31516,20 @@
 "filed":"2022-05-12",
 "terminated":"2022-06-23",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-01315",
+"docket_id":63306212,
+"pacer_id":253839,
+"referred":"Michael North",
+"filed":"2022-05-12",
+"terminated":"2023-04-12",
+"nos":"890 Other Statutory Actions",
+"cause":"28:1335 Interpleader Action",
+"jury":"Defendant",
+"jurisdiction":"Federal Question",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
@@ -37647,6 +37675,20 @@
 "filed":"2022-09-08",
 "terminated":"2023-05-17",
 "judge":"GGG",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-03174",
+"docket_id":65020855,
+"pacer_id":256103,
+"referred":"Michael North",
+"filed":"2022-09-08",
+"terminated":"2023-07-28",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"CJB",
 "jsrc":"b"
 },
 {
@@ -54675,6 +54717,15 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-03114",
+"docket_id":67663754,
+"pacer_id":262637,
+"referred":"Donna Phillips Currault",
+"filed":"2023-08-03",
+"judge":"DJP",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-03115",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -56064,6 +56115,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-03682",
+"docket_id":67706906,
+"pacer_id":263290,
+"referred":"Michael North",
+"filed":"2023-08-18",
+"terminated":"2024-05-07",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"DJP",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-03709",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -56134,6 +56199,20 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-03759",
+"docket_id":67707844,
+"pacer_id":263367,
+"referred":"Michael North",
+"filed":"2023-08-19",
+"terminated":"2024-05-20",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"LMA",
 "jsrc":"b"
 },
 {
@@ -57464,6 +57543,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04533",
+"docket_id":67733741,
+"pacer_id":264164,
+"referred":"Donna Phillips Currault",
+"filed":"2023-08-27",
+"terminated":"2023-12-22",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"ILRL",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04536",
 "docket_id":67733738,
 "pacer_id":264167,
@@ -57869,6 +57962,20 @@
 "filed":"2023-08-28",
 "terminated":"2024-11-20",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04752",
+"docket_id":67737883,
+"pacer_id":264383,
+"referred":"Donna Phillips Currault",
+"filed":"2023-08-28",
+"terminated":"2023-12-15",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"CJB",
 "jsrc":"b"
 },
 {

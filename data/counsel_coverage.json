@@ -1,30 +1,30 @@
 {
  "v": 1,
- "updated": "2026-12-31T23:43-06:00",
+ "updated": "2026-12-31T23:58-06:00",
  "tracked": {
-  "total": 8346,
-  "with_attorney": 6152,
-  "with_plaintiff_counsel": 5418,
-  "with_defense_counsel": 4880,
-  "with_both": 4168,
+  "total": 8364,
+  "with_attorney": 6176,
+  "with_plaintiff_counsel": 5435,
+  "with_defense_counsel": 4901,
+  "with_both": 4183,
   "with_firm": 1543,
   "pro_se_cases": 100,
   "by_method": {
-   "docket_text": 1121,
-   "courtlistener_parties": 58,
+   "docket_text": 1161,
+   "courtlistener_parties": 59,
    "ia_docket_json": 0,
    "document_signature": 796,
-   "civil_cover_sheet": 12,
+   "civil_cover_sheet": 13,
    "opinion_text": 0,
    "contribution": 0,
    "mdl_page": 0,
-   "case_report": 896,
+   "case_report": 897,
    "westlaw_docket": 5139
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3043,
-    "cases": 561
+    "relationships": 3104,
+    "cases": 584
    },
    "courtlistener_parties": {
     "relationships": 678,
@@ -35,8 +35,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2113,
-    "cases": 207
+    "relationships": 2108,
+    "cases": 203
    },
    "civil_cover_sheet": {
     "relationships": 3,
@@ -55,48 +55,48 @@
     "cases": 0
    },
    "case_report": {
-    "relationships": 115,
+    "relationships": 116,
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28485,
-    "cases": 3783
+    "relationships": 28463,
+    "cases": 3775
    }
   },
   "structured_cases": 5161,
-  "docket_text_cases": 1121,
+  "docket_text_cases": 1161,
   "signature_cases": 796,
-  "supplemental_cases": 907,
+  "supplemental_cases": 909,
   "pro_se_only": 35,
   "no_information": 0,
-  "awaiting": 2159,
-  "relationships": 40183,
-  "relationships_low": 410
+  "awaiting": 2153,
+  "relationships": 40251,
+  "relationships_low": 409
  },
  "all": {
-  "total": 9810,
-  "with_attorney": 6474,
-  "with_plaintiff_counsel": 5691,
-  "with_defense_counsel": 5061,
-  "with_both": 4301,
+  "total": 9828,
+  "with_attorney": 6498,
+  "with_plaintiff_counsel": 5708,
+  "with_defense_counsel": 5082,
+  "with_both": 4316,
   "with_firm": 1833,
   "pro_se_cases": 116,
   "by_method": {
-   "docket_text": 1263,
-   "courtlistener_parties": 65,
+   "docket_text": 1303,
+   "courtlistener_parties": 66,
    "ia_docket_json": 140,
    "document_signature": 1042,
-   "civil_cover_sheet": 13,
+   "civil_cover_sheet": 14,
    "opinion_text": 1,
    "contribution": 0,
    "mdl_page": 0,
-   "case_report": 896,
+   "case_report": 897,
    "westlaw_docket": 5139
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3279,
-    "cases": 563
+    "relationships": 3340,
+    "cases": 586
    },
    "courtlistener_parties": {
     "relationships": 757,
@@ -107,8 +107,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3434,
-    "cases": 384
+    "relationships": 3429,
+    "cases": 380
    },
    "civil_cover_sheet": {
     "relationships": 3,
@@ -127,23 +127,23 @@
     "cases": 0
    },
    "case_report": {
-    "relationships": 115,
+    "relationships": 116,
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28485,
-    "cases": 3783
+    "relationships": 28463,
+    "cases": 3775
    }
   },
   "structured_cases": 5303,
-  "docket_text_cases": 1263,
+  "docket_text_cases": 1303,
   "signature_cases": 1042,
-  "supplemental_cases": 909,
+  "supplemental_cases": 911,
   "pro_se_only": 42,
   "no_information": 1124,
-  "awaiting": 2170,
-  "relationships": 45585,
-  "relationships_low": 953
+  "awaiting": 2164,
+  "relationships": 45653,
+  "relationships_low": 952
  },
  "sweeps": {
   "recent": {
@@ -154,7 +154,7 @@
    "last_recent": "2026-12-31"
   },
   "added": {
-   "pages": 59,
+   "pages": 61,
    "started": "2026-12-19",
    "finished": null,
    "in_progress": true
@@ -185,8 +185,8 @@
   "listed": 5657,
   "docket_json": 857,
   "pdfs_read": 2935,
-  "storage_pdfs": 92,
-  "ocr_pages": 947,
+  "storage_pdfs": 94,
+  "ocr_pages": 950,
   "full_list": "2026-12-31",
   "new_items": "2026-12-31"
  },
