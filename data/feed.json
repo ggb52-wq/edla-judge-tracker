@@ -1897,17 +1897,5 @@
 {"at":"2026-12-18T16:01-06:00","case":"2:26-cv-02857","doc":"5","event":"Set Hearings","title":"Nabor v. Safepoint Insurance Company","judge":"SM"},
 {"at":"2026-12-18T16:01-06:00","case":"2:26-cv-02857","doc":"5","event":"Order","title":"Nabor v. Safepoint Insurance Company","judge":"SM"},
 {"at":"2026-12-18T15:59-06:00","case":"2:23-cv-00987","doc":"193","event":"Notice of Appearance","title":"Inclusive Louisiana et al v. St. James Parish et al","judge":"CJB"},
-{"at":"2026-12-18T15:58-06:00","case":"2:25-cv-00631","doc":"156","event":"Order on Motion for Extension of Time to File Response/Reply","title":"Vogel v. 1 Percent Lists Franchises, LLC et al","judge":"SSV"},
-{"at":"2026-12-18T15:53-06:00","case":"2:26-cv-01435","doc":"38","event":"Order on Motion for Leave to File","title":"Custodio v. Young Audiences Charter Association, et al","judge":"SSV"},
-{"at":"2026-12-18T15:50-06:00","case":"2:26-cv-01435","doc":"37","event":"Order on Motion to Expedite","title":"Custodio v. Young Audiences Charter Association, et al","judge":"SSV"},
-{"at":"2026-12-18T15:50-06:00","case":"2:26-cv-00533","doc":"18","event":"Order Dismissing Case","title":"Cammilleri v. Ion Insurance Company, Inc.","judge":""},
-{"at":"2026-12-18T15:48-06:00","case":"2:26-cv-01166","doc":"14","event":"Order on Motion to Dismiss Case","title":"Hodges v. Experian Information Solutions, Inc.","judge":"CJB"},
-{"at":"2026-12-18T15:46-06:00","case":"2:26-cv-02651","doc":"8","event":"Extension of Time to Answer","title":"Godfrey v. Dave and Busters of Louisiana Inc.","judge":"SSV"},
-{"at":"2026-12-18T15:46-06:00","case":"2:26-cv-01134","doc":"15","event":"Order on Motion to Dismiss","title":"Arneson v. Wal-Mart Inc et al","judge":"CJB"},
-{"at":"2026-12-18T15:43-06:00","case":"2:26-cv-00654","doc":"99","event":"Summons Issued","title":"McNair, III et al v. Taylor-Seidenbach, Inc. et al","judge":"CJB"},
-{"at":"2026-12-18T15:42-06:00","case":"2:26-cv-00654","doc":"98","event":"Amended Complaint","title":"McNair, III et al v. Taylor-Seidenbach, Inc. et al","judge":"CJB"},
-{"at":"2026-12-18T15:41-06:00","case":"2:26-cv-02672","doc":"130","event":"Memorandum","title":"In the Matter of Nave Shipping S.A.","judge":"WBV"},
-{"at":"2026-12-18T15:40-06:00","case":"2:26-cv-02804","doc":"3","event":"Statement of Corporate Disclosure","title":"Nolden, Jr. v. Mack Trucks Inc et al","judge":""},
-{"at":"2026-12-18T15:40-06:00","case":"2:25-cv-00631","doc":"155","event":"~Util - Terminate Motions","title":"Vogel v. 1 Percent Lists Franchises, LLC et al","judge":"SSV"},
-{"at":"2026-12-18T15:40-06:00","case":"2:25-cv-00631","doc":"155","event":"Order Adopting Report and Recommendations","title":"Vogel v. 1 Percent Lists Franchises, LLC et al","judge":"SSV"}
+{"at":"2026-12-18T15:58-06:00","case":"2:25-cv-00631","doc":"156","event":"Order on Motion for Extension of Time to File Response/Reply","title":"Vogel v. 1 Percent Lists Franchises, LLC et al","judge":"SSV"}
 ]
