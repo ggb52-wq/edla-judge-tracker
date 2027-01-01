@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T14:11-06:00",
+ "updated": "2027-01-01T14:40-06:00",
  "tracked": {
   "total": 8374,
   "with_attorney": 6187,
@@ -190,6 +190,6 @@
   "full_list": "2026-12-31",
   "new_items": "2027-01-01"
  },
- "opinion_texts_read": 8762,
+ "opinion_texts_read": 8765,
  "cl_calls_24h": 29
 }
