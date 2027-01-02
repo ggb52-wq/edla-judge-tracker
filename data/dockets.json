@@ -25779,6 +25779,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00001",
+"docket_id":61656262,
+"pacer_id":252122,
+"referred":"Donna Phillips Currault",
+"filed":"2022-01-01",
+"terminated":"2022-07-18",
+"nos":"791 Labor: E.R.I.S.A.",
+"cause":"29:1132 E.R.I.S.A.-Employee Benefits",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00003",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -32295,6 +32309,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-01512",
+"docket_id":63342165,
+"pacer_id":254056,
+"referred":"Janis Van Meerveld",
+"filed":"2022-05-26",
+"terminated":"2022-10-17",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-01517",
 "nos":"Other Statutory Actions",
 "cause":"28:1331 Fed. Question: Tort Action",
@@ -37267,6 +37295,19 @@
 "filed":"2022-08-24",
 "terminated":"2023-03-21",
 "judge":"JCZ",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-02991",
+"docket_id":64929639,
+"pacer_id":255852,
+"referred":"Janis van Meerveld",
+"filed":"2022-08-29",
+"nos":"440 Civil Rights: Other",
+"cause":"42:1983 Civil Rights Act",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
@@ -44868,6 +44909,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-00126",
+"docket_id":66712236,
+"pacer_id":259022,
+"referred":"Karen Wells Roby",
+"filed":"2023-01-10",
+"terminated":"2023-05-19",
+"nos":"540 Mandamus & Other",
+"cause":"28:1361 Petition for Writ of Mandamus",
+"jury":"None",
+"jurisdiction":"U.S. Government Defendant",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-00131",
 "docket_id":66710987,
 "pacer_id":259014,
@@ -50132,6 +50187,20 @@
 "filed":"2023-05-04",
 "terminated":"2023-07-24",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-01530",
+"docket_id":67333456,
+"pacer_id":260788,
+"referred":"Karen Wells Roby",
+"filed":"2023-05-05",
+"terminated":"2023-08-30",
+"nos":"791 Labor: E.R.I.S.A.",
+"cause":"29:1132 E.R.I.S.A.-Employee Benefits",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"WBV",
 "jsrc":"b"
 },
 {
@@ -58223,6 +58292,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04534",
+"docket_id":67733740,
+"pacer_id":264165,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-27",
+"terminated":"2023-11-03",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04536",
 "docket_id":67733738,
 "pacer_id":264167,
@@ -58414,6 +58497,20 @@
 "jury":"Both",
 "jurisdiction":"Diversity",
 "judge":"DJP",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04578",
+"docket_id":67734011,
+"pacer_id":264209,
+"referred":"Karen Wells Roby",
+"filed":"2023-08-27",
+"terminated":"2024-02-20",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"CJB",
 "jsrc":"b"
 },
 {
@@ -60555,6 +60652,19 @@
 "filed":"2023-09-27",
 "terminated":"2024-02-27",
 "judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-05572",
+"docket_id":67835929,
+"pacer_id":265267,
+"referred":"Eva J. Dossier",
+"filed":"2023-09-27",
+"nos":"445 Civil Rights: Americans with Disabilities - Employment",
+"cause":"28:1331 Fed. Question: Employment Discrimination",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
