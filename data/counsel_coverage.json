@@ -1,17 +1,17 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:52-06:00",
+ "updated": "2027-01-02T00:07-06:00",
  "tracked": {
-  "total": 8399,
-  "with_attorney": 6219,
-  "with_plaintiff_counsel": 5465,
-  "with_defense_counsel": 4940,
-  "with_both": 4209,
-  "with_firm": 1551,
+  "total": 8408,
+  "with_attorney": 6229,
+  "with_plaintiff_counsel": 5472,
+  "with_defense_counsel": 4950,
+  "with_both": 4216,
+  "with_firm": 1552,
   "pro_se_cases": 103,
   "by_method": {
-   "docket_text": 1240,
-   "courtlistener_parties": 63,
+   "docket_text": 1260,
+   "courtlistener_parties": 65,
    "ia_docket_json": 0,
    "document_signature": 803,
    "civil_cover_sheet": 13,
@@ -23,11 +23,11 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3212,
-    "cases": 623
+    "relationships": 3217,
+    "cases": 633
    },
    "courtlistener_parties": {
-    "relationships": 712,
+    "relationships": 723,
     "cases": 1
    },
    "ia_docket_json": {
@@ -35,8 +35,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 2095,
-    "cases": 192
+    "relationships": 2088,
+    "cases": 191
    },
    "civil_cover_sheet": {
     "relationships": 3,
@@ -59,31 +59,31 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28424,
-    "cases": 3759
+    "relationships": 28411,
+    "cases": 3755
    }
   },
-  "structured_cases": 5162,
-  "docket_text_cases": 1240,
+  "structured_cases": 5163,
+  "docket_text_cases": 1260,
   "signature_cases": 803,
   "supplemental_cases": 909,
   "pro_se_only": 35,
   "no_information": 0,
-  "awaiting": 2145,
-  "relationships": 40432,
-  "relationships_low": 420
+  "awaiting": 2144,
+  "relationships": 40468,
+  "relationships_low": 422
  },
  "all": {
-  "total": 9863,
-  "with_attorney": 6541,
-  "with_plaintiff_counsel": 5738,
-  "with_defense_counsel": 5121,
-  "with_both": 4342,
-  "with_firm": 1841,
+  "total": 9872,
+  "with_attorney": 6551,
+  "with_plaintiff_counsel": 5745,
+  "with_defense_counsel": 5131,
+  "with_both": 4349,
+  "with_firm": 1842,
   "pro_se_cases": 119,
   "by_method": {
-   "docket_text": 1382,
-   "courtlistener_parties": 70,
+   "docket_text": 1402,
+   "courtlistener_parties": 72,
    "ia_docket_json": 140,
    "document_signature": 1049,
    "civil_cover_sheet": 14,
@@ -95,11 +95,11 @@
   },
   "only_method": {
    "docket_text": {
-    "relationships": 3448,
-    "cases": 625
+    "relationships": 3453,
+    "cases": 635
    },
    "courtlistener_parties": {
-    "relationships": 791,
+    "relationships": 802,
     "cases": 2
    },
    "ia_docket_json": {
@@ -107,8 +107,8 @@
     "cases": 0
    },
    "document_signature": {
-    "relationships": 3416,
-    "cases": 369
+    "relationships": 3409,
+    "cases": 368
    },
    "civil_cover_sheet": {
     "relationships": 3,
@@ -131,30 +131,30 @@
     "cases": 13
    },
    "westlaw_docket": {
-    "relationships": 28424,
-    "cases": 3759
+    "relationships": 28411,
+    "cases": 3755
    }
   },
-  "structured_cases": 5304,
-  "docket_text_cases": 1382,
+  "structured_cases": 5305,
+  "docket_text_cases": 1402,
   "signature_cases": 1049,
   "supplemental_cases": 911,
   "pro_se_only": 42,
   "no_information": 1124,
-  "awaiting": 2156,
-  "relationships": 45834,
-  "relationships_low": 963
+  "awaiting": 2155,
+  "relationships": 45870,
+  "relationships_low": 965
  },
  "sweeps": {
   "recent": {
-   "pages": 14,
+   "pages": 15,
    "started": "2026-12-19",
    "finished": null,
    "in_progress": false,
-   "last_recent": "2027-01-01"
+   "last_recent": "2027-01-02"
   },
   "added": {
-   "pages": 65,
+   "pages": 66,
    "started": "2026-12-19",
    "finished": null,
    "in_progress": true
@@ -179,17 +179,17 @@
   }
  },
  "ia": {
-  "mapped": 5661,
-  "verified": 5661,
+  "mapped": 5666,
+  "verified": 5666,
   "rejected": 0,
-  "listed": 5661,
+  "listed": 5666,
   "docket_json": 857,
   "pdfs_read": 2937,
-  "storage_pdfs": 105,
+  "storage_pdfs": 106,
   "ocr_pages": 959,
   "full_list": "2026-12-31",
-  "new_items": "2027-01-01"
+  "new_items": "2027-01-02"
  },
  "opinion_texts_read": 8765,
- "cl_calls_24h": 26
+ "cl_calls_24h": 27
 }

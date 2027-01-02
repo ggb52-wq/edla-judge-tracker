@@ -1,4 +1,4 @@
-{"refreshed":"2027-01-01","floor":150000,"items":[
+{"refreshed":"2027-01-02","floor":150000,"items":[
 [150690,16464605,"united states v williams","2020-03-26"],
 [151744,null,"barnes v social security administration","2017-07-29"],
 [151793,13480503,"barlow v bp exploration and production","2020-10-09"],
@@ -6521,6 +6521,7 @@
 [277290,73301860,"hammonds v acadian ambulance","2026-08-15"],
 [277331,73318285,"lucineo v batool","2026-05-12"],
 [277345,73323089,"andersen v beavers","2026-08-04"],
+[277348,73323932,"armstrong v westbank fishing","2027-01-01"],
 [277349,73324149,"lewis v administrators of tulane educational fund","2026-05-14"],
 [277354,73325592,"in re ro boats","2026-09-28"],
 [277358,73330567,"arellano v legends hospitality","2026-05-14"],
@@ -6580,6 +6581,7 @@
 [277738,73484356,"lu v five happiness","2026-11-15"],
 [277752,73491193,"ritzman v administrators of tulane educational fund","2026-06-18"],
 [277753,73491235,"hill v crosby","2026-09-12"],
+[277754,73491619,"chetta faulkner v allied trust insurance","2027-01-01"],
 [277757,73493245,"mouse on tha track v murcielago","2026-06-18"],
 [277760,73498082,"allen v weeks marine","2026-06-25"],
 [277762,73498512,"bahram v acuna","2026-06-25"],
@@ -6607,6 +6609,7 @@
 [277901,73559934,"williams v chevron usa","2026-10-26"],
 [277921,73572527,"revier technologies v tulane university","2026-07-15"],
 [277922,73573298,"edwards v ochsner clinic foundation","2026-11-20"],
+[277925,73576164,"custodio v young audiences charter association","2027-01-01"],
 [277926,73576423,"aswell v bayou title","2026-11-28"],
 [277929,73578633,"gillespie v athlos academy of jefferson parish","2026-09-15"],
 [277931,73579106,"fultz v 900 terry parkway","2026-11-24"],
@@ -6642,6 +6645,7 @@
 [278134,73662339,"ultrabulk cargo services v am purpose m v","2026-08-15"],
 [278145,73668499,"moret v bruno and tervalon","2026-08-03"],
 [278146,73669509,"salamanca pereira v us citizenship and immigration services","2026-12-08"],
+[278165,73674808,"caudle v rentokil initial","2027-01-01"],
 [278189,73682468,"fletcher v wentworth","2026-12-13"],
 [278194,73689028,"lucineo v hardserve computer and communication","2026-08-22"],
 [278201,73690237,"west v bickham","2026-08-22"],
@@ -6769,5 +6773,6 @@
 [279973,75514444,"queen diva music v jefferson","2026-12-21"],
 [279994,75534506,"marmac v rigid constructors","2026-12-22"],
 [279996,75536236,"nelson v nelson","2026-12-28"],
-[280086,75552394,"ilene v lucky chen","2026-12-28"]
+[280086,75552394,"ilene v lucky chen","2026-12-28"],
+[280140,75580811,"perrilloux v united states department of housing and urban development","2027-01-01"]
 ]}

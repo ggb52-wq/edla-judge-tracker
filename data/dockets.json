@@ -36544,6 +36544,19 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-02724",
+"docket_id":64903929,
+"pacer_id":255544,
+"referred":"Eva J. Dossier",
+"filed":"2022-08-18",
+"nos":"120 Contract: Marine",
+"cause":"28:1333 Marine Contract",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-02731",
 "nos":"Motor Vehicle",
 "cause":"28:1332 Diversity-Tort/Motor Vehicle (P.I.)",
@@ -44006,6 +44019,16 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-05368",
+"docket_id":66673943,
+"pacer_id":258652,
+"referred":"Michael North",
+"filed":"2022-12-21",
+"terminated":"2024-03-20",
+"judge":"BWA",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-05381",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -44595,6 +44618,20 @@
 "jury":"Plaintiff",
 "jurisdiction":"Diversity",
 "judge":"JCZ",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-00057",
+"docket_id":66706141,
+"pacer_id":258970,
+"referred":"Eva J. Dossier",
+"filed":"2023-01-05",
+"terminated":"2024-06-27",
+"nos":"445 Civil Rights: Americans with Disabilities - Employment",
+"cause":"42:2000e Job Discrimination (Employment)",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"BSL",
 "jsrc":"b"
 },
 {
@@ -46969,6 +47006,20 @@
 "filed":"2023-03-03",
 "terminated":"2023-12-07",
 "judge":"CJB",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-00802",
+"docket_id":66929148,
+"pacer_id":259826,
+"referred":"Michael North",
+"filed":"2023-03-03",
+"terminated":"2023-08-28",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
+"judge":"SSV",
 "jsrc":"b"
 },
 {
@@ -58209,6 +58260,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04565",
+"docket_id":67733789,
+"pacer_id":264196,
+"referred":"Karen Wells Roby",
+"filed":"2023-08-27",
+"terminated":"2024-01-04",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04570",
 "docket_id":67733833,
 "pacer_id":264201,
@@ -58790,6 +58855,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-04901",
+"docket_id":67740981,
+"pacer_id":264533,
+"referred":"Donna Phillips Currault",
+"filed":"2023-08-29",
+"terminated":"2024-10-04",
+"nos":"751 Labor: Family and Medical Leave Act",
+"cause":"29:2601 Family Medical Leave Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"JTM",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-04911",
 "nos":"Insurance",
 "cause":"42:4072 Payment of Flood Insurance Claim",
@@ -58940,6 +59019,19 @@
 "filed":"2023-08-30",
 "terminated":"2024-05-13",
 "judge":"DJP",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-05000",
+"docket_id":67745694,
+"pacer_id":264632,
+"referred":"Janis van Meerveld",
+"filed":"2023-08-30",
+"nos":"290 Real Property: Other",
+"cause":"42:1983 Civil Rights Act",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"ILRL",
 "jsrc":"b"
 },
 {
@@ -59722,6 +59814,20 @@
 "filed":"2023-09-14",
 "terminated":"2023-11-13",
 "judge":"SSV",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-05323",
+"docket_id":67801438,
+"pacer_id":264984,
+"referred":"Karen Wells Roby",
+"filed":"2023-09-15",
+"terminated":"2024-04-01",
+"nos":"110 Insurance",
+"cause":"09:0205 - Enforcement of Foreign Arbitral Awards",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"SM",
 "jsrc":"b"
 },
 {
@@ -61297,6 +61403,20 @@
 "jury":"None",
 "jurisdiction":"Federal Question",
 "judge":"DJP",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-05943",
+"docket_id":67869477,
+"pacer_id":265703,
+"referred":"Donna Phillips Currault",
+"filed":"2023-10-10",
+"terminated":"2023-11-09",
+"nos":"110 Insurance",
+"cause":"42:4072 Payment of Flood Insurance Claim",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"EEF",
 "jsrc":"b"
 },
 {
@@ -64685,6 +64805,20 @@
 "pacer_id":267209,
 "filed":"2023-12-08",
 "terminated":"2024-01-16",
+"judge":"LMA",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-07261",
+"docket_id":68079066,
+"pacer_id":267205,
+"referred":"Michael North",
+"filed":"2023-12-11",
+"terminated":"2024-03-20",
+"nos":"840 Trademark",
+"cause":"15:1125 Trademark Infringement (Lanham Act)",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
 "judge":"LMA",
 "jsrc":"b"
 },
