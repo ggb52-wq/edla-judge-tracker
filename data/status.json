@@ -1,8 +1,8 @@
 {
- "checked": "2027-01-02T12:32-06:00",
- "rss_items": 0,
- "rss_civil": 0,
- "rss_ok": false,
+ "checked": "2027-01-02T12:46-06:00",
+ "rss_items": 1,
+ "rss_civil": 1,
+ "rss_ok": true,
  "searched": "2027-01-02T03:21-06:00",
  "cl_paused_until": "",
  "through": "2026-12-31",
