@@ -1,16 +1,17 @@
 {
- "updated": "2027-01-02T00:11Z",
+ "updated": "2027-01-02T07:04Z",
  "lead": {
-  "title": "Default judgment, summary‑judgment split, and jurisdictional strictness dominate",
-  "dek": "The week pits the court’s willingness to enter default judgment against a tighter gate for summary judgment and a firm reliance on statutory jurisdiction.",
+  "title": "Default judgment, contracts, and jurisdiction dominate the week",
+  "dek": "The court enforced strict jurisdictional rules, applied clear contract standards, and limited procedural relief across a diverse set of motions.",
   "paragraphs": [
-   "In Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC [1], the court entered a default judgment for Dragon. The court found personal jurisdiction because CADA failed to answer after waiving service, satisfying Rule 55’s “failure to otherwise defend.” Diversity jurisdiction was confirmed by the parties’ citizenship and the amount in controversy, and the court awarded damages accordingly.",
-   "In Chetta‑Faulkner v. Allied Trust Insurance Company [4], the court granted summary judgment because no genuine dispute of material fact existed under Rule 56(a). By contrast, in Armstrong v. Westbank Fishing, LLC [5], the court denied summary judgment, finding genuine issues of fact about the seaman’s release and the adequacy of consideration. The contrasting outcomes illustrate that the court will grant summary judgment only when the record shows an undisputed coverage provision or contract term, but will refuse it where factual credibility or overreaching remains in dispute.",
-   "In Comb et al v. Anadarko U.S. Offshore Corporation [6], the court refused to remand, holding that the Outer Continental Shelf Lands Act provides an independent jurisdictional basis regardless of diversity. The reasoning echoes the court’s analysis in Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC [1], where statutory jurisdiction—diversity and amount in controversy—was affirmed despite procedural defaults. Together the decisions demonstrate the court’s strict adherence to statutory grants of jurisdiction, refusing to collapse cases to state court when a federal statute supplies authority."
+   "In Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC [2], the court granted Dragon Limited’s motion for default judgment. It held that subject‑matter and personal jurisdiction were satisfied because diversity existed and the amount in controversy exceeded the statutory threshold, and that CADA’s failure to answer after waiving service constituted a failure to defend under Rule 55. Accordingly, the court entered a $3,036,027 judgment and ordered supplemental briefing on interest.",
+   "In Kavanaugh v. Pool Warehouse, LLC [1], the court partially enforced the settlement agreement, finding the terms clear and unambiguous and therefore enforceable as written. It denied sanctions because no misconduct was shown. In Chetta‑Faulkner v. Allied Trust Insurance Company [4], the court granted summary judgment after determining that no genuine dispute of material fact existed under Rule 56(a), relying on the policy endorsement language.",
+   "In Norris et al v. Jefferson Parish School Board [3], the court dismissed all due‑process claims with prejudice, applying the narrow statutory review standard of La. R.S. § 17:416 and finding no failure to consider relevant evidence. In Comb et al v. Anadarko U.S. Offshore Corp. [6], the court denied a motion to remand, holding that OCSLA provides an independent jurisdictional basis regardless of diversity. In Caldwell v. Einstein Charter School [8] and Kroll et al v. Mutual of Omaha Mortgage, Inc. [10], the court applied the Twombly/Iqbal pleading standards to grant dismissals, distinguishing claims that lacked plausible factual allegations.",
+   "In Grand Isle Shipyard v. Grand Isle Shipyard, LLC [9], the court compelled arbitration and stayed the tax‑fraud claim, finding the employment agreements’ arbitration clause covered the dispute under the FAA’s limited inquiry. In Lycee Francais International De La Louisiane v. Zaghia [7], the court denied sanctions, concluding the safe‑harbor requirement was not met and that the alleged statements were supported by the record."
   ],
   "keys": [
-   "2:25-cv-01750|116",
    "2:26-cv-01850|39",
+   "2:25-cv-01750|116",
    "2:26-cv-01575|26",
    "2:26-cv-01292|22",
    "2:26-cv-01007|16",
@@ -25,14 +26,14 @@
   "model": "openai/gpt-oss-120b",
   "written": "2027-01-02",
   "v": 4,
-  "sig": "51c171cfbc24"
+  "sig": "ced8242d0229"
  },
  "usage": {
   "2026-12-29": 8,
   "2026-12-30": 11,
   "2026-12-31": 11,
   "2027-01-01": 2,
-  "2027-01-02": 5
+  "2027-01-02": 6
  },
  "items": {
   "2:26-cv-01850|39": {
