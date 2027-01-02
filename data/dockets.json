@@ -27779,6 +27779,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00376",
+"docket_id":63000459,
+"pacer_id":252599,
+"referred":"Karen Wells Roby",
+"filed":"2022-02-14",
+"terminated":"2022-04-13",
+"nos":"360 P.I.: Other",
+"cause":"28:1332 Diversity-Injunctive & Declaratory Relief",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00379",
 "nos":"Civil Rights: Other",
 "cause":"42:1983 Civil Rights Act",
@@ -28462,6 +28476,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-00569",
+"docket_id":63140137,
+"pacer_id":252849,
+"referred":"Karen Wells Roby",
+"filed":"2022-03-07",
+"terminated":"2022-06-30",
+"nos":"360 P.I.: Other",
+"cause":"28:1441pe Personal Injury",
+"jury":"Defendant",
+"jurisdiction":"Diversity",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-00574",
 "docket_id":63142051,
 "pacer_id":252875,
@@ -28670,6 +28698,20 @@
 "filed":"2022-03-10",
 "terminated":"2022-10-04",
 "judge":"ILRL",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-00641",
+"docket_id":63154626,
+"pacer_id":252943,
+"referred":"Donna Phillips Currault",
+"filed":"2022-03-12",
+"terminated":"2023-04-18",
+"nos":"710 Labor: Fair Standards",
+"cause":"29:0207 Fair Labor Standards Act",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"JTM",
 "jsrc":"b"
 },
 {
@@ -36396,6 +36438,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:22-cv-02676",
+"docket_id":64896205,
+"pacer_id":255493,
+"referred":"Donna Phillips Currault",
+"filed":"2022-08-16",
+"terminated":"2023-04-17",
+"nos":"190 Contract: Other",
+"cause":"28:2201 Declaratory Judgment",
+"jury":"Both",
+"jurisdiction":"Federal Question",
+"judge":"CJB",
+"jsrc":"b"
+},
+{
 "case":"2:22-cv-02680",
 "nos":"Prisoner Petitions (Prison Condition)",
 "cause":"42:1983 Prisoner Civil Rights",
@@ -42649,6 +42705,20 @@
 "filed":"2022-11-30",
 "terminated":"2023-12-18",
 "judge":"LMA",
+"jsrc":"b"
+},
+{
+"case":"2:22-cv-04694",
+"docket_id":66576856,
+"pacer_id":257911,
+"referred":"Karen Wells Roby",
+"filed":"2022-11-30",
+"terminated":"2024-07-10",
+"nos":"150 Contract: Recovery/Enforcement",
+"cause":"28:2201 Declaratory Judgment",
+"jury":"None",
+"jurisdiction":"Federal Question",
+"judge":"SM",
 "jsrc":"b"
 },
 {
@@ -54570,6 +54640,20 @@
 "jsrc":"b"
 },
 {
+"case":"2:23-cv-02884",
+"docket_id":67647153,
+"pacer_id":262374,
+"referred":"Janis Van Meerveld",
+"filed":"2023-07-28",
+"terminated":"2023-11-27",
+"nos":"290 Real Property: Other",
+"cause":"28:1391 Breach of Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Federal Question",
+"judge":"GGG",
+"jsrc":"b"
+},
+{
 "case":"2:23-cv-02891",
 "nos":"Insurance",
 "cause":"28:1332 Diversity-Insurance Contract",
@@ -55784,6 +55868,20 @@
 "pacer_id":263028,
 "filed":"2023-08-09",
 "terminated":"2024-02-22"
+},
+{
+"case":"2:23-cv-03303",
+"docket_id":67682239,
+"pacer_id":262858,
+"referred":"Michael North",
+"filed":"2023-08-10",
+"terminated":"2023-11-27",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Plaintiff",
+"jurisdiction":"Diversity",
+"judge":"JTM",
+"jsrc":"b"
 },
 {
 "case":"2:23-cv-03314",
@@ -57302,6 +57400,20 @@
 "pacer_id":263859,
 "filed":"2023-08-25",
 "terminated":"2024-08-26",
+"judge":"EEF",
+"jsrc":"b"
+},
+{
+"case":"2:23-cv-04237",
+"docket_id":67729281,
+"pacer_id":263868,
+"referred":"Michael North",
+"filed":"2023-08-25",
+"terminated":"2024-03-06",
+"nos":"110 Insurance",
+"cause":"28:1332 Diversity-Insurance Contract",
+"jury":"Both",
+"jurisdiction":"Diversity",
 "judge":"EEF",
 "jsrc":"b"
 },
@@ -72877,6 +72989,20 @@
 "referred":"Michael North",
 "filed":"2024-04-04",
 "judge":"JTM",
+"jsrc":"b"
+},
+{
+"case":"2:24-cv-00850",
+"docket_id":68407703,
+"pacer_id":268702,
+"referred":"Michael North",
+"filed":"2024-04-04",
+"terminated":"2025-01-30",
+"nos":"220 Real Property: Foreclosure",
+"cause":"28:1332 Diversity-Breach of Contract",
+"jury":"None",
+"jurisdiction":"Diversity",
+"judge":"BWA",
 "jsrc":"b"
 },
 {
