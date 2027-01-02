@@ -1,15 +1,16 @@
 {
- "updated": "2027-01-01T07:38Z",
+ "updated": "2027-01-02T00:11Z",
  "lead": {
-  "title": "Due process dismissals and summary‑judgment standards dominate",
-  "dek": "The week’s rulings cluster around the court’s strict procedural thresholds for dismissals, summary judgment and jurisdictional authority.",
+  "title": "Default judgment, summary‑judgment split, and jurisdictional strictness dominate",
+  "dek": "The week pits the court’s willingness to enter default judgment against a tighter gate for summary judgment and a firm reliance on statutory jurisdiction.",
   "paragraphs": [
-   "In Norris et al v. Jefferson Parish School Board [1], the court granted the defendant’s motion to dismiss and dismissed all claims with prejudice. The court applied the narrow statutory review under La. R.S. §17:416, finding the plaintiffs failed to plausibly allege that the board omitted relevant evidence. It also held amendment futile because the deficiencies were legal, not factual, and the Open Meetings claim was perempted.",
-   "In Chetta‑Faulkner v. Allied Trust Insurance Co. [2], the court granted summary judgment because no genuine dispute of material fact existed regarding coverage under the Limited Water Back‑Up endorsement. By contrast, in Armstrong v. Westbank Fishing, LLC [3] the court denied summary judgment, finding genuine issues of fact about the voluntariness and adequacy of the seaman’s release. The contrasting outcomes illustrate the court’s reliance on the presence or absence of factual disputes to apply Rule 56(a).",
-   "In Comb et al v. Anadarko U.S. Offshore Corp. [4], the court denied a motion to remand, holding that OCSLA jurisdiction persists independent of diversity under 43 U.S.C. §1349(b) and Barker v. Hercules Offshore. In Carlos et al v. Grand Isle Shipyard, LLC [7], the court compelled arbitration and stayed the tax‑fraud claim, applying the FAA’s limited inquiry and the Ortiguerra test to determine that the claim fell within the employment arbitration clause. Both decisions show the court’s reliance on statutory grants of jurisdiction and the narrow FAA analysis.",
-   "In Lycee Francais International De La Louisiane v. Zaghia [5], the court denied a Rule 11 and 28 U.S.C. §1927 sanctions motion, finding the plaintiff failed to meet the safe‑harbor period and did not show clear and convincing evidence of bad‑faith conduct. In Caldwell v. Einstein Charter School [6], the court granted a Rule 12(b)(6) dismissal with prejudice, applying the Twombly‑Iqbal plausibility standard and finding the retaliation claim temporally too remote. The rulings demonstrate the court’s strict enforcement of pleading and sanctions standards."
+   "In Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC [1], the court entered a default judgment for Dragon. The court found personal jurisdiction because CADA failed to answer after waiving service, satisfying Rule 55’s “failure to otherwise defend.” Diversity jurisdiction was confirmed by the parties’ citizenship and the amount in controversy, and the court awarded damages accordingly.",
+   "In Chetta‑Faulkner v. Allied Trust Insurance Company [4], the court granted summary judgment because no genuine dispute of material fact existed under Rule 56(a). By contrast, in Armstrong v. Westbank Fishing, LLC [5], the court denied summary judgment, finding genuine issues of fact about the seaman’s release and the adequacy of consideration. The contrasting outcomes illustrate that the court will grant summary judgment only when the record shows an undisputed coverage provision or contract term, but will refuse it where factual credibility or overreaching remains in dispute.",
+   "In Comb et al v. Anadarko U.S. Offshore Corporation [6], the court refused to remand, holding that the Outer Continental Shelf Lands Act provides an independent jurisdictional basis regardless of diversity. The reasoning echoes the court’s analysis in Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC [1], where statutory jurisdiction—diversity and amount in controversy—was affirmed despite procedural defaults. Together the decisions demonstrate the court’s strict adherence to statutory grants of jurisdiction, refusing to collapse cases to state court when a federal statute supplies authority."
   ],
   "keys": [
+   "2:25-cv-01750|116",
+   "2:26-cv-01850|39",
    "2:26-cv-01575|26",
    "2:26-cv-01292|22",
    "2:26-cv-01007|16",
@@ -17,25 +18,76 @@
    "2:26-cv-02109|70",
    "2:26-cv-00247|33",
    "2:25-cv-02564|25",
-   "2:24-cv-02838|35",
-   "2:24-cv-01608|78",
-   "2:26-cv-02929|4"
+   "2:24-cv-02838|35"
   ],
   "from": "2026-12-28",
-  "to": "2026-12-30",
+  "to": "2026-12-31",
   "model": "openai/gpt-oss-120b",
-  "written": "2027-01-01",
+  "written": "2027-01-02",
   "v": 4,
-  "sig": "36f1b28e3f85"
+  "sig": "51c171cfbc24"
  },
  "usage": {
-  "2026-12-25": 7,
   "2026-12-29": 8,
   "2026-12-30": 11,
   "2026-12-31": 11,
-  "2027-01-01": 2
+  "2027-01-01": 2,
+  "2027-01-02": 5
  },
  "items": {
+  "2:26-cv-01850|39": {
+   "date": "2026-12-31",
+   "case": "2:26-cv-01850",
+   "doc": "39",
+   "judge": "LMA",
+   "judge_name": "Judge Africk",
+   "title": "Kavanaugh v. Pool Warehouse, LLC",
+   "chars": 9830,
+   "movant": "Pool Warehouse, LLC",
+   "motion": "motion to enforce settlement agreement, motion to dismiss with prejudice, and motion for sanctions",
+   "disposition_quote": "IT IS ORDERED that Pool Warehouse’s m otion to enforce the settlement agreement, motion to dismiss with prejudice, and motion for sanctions is GRANTED IN PART AND DENIED IN PART .",
+   "topic": "Settlement agreement enforcement",
+   "headline": "Pool Warehouse wins partial enforcement, avoids sanctions, case dismissed with prejudice",
+   "summary": "Judge Africk granted in part and denied in part Pool Warehouse, LLC’s motion to enforce the settlement agreement, motion to dismiss with prejudice, and motion for sanctions, dismissing the case with prejudice. The court applied the contract‑interpretation rule that clear, unambiguous terms are enforced as written, citing Cavalier v. Jill L. Craft and CITGO Asphalt Refin. Co. v. Frescati Shipping Co. The record showed Pool Warehouse paid the settlement sum to Kavanaugh and the agreed amount to non‑party Affirm, and had submitted the AUD request to delete the tradeline, satisfying the amended release conditions. Kavanaugh’s argument that the settlement remained incomplete because the charge‑off had not been removed was rejected because the agreement expressly limited Pool Warehouse’s obligations to payment and cooperation with Affirm, which Kavanaugh could not rebut. Accordingly, the court denied sanctions, finding no misconduct, and rejected all of Kavanaugh’s counter‑motions.",
+   "quote": "It is axiomatic that when the words of a contract are clear and unambiguous, the court interprets the contract in accordance with the plainly expressed intention of those parties.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Cavalier v. Jill L. Craft, Att’y at L., L.L.C",
+    "CITGO Asphalt Refin. Co. v. Frescati Shipping Co",
+    "Kavanaugh v. Affirm, Inc"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2027-01-02",
+   "v": 4
+  },
+  "2:25-cv-01750|116": {
+   "date": "2026-12-31",
+   "case": "2:25-cv-01750",
+   "doc": "116",
+   "judge": "BSL",
+   "judge_name": "Judge Long",
+   "title": "Dragon Limited, Inc. v. Carbon Asset Developer Associates, LLC et al",
+   "chars": 29089,
+   "movant": "Dragon Limited, Inc.",
+   "motion": "motion for default judgment under Rule 55",
+   "disposition_quote": "IT IS O RDERED tha t Dragon Limited’s motion75 for default j udgment is GRANTED.",
+   "topic": "Default judgment entry",
+   "headline": "Dragon Limited secures $3.0M default judgment after CADA fails to retain counsel",
+   "summary": "Judge Long granted Dragon Limited, Inc.’s motion for default judgment and denied its motions for partial summary judgment as moot, dismissing Counts Three and Four without prejudice as to CADA. The court relied on the Fifth Circuit’s jurisdictional rule that a district court must have both subject‑matter and personal jurisdiction before entering a default judgment, citing Sys. Pipe & Supply and Storey Mountain. It found diversity jurisdiction satisfied because Dragon is a Louisiana citizen and CADA, a Texas LLC, is deemed a Texas citizen, and the amount in controversy exceeds $75,000. The court concluded CADA’s failure to answer or appear after waiving service constituted a “failure to otherwise defend” under Rule 55, justifying entry of a default judgment. It awarded $3,036,027 in damages, ordered supplemental briefing on prejudgment interest, and set deadlines for attorneys’‑fees motions.",
+   "quote": "The Court cannot enter a valid default judgment against a defendant when it does not have jurisdiction over that defendant.",
+   "significance": 4,
+   "routine": false,
+   "authorities": [
+    "Sys. Pipe & Supply",
+    "Storey Mountain",
+    "Mid‑Gulf Shipping",
+    "Meaux Surface Prot"
+   ],
+   "model": "openai/gpt-oss-120b",
+   "written": "2027-01-02",
+   "v": 4
+  },
   "2:26-cv-02929|4": {
    "date": "2026-12-30",
    "case": "2:26-cv-02929",
@@ -1394,6 +1446,12 @@
    "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
    3,
    "2026-12-25",
+   4
+  ],
+  "2:25-cv-02195|70": [
+   "\"disposition_quote\" does not appear in the text word for word; copy the decretal sentence exactly",
+   1,
+   "2027-01-02",
    4
   ]
  }
